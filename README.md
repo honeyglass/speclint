@@ -721,6 +721,47 @@ export const nameOf = user => user.name;
 export const nameOf = user => user.name;
 ```
 
+### `$try` and `RefusalError`
+
+#### `@honeyglass/speclint/trycause`
+
+The error of `$try` or `trySync$` is thrown again, or stands whole as the `cause` of another error.
+Its message alone is not enough: the stack and the errors behind it would be lost. A call started
+with `void` is reported too.
+
+```ts
+// reported
+const settingsOf = async (path: string) => {
+  const { data } = await $try(readFile(path, 'utf8'));
+  return data;
+};
+
+// instead
+const settingsOf = async (path: string) => {
+  const { data, error } = await $try(readFile(path, 'utf8'));
+  if (error === null) return data;
+  throw new RefusalError({
+    kind: 'ask',
+    step: 'read settings',
+    reason: `${path} is not readable`,
+    next: 'ask the person for the path of the settings',
+    cause: error,
+  });
+};
+```
+
+Where the code expects a failure, name it and the value that stands for it. Every other error is
+thrown:
+
+```ts
+// reported
+const settingsOf = async (path: string) => (await $try(readFile(path, 'utf8'))).data ?? '';
+
+// instead
+const settingsOf = (path: string) =>
+  $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
+```
+
 ### The other rules
 
 These come from two presets, `recommended` of `@eslint/js` and `strictTypeChecked` of

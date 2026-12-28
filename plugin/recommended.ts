@@ -110,6 +110,7 @@ const allOf = (speclint: ESLint.Plugin) =>
 
       '@honeyglass/speclint/jsonparse': 'error',
       '@honeyglass/speclint/schemafile': 'error',
+      '@honeyglass/speclint/trycause': 'error',
     },
   }) satisfies Linter.Config;
 

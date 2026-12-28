@@ -21,4 +21,5 @@ export {
   variableOf,
 } from './resolver.ts';
 export type { Ancestor } from './resolver.ts';
+export { errorsOf, isTryCall } from './trycall.ts';
 export { ts } from './typescript.ts';

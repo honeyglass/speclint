@@ -1,7 +1,7 @@
 # core
 
-What at least two features share: the resolver, and the types of `eslint` and `typescript`, which
-enter the package here.
+What at least two features share: the resolver, the checks for a `$try` call, and the types of
+`eslint` and `typescript`, which enter the package here.
 
 ```ts
 import { originalName, type Rule } from '#core';

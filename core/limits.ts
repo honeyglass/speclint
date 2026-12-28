@@ -7,3 +7,5 @@ export const PASSING = new Set([
   'TSNonNullExpression',
   'TSSatisfiesExpression',
 ]);
+
+export const TRY_HELPERS = new Set<unknown>(['$try', 'trySync$']);
