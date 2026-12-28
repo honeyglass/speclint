@@ -51,3 +51,27 @@ It has no fix: a new name for the field changes every use of it, also uses outsi
 > [!WARNING]
 > With `experimentalDecorators`, TypeScript refuses a decorator on a `#` field (`TS1206`), so a
 > decorated `private` field cannot take the form `privatefield` asks for.
+
+## voidreturn
+
+```ts
+const run = (): void => {}; // reported
+type Done = () => void; // let through
+```
+
+`voidreturn` reports `void` as the return type of a function with a body: a declaration, a function
+expression, an arrow function, a method, a getter, and the implementation below overload signatures.
+
+It lets these through:
+
+- a function without a body: a function type, a method of an interface, an overload signature, an
+  abstract method, and everything behind `declare`
+- a return type that holds `void` inside another type, as in `Promise<void>` or `void | Promise<void>`
+
+It has no fix: without `: void`, an arrow function with an expression as its body returns the type
+of that expression, as in `(): void => JSON.parse(text)`, which then returns `any`. Put such a body
+in braces.
+
+> [!WARNING]
+> With `isolatedDeclarations`, TypeScript demands a written return type on an exported function
+> (`TS9007`), so an exported function that returns nothing cannot take the form `voidreturn` asks for.

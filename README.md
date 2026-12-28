@@ -262,6 +262,24 @@ class Greeter {
 }
 ```
 
+#### `@honeyglass/speclint/voidreturn`
+
+A function with a body does not name `void` as its return type: TypeScript infers it. A function
+type such as `() => void`, an overload and a `declare function` have no body to infer it from, so
+they keep it.
+
+```ts
+// reported
+const greet = (name: string): void => {
+  console.log(`Hello ${name}!`);
+};
+
+// instead
+const greet = (name: string) => {
+  console.log(`Hello ${name}!`);
+};
+```
+
 #### `@typescript-eslint/array-type`
 
 ```ts
