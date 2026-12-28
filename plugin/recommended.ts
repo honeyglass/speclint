@@ -256,6 +256,8 @@ const typescript = {
       },
     ],
 
+    '@honeyglass/speclint/errortext': 'error',
+
     'constructor-super': 'off',
     'getter-return': 'off',
     'no-array-constructor': 'off',

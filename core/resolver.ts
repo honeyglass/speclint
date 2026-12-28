@@ -106,9 +106,10 @@ export const isInFunction = (context: Rule.RuleContext, node: Ancestor, name: st
 export const typesOf = (context: Rule.RuleContext, rule: string) => {
   const services: unknown = context.sourceCode.parserServices;
   if (isTyped(services) === false) throw typesMissing(rule);
-  const checker = services.program.getTypeChecker();
-  const nodes = services.esTreeNodeToTSNodeMap;
-  return { checker, typeOf: (node: Ancestor) => checker.getTypeAtLocation(nodes.get(node)) };
+  const { program, esTreeNodeToTSNodeMap: nodes } = services;
+  const checker = program.getTypeChecker();
+  const typeOf = (node: Ancestor) => checker.getTypeAtLocation(nodes.get(node));
+  return { program, checker, typeOf };
 };
 
 type TypedServices = {

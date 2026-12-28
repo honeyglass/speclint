@@ -531,6 +531,39 @@ const settingsOf = async (path: string) => {
 };
 ```
 
+#### `@honeyglass/speclint/errortext`
+
+An error, or its `.message`, stands in no template and no `+`: the text drops the stack and the
+errors behind it. Say in your own words what failed, and pass the error on whole as the `cause`.
+
+```ts
+// reported
+const settingsOf = async (path: string) => {
+  const { data, error } = await $try(readFile(path, 'utf8'));
+  if (error === null) return data;
+  throw new RefusalError({
+    kind: 'ask',
+    step: 'read settings',
+    reason: `${path} is not readable: ${error.message}`,
+    next: 'ask the person for the path of the settings',
+    cause: error,
+  });
+};
+
+// instead
+const settingsOf = async (path: string) => {
+  const { data, error } = await $try(readFile(path, 'utf8'));
+  if (error === null) return data;
+  throw new RefusalError({
+    kind: 'ask',
+    step: 'read settings',
+    reason: `${path} is not readable`,
+    next: 'ask the person for the path of the settings',
+    cause: error,
+  });
+};
+```
+
 #### `@honeyglass/speclint/jsonparse`
 
 `parseJson` checks the value against a schema. It answers a promise of that value, or of a refusal
