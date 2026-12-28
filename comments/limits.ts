@@ -16,3 +16,5 @@ export const ALLOWED = [
   /^\/\*\s*(eslint|eslint-disable|exported|globals?)(\s|\*\/)/,
   /^\/[/*]\s*eslint-disable-next-line(\s|\*\/|$)/,
 ];
+
+export const MAX_TEXT_LINES = 5;

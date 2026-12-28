@@ -108,6 +108,7 @@ const allOf = (speclint: ESLint.Plugin) =>
       'unicorn/prefer-early-return': 'error',
       'unicorn/prefer-switch': ['error', { minimumCases: 4 }],
 
+      '@honeyglass/speclint/commentlines': 'error',
       '@honeyglass/speclint/elseblock': 'error',
       '@honeyglass/speclint/jsonparse': 'error',
       '@honeyglass/speclint/leadingnot': 'error',

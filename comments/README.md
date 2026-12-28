@@ -2,6 +2,42 @@
 
 The rules about where a comment stands and what it holds.
 
+## commentlines
+
+```js
+/**
+ * The server cuts a longer file without an error.
+ *
+ * @type {number}
+ */
+export const LIMIT = 64 * 1024;
+```
+
+This comment has one line of text: the empty line and the tag count as none.
+
+`commentlines` reports a comment with 6 or more lines of text, from its first to its last line.
+The number is fixed. It has no fix: what to drop and where a reason belongs is a judgment.
+
+### What is one comment
+
+- a block, whatever stands above or below it
+- `//` lines directly below each other; a blank line, code or a block between them parts them
+- a `//` comment behind code, without the `//` lines below it: those explain the next code
+
+### What counts as a line of text
+
+| Line                                                          | Counts |
+| :------------------------------------------------------------ | :----- |
+| an empty line, in a block and as an empty `//`                | no     |
+| a line of a block that starts with `@`                        | no     |
+| the lines of a type in braces that such a tag opens           | no     |
+| any other line below a tag, such as the code of an `@example` | yes    |
+| a `//` line that starts with `@`, such as `// @ts-check`      | yes    |
+| a licence, and a comment for ESLint                           | yes    |
+
+A blank line below `// @ts-check` parts it from the comment that follows. For a licence, one line
+that names it is enough, with its text in the file `LICENSE`.
+
 ## topcomment
 
 ```ts

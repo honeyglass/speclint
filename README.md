@@ -1004,6 +1004,32 @@ export const nameOf = user => user.name;
 export const nameOf = user => user.name;
 ```
 
+#### `@honeyglass/speclint/commentlines`
+
+A comment has up to 5 lines of text. A longer one says several things: each reason moves to the
+code it concerns, and what the code already shows goes. Empty lines and the tags of a block
+[count as none](comments/README.md#what-counts-as-a-line-of-text).
+
+```ts
+// reported
+/*
+ * The limit and the timeout of a read.
+ * The limit is 64 KiB, since the server cuts
+ * a longer file without an error.
+ * The timeout is 2 seconds, since the
+ * folder may be on a network drive.
+ * Both are read by the loader.
+ */
+const LIMIT = 64 * 1024;
+const TIMEOUT_MS = 2000;
+
+// instead
+// The server cuts a longer file without an error.
+const LIMIT = 64 * 1024;
+// The folder may be on a network drive.
+const TIMEOUT_MS = 2000;
+```
+
 #### `@honeyglass/speclint/topcomment`
 
 No comment stands above the imports, or apart from the code at the top of a file: its reason moves
