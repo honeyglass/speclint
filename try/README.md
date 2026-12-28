@@ -31,11 +31,11 @@ function that must stay synchronous. What the block holds decides how it moves:
 | `return` | the function returns the value, and `return data` stands after the check of `error` |
 | a `return`, `break` or `continue` under a condition | the function returns what decides, and the `return`, `break` or `continue` stands after the check |
 | a variable the code below reads | the function returns it, several as one object |
-| a variable read after a failure too | it stays a `let` above, and the function sets it |
+| a variable read after a failure too | it becomes a property above, `const held: { text: string \| null } = { text: null }`, and the function sets `held.text`; for a `let`, TypeScript keeps the type of the first value |
 | a `catch` that answers a value for one error | `await $try(work, { or, expected })`; after `trySync$`, answer it for that error and throw the others |
-| a `catch` that answers a value for every error | `await $try(work, { or, expected: anyError })`; `trySync$` has no such form, so name the error you expect |
+| a `catch` that answers a value for every error | `await $try(work, { or, expected: anyError })`; after `trySync$`, `if (error === null) return data; if (anyError(error)) return ''; throw error;` |
 | a `finally` beside the `catch` | `try { … } finally { … }` stays, with the `$try` call and the code of the `catch` inside |
-| `yield` | the steps before it and after it each get a `$try` or `trySync$`, and `yield data` stands after the check |
+| `yield` | the steps before it and after it, the condition of a loop included, each get a `$try` or `trySync$`, and `yield data` stands after the check |
 | `yield*`, or a `for` loop over an iterator with a `yield` in it | a loop that calls `next()` in `$try` or `trySync$`, as below |
 
 A thrown value that is no `Error`, such as a string, stands in `error` as an `Error` with that value
@@ -46,7 +46,8 @@ caller stops early:
 
 ```ts
 async function* texts() {
-  const inner = pages()[Symbol.asyncIterator]();
+  const { data: inner, error: unopened } = await $try(() => pages()[Symbol.asyncIterator]());
+  if (unopened !== null) throw new RefusalError({ ...unreadable, cause: unopened });
   try {
     for (;;) {
       const { data: step, error } = await $try(() => inner.next());
@@ -55,19 +56,21 @@ async function* texts() {
       yield step.value;
     }
   } finally {
-    await inner.return?.();
+    await inner.return?.(undefined);
   }
 }
 ```
 
-A synchronous generator takes `Symbol.iterator` and `trySync$`, without `await`. What the loop did
-before its `yield` goes into the function with `next()`. The loop differs from the native one in
-three points:
+A synchronous generator takes `Symbol.iterator` and `trySync$`, without `await`. The call that makes the
+iterator has a `$try` of its own, since it can fail too, such as `opendir(path)` on a missing folder.
+What the loop did before its `yield` goes into the function with `next()`, the pattern in its head and
+the yielded expression included. The loop differs from the native one here:
 
 - an error `inner` throws while it closes goes to the caller, not to the code after the check
-- `inner` gets no value the caller hands in with `.next(value)`, and its own result is dropped; `yield*`
-  passes both on
-- `return()` is called after the last value too, which a generator ignores
+- `inner` gets nothing the caller hands in with `.next(value)`, `.throw(error)` or `.return(value)`,
+  and its own result is dropped; `yield*` passes all of it on
+- `return` is also called after the last value and after a `next()` that failed, which a generator
+  ignores
 
 > [!WARNING]
 > A generator whose caller hands it an error with `.throw(error)` gets it at its `yield`. No function
