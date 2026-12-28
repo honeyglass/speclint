@@ -48,7 +48,12 @@ const spec = {
     `class Builder { then(done: (rows: string[]) => unknown): this { done([]); return this; } }\nnew Builder().then(say);`,
     `declare const steps: { then(step: () => void, name: string): void };\nsteps.then(() => {}, 'build');`,
     `declare const steps: { then(name: string, step: () => void): void };\nsteps.then('build', () => {});`,
+    `declare const steps: { then(name: string, step: (text: string) => void): void };\nsteps.then('build', say);`,
     `declare const steps: { then(step: () => void): void; catch(step: () => void): void } | undefined;\nsteps?.catch(() => {});`,
+
+    `declare const branch: { then(yes: () => string, no: () => string): string };\nbranch.then(() => 'a', () => 'b');`,
+    `class Job extends Task<string> { static then(step: string) { say(step); } }\nJob.then('build');`,
+    `class Job<Value> extends Task<Value> { static then(step: string) { say(step); } static catch(step: string) { say(step); } }\ndeclare const kind: typeof Job;\nkind.catch('build');`,
 
     `declare const input: any;\ninput.then(say).catch(say);`,
     `declare const value: unknown;\ndeclare const none: never;\ndeclare const item: {};\nvalue.then(say);\nnone.then(say);\nitem.then(say);`,
@@ -83,6 +88,8 @@ const spec = {
       `const run = <Work extends Promise<string>>(work?: Work) => work?.then(say);`,
       `const run = <Work extends Promise<string>>(work: Work & { id: string }) => work.then(say);`,
       `const run = <Work extends Promise<string> | undefined>(start: () => Work) => start()?.then(say);`,
+
+      `declare const work: Readonly<Promise<string>>;\nwork.then(say);`,
 
       `declare const task: Task<string>;\ntask.then(say);`,
       `class Job extends Task<string> { log() { return this.then(say); } }`,

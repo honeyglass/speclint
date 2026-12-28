@@ -1,4 +1,4 @@
-import type { Ancestor, Rule, ts, TypedRule, Types } from '#core';
+import type { Rule, ts, TypedRule, Types } from '#core';
 import { keyOf, typesOf } from '#core';
 
 export default {
@@ -24,40 +24,39 @@ export default {
         if (callee.type !== 'MemberExpression' || callee.object.type === 'Super') return;
         const method = keyOf(context, callee);
         if (method !== 'then' && method !== 'catch') return;
-        const { object } = callee;
-        if (isPromise(types, object, types.typeOf(object)) === false) return;
+        if (isPromise(types, types.typeOf(callee.object)) === false) return;
         context.report({ node: callee.property, messageId: method });
       },
     };
   },
 } satisfies TypedRule;
 
-/** The test of `no-floating-promises` for a thenable: the second callback takes the error. */
-const isPromise = (types: Types, node: Ancestor, type: ts.Type): boolean => {
+/** As `no-floating-promises` tests a thenable, but the second callback also has to take the error. */
+const isPromise = (types: Types, type: ts.Type): boolean => {
   const known = types.checker.getApparentType(type);
-  if (known.isUnionOrIntersection())
-    return known.types.some(member => isPromise(types, node, member));
+  if (known.isUnionOrIntersection()) return known.types.some(member => isPromise(types, member));
   const then = known.getProperty('then');
   if (then === undefined) return false;
-  return (
-    signaturesOf(types, types.typeOfSymbol(then, node)).some(
-      ({ parameters: [done, failed] }) =>
-        isCallback(types, node, done) && isCallback(types, node, failed),
-    ) || basesOf(types, known).some(base => isPromise(types, node, base))
+  return takesError(types, then) || basesOf(types, known).some(base => isPromise(types, base));
+};
+
+const takesError = (types: Types, then: ts.Symbol) =>
+  signaturesOf(types, then).some(
+    ({ parameters: [done, failed] }) =>
+      signaturesOf(types, done).length > 0 &&
+      signaturesOf(types, failed).some(({ parameters }) => parameters.length > 0),
   );
+
+const signaturesOf = ({ checker }: Types, symbol: ts.Symbol | undefined) => {
+  if (symbol === undefined) return [];
+  const type = checker.getApparentType(checker.getTypeOfSymbol(symbol));
+  return (type.isUnion() ? type.types : [type]).flatMap(member => member.getCallSignatures());
 };
 
-const isCallback = (types: Types, node: Ancestor, parameter: ts.Symbol | undefined) =>
-  parameter !== undefined && signaturesOf(types, types.typeOfSymbol(parameter, node)).length > 0;
-
-const signaturesOf = (types: Types, type: ts.Type): readonly ts.Signature[] => {
-  const known = types.checker.getApparentType(type);
-  if (known.isUnion()) return known.types.flatMap(member => signaturesOf(types, member));
-  return known.getCallSignatures();
-};
-
-// Only the declaration of a generic class names its base, not a use such as `Task<string>`.
 const basesOf = ({ checker }: Types, type: ts.Type) => {
   const symbol = type.getSymbol();
-  return symbol === undefined ? [] : (checker.getDeclaredTypeOfSymbol(symbol).getBaseTypes() ?? []);
+  // The class itself has the symbol of its instances, and only the class can be called with `new`.
+  if (symbol === undefined || type.getConstructSignatures().length > 0) return [];
+  // Only the declaration of a generic class names its base, not a use such as `Task<string>`.
+  return checker.getDeclaredTypeOfSymbol(symbol).getBaseTypes() ?? [];
 };
