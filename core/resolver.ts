@@ -112,7 +112,9 @@ export const typesOf = (context: Rule.RuleContext, rule: string) => {
   const { program, esTreeNodeToTSNodeMap: nodes } = services;
   const checker = program.getTypeChecker();
   const typeOf = (node: Ancestor) => checker.getTypeAtLocation(nodes.get(node));
-  return { program, checker, typeOf };
+  const typeOfSymbol = (symbol: ts.Symbol, node: Ancestor) =>
+    checker.getTypeOfSymbolAtLocation(symbol, nodes.get(node));
+  return { program, checker, typeOf, typeOfSymbol };
 };
 
 export type Types = ReturnType<typeof typesOf>;

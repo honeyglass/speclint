@@ -55,10 +55,11 @@ read().then(say).catch(warn); // reported twice
 schema.catch(''); // let through: a Zod schema is no promise
 ```
 
-The type decides, not the name. A promise is every type that `await` takes apart:
+The type decides, not the name. A promise is every type whose `then` takes two callbacks, the first
+for the result and the second for the error:
 
-- `Promise`, a class that extends it, `PromiseLike`, and any other object whose `then` takes a
-  callback for the result, such as the query of a database client
+- `Promise`, a class that extends it, `PromiseLike`, and any other object with such a `then`, such as
+  the query of a database client
 - a union with such a member, also behind `?.`, an intersection, and a type parameter bound to one
 
 It lets these through:
@@ -67,9 +68,8 @@ It lets these through:
 - `super.then(…)`, since `await super` is no code
 - a method that is not called, `const next = work.then`
 
-It does not see a chain on the type `any`, so chains in untyped code pass. An object that has such a
-`then` and is not meant to be awaited, such as a chain of test commands, is reported too: only its
-documentation tells it from a promise.
+It does not see a chain on the type `any`, so chains in untyped code pass. An object whose `then`
+takes one callback passes too, such as a builder, also where `await` would take it.
 
 ## tryimport
 

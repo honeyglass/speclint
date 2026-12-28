@@ -44,6 +44,11 @@ const spec = {
     `declare const plan: Plan | undefined;\nplan?.then('build');`,
     `declare const plan: { then(): void };\nplan.then();`,
     `declare const plan: { then: string; catch(step: string): void };\nplan.catch('stop');`,
+    `declare const steps: { then(step: () => void): void };\nsteps.then(() => {});`,
+    `class Builder { then(done: (rows: string[]) => unknown): this { done([]); return this; } }\nnew Builder().then(say);`,
+    `declare const steps: { then(step: () => void, name: string): void };\nsteps.then(() => {}, 'build');`,
+    `declare const steps: { then(name: string, step: () => void): void };\nsteps.then('build', () => {});`,
+    `declare const steps: { then(step: () => void): void; catch(step: () => void): void } | undefined;\nsteps?.catch(() => {});`,
 
     `declare const input: any;\ninput.then(say).catch(say);`,
     `declare const value: unknown;\ndeclare const none: never;\ndeclare const item: {};\nvalue.then(say);\nnone.then(say);\nitem.then(say);`,
@@ -81,8 +86,14 @@ const spec = {
 
       `declare const task: Task<string>;\ntask.then(say);`,
       `class Job extends Task<string> { log() { return this.then(say); } }`,
+      `class Slow extends Task<string> { override then(...run: any[]): any { return run; } }\nnew Slow(() => {}).then(say);`,
+      `class Short<Value> extends Task<Value> { override then(run?: any): any { return run; } }\ndeclare const short: Short<string> & { id: string };\nshort.then(say);`,
       `declare const work: PromiseLike<string>;\nwork.then(say);`,
       `declare const query: Query;\nquery.then(say);`,
+      `declare const work: { then: PromiseLike<string>['then'] };\nwork.then(say);`,
+      `declare const work: { then?: PromiseLike<string>['then'] };\nwork.then?.(say);`,
+      `declare const work: { then<Done extends typeof say | null>(done: Done, failed: Done): void };\nwork.then(say, null);`,
+      `declare const work: { then(done: () => void): void; then(done: () => void, failed: (error: unknown) => void): void };\nwork.then(say);`,
     ].map(body => ({ code: sample(body), errors: [{ messageId: 'then' }] })),
     ...[
       `read().catch(say);`,
