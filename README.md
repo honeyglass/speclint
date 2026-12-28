@@ -187,6 +187,25 @@ import type { User } from './user.ts';
 const nameOf = (user: User) => user.name;
 ```
 
+#### `@honeyglass/speclint/inlinetype`
+
+A type stands in an `import type` of its own, not marked with `type` between the values of an
+import. The first word of the line then says that the program loads nothing through it.
+`@typescript-eslint/consistent-type-imports` lets the mark through.
+
+```ts
+// reported
+import { type User, load } from './user.ts';
+
+const nameOf = async (user: User) => (await load(user)).name;
+
+// instead
+import type { User } from './user.ts';
+import { load } from './user.ts';
+
+const nameOf = async (user: User) => (await load(user)).name;
+```
+
 #### `@typescript-eslint/array-type`
 
 ```ts

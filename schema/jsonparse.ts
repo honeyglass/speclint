@@ -1,4 +1,5 @@
-import { isInFunction, keyOf, originalNode, variableOf, type Ancestor, type Rule } from '#core';
+import type { Ancestor, Rule } from '#core';
+import { isInFunction, keyOf, originalNode, variableOf } from '#core';
 import { PARSE_JSON } from './limits.ts';
 
 type Helper = { file: string; helper: string };

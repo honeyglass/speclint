@@ -3,7 +3,8 @@ import { it } from 'node:test';
 import tseslint from 'typescript-eslint';
 import type { Ancestor, Rule, TypedRule } from '#core';
 import { originalName, typesOf } from '#resolver';
-import { measureRules, runSpec, type Spec } from '#tester';
+import type { Spec } from '#tester';
+import { measureRules, runSpec } from '#tester';
 
 const ROOT = `${import.meta.dirname}/../..`;
 

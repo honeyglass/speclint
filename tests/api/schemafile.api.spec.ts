@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { schemafile } from '#schema';
-import { runSpec, type Spec } from '#tester';
+import type { Spec } from '#tester';
+import { runSpec } from '#tester';
 
 const MODULE = 'users/config.ts';
 const SCHEMA = 'users/config.schema.ts';

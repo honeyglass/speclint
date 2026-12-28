@@ -1,4 +1,5 @@
-import { variableOf, type Ancestor, type Rule } from '#core';
+import type { Ancestor, Rule } from '#core';
+import { variableOf } from '#core';
 import { SCHEMA_FILE, ZOD_MODULE } from './limits.ts';
 
 export default {

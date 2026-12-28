@@ -1,4 +1,5 @@
-import { errorsOf, isTryCall, keyOf, targetOf, usageOf, type Ancestor, type Rule } from '#core';
+import type { Ancestor, Rule } from '#core';
+import { errorsOf, isTryCall, keyOf, targetOf, usageOf } from '#core';
 
 export default {
   meta: {

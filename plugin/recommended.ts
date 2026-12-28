@@ -260,6 +260,7 @@ const typescript = {
     ],
 
     '@honeyglass/speclint/errortext': 'error',
+    '@honeyglass/speclint/inlinetype': 'error',
 
     'constructor-super': 'off',
     'getter-return': 'off',

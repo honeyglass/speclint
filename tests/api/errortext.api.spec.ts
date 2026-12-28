@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { errortext } from '#errors';
-import { runSpec, type Spec } from '#tester';
+import type { Spec } from '#tester';
+import { runSpec } from '#tester';
 
 const sample = (body: string) => `
 import { AssertionError as Mismatch } from 'node:assert';

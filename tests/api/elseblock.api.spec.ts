@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { elseblock } from '#flow';
-import { runSpec, type Spec } from '#tester';
+import type { Spec } from '#tester';
+import { runSpec } from '#tester';
 
 const sample = (body: string) => `
 const save = async (items, a, b, c, d, e) => {

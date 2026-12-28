@@ -1,13 +1,7 @@
 import type { Rule, Scope } from './eslint.ts';
 import { PASSING_ASSIGNMENTS, TRY_HELPERS } from './limits.ts';
-import {
-  keyOf,
-  originalName,
-  readsOfVariable,
-  usageOf,
-  variableOf,
-  type Ancestor,
-} from './resolver.ts';
+import type { Ancestor } from './resolver.ts';
+import { keyOf, originalName, readsOfVariable, usageOf, variableOf } from './resolver.ts';
 
 /** With a second argument, `{ or, expected }`, `$try` answers no error: it throws each one nobody expects. */
 export const isTryCall = (context: Rule.RuleContext, node: Ancestor) =>

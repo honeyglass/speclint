@@ -1,4 +1,5 @@
-import { ts, type InvalidTestCase, type Rule, type ValidTestCase } from '#core';
+import type { InvalidTestCase, Rule, ValidTestCase } from '#core';
+import { ts } from '#core';
 import { Linter, parser, RuleTester } from './eslint.ts';
 import { renamed } from './renamed.ts';
 import { spread } from './spread.ts';

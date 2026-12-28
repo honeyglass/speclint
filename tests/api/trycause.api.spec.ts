@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { Linter } from 'eslint';
 import tseslint from 'typescript-eslint';
-import { runSpec, type Spec } from '#tester';
+import type { Spec } from '#tester';
+import { runSpec } from '#tester';
 import { trycause } from '#try';
 
 const sample = (body: string) => `

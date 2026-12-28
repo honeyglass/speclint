@@ -1,4 +1,5 @@
-import { keyOf, typesOf, type Ancestor, type Rule, type ts, type TypedRule } from '#core';
+import type { Ancestor, Rule, ts, TypedRule } from '#core';
+import { keyOf, typesOf } from '#core';
 
 type Types = ReturnType<typeof typesOf>;
 
