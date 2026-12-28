@@ -3,10 +3,18 @@
 The rules about the errors of the code: the original error is passed on whole.
 
 ```ts
+import { RefusalError } from '@honeyglass/utils/ts';
+
 declare const error: Error;
 
 const failed = `refresh failed: ${error.message}`; // reported: the stack and the cause are lost
-const failure = new Error('refresh failed', { cause: error }); // let through
+const failure = new RefusalError({
+  kind: 'retry',
+  step: 'refresh',
+  reason: 'the server did not answer',
+  next: 'call again in a minute',
+  cause: error, // let through
+});
 ```
 
 `errortext` reports an error, or its `.message`, inside a template, a `+` or a `+=`. The type

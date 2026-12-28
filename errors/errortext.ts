@@ -11,7 +11,7 @@ export default {
       requiresTypeChecking: true,
     },
     messages: {
-      text: "'{{value}}' puts an error into a text, which drops its stack and the errors behind it. Say what failed in words of your own, and pass the error on whole as the cause of a new error, as in { cause: error }.",
+      text: "'{{value}}' puts an error into a text, which drops its stack and the errors behind it. Say what failed in words of your own, and pass the error on whole as the cause of a new RefusalError from '@honeyglass/utils/ts'.",
     },
     schema: [],
   },

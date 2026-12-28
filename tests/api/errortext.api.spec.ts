@@ -78,3 +78,16 @@ const spec = {
 it('reports an error, or its message, inside a text', () => {
   assert.deepEqual(runSpec('errortext', spec), []);
 });
+
+it('names what takes the error whole: RefusalError of @honeyglass/utils/ts', () => {
+  const code = sample('say(`Refresh failed: ${error.message}`);');
+  const failures = runSpec('errortext', {
+    rule: errortext,
+    typed: spec.typed,
+    valid: [],
+    invalid: [
+      { code, errors: [{ message: /cause of a new RefusalError from '@honeyglass\/utils\/ts'/ }] },
+    ],
+  });
+  assert.deepEqual(failures, []);
+});
