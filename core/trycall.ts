@@ -40,13 +40,14 @@ const aliasesOf = (context: Rule.RuleContext, flow: Flow) => {
   return [...aliases];
 };
 
-// A key is an object of one parsed file, so an entry goes with that file.
-const flows = new WeakMap<Scope.Variable, Flow>();
+// ESLint makes one context per rule and run. A variable outlives the run, and the next run on the
+// same parsed file can add globals.
+const flowsByContext = new WeakMap<Rule.RuleContext, Map<Scope.Variable, Flow>>();
 
 const flowOfReads = (context: Rule.RuleContext, variable: Scope.Variable) => {
-  const known = flows.get(variable);
-  if (known !== undefined) return known;
-  const flow = flowOf(context, readsOfVariable(variable));
+  const flows = flowsByContext.get(context) ?? new Map<Scope.Variable, Flow>();
+  flowsByContext.set(context, flows);
+  const flow = flows.get(variable) ?? flowOf(context, readsOfVariable(variable));
   flows.set(variable, flow);
   return flow;
 };
