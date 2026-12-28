@@ -74,4 +74,6 @@ in braces.
 
 > [!WARNING]
 > With `isolatedDeclarations`, TypeScript demands a written return type on an exported function
-> (`TS9007`), so an exported function that returns nothing cannot take the form `voidreturn` asks for.
+> (`TS9007`) and on a method of an exported class (`TS9008`). Write it where `voidreturn` lets it
+> through: in the type of the constant, as in `export const run: () => void = () => { … }`, or in a
+> signature above the function or the method, as in `run(): void;`.
