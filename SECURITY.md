@@ -95,21 +95,31 @@ check below from them.
   GitHub App honeyglass-dependabot-auto-merge, a Dependabot secret that only a workflow
   Dependabot starts can read. The job `check` runs the check's npm code with the job's read-only
   token and no secret. It lets a pull request through only when Dependabot opened it and pushed
-  its one verified commit, the commit changes nothing but `package.json` and `pnpm-lock.yaml`,
-  the versions `pnpm-lock.yaml` moves pass the check's rule, and every check the default branch
-  requires passed, the supply check among them. A package that another package brings along may also
-  make a larger move, such as a major version, or be new to the lockfile, when the package that
-  brings it moves a minor or patch version or passes this way itself. A version the lockfile did
-  not hold passes then only when the npm registry serves it with the lockfile's checksum, and
-  either confirms its origin (the publisher of a held version, or for a new package the maintainers
-  of the package that brings it, and provenance that fits theirs) or has had it public for 14 days.
-  The `REFERENCE.md` of honeyglass/actions' `dependabot-auto-merge` lists the cases.
-  An update of a listed action in an `action.yml`
-  outside `.github/workflows/` passes by a rule of its own. A major version of a direct
-  dependency, an update of an action in a workflow file, and a version younger than 14 days whose
-  publisher or provenance the npm registry does not confirm wait for the person. The job `merge`
-  runs on a machine of its own, where no npm code ran, and merges with `gh` alone the head commit
-  `check` judged. The ruleset `main: only the person` lets the
+  its one verified commit, and every check the default branch requires passed, the supply check
+  among them. An update of npm packages may change only `pnpm-lock.yaml` and, in `package.json`,
+  the versions of dependencies the lockfile records. It passes by these rules:
+  - A direct dependency, one `package.json` names, moves only a minor or patch version, from a
+    release to a release. A move such as 0.3.1 to 0.4.0 counts as larger, as npm's `^` range ends
+    before it.
+  - A package that another package brings along may also make a larger move, such as a major
+    version, or be new to the lockfile. Each package that brings it must then move a minor or patch
+    version itself, or pass by this same rule.
+  - The npm registry must serve every version new to the lockfile with the integrity hash the
+    lockfile records. The version must also have been public for 14 days or have a known origin.
+  - For a package the lockfile already held, a known origin is a publisher who also published one of
+    the held versions. Some versions have provenance, the npm registry's record of the repository a
+    version was built from. When held versions have it, the new version's provenance must name the
+    same repository as the nearest of them. When none has it, the publisher decides alone.
+  - For a new package, a known origin means that all its maintainers also maintain the package that
+    brings it. The provenance of both versions must then name the same repository, or neither
+    version has any.
+
+  The `REFERENCE.md` of honeyglass/actions' `dependabot-auto-merge` lists the cases. An update of a
+  listed action in an `action.yml` outside `.github/workflows/` passes by a rule of its own.
+  Everything else waits for the person, such as a larger move of a direct dependency, an update of
+  an action in a workflow file, or a version younger than 14 days without a known origin.
+  The job `merge` runs on a machine of its own, where no npm code ran, and merges with `gh` alone
+  the head commit `check` judged. The ruleset `main: only the person` lets the
   app change the default branch through a pull request only.
   The key stays safe this way: neither job checks out or runs code of the pull request, and the
   app's token `merge` makes can write only this repository's contents and pull requests, after
