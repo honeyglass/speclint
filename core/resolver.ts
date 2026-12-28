@@ -115,6 +115,8 @@ export const typesOf = (context: Rule.RuleContext, rule: string) => {
   return { program, checker, typeOf };
 };
 
+export type Types = ReturnType<typeof typesOf>;
+
 type TypedServices = {
   program: ts.Program;
   esTreeNodeToTSNodeMap: { get(node: Ancestor): ts.Node };

@@ -1,7 +1,5 @@
-import type { Ancestor, Rule, ts, TypedRule } from '#core';
+import type { Ancestor, Rule, ts, TypedRule, Types } from '#core';
 import { keyOf, typesOf } from '#core';
-
-type Types = ReturnType<typeof typesOf>;
 
 export default {
   meta: {

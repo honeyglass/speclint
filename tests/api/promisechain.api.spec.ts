@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import { it } from 'node:test';
+import type { Spec } from '#tester';
+import { runSpec } from '#tester';
+import { promisechain } from '#try';
+
+const sample = (body: string) => `
+import { readFile as open } from 'node:fs/promises';
+import { Missing } from './missing.ts';
+declare const read: () => Promise<string>;
+declare const say: (text: unknown) => void;
+declare const maybe: Promise<string> | undefined;
+class Task<Value> extends Promise<Value> {}
+interface Query { then(done: (rows: string[]) => unknown, failed?: (error: unknown) => unknown): Query; catch(failed: (error: unknown) => unknown): Query }
+interface Schema<Value> { catch(value: Value): Schema<Value>; parse(input: unknown): Value }
+interface Registration { catch(answer: (error: unknown) => string): Registration }
+interface Plan { then(step: string): Plan; catch(step: string): Plan }
+${body}`;
+
+const spec = {
+  rule: promisechain,
+  typed: {
+    tsconfigRootDir: `${import.meta.dirname}/../..`,
+    filename: 'tests/api/promisechain.sample.ts',
+  },
+  valid: [
+    `const text = await read();\nsay(text);`,
+    `import { $try } from '@honeyglass/utils/ts';\nconst { data, error } = await $try(read());\nif (error !== null) throw error;\nsay(data);`,
+    `const { sep } = await import('node:path');\nsay(sep);`,
+    `const texts = await Promise.all([read(), open('a.txt', 'utf8')]);\nsay(texts);`,
+    `try { await read(); } catch (error) { say(error); }`,
+
+    `declare const name: Schema<string>;\nsay(name.catch('').parse(1));`,
+    `declare const on: (event: string, run: () => void) => Registration;\non('tool.call', () => {}).catch(() => 'denied');`,
+    `declare const registration: Registration | undefined;\nregistration?.catch(() => 'denied');`,
+
+    `await read().finally(() => { say('closed'); });`,
+    `const next = read().then;\nconst { catch: failed } = read();\nsay([next, failed]);`,
+    `declare const then: (run: () => void) => void;\nthen(() => {});\nsay(read().toString());`,
+    `class Slow<Value> extends Task<Value> { override then(...run: Parameters<Promise<Value>['then']>): any { return super.then(...run); } }`,
+    `class Steps { #then(run: () => void) { run(); } start() { this.#then(() => {}); } }`,
+
+    `declare const plan: Plan;\nplan.then('build').catch('stop');`,
+    `declare const plan: Plan | undefined;\nplan?.then('build');`,
+    `declare const plan: { then(): void };\nplan.then();`,
+    `declare const plan: { then: string; catch(step: string): void };\nplan.catch('stop');`,
+
+    `declare const input: any;\ninput.then(say).catch(say);`,
+    `declare const value: unknown;\ndeclare const none: never;\ndeclare const item: {};\nvalue.then(say);\nnone.then(say);\nitem.then(say);`,
+    `declare const missing: Missing;\nmissing.then(say);\nundeclared.catch(say);`,
+    `const run = <Value, Key extends string>(value: Value, steps: { [Name in Key]: Name }) => [value.then(say), steps.then(say)];`,
+    `const run = <Value>(value: Value & Registration) => value.catch(() => 'denied');`,
+    `const run = <First extends Second, Second extends First>(value: First) => value.then(say);`,
+  ].map(body => ({ code: sample(body) })),
+  invalid: [
+    ...[
+      `read().then(say);`,
+      `read().then(say, say);`,
+      `read()['then'](say);`,
+      `const key = 'then';\nread()[key](say);`,
+      `read().then?.(say);`,
+      `open('a.txt', 'utf8').then(say);`,
+      `const load = async () => 1;\nload().then(say);`,
+      `Promise.resolve(1).then(say);`,
+      `Promise.all([read(), read()]).then(say);`,
+      `import('node:path').then(say);`,
+      `import('./missing.ts').then(say);`,
+      `new Promise<string>(resolve => { resolve(''); }).then(say);`,
+      `const load = () => read().then(text => text.length);`,
+
+      `maybe?.then(say);`,
+      `if (maybe !== undefined) maybe.then(say);`,
+      `declare const files: { read(): Promise<string> } | undefined;\n(files?.read()).then(say);`,
+      `declare const work: Promise<string> | Query;\nwork.then(say);`,
+      `declare const work: Promise<any>;\nwork.then(say);`,
+      `declare const work: Promise<string> & { id: string };\nwork.then(say);`,
+      `const run = <Work extends Promise<string>>(work: Work) => work.then(say);`,
+      `const run = <Work extends Promise<string>>(work?: Work) => work?.then(say);`,
+      `const run = <Work extends Promise<string>>(work: Work & { id: string }) => work.then(say);`,
+      `const run = <Work extends Promise<string> | undefined>(start: () => Work) => start()?.then(say);`,
+
+      `declare const task: Task<string>;\ntask.then(say);`,
+      `class Job extends Task<string> { log() { return this.then(say); } }`,
+      `declare const work: PromiseLike<string>;\nwork.then(say);`,
+      `declare const query: Query;\nquery.then(say);`,
+    ].map(body => ({ code: sample(body), errors: [{ messageId: 'then' }] })),
+    ...[
+      `read().catch(say);`,
+      `void read().catch(say);`,
+      `const text = await read().catch(() => '');`,
+      `read()['catch'](say);`,
+      `maybe?.catch(say);`,
+      `declare const task: Task<string>;\ntask.catch(say);`,
+      `declare const query: Query;\nquery.catch(say);`,
+      `declare const work: Promise<string> | Registration;\nwork.catch(() => '');`,
+    ].map(body => ({ code: sample(body), errors: [{ messageId: 'catch' }] })),
+    {
+      code: sample(`read().then(say).catch(say);`),
+      errors: [{ messageId: 'then' }, { messageId: 'catch' }],
+    },
+    {
+      code: sample(`read().then(say).finally(() => {}).then(say);`),
+      errors: [{ messageId: 'then' }, { messageId: 'then' }],
+    },
+  ],
+} satisfies Spec;
+
+it('reports a .then or .catch call on a promise', () => {
+  assert.deepEqual(runSpec('promisechain', spec), []);
+});
+
+it('names what to write instead: await, and $try of @honeyglass/utils/ts for the error', () => {
+  const failures = runSpec('promisechain', {
+    rule: promisechain,
+    typed: spec.typed,
+    valid: [],
+    invalid: [
+      {
+        code: sample('read().then(say).catch(say);'),
+        errors: [
+          { message: /as in const text = await read\(\)/ },
+          { message: /await \$try\(read\(\)\) with \$try from '@honeyglass\/utils\/ts'/ },
+        ],
+      },
+    ],
+  });
+  assert.deepEqual(failures, []);
+});

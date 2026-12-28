@@ -1129,6 +1129,34 @@ const settingsOf = (path: string) =>
   $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
 ```
 
+#### `@honeyglass/speclint/promisechain`
+
+A promise is awaited. Its result does not go into a `.then` callback, and its error not into a
+`.catch` callback: `$try` answers the error as a value.
+
+```ts
+// reported
+const settingsOf = (path: string) => readFile(path, 'utf8').then(parseJson);
+
+const notesOf = (path: string) => readFile(path, 'utf8').catch(() => '');
+
+// instead
+const settingsOf = async (path: string) => {
+  const text = await readFile(path, 'utf8');
+  return parseJson(text);
+};
+
+const notesOf = (path: string) =>
+  $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
+```
+
+The type decides, so a `.catch` on a value that is no promise passes, such as on a Zod schema or on
+the registration of a hook.
+
+`@typescript-eslint/no-floating-promises` offers `.catch` as a way to end a promise nobody waits
+for. This rule refuses it: handle the error with `$try` in an async function, and start that function
+with `void`.
+
 #### `@honeyglass/speclint/tryimport`
 
 `$try`, `trySync$` and `anyError` come from `@honeyglass/utils/ts` alone. A copy in the project

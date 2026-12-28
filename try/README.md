@@ -1,7 +1,7 @@
 # try
 
 The rules about `$try` and `trySync$` of `@honeyglass/utils/ts`, which answer a failure as
-`{ data, error }` instead of throwing it.
+`{ data, error }` instead of throwing it, and the rule about the promise chains it replaces.
 
 ```ts
 const { data } = await $try(work()); // reported: the error is lost
@@ -44,6 +44,32 @@ It does not follow these, and reports the call although the error may be passed 
 - a rest element or a default, `const { data, ...rest }` and `const { error = null }`
 - a result or an error that is returned, passed to a function, or stands in an array, as in
   `Promise.all`
+
+## promisechain
+
+`promisechain` reports a call of `.then` or `.catch` on a promise, each call of a chain on its own.
+It has no fix: the function around the call changes too.
+
+```ts
+read().then(say).catch(warn); // reported twice
+schema.catch(''); // let through: a Zod schema is no promise
+```
+
+The type decides, not the name. A promise is every type that `await` takes apart:
+
+- `Promise`, a class that extends it, `PromiseLike`, and any other object whose `then` takes a
+  callback for the result, such as the query of a database client
+- a union with such a member, also behind `?.`, an intersection, and a type parameter bound to one
+
+It lets these through:
+
+- `.finally(close)`: it takes neither the result nor the error, as in `await read().finally(close)`
+- `super.then(…)`, since `await super` is no code
+- a method that is not called, `const next = work.then`
+
+It does not see a chain on the type `any`, so chains in untyped code pass. An object that has such a
+`then` and is not meant to be awaited, such as a chain of test commands, is reported too: only its
+documentation tells it from a promise.
 
 ## tryimport
 
