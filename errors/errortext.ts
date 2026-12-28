@@ -1,5 +1,5 @@
 import type { Ancestor, Rule, ts, TypedRule, Types } from '#core';
-import { keyOf, typesOf } from '#core';
+import { declaredOf, keyOf, typesOf } from '#core';
 
 export default {
   meta: {
@@ -59,16 +59,13 @@ const isError = (types: Types, type: ts.Type): boolean => {
   const { checker } = types;
   const known = checker.getBaseConstraintOfType(type) ?? type;
   if (known.isUnionOrIntersection()) return known.types.some(member => isError(types, member));
-  // Only the declaration of a generic class names its base, not a use such as `HttpError<string>`.
-  const declared = isReference(known) ? known.target : known;
-  if (declared.isClassOrInterface() === false) return false;
+  const declared = declaredOf(types, known);
+  if (declared === undefined) return false;
   return (
     isBuiltinError(types, declared) ||
     checker.getBaseTypes(declared).some(base => isError(types, base))
   );
 };
-
-const isReference = (type: ts.Type): type is ts.TypeReference => 'target' in type;
 
 // A project may have a class `Error` of its own, which has no stack to lose.
 const isBuiltinError = ({ program }: Types, { symbol }: ts.Type) =>

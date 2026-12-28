@@ -32,6 +32,8 @@ const isOwnFunction = (context: Rule.RuleContext, callee: Ancestor) => {
   return variableOf(context, callee)?.defs[0]?.type === 'FunctionName';
 };
 
+type CatchClause = Extract<Ancestor, { type: 'CatchClause' }>;
+
 /** The nodes that hold a value, and the variables it goes to. */
 type Flow = { nodes: Ancestor[]; variables: Scope.Variable[] };
 
@@ -43,6 +45,12 @@ export const errorsOf = (context: Rule.RuleContext, call: Ancestor): Ancestor[] 
     nodes: errors.flatMap(({ nodes }) => nodes),
     variables: errors.flatMap(({ variables }) => variables),
   });
+};
+
+/** The nodes that stand for the error a `catch` clause takes whole, an alias included. */
+export const caughtErrorsOf = (context: Rule.RuleContext, { param }: CatchClause): Ancestor[] => {
+  const variables = param === null ? [] : variablesOf(context, param);
+  return aliasesOf(context, { nodes: [], variables });
 };
 
 // Every node of a flow, and every read of a variable it goes to, such as `const failed = error`.

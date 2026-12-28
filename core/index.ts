@@ -12,6 +12,7 @@ export type {
 export { TRY_HELPERS } from './limits.ts';
 export { endsWithPath, partsOf } from './path.ts';
 export {
+  declaredOf,
   isInFunction,
   keyOf,
   originalName,
@@ -23,5 +24,6 @@ export {
   variableOf,
 } from './resolver.ts';
 export type { Ancestor, Types } from './resolver.ts';
-export { errorsOf, isAsyncTryCall, isTryCall, targetOf } from './trycall.ts';
+export { caughtErrorsOf, errorsOf, isAsyncTryCall, isTryCall, targetOf } from './trycall.ts';
 export { ts } from './typescript.ts';
+export { RefusalError, shown } from './utils.ts';

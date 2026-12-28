@@ -117,6 +117,17 @@ export const typesOf = (context: Rule.RuleContext, rule: string) => {
 
 export type Types = ReturnType<typeof typesOf>;
 
+/** The class or the interface a type is an instance of, whose bases `getBaseTypes` answers. */
+export const declaredOf = ({ checker }: Types, type: ts.Type) => {
+  const symbol = type.getSymbol();
+  if (symbol === undefined) return undefined;
+  const declared = checker.getDeclaredTypeOfSymbol(symbol);
+  // A use such as `Task<string>` only refers to the declaration. The class itself, `typeof Task`,
+  // has the same symbol and is no instance.
+  const isInstance = type === declared || ('target' in type && type.target === declared);
+  return isInstance && declared.isClassOrInterface() ? declared : undefined;
+};
+
 type TypedServices = {
   program: ts.Program;
   esTreeNodeToTSNodeMap: { get(node: Ancestor): ts.Node };

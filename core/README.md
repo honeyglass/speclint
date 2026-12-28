@@ -1,7 +1,8 @@
 # core
 
 What at least two features share: the resolver, the checks for a `$try` call, the comparison of a
-path with its end, and the types of `eslint` and `typescript`, which enter the package here.
+path with its end, and what enters the package from outside: the types of `eslint`, `typescript`, and
+the `RefusalError` this package throws.
 
 ```ts
 import type { Rule } from '#core';

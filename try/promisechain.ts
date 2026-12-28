@@ -1,5 +1,5 @@
 import type { Rule, ts, TypedRule, Types } from '#core';
-import { keyOf, typesOf } from '#core';
+import { declaredOf, keyOf, typesOf } from '#core';
 
 export default {
   meta: {
@@ -37,7 +37,8 @@ const isPromise = (types: Types, type: ts.Type): boolean => {
   if (known.isUnionOrIntersection()) return known.types.some(member => isPromise(types, member));
   const then = known.getProperty('then');
   if (then === undefined) return false;
-  return takesError(types, then) || basesOf(types, known).some(base => isPromise(types, base));
+  const bases = declaredOf(types, known)?.getBaseTypes() ?? [];
+  return takesError(types, then) || bases.some(base => isPromise(types, base));
 };
 
 const takesError = (types: Types, then: ts.Symbol) =>
@@ -58,12 +59,4 @@ const callsOf = (types: Types, type: ts.Type): readonly ts.Signature[] => {
   const known = types.checker.getApparentType(type);
   if (known.isUnion()) return known.types.flatMap(member => callsOf(types, member));
   return known.getCallSignatures();
-};
-
-const basesOf = ({ checker }: Types, type: ts.Type) => {
-  const symbol = type.getSymbol();
-  // The class itself has the symbol of its instances, and only the class can be called with `new`.
-  if (symbol === undefined || type.getConstructSignatures().length > 0) return [];
-  // Only the declaration of a generic class names its base, not a use such as `Task<string>`.
-  return checker.getDeclaredTypeOfSymbol(symbol).getBaseTypes() ?? [];
 };

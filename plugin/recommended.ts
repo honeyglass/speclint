@@ -267,6 +267,7 @@ const typescript = {
     '@honeyglass/speclint/inlinetype': 'error',
     '@honeyglass/speclint/privatefield': 'error',
     '@honeyglass/speclint/promisechain': 'error',
+    '@honeyglass/speclint/refusalthrow': 'error',
     '@honeyglass/speclint/voidreturn': 'error',
 
     'constructor-super': 'off',

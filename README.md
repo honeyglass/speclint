@@ -35,7 +35,7 @@ as the last block, `globals.node` or `globals.browser`:
 | `typescript`        | below 6.1.0, as typescript-eslint supports it                                         |
 | `jiti`              | ESLint loads an `eslint.config.ts` through it                                         |
 | a `tsconfig.json`   | it covers every TypeScript file ESLint reads; a rule that needs types stops on others |
-| `@honeyglass/utils` | `$try` and `RefusalError`, which the rules ask for, come from it; it is not on npm    |
+| `@honeyglass/utils` | `$try` and `RefusalError` come from it; speclint does not load without it; not on npm |
 
 Name `@honeyglass/utils` in your `package.json` by a full commit id, as
 `github:honeyglass/utils#<sha>`.
@@ -1156,6 +1156,54 @@ the registration of a hook.
 `@typescript-eslint/no-floating-promises` offers `.catch` as a way to end a promise nobody waits
 for. This rule refuses it: handle the error with `$try` in an async function, and start that function
 with `void`.
+
+#### `@honeyglass/speclint/refusalthrow`
+
+A `throw` takes a new `RefusalError`, whose `kind` says who acts next, or an error the code caught.
+
+```ts
+// reported
+const portOf = (port: number) => {
+  if (port > 65535) throw new Error(`${port} is no port`);
+  return port;
+};
+
+// instead
+const portOf = (port: number) => {
+  if (port <= 65535) return port;
+  throw new RefusalError({
+    kind: 'fix',
+    step: 'read port',
+    reason: `${port} is no port`,
+    next: 'pass a port from 0 to 65535',
+  });
+};
+```
+
+A call passes where its return type is `RefusalError` or a class that extends it, such as
+`throw portRefused(port)`. The error of a `catch` or of `$try` is thrown again as it is:
+
+```ts
+const settingsOf = async (path: string) => {
+  const { data, error } = await $try(readFile(path, 'utf8'));
+  if (error !== null) throw error;
+  return data;
+};
+```
+
+A repository with error classes of its own names them in `eslint.config.ts`. They stand in place of
+`RefusalError`, so name it too where both are thrown:
+
+```ts
+{
+  rules: {
+    '@honeyglass/speclint/refusalthrow': ['error', { classes: ['RefusalError', 'HttpError'] }],
+  },
+},
+```
+
+The rule compares the names of the classes, not the module they come from. It reads `throw` alone:
+`Promise.reject(new Error('late'))` and `reject(new Error('late'))` pass.
 
 #### `@honeyglass/speclint/tryimport`
 
