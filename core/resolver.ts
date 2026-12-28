@@ -28,16 +28,28 @@ export const originalName = (context: Rule.RuleContext, node: Ancestor) => {
   return imported.type === 'Identifier' ? imported.name : imported.value;
 };
 
-export const stringOf = (context: Rule.RuleContext, node: Ancestor): string | undefined => {
-  if (node.type === 'Literal') return typeof node.value === 'string' ? node.value : undefined;
-  if (node.type === 'TemplateLiteral')
-    return node.expressions.length === 0 ? (node.quasis[0]?.value.cooked ?? undefined) : undefined;
+export const stringOf = (context: Rule.RuleContext, node: Ancestor) => {
+  const original = originalNode(context, node);
+  if (original.type === 'Literal')
+    return typeof original.value === 'string' ? original.value : undefined;
+  if (original.type !== 'TemplateLiteral' || original.expressions.length > 0) return undefined;
+  return original.quasis[0]?.value.cooked ?? undefined;
+};
+
+const originalNode = (context: Rule.RuleContext, node: Ancestor) => {
+  const visited = new Set<Ancestor>();
+  let original = node;
+  while (visited.has(original) === false) {
+    visited.add(original);
+    original = initOf(context, original) ?? original;
+  }
+  return original;
+};
+
+const initOf = (context: Rule.RuleContext, node: Ancestor) => {
   if (node.type !== 'Identifier') return undefined;
   const def = variableOf(context, node)?.defs[0];
-  const isConst = def?.type === 'Variable' && def.parent.kind === 'const';
-  return isConst && def.node.init !== null && def.node.init !== undefined
-    ? stringOf(context, def.node.init)
-    : undefined;
+  return def?.type === 'Variable' && def.parent.kind === 'const' ? def.node.init : undefined;
 };
 
 export const keyOf = (context: Rule.RuleContext, node: Ancestor) => {
