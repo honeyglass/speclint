@@ -206,6 +206,61 @@ import { load } from './user.ts';
 const nameOf = async (user: User) => (await load(user)).name;
 ```
 
+#### `@honeyglass/speclint/privatefield`
+
+A private field has a name with `#`. The keyword `private` holds in the type checker only: in the
+running program any code can read and write the field. `private` on a constructor, a method or an
+accessor passes.
+
+```ts
+// reported
+class Counter {
+  private count = 0;
+
+  next() {
+    this.count += 1;
+    return this.count;
+  }
+}
+
+// instead
+class Counter {
+  #count = 0;
+
+  next() {
+    this.#count += 1;
+    return this.#count;
+  }
+}
+```
+
+A name with `#` cannot stand in a parameter list. Declare the field, and assign it in the
+constructor:
+
+```ts
+// reported
+class Greeter {
+  constructor(private readonly name: string) {}
+
+  greet() {
+    return `Hello ${this.name}!`;
+  }
+}
+
+// instead
+class Greeter {
+  readonly #name: string;
+
+  constructor(name: string) {
+    this.#name = name;
+  }
+
+  greet() {
+    return `Hello ${this.#name}!`;
+  }
+}
+```
+
 #### `@typescript-eslint/array-type`
 
 ```ts

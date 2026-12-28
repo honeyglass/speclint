@@ -2,6 +2,8 @@
 
 The rules about how the code writes its types.
 
+## inlinetype
+
 ```ts
 import { type User, load } from './user.ts'; // reported
 ```
@@ -23,3 +25,28 @@ It lets these through:
 > [!WARNING]
 > Do not set `fixStyle: 'inline-type-imports'` for `@typescript-eslint/consistent-type-imports`: its
 > fix then writes the form `inlinetype` reports. The default writes `import type`.
+
+## privatefield
+
+```ts
+class Counter {
+  private count = 0; // reported
+  #total = 0; // let through
+}
+```
+
+`privatefield` reports the keyword `private` on a field, static or not, and on a parameter that
+declares one, as in `constructor(private name: string)`. The two get a message each, since a name
+with `#` cannot stand in a parameter list.
+
+It lets these through:
+
+- `private` on a constructor, a method, a getter, a setter or an `accessor`
+- a field with `public`, `protected`, `readonly` or no modifier
+
+It has no fix: a new name for the field changes every use of it, also uses outside the class such as
+`user['name']`.
+
+> [!WARNING]
+> With `experimentalDecorators`, TypeScript refuses a decorator on a `#` field (`TS1206`), so a
+> decorated `private` field cannot take the form `privatefield` asks for.
