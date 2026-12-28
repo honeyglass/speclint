@@ -36,6 +36,13 @@ const spec = {
     `const run = (await $try(work())) ?? run;\nthrow run.error;`,
     `const { error } = await $try(work());\nvar failed = error;\nvar failed = failed;\nthrow failed;`,
 
+    `let last;\nfor (const wait of [1, 2]) {\n  const { data, error } = await $try(work(wait));\n  if (error === null) return data;\n  last = error;\n}\nthrow new RefusalError({ kind: 'retry', step: 'work', reason: 'it threw twice', next: 'call again later', cause: last });`,
+    `let run = await $try(work());\nif (run.error !== null) run = await $try(work());\nif (run.error !== null) throw run.error;`,
+    `let data, error;\n({ data, error } = await $try(work()));\nif (error !== null) throw error;\nreturn data;`,
+    `let first;\nfor (const wait of [1, 2]) {\n  const { error } = await $try(work(wait));\n  if (error !== null) first ??= error;\n}\nthrow first;`,
+    `let last, failed;\nconst { error } = await $try(work());\nfailed = last = error;\nthrow failed;`,
+    `const failure = new Error('work failed');\nconst { error } = await $try(work());\nfailure.cause = error;\nthrow failure;`,
+
     `const { data } = await files.$try(work());\n(() => work())();\nreturn import('./work.ts');`,
   ].map(body => ({ code: sample(body) })),
   invalid: [
@@ -59,6 +66,16 @@ const spec = {
     `const [error] = await $try(work());\nthrow error;`,
     `const { length } = 'cause';\nconst { error } = await $try(work());\nif (error !== null) return { [length]: error };`,
     `const run = (await $try(work())) ?? run;\nreturn run.data;`,
+
+    `let last;\nfor (const wait of [1, 2]) {\n  const { data, error } = await $try(work(wait));\n  if (error === null) return data;\n  last = error;\n}\nreturn last === null;`,
+    `let run;\nif (work.length === 0) run = await $try(work());\nreturn run.data;`,
+    `let data, error;\n({ data, error } = await $try(work()));\nif (error !== null) return '';\nreturn data;`,
+    `let first;\nfor (const wait of [1, 2]) {\n  const { error } = await $try(work(wait));\n  if (error !== null) first ??= error;\n}\nreturn first?.message;`,
+    `let last, failed;\nconst { error } = await $try(work());\nfailed = last = error;\nreturn failed === null;`,
+    `const failure = new Error('work failed');\nconst { error } = await $try(work());\nfailure.reason = error;\nthrow failure;`,
+    `let text = 'work failed: ';\nconst { error } = await $try(work());\ntext += error;\nthrow text;`,
+    `const run = await $try(work());\nconst cleared = (run.error = null);\nthrow cleared;`,
+    `let last, other;\nconst { error } = await $try(work());\nlast = error;\nother = last;\nlast = other;\nreturn other === null;`,
   ].map(body => ({ code: sample(body), errors })),
 } satisfies Spec;
 

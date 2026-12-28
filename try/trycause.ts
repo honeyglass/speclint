@@ -1,4 +1,4 @@
-import { errorsOf, isTryCall, keyOf, usageOf, type Ancestor, type Rule } from '#core';
+import { errorsOf, isTryCall, keyOf, targetOf, usageOf, type Ancestor, type Rule } from '#core';
 
 export default {
   meta: {
@@ -26,7 +26,7 @@ export default {
 const isPassedOn = (context: Rule.RuleContext, error: Ancestor) => {
   const { value, parent } = usageOf(context, error);
   if (parent?.type === 'ThrowStatement') return true;
-  return (
-    parent?.type === 'Property' && parent.value === value && keyOf(context, parent) === 'cause'
-  );
+  const holder =
+    parent?.type === 'Property' && parent.value === value ? parent : targetOf(context, error);
+  return holder !== undefined && keyOf(context, holder) === 'cause';
 };

@@ -8,4 +8,7 @@ export const PASSING = new Set([
   'TSSatisfiesExpression',
 ]);
 
+/** The assignments that hand a value on unchanged; `+=` makes a new one. */
+export const PASSING_ASSIGNMENTS = new Set(['=', '??=', '||=', '&&=']);
+
 export const TRY_HELPERS = new Set<unknown>(['$try', 'trySync$']);
