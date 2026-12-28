@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
+import { Linter } from 'eslint';
 import type { Spec } from '#tester';
 import { runSpec } from '#tester';
 import { tryimport } from '#try';
@@ -120,7 +121,7 @@ const reexports = {
     { code: `import { $try } from './core/../core//try.ts';`, filename: '/repo/main.ts' },
     { code: `import { $try } from '#core/try.ts';` },
     { code: `import { $try } from '@/core/try';` },
-    { code: `import { $try } from '@app/core/try';` },
+    { code: `import { $try } from '../index.ts';`, options: [{ reexport: '/repo/index.ts' }] },
     { code: `import { $try } from '$lib/try';`, options: [{ reexport: 'lib/try.ts' }] },
     { code: `import { $try } from '#core';`, options: folder },
     { code: `import { $try } from '../core';`, options: folder },
@@ -145,6 +146,50 @@ const reexports = {
   invalid: [
     { code: `import { $try } from './try.ts';`, errors: source },
     { code: `import { $try } from '../xcore/try.ts';`, errors: source },
+    ...[
+      `../core.ts`,
+      `../core.js`,
+      `../core.mts`,
+      `../core/index.cjs`,
+      `../core/copy.ts`,
+      `@foo/core`,
+      `foo/core`,
+      `core`,
+      `@core`,
+      `@core/index`,
+      `~/core`,
+    ].map(path => ({ code: `import { $try } from '${path}';`, options: folder, errors: source })),
+    ...[
+      `../core/try.mts`,
+      `../core/try.cjs`,
+      `foo/core/try`,
+      `foo/core/try.js`,
+      `foo/bar/core/try.ts`,
+      `@foo/core/try`,
+      `@app/core/try`,
+      `@core/try`,
+      `~/core/try`,
+      `_app/core/try`,
+      `.app/core/try`,
+      `npm:foo/core/try`,
+      `node:core/try`,
+      `https://example.com/core/try.ts`,
+      ` https://example.com/core/try.ts`,
+      `file:///repo/core/try.ts`,
+      `data:text/javascript,/core/try.ts`,
+      `/repo/core/try.ts`,
+      `C:/repo/core/try.ts`,
+      `\\\\\\\\host\\\\core\\\\try.ts`,
+      `./copy.ts?/core/try.ts`,
+      `./copy.ts#/core/try.ts`,
+      `#copy?/core/try.ts`,
+      `./loader!foo/core/try`,
+    ].map(path => ({ code: `import { $try } from '${path}';`, errors: source })),
+    ...[`./index`, `./index.ts`, `./copy.ts`, `./copy`, `lodash`].map(path => ({
+      code: `import { $try } from '${path}';`,
+      options: [{ reexport: '/repo/index.ts' }],
+      errors: source,
+    })),
     { code: `import { $try } from '../core/try.utils.ts';`, errors: source },
     { code: `import { $try } from '../core/index.ts';`, errors: source },
     { code: `import { $try } from '#core';`, errors: source },
@@ -217,3 +262,13 @@ it('names the place to import from: the file of the option, else the package', (
   });
   assert.deepEqual(failures, []);
 });
+
+for (const path of ['index.ts', 'try.ts', '/index.ts', 'core/', '.ts', '']) {
+  it(`refuses the option reexport '${path}', which names no file in a folder`, () => {
+    const config = {
+      plugins: { try: { rules: { tryimport } } },
+      rules: { 'try/tryimport': ['error', { reexport: path }] },
+    } satisfies Linter.Config;
+    assert.throws(() => new Linter().verify('', config), /should match pattern/);
+  });
+}

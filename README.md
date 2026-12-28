@@ -1155,10 +1155,15 @@ from it. Name that file in `eslint.config.ts`; every other re-export is reported
 },
 ```
 
-`reexport` is the end of the file's path. An import is compared with it by its source, without the
-ending: `../core/try.ts` and `#core/try.ts` match `core/try.ts`, and `#core` matches
-`core/index.ts`. The rule does not read where an alias points, so write the part that the alias and
-the path share.
+`reexport` is the end of the file's path, with at least one folder. An import counts as one from that
+file when its source is one of these, and ends with the same path:
+
+- a relative path: `../core/try.ts`
+- a `#…` import: `#core/try.ts`, or `#core` for `core/index.ts`
+- an alias with a sign no npm package name can start with: `@/core/try`, `$lib/try`
+
+Every other source is reported. `@app/core/try` reads like a package: write a relative path or a `#…`
+import instead. The rule compares the text of a `#…` import and does not read where it points.
 
 A copy under another name stays invisible to this rule, such as `const attempt = async work => …`.
 

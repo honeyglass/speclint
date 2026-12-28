@@ -64,24 +64,35 @@ A type or an interface of such a name passes: it is no function and no variable.
 
 ### The option `reexport`
 
-It names the one file that may re-export the helpers, such as `core/try.ts`. The end of a path
-counts, in whole parts and written with `/`. It is compared with two paths:
+It names the one file that may re-export the helpers, such as `core/try.ts`: the end of its path, in
+whole parts, written with `/` and with at least one folder. The schema refuses a file name alone,
+since `index.ts` fits a file in every folder. A file in the root folder is named by its whole path,
+`${import.meta.dirname}/index.ts`, and then only a relative import passes. Under Windows that value
+holds `\`, which the option has to write as `/`.
 
-- the path of the linted file, which says whether this file may re-export
-- the source of an import, without its ending, and with `/index` added where it names a folder
+An import counts as one from that file only when its source is one of these:
 
-| Source of the import  | Is compared as                             | `core/try.ts` | `core/index.ts` |
-| :-------------------- | :----------------------------------------- | :------------ | :-------------- |
-| `../core/try.ts`      | the path it has from the linted file       | passes        | reported        |
-| `../core/try.js`      | the same                                   | passes        | reported        |
-| `#core/try.ts`        | its text without the first sign: `core/try` | passes        | reported        |
-| `@app/core/try`       | `app/core/try`                             | passes        | reported        |
-| `#core`, or `../core` | `core` and `core/index`                    | reported      | passes          |
+- a relative path: it is resolved from the linted file's folder, and the result is compared
+- a source that starts with `#`: its text behind the `#` is compared
+- a source that starts with another sign no npm package name can start with, such as `$lib/try` or
+  `@/core/try`: its text behind the sign is compared
 
-The rule does not read where an alias points. A project with an alias therefore writes the part
-that the alias and the file's path share: `lib/try.ts` for `$lib/try` and `src/lib/try.ts`. Where
-they share nothing, such as `#helpers` for `core/try.ts`, the import is written as a relative path.
-A package whose name ends the same way, such as `other/core/try`, passes too.
+What is compared ends with the file as the option writes it, without its code ending, or with the
+`.js` ending TypeScript allows for it. For an index file, its folder is enough:
+
+| Option          | Passes                                                             | Reported                         |
+| :-------------- | :----------------------------------------------------------------- | :------------------------------- |
+| `core/try.ts`   | `../core/try.ts`, `../core/try.js`, `../core/try`, `#core/try.ts` | `../core/try.mts`, `@app/core/try` |
+| `core/index.ts` | `../core/index.ts`, `../core`, `#core`                             | `../core.ts`, `@foo/core`, `core` |
+
+Every other source is reported: one that reads like a package, a URL, a `node:` or `data:` source, an
+absolute path, and one with a character that ends or changes a path, such as `./copy.ts?/core/try.ts`.
+`@app/core/try`, `@core` and `~/core/try` are reported too: a package name may start that way, `~`
+only in an old one. A project with such an alias writes a relative path, or a `#…` import from the
+`imports` of its `package.json`.
+
+Two limits remain. The rule does not read where `#…` or another sign points, only its text. And
+`../core` passes for `core/index.ts` also where a file `core.ts` stands beside the folder.
 
 ### What it does not see
 

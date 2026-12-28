@@ -1,6 +1,15 @@
 import type { Ancestor, Rule, Scope } from '#core';
 import { endsWithPath, keyOf, originalName, partsOf, stringOf, variableOf } from '#core';
-import { CODE_ENDING, TRY_MODULE, TRY_NAMES, NOT_VARIABLES } from './limits.ts';
+import {
+  ALIAS_SIGN,
+  CODE_ENDING,
+  NOT_VARIABLES,
+  PLAIN_PATH,
+  REEXPORT_FILE,
+  RELATIVE,
+  TRY_MODULE,
+  TRY_NAMES,
+} from './limits.ts';
 
 /** A place that names a helper. Without a `source`, this file declares the name itself. */
 type Helper = { node: Ancestor; name: string; source?: string | undefined };
@@ -27,8 +36,9 @@ export default {
         properties: {
           reexport: {
             type: 'string',
+            pattern: REEXPORT_FILE,
             description:
-              "the path of the one file that re-exports the helpers, matched as a suffix of the linted file's path and of an import's source, such as 'core/try.ts'",
+              "the path of the one file that re-exports the helpers, with at least one folder, matched as a suffix of the linted file's path and of the path an import names, such as 'core/try.ts'",
           },
         },
         required: ['reexport'],
@@ -140,17 +150,28 @@ const textOf = (node: ExportSpecifier['local']) =>
   node.type === 'Identifier' ? node.name : node.value;
 
 const isImportOf = (context: Rule.RuleContext, source: string, file: string) => {
-  const path = pathOf(context, source).replace(CODE_ENDING, '');
-  const suffix = file.replace(CODE_ENDING, '');
-  // `#core` and `../core` name the folder, and mean the index file in it.
-  return endsWithPath(path, suffix) || endsWithPath(`${path}/index`, suffix);
+  const path = pathOf(context, source);
+  return path !== undefined && spellingsOf(file).some(spelling => endsWithPath(path, spelling));
 };
 
-// Where an alias points stands in a package.json or a tsconfig.json, which a rule does not read.
-// Its text counts as the path, without the sign that marks it, as in `#core` and `@/core`.
+/** Every way an import may write the file: `core/index.ts` is also `core/index`, `core/index.js` and `core`. */
+const spellingsOf = (file: string) => {
+  const bare = file.replace(CODE_ENDING, '');
+  // TypeScript lets an import name the JavaScript file that it writes for a TypeScript file.
+  const emitted = file.replace(/\.([cm]?)tsx?$/, '.$1js');
+  return [file, bare, emitted, bare.replace(/\/index$/, '')];
+};
+
+/** The path a source names, or nothing where the source may be a package, a URL or an absolute path. */
 const pathOf = (context: Rule.RuleContext, source: string) => {
-  if (source.startsWith('.') === false) return source.replace(/^\W/, '');
-  const parts = partsOf(context.filename).slice(0, -1);
+  const rest = source.replace(ALIAS_SIGN, '');
+  if (PLAIN_PATH.test(rest) === false) return undefined;
+  if (RELATIVE.test(source)) return resolvedFrom(context.filename, source);
+  return rest === source ? undefined : rest;
+};
+
+const resolvedFrom = (filename: string, source: string) => {
+  const parts = partsOf(filename).slice(0, -1);
   const steps = source.split('/').filter(step => step !== '' && step !== '.');
   for (const step of steps) {
     if (step === '..') parts.pop();
