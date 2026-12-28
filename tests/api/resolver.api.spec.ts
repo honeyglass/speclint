@@ -44,6 +44,8 @@ const CASES: { name: string; read: Reader; keep?: string[]; answers: [string, st
       ['const text = text;\nprobe(text);', 'undefined'],
       ['const text = alias, alias = text;\nprobe(text);', 'undefined'],
       ['const { text } = text;\nprobe(text);', 'undefined'],
+      ["const { text } = 'deny';\nprobe(text);", 'undefined'],
+      ["const [text] = 'deny';\nprobe(text);", 'undefined'],
       ['const start = text, text = alias, alias = text;\nprobe(start);', 'undefined'],
       ['probe(1);', 'undefined'],
     ],

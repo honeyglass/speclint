@@ -49,7 +49,8 @@ export const originalNode = (context: Rule.RuleContext, node: Ancestor): Ancesto
 const initOf = (context: Rule.RuleContext, node: Ancestor) => {
   if (node.type !== 'Identifier') return undefined;
   const def = variableOf(context, node)?.defs[0];
-  return def?.type === 'Variable' && def.parent.kind === 'const' ? def.node.init : undefined;
+  if (def?.type !== 'Variable' || def.parent.kind !== 'const') return undefined;
+  return def.node.id.type === 'Identifier' ? def.node.init : undefined;
 };
 
 export const keyOf = (context: Rule.RuleContext, node: Ancestor) => {
