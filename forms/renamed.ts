@@ -1,5 +1,4 @@
-import type { Ancestor, Scope } from '#core';
-import type { SourceCode } from './eslint.ts';
+import type { Ancestor, Scope, SourceCode } from '#core';
 import { parsed } from './parsed.ts';
 
 type Edit = { start: number; end: number; text: string };
@@ -23,7 +22,7 @@ const identifierEdits = (source: SourceCode, keep: string[]) => {
   const edits = new Map<number, Edit>();
   for (const variable of source.scopeManager.scopes.flatMap(scope => scope.variables)) {
     if (variable.defs.length === 0 || keep.includes(variable.name)) continue;
-    if (isAugmenting(variable)) continue;
+    if (isMember(source, variable)) continue;
     const identifiers = [
       ...variable.identifiers,
       ...variable.references.map(reference => reference.identifier),
@@ -40,11 +39,23 @@ const identifierEdits = (source: SourceCode, keep: string[]) => {
 
 const renamedNameOf = (name: string) => `${name}Renamed`;
 
-// `declare module '…'` and `declare global` name a declaration that stands elsewhere.
-const isAugmenting = ({ scope: { block } }: Scope.Variable) => {
-  const type: string = block.type;
-  const kind: unknown = 'kind' in block ? block.kind : undefined;
-  return type === 'TSModuleDeclaration' && (kind === 'module' || kind === 'global');
+// Code also reads these through what holds them, as in `Kind.Open`, `Files.open` and `this.path`,
+// which names no variable. `this` as a parameter only types the `this` of the function.
+const isMember = (source: SourceCode, { name, scope, defs, identifiers }: Scope.Variable) => {
+  // ESLint's types know nothing of TypeScript's own nodes and definitions.
+  const holder: string = scope.block.type;
+  const kinds: string[] = defs.map(def => def.type);
+  if (name === 'this' || holder === 'TSModuleDeclaration') return true;
+  if (kinds.includes('TSEnumMemberName')) return true;
+  return identifiers.some(identifier => isParameterProperty(source, identifier));
+};
+
+// In `constructor(private path = '')` the default stands between the name and its property.
+const isParameterProperty = (source: SourceCode, identifier: Ancestor) => {
+  const holders: string[] = source.getAncestors(identifier).map(ancestor => ancestor.type);
+  const [outer, parent] = holders.slice(-2);
+  const property = parent === 'AssignmentPattern' ? outer : parent;
+  return property === 'TSParameterProperty';
 };
 
 const renamingOf = (source: SourceCode, identifier: Ancestor & { name: string }, name: string) => {
@@ -53,10 +64,18 @@ const renamingOf = (source: SourceCode, identifier: Ancestor & { name: string },
   const hasDefault = parent?.type === 'AssignmentPattern' && parent.left === identifier;
   const property = hasDefault ? outer : parent;
   if (property?.type === 'Property' && property.shorthand) return `${identifier.name}: ${name}`;
-  const isBare = source.getText(parent) === identifier.name;
-  if (parent?.type === 'ImportSpecifier' && isBare) return `${identifier.name} as ${name}`;
-  if (parent?.type === 'ExportSpecifier' && isBare) return `${name} as ${identifier.name}`;
+  if (parent?.type === 'ImportSpecifier' && isBare(source, parent.imported, parent.local))
+    return `${identifier.name} as ${name}`;
+  if (parent?.type === 'ExportSpecifier' && isBare(source, parent.exported, parent.local))
+    return `${name} as ${identifier.name}`;
   return name;
+};
+
+// A specifier without `as` holds one name for both sides.
+const isBare = (source: SourceCode, outside: Ancestor, local: Ancestor) => {
+  const [start] = source.getRange(outside);
+  const [localStart] = source.getRange(local);
+  return start === localStart;
 };
 
 // `export const open` cannot export `openRenamed` as `open`, so the export moves to a list.

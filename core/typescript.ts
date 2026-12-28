@@ -1,1 +1,1 @@
-export type { default as ts } from 'typescript';
+export { default as ts } from 'typescript';

@@ -1,4 +1,5 @@
-import { ESLint, type Linter } from './eslint.ts';
+import type { Linter } from '#core';
+import { ESLint } from './eslint.ts';
 import { fileUnparsed } from './issues.ts';
 
 type Tree = { cwd: string; files: string[]; config: Linter.Config[] };

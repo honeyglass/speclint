@@ -1,4 +1,6 @@
-/** A newline after or before one of these ends the statement or changes what the parser reads. */
+// ECMAScript allows no newline after the first six. TypeScript reads the next five as a modifier
+// only on the line of what they modify; the modifiers that are no keywords need no entry. Behind a
+// dot and a newline it reads `kind instanceof` as a new statement.
 export const NO_BREAK_AFTER = new Set([
   'return',
   'throw',
@@ -6,19 +8,13 @@ export const NO_BREAK_AFTER = new Set([
   'continue',
   'yield',
   'async',
-  'declare',
-  'type',
-  'abstract',
-  'readonly',
   'private',
   'protected',
   'public',
   'interface',
-  'namespace',
-  'module',
-  'asserts',
   'in',
-  'out',
+  '.',
+  '?.',
 ]);
 export const NO_BREAK_BEFORE = new Set([
   '=>',
@@ -30,5 +26,6 @@ export const NO_BREAK_BEFORE = new Set([
   '--',
   '<',
   '[',
+  '*',
   'is',
 ]);

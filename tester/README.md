@@ -33,7 +33,7 @@ typed: { tsconfigRootDir: import.meta.dirname, filename: 'sample.ts' },
 
 `tsconfigRootDir` is the folder of the `tsconfig.json`. `filename` is a path in it at which no file
 stands: the cases are linted under that path. A case with a `filename` of its own, in the same
-folder, names a file the project covers.
+folder, names a file the project covers. Its code stands in for that file in this case only.
 
 > [!WARNING]
 > typescript-eslint keeps the first project of a process. A second `Spec` with another

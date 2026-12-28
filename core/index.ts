@@ -1,4 +1,14 @@
-export type { AST, ESLint, Rule, Scope, TypedRule } from './eslint.ts';
+export type {
+  AST,
+  ESLint,
+  InvalidTestCase,
+  Linter,
+  Rule,
+  Scope,
+  SourceCode,
+  TypedRule,
+  ValidTestCase,
+} from './eslint.ts';
 export {
   isInFunction,
   keyOf,
@@ -10,3 +20,4 @@ export {
   variableOf,
 } from './resolver.ts';
 export type { Ancestor } from './resolver.ts';
+export { ts } from './typescript.ts';

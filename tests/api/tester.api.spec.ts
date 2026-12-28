@@ -143,6 +143,38 @@ const RENAMED = [
     code: "declare module 'files' {\n  interface File {}\n}\nconst open = 1;",
     renamed: "declare module 'files' {\n  interface File {}\n}\nconst openRenamed = 1;",
   },
+  {
+    name: 'the name in an inline type import',
+    code: "import { type File } from './files.ts';\nlet file: File;",
+    renamed:
+      "import { type File as FileRenamed } from './files.ts';\nlet fileRenamed: FileRenamed;",
+  },
+  {
+    name: 'the name in an inline type export',
+    code: 'type File = string;\nexport { type File };',
+    renamed: 'type FileRenamed = string;\nexport { type FileRenamed as File };',
+  },
+  {
+    name: 'the this parameter',
+    code: 'function open(this: Files) {}',
+    renamed: 'function openRenamed(this: Files) {}',
+  },
+  {
+    name: 'the members of an enum',
+    code: 'enum Kind { Open, Wide = Open }\nuse(Kind.Open);',
+    renamed: 'enum KindRenamed { Open, Wide = Open }\nuse(KindRenamed.Open);',
+  },
+  {
+    name: 'a parameter that declares a property',
+    code: 'class File { constructor(private path = "", size = 1) { use(path, this.path, size); } }',
+    renamed:
+      'class FileRenamed { constructor(private path = "", sizeRenamed = 1) { use(path, this.path, sizeRenamed); } }',
+  },
+  {
+    name: 'the members of a namespace',
+    code: 'namespace Files { export const open = 1; }\nuse(Files.open);',
+    renamed: 'namespace FilesRenamed { export const open = 1; }\nuse(FilesRenamed.open);',
+  },
 ];
 
 for (const { name, code, keep = [], renamed } of RENAMED) {
@@ -180,22 +212,57 @@ for (const { name, code, spread } of SPREAD) {
   });
 }
 
-it('spreads syntax that a newline would break into code that parses', () => {
-  const nothing = { ...everything, create: () => ({}) };
-  const valid = [
-    'class File { constructor(private readonly path: string) {} }',
-    'class File { private path?: string; protected size!: number; public name = "" }',
-    'abstract class File { abstract open(): string[] }',
-    'type Item<List> = List extends (infer Each)[] ? Each : never;',
-    'type Box<in Given, out Made> = { make: (given: Given) => Made };',
-    'function isText(value: unknown): value is string { return typeof value === "string" }',
-    'function assertText(value: unknown): asserts value is string {}',
-    'declare namespace Files { interface File { path: string } }',
-    'for (let i = 0; i < 3; i++) { if (i === 1) continue; else break; }',
-    'const first = async <Item>(items: Item[]) => items[0]! as Item satisfies Item;',
-  ].map(code => ({ code }));
-  assert.deepEqual(runSpec('nothing', { rule: nothing, valid, invalid: [] }), []);
-});
+function treesOf(code: string) {
+  const trees: string[][] = [];
+  const recording = {
+    ...everything,
+    create: () => {
+      const tree: string[] = [];
+      trees.push(tree);
+      return {
+        '*': (node: Ancestor) => {
+          tree.push(node.type);
+        },
+      };
+    },
+  };
+  assert.deepEqual(runSpec('tree', { rule: recording, valid: [{ code }], invalid: [] }), []);
+  return trees;
+}
+
+const BREAKABLE = [
+  'class File { constructor(private readonly path: string) {} }',
+  'class File { private path?: string; protected size!: number; public name = "" }',
+  'class File extends Base { override open() {} accessor size = 1; override #path = ""; }',
+  'class File extends Base { override *open() {} private *read() {} override ["a"]() {} }',
+  'class File extends Base { override readonly "a" = 1; static async open() {} get b() {} }',
+  'abstract class File { abstract open(): string[] }',
+  'type Item<List> = List extends (infer Each)[] ? Each : never;',
+  'type Box<in Given, out Made> = { make: (given: Given) => Made };',
+  'type Make = abstract new () => File;',
+  'function isText(value: unknown): value is string { return typeof value === "string" }',
+  'function assertText(value: unknown): asserts value is string {}',
+  'declare namespace Files { interface File { path: string } }',
+  'declare global { interface File { path: string } }',
+  'for (let i = 0; i < 3; i++) { if (i === 1) continue; else break; }',
+  'function open() { return path }',
+  'function* open() { yield path }',
+  'const first = async <Item>(items: Item[]) => items[0]! as Item satisfies Item;',
+  '{ using file = open(); }',
+  'function open<const Path extends string>(path: Path) {}',
+  'const isFile = this.kind instanceof File || this?.kind instanceof File;',
+  'const a = open\nread()',
+  'const a = open\n!a',
+  'let a = open\n++a',
+];
+
+for (const code of BREAKABLE) {
+  it(`spreads into the same program: ${code}`, () => {
+    const [written, spread] = treesOf(code);
+    assert.ok(written !== undefined && written.length > 0);
+    assert.deepEqual(spread, written);
+  });
+}
 
 const numbers = {
   meta: {
@@ -235,6 +302,34 @@ it('gives a typed rule the types of the project the caller names', () => {
   });
   assert.deepEqual(failures, []);
 });
+
+const LEAKS = [
+  {
+    name: 'an export of the file it stands in for',
+    code: 'export let PASSING = 1;',
+    next: "import { PASSING } from '../../core/limits.ts';\nuse(PASSING);",
+  },
+  {
+    name: 'a global name',
+    code: 'declare global { var size: number }\nexport {};',
+    next: 'use(size);',
+  },
+];
+
+for (const { name, code, next } of LEAKS) {
+  it(`hides from the next typed case ${name}`, () => {
+    const failures = runSpec('numbers', {
+      rule: numbers,
+      typed: { tsconfigRootDir: ROOT, filename: 'tests/api/sample.ts' },
+      valid: [
+        { filename: 'core/limits.ts', code },
+        { filename: 'tests/api/tester.api.spec.ts', code: next },
+      ],
+      invalid: [],
+    });
+    assert.deepEqual(failures, []);
+  });
+}
 
 it('answers a failure that names the rule when a typed rule runs without a project', () => {
   const failures = runSpec('numbers', { rule: numbers, ...typedCases });
