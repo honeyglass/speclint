@@ -147,6 +147,26 @@ it('compares the name of a class, not the module it comes from', () => {
   assert.deepEqual(failures, []);
 });
 
+it('compares the name a class is declared with', () => {
+  const options = [{ classes: ['HttpError'] }];
+  const byDefault = `export default class HttpError extends Error {}\nclass NotFound extends HttpError {}\ndeclare const httpFailed: () => HttpError;`;
+  const byConst = `const HttpError = class extends Error {};\nclass NotFound extends HttpError {}\ndeclare const httpFailed: () => InstanceType<typeof HttpError>;`;
+  const failures = runSpec('refusalthrow', {
+    rule: refusalthrow,
+    typed,
+    keep: ['HttpError'],
+    valid: [byDefault, byConst].flatMap(classes => [
+      { code: `${classes}\nthrow httpFailed();`, options },
+      { code: `${classes}\nthrow new NotFound();`, options },
+    ]),
+    invalid: [
+      `class Base extends Error {}\nexport { Base as HttpError };\ndeclare const httpFailed: () => Base;\nthrow httpFailed();`,
+      `const classOf = () => class extends Error {};\nthrow new (classOf())();`,
+    ].map(code => ({ code, options, errors: [{ messageId: 'classes' }] })),
+  });
+  assert.deepEqual(failures, []);
+});
+
 const ownClasses = (body: string) => `
 import { RefusalError } from '@honeyglass/utils/ts';
 import { HttpError as Failed } from './missing.ts';

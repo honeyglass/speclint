@@ -70,7 +70,7 @@ It does not see these:
 
 - `Promise.reject(…)`, `reject(…)` and `generator.throw(…)`: they are no `throw`
 - another class under one of the names, such as `class RefusalError extends Error {}` in the project
-  itself: names are compared, not declarations
+  itself: names are compared, not the modules they come from
 - the order of assignments: after `let failed = error; failed = 'text'`, a `throw failed` counts for
   both. `no-ex-assign` reports an assignment to the error of a `catch` itself
 
@@ -78,3 +78,15 @@ It does not see these:
 
 It names the classes that stand in place of `RefusalError`, and the message then names them. The
 schema refuses an empty list, since the message could name nothing to throw.
+
+The name that counts is the one the class is declared with, however a file exports or imports it:
+
+| Declaration                                            | Name in the option                       |
+| :----------------------------------------------------- | :--------------------------------------- |
+| `export default class HttpError extends Error {}`      | `HttpError`                              |
+| `const HttpError = class extends Error {}`             | `HttpError`, from the `const`            |
+| `class Base extends Error {}`, exported as `HttpError` | `Base`                                   |
+| `export default class extends Error {}`                | none: a call that returns it is reported |
+
+A `new C(…)` also passes by the name `C` it is written with, or the one its module exports for an
+import alias.

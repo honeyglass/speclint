@@ -124,7 +124,8 @@ const isOneOf = (types: Types, classes: string[], type: ts.Type): boolean => {
   const declared = declaredOf(types, known);
   if (declared === undefined) return false;
   return (
-    classes.includes(declared.symbol.getName()) ||
+    // `getName` answers `default` for the class of an `export default`.
+    classes.includes(types.checker.symbolToString(declared.symbol)) ||
     types.checker.getBaseTypes(declared).some(base => isOneOf(types, classes, base))
   );
 };

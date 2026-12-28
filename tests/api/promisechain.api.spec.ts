@@ -55,6 +55,8 @@ const spec = {
     `class Job extends Task<string> { static then(step: string) { say(step); } }\nJob.then('build');`,
     `class Job<Value> extends Task<Value> { static then(step: string) { say(step); } static catch(step: string) { say(step); } }\ndeclare const kind: typeof Job;\nkind.catch('build');`,
 
+    `interface Steps extends Promise<string> {}\nnamespace Steps { export const then = (step: string) => step; }\nSteps.then('build');`,
+
     `declare const input: any;\ninput.then(say).catch(say);`,
     `declare const value: unknown;\ndeclare const none: never;\ndeclare const item: {};\nvalue.then(say);\nnone.then(say);\nitem.then(say);`,
     `declare const missing: Missing;\nmissing.then(say);\nundeclared.catch(say);`,
@@ -95,6 +97,7 @@ const spec = {
       `class Job extends Task<string> { log() { return this.then(say); } }`,
       `class Slow extends Task<string> { override then(...run: any[]): any { return run; } }\nnew Slow(() => {}).then(say);`,
       `class Short<Value> extends Task<Value> { override then(run?: any): any { return run; } }\ndeclare const short: Short<string> & { id: string };\nshort.then(say);`,
+      `interface Steps extends Promise<string> {}\nnamespace Steps { export const then = (step: string) => step; }\ndeclare const steps: Steps;\nsteps.then(say);`,
       `declare const work: PromiseLike<string>;\nwork.then(say);`,
       `declare const query: Query;\nquery.then(say);`,
       `declare const work: { then: PromiseLike<string>['then'] };\nwork.then(say);`,
