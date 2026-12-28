@@ -113,6 +113,7 @@ const allOf = (speclint: ESLint.Plugin) =>
       '@honeyglass/speclint/leadingnot': 'error',
       '@honeyglass/speclint/namedcondition': 'error',
       '@honeyglass/speclint/schemafile': 'error',
+      '@honeyglass/speclint/topcomment': 'error',
       '@honeyglass/speclint/trycause': 'error',
     },
   }) satisfies Linter.Config;

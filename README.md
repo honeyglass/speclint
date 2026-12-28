@@ -7,8 +7,9 @@ In development: the package is not on npm yet, and `recommended` gets its rules 
 
 ## Switch it on
 
+In `eslint.config.ts`:
+
 ```ts
-// eslint.config.ts
 import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import speclint from '@honeyglass/speclint';
 
@@ -1001,6 +1002,39 @@ export const nameOf = user => user.name;
 // instead
 /** @param {{ name: string }} user */
 export const nameOf = user => user.name;
+```
+
+#### `@honeyglass/speclint/topcomment`
+
+No comment stands above the imports, or apart from the code at the top of a file: its reason moves
+to the declaration that carries it. A shebang, a licence and a comment a tool reads there, such as
+`// @ts-check` or `/* @jsx h */`, [always pass](comments/README.md#what-always-passes).
+
+```ts
+// reported
+/* The API takes one request at a time. */
+import { queueOf } from './queue.ts';
+
+const requests = queueOf({ atOnce: 1 });
+
+// instead
+import { queueOf } from './queue.ts';
+
+// The API takes one request at a time.
+const requests = queueOf({ atOnce: 1 });
+```
+
+A repository whose tools read another comment there names it in `eslint.config.ts`, as a regular
+expression. The pattern is matched against the text of the comment without its markers, so
+`// @vitest-environment jsdom` is `@vitest-environment jsdom`. It may match anywhere in that text:
+start it with `^`.
+
+```ts
+{
+  rules: {
+    '@honeyglass/speclint/topcomment': ['error', { allow: ['^@vitest-environment '] }],
+  },
+},
 ```
 
 ### `$try` and `RefusalError`

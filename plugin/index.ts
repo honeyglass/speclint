@@ -1,3 +1,4 @@
+import * as comments from '#comments';
 import type { ESLint, Linter } from '#core';
 import * as errors from '#errors';
 import * as flow from '#flow';
@@ -8,7 +9,7 @@ import { recommendedOf } from './recommended.ts';
 
 const speclint = {
   meta: { name: '@honeyglass/speclint', namespace: '@honeyglass/speclint' },
-  rules: { ...errors, ...flow, ...schema, ...tryRules, ...types },
+  rules: { ...comments, ...errors, ...flow, ...schema, ...tryRules, ...types },
   configs: {
     // A getter, since the config registers the plugin that holds it.
     get recommended(): Linter.Config[] {
