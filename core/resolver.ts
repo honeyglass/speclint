@@ -76,12 +76,15 @@ export const usageOf = (context: Rule.RuleContext, node: Ancestor): Usage => {
 
 export const readsOf = (context: Rule.RuleContext, node: Ancestor): Identifier[] => {
   if (node.type !== 'Identifier') return [];
-  const references = variableOf(context, node)?.references ?? [];
-  return references
+  const variable = variableOf(context, node);
+  return variable === undefined ? [] : readsOfVariable(variable);
+};
+
+export const readsOfVariable = (variable: Scope.Variable): Identifier[] =>
+  variable.references
     .filter(reference => reference.isRead())
     .map(reference => reference.identifier)
     .filter(read => read.type === 'Identifier');
-};
 
 export const isInFunction = (context: Rule.RuleContext, node: Ancestor, name: string) => {
   const ancestors = context.sourceCode.getAncestors(node);

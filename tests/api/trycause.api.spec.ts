@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
+import { Linter } from 'eslint';
+import tseslint from 'typescript-eslint';
 import { runSpec, type Spec } from '#tester';
 import { trycause } from '#try';
 
@@ -81,4 +83,23 @@ const spec = {
 
 it('reports the error of a $try call that reaches no cause and is not thrown', () => {
   assert.deepEqual(runSpec('trycause', spec), []);
+});
+
+const CALLS = 200;
+const LIMIT_MS = 500;
+
+it('stays below a fixed time where many $try calls write their error into one variable', () => {
+  const step = `({ data, error } = await $try(work()));\nlast = error;\nif (last === null) last = other;\n`;
+  const code = sample(`let data, error, last, other;\n${step.repeat(CALLS)}return data;`);
+  // The time of the processor, since the time on the clock grows with what else the machine runs.
+  const start = process.cpuUsage();
+  const messages = new Linter().verify(code, {
+    languageOptions: { parser: tseslint.parser },
+    plugins: { try: { rules: { trycause } } },
+    rules: { 'try/trycause': 'error' },
+  });
+  const { user, system } = process.cpuUsage(start);
+  const ms = Math.round((user + system) / 1000);
+  assert.equal(messages.length, CALLS);
+  assert.ok(ms < LIMIT_MS, `${ms} ms, limit ${LIMIT_MS} ms`);
 });
