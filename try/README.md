@@ -27,7 +27,7 @@ function that must stay synchronous. What the block holds decides how it moves:
 | :-- | :-- |
 | several steps | one function for `$try`, which returns what `data` holds |
 | `await`, a `for await` loop without a `yield` | the function is async: `await $try(async () => { … })` |
-| `using file = open(path)` | it moves into the function and closes the file when that ends; return what was read, not `file` |
+| `using file = open(path)` | it moves into the function and closes the file when that ends; return what was read, not `file`; beside a `yield`, the last row holds |
 | `return` | the function returns the value, and `return data` stands after the check of `error` |
 | a `return`, `break` or `continue` under a condition | the function returns what decides, and the `return`, `break` or `continue` stands after the check |
 | a variable the code below reads | the function returns it, several as one object |
@@ -35,19 +35,22 @@ function that must stay synchronous. What the block holds decides how it moves:
 | a `catch` that answers a value for one error | `await $try(work, { or, expected })`; after `trySync$`, answer it for that error and throw the others |
 | a `catch` that answers a value for every error | `await $try(work, { or, expected: anyError })`; after `trySync$`, `if (error === null) return data; if (anyError(error)) return ''; throw error;` |
 | a `finally` beside the `catch` | `try { … } finally { … }` stays, with the `$try` call and the code of the `catch` inside |
-| `yield` | the steps before it and after it, the condition of a loop included, each get a `$try` or `trySync$`, and `yield data` stands after the check |
-| `yield*`, or a `for` loop over an iterator with a `yield` in it | a loop that calls `next()` in `$try` or `trySync$`, as below |
+| `yield` or `yield*` | the whole block moves into a generator of its own, and a loop calls the `next()` of that one in `$try` or `trySync$`, as below |
 
 A thrown value that is no `Error`, such as a string, stands in `error` as an `Error` with that value
 as its `cause`.
 
-The loop for `yield*` stands in a `try` with a `finally`, which closes the inner iterator when the
-caller stops early:
+A block with a `yield` stays as it is, in a generator without the `try`. What fails in it, at any place,
+comes out of `next()`:
 
 ```ts
-async function* texts() {
-  const { data: inner, error: unopened } = await $try(() => pages()[Symbol.asyncIterator]());
-  if (unopened !== null) throw new RefusalError({ ...unreadable, cause: unopened });
+async function* block(path: string) {
+  using file = open(path);
+  for await (const { text } of pagesOf(file)) yield text;
+}
+
+async function* texts(path: string) {
+  const inner: AsyncIterator<string> = block(path);
   try {
     for (;;) {
       const { data: step, error } = await $try(() => inner.next());
@@ -56,21 +59,21 @@ async function* texts() {
       yield step.value;
     }
   } finally {
-    await inner.return?.(undefined);
+    await inner.return?.();
   }
 }
 ```
 
-A synchronous generator takes `Symbol.iterator` and `trySync$`, without `await`. The call that makes the
-iterator has a `$try` of its own, since it can fail too, such as `opendir(path)` on a missing folder.
-What the loop did before its `yield` goes into the function with `next()`, the pattern in its head and
-the yielded expression included. The loop differs from the native one here:
+The `finally` closes the block, and with it the file, when the caller stops early. A synchronous
+generator takes `Iterator` and `trySync$`, without `async` and `await`. A `return` in the block ends the
+block alone: `step.value` holds what it returned once `step.done` is `true`. The block needs `this`
+handed over, since a generator has its own.
 
-- an error `inner` throws while it closes goes to the caller, not to the code after the check
-- `inner` gets nothing the caller hands in with `.next(value)`, `.throw(error)` or `.return(value)`,
-  and its own result is dropped; `yield*` passes all of it on
-- `return` is also called after the last value and after a `next()` that failed, which a generator
-  ignores
+The loop differs from the native block here:
+
+- when the caller stops early, an error of the closing goes to the caller and not to the code after the
+  check; after `.throw(error)` it takes the place of `error`
+- the block gets nothing the caller hands in with `.next(value)`, `.throw(error)` or `.return(value)`
 
 > [!WARNING]
 > A generator whose caller hands it an error with `.throw(error)` gets it at its `yield`. No function
