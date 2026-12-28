@@ -1,15 +1,55 @@
 {
-  "name": "speclint",
+  "name": "@honeyglass/speclint",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.9.0+sha512.8f64efa0b792986ca98ae568791bcd7722807e274c4f0c1d9853c62116495c584119db98762a2a5343b1684d361b9ae26fdd16d551666d7635346d3fae830ddd",
+  "imports": {
+    "#*": "./*/index.ts"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./resolver": {
+      "types": "./dist/resolver/index.d.ts",
+      "default": "./dist/resolver/index.js"
+    },
+    "./rule-tester": {
+      "types": "./dist/tester/index.d.ts",
+      "default": "./dist/tester/index.js"
+    }
+  },
   "scripts": {
+    "build": "{ [ ! -d dist ] || rm -r dist; } && tsc -p tsconfig.build.json && echo '{ \"type\": \"module\", \"imports\": { \"#*\": \"./*/index.js\" } }' > dist/package.json",
+    "typecheck": "tsc -p .",
+    "test": "ls tests/api/*.api.spec.ts >/dev/null && pnpm run build && node --test 'tests/api/*.api.spec.ts'",
+    "test:e2e": "ls tests/e2e/*.e2e.spec.ts >/dev/null && node --test 'tests/e2e/*.e2e.spec.ts'",
+    "speed": "node tools/speed.ts",
+    "lint": "eslint . --no-error-on-unmatched-pattern",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "eslint-plugin-jsdoc": "65.10.1",
+    "eslint-plugin-unicorn": "81.0.2",
+    "globals": "17.15.1",
+    "typescript-eslint": "8.77.0"
+  },
+  "peerDependencies": {
+    "eslint": ">=10.4",
+    "typescript": ">=4.8.4 <6.1.0"
+  },
   "devDependencies": {
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "jiti": "2.7.0",
     "lint-staged": "17.7.1",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "typescript": "6.0.3"
   },
   "lint-staged": {
     "*": "prettier --write --ignore-unknown"

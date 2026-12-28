@@ -54,6 +54,13 @@ check below from them.
 - **`actions/checkout` runs with `persist-credentials: false`.** Otherwise the job's
   token stays in `.git/config`, and every later step, including anything a dependency
   runs, can read it and use it.
+- **zizmor checks every workflow in CI.** [zizmor](https://docs.zizmor.sh) is a linter for GitHub
+  workflows: it fails the job on a known hole, such as an action without a commit id or a
+  `pull_request_target`, so a rule of this file does not depend on a reader noticing the breach.
+  It runs before the install and offline, so it does not ask GitHub whether a pinned action has a
+  known vulnerability.
+  `.github/zizmor.yml` sets the days a release waits to this repository's three, and excepts one
+  line of `dependabot-auto-merge.yml`, which the supply check holds to its template.
 - **No secrets.** No job gets a secret but the merge app's key below; any other exception stands
   in this repository's README.
   CI needs no Claude token, since it makes no model call: `CLAUDE_CODE_OAUTH_TOKEN` and

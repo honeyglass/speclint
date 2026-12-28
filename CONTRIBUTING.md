@@ -27,6 +27,10 @@ pnpm run format:check
 Make sure these pass:
 
 ```sh
+pnpm run build
+pnpm run typecheck
+pnpm run test
+pnpm run lint
 pnpm run format:check
 ```
 

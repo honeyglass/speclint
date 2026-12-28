@@ -391,7 +391,7 @@ When task 21 is done, the README and the code say what was built.
 
 **Produces:** a repository that builds, tests and lints itself, with an empty plugin.
 
-- [ ] The repository exists when you start: the person made it with `/lean-code:make-repo` at
+- [x] The repository exists when you start: the person made it with `/lean-code:make-repo` at
       `~/src/github.com/honeyglass/speclint`, private until the first release. It holds this plan
       as `plannings/base.md`, a minimal `package.json`, a `.gitignore`, and lean-code's security
       and format template (`.prettierrc`, `.prettierignore`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,
@@ -404,22 +404,22 @@ When task 21 is done, the README and the code say what was built.
       `format:check`. Pin ESLint, typescript-eslint, eslint-plugin-unicorn, eslint-plugin-jsdoc,
       `globals` and `jiti` at their newest versions that are at least 3 days old. Install
       `@honeyglass/utils` for development as lean-code does: `github:honeyglass/utils#<sha>`.
-- [ ] `tsconfig.json` as the layout tree says. The build writes `dist/` with a `package.json`
+- [x] `tsconfig.json` as the layout tree says. The build writes `dist/` with a `package.json`
       whose `"imports"` line points at `.js`, as adx's build script does. `dist/` is in
       `.gitignore`.
-- [ ] `index.ts` and `plugin/index.ts`: the plugin object with `meta.name`,
+- [x] `index.ts` and `plugin/index.ts`: the plugin object with `meta.name`,
       `meta.namespace: '@honeyglass/speclint'`, `rules: {}` and `configs: { recommended: [] }`.
-- [ ] `eslint.config.ts`: the consumer's lines from "The config `recommended`", with `./index.ts`
+- [x] `eslint.config.ts`: the consumer's lines from "The config `recommended`", with `./index.ts`
       in place of the package, `globals.node`, and an ignore for `tests/fixtures/`.
-- [ ] `ci.yml` (the template's): build, typecheck, test, lint, format check, and zizmor (a
+- [x] `ci.yml` (the template's): build, typecheck, test, lint, format check, and zizmor (a
       linter for GitHub workflows).
-- [ ] `plannings/` and `TODO.md`: write one note per section of the appendix (`layout.md`,
+- [x] `plannings/` and `TODO.md`: write one note per section of the appendix (`layout.md`,
       `tests.md`, `react.md`, `angular-testing.md`, `agent.md`, `held.md`, `engine.md`,
       `rollout.md`) and one item in `TODO.md` per note, linking it. A note names a repository
       where a fact belongs to it; it links to no plan, draft or TODO item of another repository.
-- [ ] `README.md`: what the package is, the lines that switch it on, that a consumer needs `jiti`
+- [x] `README.md`: what the package is, the lines that switch it on, that a consumer needs `jiti`
       and `@honeyglass/utils`, and that it registers none of the three plugins itself.
-- [ ] All checks green, commit.
+- [x] All checks green, commit.
 
 ## Task 2: the resolver and the rule tester
 

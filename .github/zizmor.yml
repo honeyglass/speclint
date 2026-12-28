@@ -1,0 +1,13 @@
+# The settings of zizmor, the linter for GitHub workflows that ci.yml runs.
+rules:
+  # A release waits three days here, in pnpm-workspace.yaml and in dependabot.yml alike.
+  # zizmor asks for seven unless this says otherwise.
+  dependabot-cooldown:
+    config:
+      days: 3
+  # A narrowing: zizmor warns that github.actor alone can be spoofed. The line also compares the
+  # pull request's author, and the job's check lets only one verified commit of Dependabot pass.
+  # The supply check holds this file to its template, so the line cannot change here.
+  bot-conditions:
+    ignore:
+      - dependabot-auto-merge.yml:13
