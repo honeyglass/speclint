@@ -263,6 +263,41 @@ const labelOf = (size: number) => {
 };
 ```
 
+#### `@honeyglass/speclint/leadingnot`
+
+An `if` starts with no `!`: compare with the value the code expects. A `!` further back passes, as
+in `if (isOpen && !isLate)`, and so does one outside an `if`, as in `while (!isDone)`.
+
+```ts
+// reported
+const nameOf = (user: User | undefined) => {
+  if (!user) return 'none';
+  return user.name;
+};
+
+// instead
+const nameOf = (user: User | undefined) => {
+  if (user === undefined) return 'none';
+  return user.name;
+};
+```
+
+In a test of several parts, the first one decides:
+
+```ts
+// reported
+const openAll = (paths: string[], isReady: boolean) => {
+  if (!isReady || paths.length === 0) return;
+  for (const path of paths) open(path);
+};
+
+// instead
+const openAll = (paths: string[], isReady: boolean) => {
+  if (isReady === false || paths.length === 0) return;
+  for (const path of paths) open(path);
+};
+```
+
 #### `unicorn/prefer-early-return`
 
 > [!WARNING]

@@ -109,6 +109,7 @@ const allOf = (speclint: ESLint.Plugin) =>
       'unicorn/prefer-switch': ['error', { minimumCases: 4 }],
 
       '@honeyglass/speclint/jsonparse': 'error',
+      '@honeyglass/speclint/leadingnot': 'error',
       '@honeyglass/speclint/schemafile': 'error',
       '@honeyglass/speclint/trycause': 'error',
     },
