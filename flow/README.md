@@ -7,6 +7,15 @@ if (!items.length) return; // reported
 if (items.length === 0) return; // let through
 ```
 
+## elseblock
+
+`elseblock` reports the final `else` of an `if`, with braces or without, also the one that ends a
+chain of `else if`. An `else` inside another `else` is a finding of its own.
+
+It lets an `else if` through. `no-else-return` still reports one after a branch that returns.
+
+## leadingnot
+
 `leadingnot` reports an `if` whose test starts with `!`, also an `else if`. In a test joined by
 `&&`, `||` or `??` the first operand decides, however deep it stands: `if ((!a && b) || c)` is
 reported. So is `if (!!user)`.

@@ -263,6 +263,54 @@ const labelOf = (size: number) => {
 };
 ```
 
+#### `@honeyglass/speclint/elseblock`
+
+An `if` ends with no `else` block, whether its branches return or not. End the branch above early,
+with `return` or in a loop with `continue`. An `else if` passes this rule.
+
+```ts
+// reported
+const save = (user: User) => {
+  if (user.isNew) {
+    create(user);
+  } else {
+    update(user);
+  }
+};
+
+// instead
+const save = (user: User) => {
+  if (user.isNew) {
+    create(user);
+    return;
+  }
+  update(user);
+};
+```
+
+Where both branches go on to the same code, a `return` would skip it. Move the `if` into a function
+that returns:
+
+```ts
+// reported
+const greet = (user: User | undefined) => {
+  let name;
+  if (user === undefined) name = 'guest';
+  else name = user.name;
+  open(`Hello ${name}!`);
+};
+
+// instead
+const greet = (user: User | undefined) => {
+  open(`Hello ${nameOf(user)}!`);
+};
+
+const nameOf = (user: User | undefined) => {
+  if (user === undefined) return 'guest';
+  return user.name;
+};
+```
+
 #### `@honeyglass/speclint/leadingnot`
 
 An `if` starts with no `!`: compare with the value the code expects. A `!` further back passes, as
