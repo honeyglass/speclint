@@ -73,3 +73,19 @@ it('reports the else inside an else on its own', () => {
   });
   assert.deepEqual(failures, []);
 });
+
+it('names the switch to write from 3 else if on', () => {
+  const failures = runSpec('elseblock', {
+    rule: elseblock,
+    valid: [],
+    invalid: [
+      {
+        code: sample(
+          `if (a) b();\nelse if (b) c();\nelse if (c) d();\nelse if (d) e();\nelse a();`,
+        ),
+        errors: [{ message: /From 3 'else if' on, write a 'switch' instead\./ }],
+      },
+    ],
+  });
+  assert.deepEqual(failures, []);
+});

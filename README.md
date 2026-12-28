@@ -266,7 +266,8 @@ const labelOf = (size: number) => {
 #### `@honeyglass/speclint/elseblock`
 
 An `if` ends with no `else` block, whether its branches return or not. End the branch above early,
-with `return` or in a loop with `continue`. An `else if` passes this rule.
+with `return` or in a loop with `continue`. From 3 `else if` on, write a `switch` instead. An
+`else if` passes this rule.
 
 ```ts
 // reported
@@ -308,6 +309,43 @@ const greet = (user: User | undefined) => {
 const nameOf = (user: User | undefined) => {
   if (user === undefined) return 'guest';
   return user.name;
+};
+```
+
+A chain with 3 `else if` becomes a `switch`. Where the type lists every value, the last branch gets
+a `case` of its own, and the `switch` needs no `default`:
+
+```ts
+type Key = 'up' | 'down' | 'left' | 'right' | 'escape';
+
+// reported
+const move = (key: Key) => {
+  if (key === 'up') scroll(-1);
+  else if (key === 'down') scroll(1);
+  else if (key === 'left') turn(-1);
+  else if (key === 'right') turn(1);
+  else close();
+};
+
+// instead
+const move = (key: Key) => {
+  switch (key) {
+    case 'up':
+      scroll(-1);
+      break;
+    case 'down':
+      scroll(1);
+      break;
+    case 'left':
+      turn(-1);
+      break;
+    case 'right':
+      turn(1);
+      break;
+    case 'escape':
+      close();
+      break;
+  }
 };
 ```
 

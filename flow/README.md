@@ -12,6 +12,8 @@ if (items.length === 0) return; // let through
 `elseblock` reports the final `else` of an `if`, with braces or without, also the one that ends a
 chain of `else if`. An `else` inside another `else` is a finding of its own.
 
+In its place stands an early `return` or `continue`, and from 3 `else if` on a `switch`.
+
 It lets an `else if` through. `no-else-return` still reports one after a branch that returns.
 
 ## leadingnot
