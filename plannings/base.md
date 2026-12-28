@@ -411,8 +411,7 @@ When task 21 is done, the README and the code say what was built.
       `meta.namespace: '@honeyglass/speclint'`, `rules: {}` and `configs: { recommended: [] }`.
 - [x] `eslint.config.ts`: the consumer's lines from "The config `recommended`", with `./index.ts`
       in place of the package, `globals.node`, and an ignore for `tests/fixtures/`.
-- [x] `ci.yml` (the template's): build, typecheck, test, lint, format check, and zizmor (a
-      linter for GitHub workflows).
+- [x] `ci.yml` (the template's): build, typecheck, test, lint and format check.
 - [x] `plannings/` and `TODO.md`: write one note per section of the appendix (`layout.md`,
       `tests.md`, `react.md`, `angular-testing.md`, `agent.md`, `held.md`, `engine.md`,
       `rollout.md`) and one item in `TODO.md` per note, linking it. A note names a repository
