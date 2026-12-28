@@ -192,8 +192,8 @@ speclint/
   `process`, `import.meta.dirname` or a `node:` module, it is `node/`, and "exports" names it
   `./node`.
 - `tests/api/` names a test after its source file: `leadingnot.ts` gets `leadingnot.api.spec.ts`.
-- `tests/fixtures/` holds code that is reported on purpose: this repository's `eslint.config.ts`
-  ignores it.
+- `tests/fixtures/` holds a consumer project that a test lints as a consumer would: this
+  repository's `eslint.config.ts` lints it too.
 
 ## The config `recommended`
 
@@ -410,7 +410,7 @@ When task 21 is done, the README and the code say what was built.
 - [x] `index.ts` and `plugin/index.ts`: the plugin object with `meta.name`,
       `meta.namespace: '@honeyglass/speclint'`, `rules: {}` and `configs: { recommended: [] }`.
 - [x] `eslint.config.ts`: the consumer's lines from "The config `recommended`", with `./index.ts`
-      in place of the package, `globals.node`, and an ignore for `tests/fixtures/`.
+      in place of the package, and `globals.node`. It lints `tests/fixtures/` too.
 - [x] `ci.yml` (the template's): build, typecheck, test, lint and format check.
 - [x] `plannings/` and `TODO.md`: write one note per section of the appendix (`layout.md`,
       `tests.md`, `react.md`, `angular-testing.md`, `agent.md`, `held.md`, `engine.md`,
