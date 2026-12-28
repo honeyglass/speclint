@@ -1,0 +1,5 @@
+# make-repo wrote this, as the folder had no .gitignore: installs, macOS's folder files, env files and direnv's cache stay out.
+node_modules/
+.DS_Store
+.env*
+.direnv/
