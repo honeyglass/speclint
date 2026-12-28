@@ -42,7 +42,9 @@ export default {
         if (keyOf(context, node) === 'parse' && isJson(context, node.object)) report(node);
       },
       VariableDeclarator: ({ id, init }) => {
-        if (id.type !== 'ObjectPattern' || init == null || isJson(context, init) === false) return;
+        const isJsonDestructured =
+          id.type === 'ObjectPattern' && init != null && isJson(context, init);
+        if (isJsonDestructured === false) return;
         if (id.properties.some(property => keyOf(context, property) === 'parse')) report(id);
       },
     };

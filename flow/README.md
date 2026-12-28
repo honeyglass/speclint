@@ -28,3 +28,17 @@ It lets these through:
 - a `!` outside an `if`, as in `while (!done)` or `const label = !done ? 'open' : 'done'`
 - a `!` inside a larger first operand, as in `if (!a === b)`, `if (!a ? b : c)` or
   `if (!a as boolean)`
+
+## namedcondition
+
+`namedcondition` reports a test of three or more parts joined by `&&` or `||`: the test of an `if`,
+also an `else if`, of a `while`, a `do…while`, a `for` and a ternary. The parts count at any depth,
+also inside a `!( … )`, so `if (!(a && b) || c)` has three.
+
+In its place stands a name: a `const`, or a function where the condition runs later or again.
+
+It lets these through:
+
+- a condition outside a test, as in `const isReady = a && b && c` or `return a || b || c`
+- `??`, which joins no parts: `if (a && (b ?? c))` has two
+- a condition inside a larger part, as in `if (items.some(item => item.isOpen && a && b))`

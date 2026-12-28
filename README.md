@@ -384,6 +384,41 @@ const openAll = (paths: string[], isReady: boolean) => {
 };
 ```
 
+#### `@honeyglass/speclint/namedcondition`
+
+A condition of three or more parts joined by `&&` or `||` gets a name. The rule reads the test of
+an `if`, a `while`, a `do…while`, a `for` and a ternary. The parts inside a `!( … )` count too, and
+`a ?? b` is one part.
+
+```ts
+// reported
+const save = (user: User, isOnline: boolean) => {
+  if (isOnline && user.isNew && user.name !== '') create(user);
+};
+
+// instead
+const save = (user: User, isOnline: boolean) => {
+  const canCreate = isOnline && user.isNew && user.name !== '';
+  if (canCreate) create(user);
+};
+```
+
+A loop checks its condition again on every turn, so there the name is a function:
+
+```ts
+// reported
+const finish = async (job: Job) => {
+  while (job.isOpen && !job.isFailed && job.tries < 5) await job.next();
+};
+
+// instead
+const finish = async (job: Job) => {
+  while (canContinue(job)) await job.next();
+};
+
+const canContinue = (job: Job) => job.isOpen && !job.isFailed && job.tries < 5;
+```
+
 #### `unicorn/prefer-early-return`
 
 > [!WARNING]
