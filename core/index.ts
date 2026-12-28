@@ -13,6 +13,7 @@ export {
   isInFunction,
   keyOf,
   originalName,
+  originalNode,
   readsOf,
   stringOf,
   typesOf,

@@ -531,6 +531,34 @@ const settingsOf = async (path: string) => {
 };
 ```
 
+#### `@honeyglass/speclint/jsonparse`
+
+`parseJson` checks the value against a schema. It answers a promise of that value, or of a refusal
+where the text is no JSON or does not match.
+
+```ts
+// reported
+const userOf = (text: string): User => JSON.parse(text);
+
+// instead
+import { parseJson } from '@honeyglass/utils/ts';
+import { User } from './user.schema.ts';
+
+const userOf = (text: string) => parseJson(text, User);
+```
+
+A repository with a helper of its own names it in `eslint.config.ts`. That function may then call
+`JSON.parse`, in that file only, and the message names it instead of `parseJson`. `file` is the end
+of the file's path:
+
+```ts
+{
+  rules: {
+    '@honeyglass/speclint/jsonparse': ['error', { file: 'core/json.ts', helper: 'readJson' }],
+  },
+},
+```
+
 #### `@honeyglass/speclint/schemafile`
 
 Every call on Zod stands in a `<name>.schema.ts` beside the module that reads the data, or in a

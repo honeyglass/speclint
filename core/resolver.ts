@@ -36,7 +36,7 @@ export const stringOf = (context: Rule.RuleContext, node: Ancestor) => {
   return original.quasis[0]?.value.cooked ?? undefined;
 };
 
-const originalNode = (context: Rule.RuleContext, node: Ancestor) => {
+export const originalNode = (context: Rule.RuleContext, node: Ancestor): Ancestor => {
   const visited = new Set<Ancestor>();
   let original = node;
   while (visited.has(original) === false) {
