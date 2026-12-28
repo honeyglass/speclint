@@ -7,7 +7,8 @@ rules:
       days: 3
   # A narrowing: zizmor warns that github.actor alone can be spoofed. The line also compares the
   # pull request's author, and the job's check lets only one verified commit of Dependabot pass.
-  # The supply check holds this file to its template, so the line cannot change here.
+  # The ignore covers the whole line: without the author's comparison zizmor would still pass.
+  # The supply check pinned in ci.yml reads no workflow, so only a review sees such a change.
   bot-conditions:
     ignore:
       - dependabot-auto-merge.yml:13

@@ -57,10 +57,13 @@ check below from them.
 - **zizmor checks every workflow in CI.** [zizmor](https://docs.zizmor.sh) is a linter for GitHub
   workflows: it fails the job on a known hole, such as an action without a commit id or a
   `pull_request_target`, so a rule of this file does not depend on a reader noticing the breach.
+  With `strict-collection` it also fails on a workflow it cannot read, instead of skipping it.
   It runs before the install and offline, so it does not ask GitHub whether a pinned action has a
   known vulnerability.
-  `.github/zizmor.yml` sets the days a release waits to this repository's three, and excepts one
-  line of `dependabot-auto-merge.yml`, which the supply check holds to its template.
+  `.github/zizmor.yml` sets the days a release waits to this repository's three. It also excepts
+  the line of `dependabot-auto-merge.yml` that asks who pushed and who opened the pull request:
+  zizmor reports the first question, and with the exception it no longer notices when the second
+  one goes. The supply check pinned here reads no workflow, so a review has to watch that line.
 - **No secrets.** No job gets a secret but the merge app's key below; any other exception stands
   in this repository's README.
   CI needs no Claude token, since it makes no model call: `CLAUDE_CODE_OAUTH_TOKEN` and
