@@ -40,11 +40,13 @@
     "typescript-eslint": "8.77.0"
   },
   "peerDependencies": {
+    "@honeyglass/utils": "*",
     "eslint": ">=10.4",
     "typescript": ">=4.8.4 <6.1.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@honeyglass/utils": "github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf",
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
     "jiti": "2.7.0",
