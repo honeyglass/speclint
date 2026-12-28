@@ -46,6 +46,17 @@ const READY = [
   'jsdoc/check-types',
 ];
 
+it('links every own rule to its README section', () => {
+  const urls = Object.entries(speclint.rules).map(([name, { meta }]) => [name, meta.docs.url]);
+  assert.deepEqual(
+    urls,
+    urls.map(([name]) => [
+      name,
+      `https://github.com/honeyglass/speclint#honeyglassspeclint${name}`,
+    ]),
+  );
+});
+
 it('has a README section for every own rule and every ready rule', async () => {
   const readme = await readFile(`${import.meta.dirname}/../../README.md`, 'utf8');
   const sections = new Set(Array.from(readme.matchAll(/^#### `(.+)`$/gm), ([, id]) => id));

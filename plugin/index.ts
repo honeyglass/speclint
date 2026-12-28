@@ -1,9 +1,10 @@
 import type { ESLint, Linter } from '#core';
+import * as schema from '#schema';
 import { recommendedOf } from './recommended.ts';
 
 const speclint = {
   meta: { name: '@honeyglass/speclint', namespace: '@honeyglass/speclint' },
-  rules: {},
+  rules: { ...schema },
   configs: {
     // A getter, since the config registers the plugin that holds it.
     get recommended(): Linter.Config[] {

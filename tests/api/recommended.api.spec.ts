@@ -46,16 +46,16 @@ it('switches every rule on as an error', () => {
   assert.deepEqual(others, []);
 });
 
-it('switches off only the core rules typescript-eslint switches off, and only for TypeScript', () => {
-  const off = entriesOf(recommended).filter(({ entry }) => entry === 'off');
-  assert.deepEqual(
-    new Set(off.map(({ id }) => id)),
-    idsOf(tseslint.configs.strictTypeChecked, true),
+it('switches off the core rules typescript-eslint switches off for TypeScript, and schemafile for tests', () => {
+  const off = Map.groupBy(
+    entriesOf(recommended).filter(({ entry }) => entry === 'off'),
+    ({ block }) => block,
   );
-  assert.deepEqual(
-    new Set(off.map(({ block }) => block)),
-    new Set(['@honeyglass/speclint/typescript']),
-  );
+  const ids = Array.from(off, ([block, entries]) => [block, new Set(entries.map(({ id }) => id))]);
+  assert.deepEqual(ids, [
+    ['@honeyglass/speclint/typescript', idsOf(tseslint.configs.strictTypeChecked, true)],
+    ['@honeyglass/speclint/tests', new Set(['@honeyglass/speclint/schemafile'])],
+  ]);
 });
 
 it('writes no rule id twice in one block', async () => {
@@ -124,6 +124,16 @@ it('runs no rule of typescript-eslint on a .mjs file', async () => {
     ids.filter(id => id.startsWith('@typescript-eslint/')),
     [],
   );
+});
+
+it('lets a test build a schema of its own', async () => {
+  const eslint = consumerOf();
+  const severityIn = async (file: string) =>
+    (await rulesFor(eslint, file))['@honeyglass/speclint/schemafile'];
+  for (const file of ['sample.ts', 'script.mjs'])
+    assert.deepEqual(await severityIn(file), [2], file);
+  for (const file of ['a.spec.ts', 'a.test.mjs', 'tests/a.ts', 'mocks/a.ts'])
+    assert.deepEqual(await severityIn(file), [0], file);
 });
 
 it('takes the options a consumer sets for a rule, and changes no other rule', async () => {

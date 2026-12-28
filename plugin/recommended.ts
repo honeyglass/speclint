@@ -8,6 +8,7 @@ export const recommendedOf = (speclint: ESLint.Plugin): Linter.Config[] => [
   allOf(speclint),
   typescript,
   javascript,
+  tests,
 ];
 
 const allOf = (speclint: ESLint.Plugin) =>
@@ -105,6 +106,8 @@ const allOf = (speclint: ESLint.Plugin) =>
       'unicorn/prefer-continue': 'error',
       'unicorn/prefer-early-return': 'error',
       'unicorn/prefer-switch': ['error', { minimumCases: 4 }],
+
+      '@honeyglass/speclint/schemafile': 'error',
     },
   }) satisfies Linter.Config;
 
@@ -313,4 +316,10 @@ const javascript = {
     'jsdoc/reject-any-type': 'error',
     'jsdoc/reject-function-type': 'error',
   },
+} satisfies Linter.Config;
+
+const tests = {
+  name: '@honeyglass/speclint/tests',
+  files: ['**/*.{spec,test}.*', '**/tests/**', '**/mocks/**'],
+  rules: { '@honeyglass/speclint/schemafile': 'off' },
 } satisfies Linter.Config;
