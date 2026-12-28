@@ -3,6 +3,7 @@ import unicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import type { ESLint, Linter } from '#core';
+import { CODE_ENDINGS } from './limits.ts';
 
 export const recommendedOf = (speclint: ESLint.Plugin): Linter.Config[] => [
   allOf(speclint),
@@ -14,7 +15,7 @@ export const recommendedOf = (speclint: ESLint.Plugin): Linter.Config[] => [
 const allOf = (speclint: ESLint.Plugin) =>
   ({
     name: '@honeyglass/speclint/all',
-    files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
+    files: [`**/*.${CODE_ENDINGS}`],
     plugins: {
       '@honeyglass/speclint': speclint,
       '@typescript-eslint': tseslint.plugin,
@@ -320,6 +321,6 @@ const javascript = {
 
 const tests = {
   name: '@honeyglass/speclint/tests',
-  files: ['**/*.{spec,test}.*', '**/tests/**', '**/mocks/**'],
+  files: [`**/*.{spec,test}.${CODE_ENDINGS}`, '**/tests/**', '**/mocks/**'],
   rules: { '@honeyglass/speclint/schemafile': 'off' },
 } satisfies Linter.Config;

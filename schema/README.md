@@ -10,6 +10,7 @@ import { z } from 'zod';
 const User = z.object({ name: z.string() });
 ```
 
-`schemafile` knows a schema by its import: a call on a name imported from `zod`, or from a file
-of that name such as `./core/zod.ts`. It reads the file's name only, not whether a module stands
-beside it, and it does not see `require('zod')`.
+`schemafile` reports every call on a name imported from `zod`, or from a file of that name such as
+`./core/zod.ts`, also one that builds no schema, such as `z.prettifyError(error)`. It reads the
+file's name only, not whether a module stands beside it. It does not see `require('zod')`, also not
+in `import z = require('zod')`.

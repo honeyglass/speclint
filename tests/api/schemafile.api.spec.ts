@@ -37,6 +37,18 @@ const spec = {
       code: 'const z = { object: (value: object) => value };\nexport const value = z.object({});',
       filename: MODULE,
     },
+    {
+      code: "import path = require('node:path');\nexport const name = path.basename('a');",
+      filename: 'users/config.cts',
+    },
+    {
+      code: 'namespace Shapes {\n  export const area = () => 1;\n}\nimport area = Shapes.area;\narea();',
+      filename: MODULE,
+    },
+    {
+      code: "export import path = require('node:path');\npath.basename('a');",
+      filename: 'users/config.cts',
+    },
   ],
   invalid: [
     {
@@ -67,9 +79,24 @@ const spec = {
       code: "import { z } from 'zod';\nexport const Name = z.string();",
       filename: 'users/config.mjs',
     },
-  ].map(test => ({ ...test, errors: [{ messageId: 'schema' }] })),
+  ].map(test => ({ ...test, errors: [{ messageId: 'call' }] })),
 } satisfies Spec;
 
-it('reports a Zod schema outside a schema file', () => {
+it('reports a call on Zod outside a schema file', () => {
   assert.deepEqual(runSpec('schemafile', spec), []);
+});
+
+it('names the call it found, also one that builds no schema', () => {
+  const failures = runSpec('schemafile', {
+    rule: schemafile,
+    valid: [],
+    invalid: [
+      {
+        code: "import { z } from 'zod';\nexport const textOf = (error: z.ZodError) => z.prettifyError(error);",
+        filename: MODULE,
+        errors: [{ message: /^'\w+\.prettifyError' is a call on Zod outside a schema file/ }],
+      },
+    ],
+  });
+  assert.deepEqual(failures, []);
 });

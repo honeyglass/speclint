@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { basename } from 'node:path';
 import { it } from 'node:test';
 import js from '@eslint/js';
 import { ESLint, Linter } from 'eslint';
@@ -110,6 +111,18 @@ it('reports process in a .mjs file until the consumer adds the globals of its ru
 
 it('parses a .jsx file', async () => {
   assert.deepEqual(await findingsIn('view.jsx'), []);
+});
+
+it('lints the code of a folder, and no other file with the name of a test', async () => {
+  const results = await consumerOf().lintFiles(['.']);
+  assert.deepEqual(
+    results.map(({ filePath, fatalErrorCount }) => [basename(filePath), fatalErrorCount]),
+    [
+      ['sample.ts', 0],
+      ['script.mjs', 0],
+      ['view.jsx', 0],
+    ],
+  );
 });
 
 async function rulesFor(eslint: ESLint, file: string) {
