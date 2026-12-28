@@ -41,6 +41,15 @@ check below from them.
   cannot write cannot push, tag or publish a release.
   The organization's default for the token is read as well, and no repository can choose
   write instead, so a workflow that lacks the line still gets a token that cannot write.
+  `ci.yml` asks for nothing more. Only the Dependabot workflows do, each job for its own:
+  - `check` in `dependabot-auto-merge.yml` reads pull requests and check runs.
+  - `find` in `dependabot-rerun.yml` runs npm code. In a private repository it gets
+    `pull-requests: read` and `actions: read`, which also reads every run's logs, artifacts and
+    caches, the environments and the OIDC settings of the repository; in a public one it needs
+    neither.
+  - `rerun` in `dependabot-rerun.yml` gets `pull-requests: read` and `actions: write`, the right
+    GitHub requires to run a failed run again. It could also cancel or delete runs and start or
+    turn off workflows, so the job runs no npm code.
 - **No workflow token opens or approves a pull request.** The organization honeyglass does not
   let GitHub Actions create or approve pull requests, not even for a workflow that asks for
   `pull-requests: write`. No workflow here needs either, so both stay closed: code that runs in
@@ -69,31 +78,39 @@ check below from them.
 - **Dependabot moves the pins forward weekly, within their major version.** A pin nobody
   updates rots, and a rotten pin is an action that no longer gets its fixes. `ignore` in
   `.github/dependabot.yml` keeps the version updates of actions and packages from proposing a
-  major version, because only minor and patch versions merge and the person raises a major
-  version by hand when it is needed. A security update comes only for an npm package and is
+  major version: a direct dependency's major version never merges by itself, and the person
+  raises one by hand when it is needed. A security update comes only for an npm package and is
   not held to this: GitHub raises no alert for an action pinned by commit id.
 - **Dependabot answers an alert with a pull request at once.** With Dependabot alerts and
   security updates, two settings the person turns on for each repository on GitHub, Dependabot
   opens a pull request as soon as GitHub reports a known vulnerability in an npm package of
   `pnpm-lock.yaml` and a fixed version exists, outside the weekly schedule and without the
   three days a version update waits, so the fix does not wait for the week. CI's frozen
-  install still refuses a version younger than three days, so a fix that young fails CI until
-  it is three days old and CI runs again. Its commit names no update type, so
-  `dependabot-auto-merge.yml` leaves it to the person.
-- **Dependabot's minor and patch updates merge without the person, and nothing else does.**
+  install still refuses a version younger than three days, so a fix that young fails CI.
+  `dependabot-rerun.yml` looks once a day and runs the failed CI again, once, after the three
+  days, and then the merge check.
+- **Dependabot's updates merge without the person when their check passes, and nothing else
+  does.**
   `dependabot-auto-merge.yml` runs two jobs, and only the second gets a secret: the key of the
   GitHub App honeyglass-dependabot-auto-merge, a Dependabot secret that only a workflow
   Dependabot starts can read. The job `check` runs the check's npm code with the job's read-only
   token and no secret. It lets a pull request through only when Dependabot opened it and pushed
   its one verified commit, the commit changes nothing but `package.json` and `pnpm-lock.yaml`,
-  every update moves a minor or patch version, and every check the default branch requires
-  passed, the supply check among them. A major version and an update of a GitHub Action wait for
-  the person. The job `merge` runs on a machine of its own, where no npm code ran, and merges
-  with `gh` alone the head commit `check` judged. The ruleset `main: only the person` lets the
+  the versions `pnpm-lock.yaml` moves pass the check's rule, and every check the default branch
+  requires passed, the supply check among them. An update of a listed action in an `action.yml`
+  outside `.github/workflows/` passes by a rule of its own. A major version of a direct
+  dependency, an update of an action in a workflow file, and a version younger than 14 days whose
+  publisher or provenance the npm registry does not confirm wait for the person. The job `merge`
+  runs on a machine of its own, where no npm code ran, and merges with `gh` alone the head commit
+  `check` judged. The ruleset `main: only the person` lets the
   app change the default branch through a pull request only.
   The key stays safe this way: neither job checks out or runs code of the pull request, and the
   app's token `merge` makes can write only this repository's contents and pull requests, after
   the checks passed, and is revoked when the job ends.
+- **The Dependabot workflows are those of honeyglass/actions, byte for byte.** The supply check
+  compares them with the workflow templates honeyglass/actions holds for this repository's
+  visibility, at the one commit they pin, and fails CI on any other text. A repository that turns
+  from private to public, or back, takes the files of the other visibility.
 - **The package manager is pinned by hash.** `packageManager` in `package.json` names
   pnpm with the sha512 of its tarball, and Corepack, which ships with Node, refuses a
   download whose hash differs. No action installs pnpm: the one that would reads the
