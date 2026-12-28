@@ -1,4 +1,5 @@
 import type { Rule, SourceCode } from '#core';
+import { ts } from '#core';
 import { MAX_TEXT_LINES } from './limits.ts';
 
 type Comment = ReturnType<SourceCode['getAllComments']>[number];
@@ -58,19 +59,41 @@ const isLineAlone = (source: SourceCode, comment: Comment) => {
 };
 
 const textLinesIn = ({ type, value }: Comment) => {
-  const lines = value
+  if (type === 'Line') return filledLines(value).length;
+  return filledLines(withoutTypes(value)).filter(line => line.startsWith('@') === false).length;
+};
+
+const filledLines = (text: string) =>
+  text
     .split(/[\r\n\u2028\u2029]/)
     .map(line => line.replace(/^[\s*!/]+/, ''))
     .filter(line => line !== '');
-  return type === 'Line' ? lines.length : withoutTags(lines).length;
+
+// A tag's type may take several lines. TypeScript's parser says where it ends: a brace also stands
+// in a string and in text, so counting braces takes text for a type.
+const withoutTypes = (value: string) => {
+  // The space keeps a value that starts with '/' from closing the comment.
+  const text = `/** ${value}*/`;
+  const source = ts.createSourceFile('sample.js', `${text}\nlet a;`, ts.ScriptTarget.Latest, true);
+  const [host] = source.statements;
+  const types = ts.getJSDocCommentsAndTags(host).flatMap(node => typesIn(node, text));
+  return types.reduceRight((rest, { pos, end }) => rest.slice(0, pos) + rest.slice(end), text);
 };
 
-const withoutTags = (lines: string[]) => {
-  let depth = 0;
-  return lines.filter(line => {
-    // The type of a tag may go on over several lines, as in `@typedef {{`.
-    const isInType = depth > 0 || /^@\w+\s*\{/.test(line);
-    if (isInType) depth += line.split('{').length - line.split('}').length;
-    return isInType === false && line.startsWith('@') === false;
+const typesIn = (node: ts.Node, text: string): ts.Node[] => {
+  if (isBracedType(node, text)) return hasError(node) ? [] : [node];
+  const types: ts.Node[] = [];
+  ts.forEachChild(node, child => {
+    types.push(...typesIn(child, text));
   });
+  return types;
 };
+
+// TypeScript also makes such a node, without braces, of the tags below `@param {Object} a`.
+const isBracedType = (node: ts.Node, text: string) => {
+  const isType = ts.isJSDocTypeExpression(node) || ts.isNamedImports(node);
+  return isType && text.slice(node.pos, node.end).trimStart().startsWith('{');
+};
+
+const hasError = (node: ts.Node): boolean =>
+  (node.flags & ts.NodeFlags.ThisNodeHasError) !== 0 || ts.forEachChild(node, hasError) === true;

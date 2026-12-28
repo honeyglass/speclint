@@ -26,14 +26,15 @@ The number is fixed. It has no fix: what to drop and where a reason belongs is a
 
 ### What counts as a line of text
 
-| Line                                                          | Counts |
-| :------------------------------------------------------------ | :----- |
-| an empty line, in a block and as an empty `//`                | no     |
-| a line of a block that starts with `@`                        | no     |
-| the lines of a type in braces that such a tag opens           | no     |
-| any other line below a tag, such as the code of an `@example` | yes    |
-| a `//` line that starts with `@`, such as `// @ts-check`      | yes    |
-| a licence, and a comment for ESLint                           | yes    |
+| Line                                                            | Counts |
+| :-------------------------------------------------------------- | :----- |
+| an empty line, in a block and as an empty `//`                  | no     |
+| a line of a block that starts with `@`                          | no     |
+| the lines of a type in braces that TypeScript reads in a tag    | no     |
+| any other line below a tag, such as the code of an `@example`   | yes    |
+| the lines below a brace that opens no type, or none that closes | yes    |
+| a `//` line that starts with `@`, such as `// @ts-check`        | yes    |
+| a licence, and a comment for ESLint                             | yes    |
 
 A blank line below `// @ts-check` parts it from the comment that follows. For a licence, one line
 that names it is enough, with its text in the file `LICENSE`.
