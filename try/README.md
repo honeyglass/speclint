@@ -23,18 +23,51 @@ after the block changes too.
 `await $try(…)` stands in an async function or at the top level of a module, `trySync$(…)` in a
 function that must stay synchronous. What the block holds decides how it moves:
 
-| In the `try` block                        | Instead                                                                                                   |
-| :---------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| several steps                             | one function for `$try`, which returns what `data` holds                                                  |
-| `await`, a `for await` loop               | the function is async: `await $try(async () => { … })`                                                    |
-| `using file = open(path)`                 | it moves into the function and closes the file when that ends; return what was read, not `file`           |
-| `return`                                  | the function returns the value, and `return data` stands after the check of `error`                       |
-| `break`, `continue` of a loop around it   | the function returns what decides, and the `break` stands after the check                                 |
-| a variable the code below reads           | the function returns it, several as one object                                                            |
-| a `catch` that answers a value            | `await $try(work, { or, expected })`; after `trySync$`, answer it for the expected error, throw the others |
-| a `finally` beside the `catch`            | `try { … } finally { … }` stays, with the `$try` call inside                                              |
-| `yield`                                   | `$try` or `trySync$` gets the value, and `yield data` stands after the check                              |
-| `yield*` of a generator that throws       | a loop that calls its `next()` in `$try` or `trySync$` and yields each value                              |
+| In the `try` block | Instead |
+| :-- | :-- |
+| several steps | one function for `$try`, which returns what `data` holds |
+| `await`, a `for await` loop without a `yield` | the function is async: `await $try(async () => { … })` |
+| `using file = open(path)` | it moves into the function and closes the file when that ends; return what was read, not `file` |
+| `return` | the function returns the value, and `return data` stands after the check of `error` |
+| a `return`, `break` or `continue` under a condition | the function returns what decides, and the `return`, `break` or `continue` stands after the check |
+| a variable the code below reads | the function returns it, several as one object |
+| a variable read after a failure too | it stays a `let` above, and the function sets it |
+| a `catch` that answers a value for one error | `await $try(work, { or, expected })`; after `trySync$`, answer it for that error and throw the others |
+| a `catch` that answers a value for every error | `await $try(work, { or, expected: anyError })`; `trySync$` has no such form, so name the error you expect |
+| a `finally` beside the `catch` | `try { … } finally { … }` stays, with the `$try` call and the code of the `catch` inside |
+| `yield` | the steps before it and after it each get a `$try` or `trySync$`, and `yield data` stands after the check |
+| `yield*`, or a `for` loop over an iterator with a `yield` in it | a loop that calls `next()` in `$try` or `trySync$`, as below |
+
+A thrown value that is no `Error`, such as a string, stands in `error` as an `Error` with that value
+as its `cause`.
+
+The loop for `yield*` stands in a `try` with a `finally`, which closes the inner iterator when the
+caller stops early:
+
+```ts
+async function* texts() {
+  const inner = pages()[Symbol.asyncIterator]();
+  try {
+    for (;;) {
+      const { data: step, error } = await $try(() => inner.next());
+      if (error !== null) throw new RefusalError({ ...unreadable, cause: error });
+      if (step.done === true) break;
+      yield step.value;
+    }
+  } finally {
+    await inner.return?.();
+  }
+}
+```
+
+A synchronous generator takes `Symbol.iterator` and `trySync$`, without `await`. What the loop did
+before its `yield` goes into the function with `next()`. The loop differs from the native one in
+three points:
+
+- an error `inner` throws while it closes goes to the caller, not to the code after the check
+- `inner` gets no value the caller hands in with `.next(value)`, and its own result is dropped; `yield*`
+  passes both on
+- `return()` is called after the last value too, which a generator ignores
 
 > [!WARNING]
 > A generator whose caller hands it an error with `.throw(error)` gets it at its `yield`. No function

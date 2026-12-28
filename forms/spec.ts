@@ -1,5 +1,5 @@
 import { trySync$ } from '@honeyglass/utils/ts';
-import type { InvalidTestCase, Rule, ValidTestCase } from '#core';
+import type { InvalidTestCase, RefusalError, Rule, ValidTestCase } from '#core';
 import { ts } from '#core';
 import { Linter, parser, RuleTester } from './eslint.ts';
 import { caseFailed } from './issues.ts';
@@ -16,7 +16,7 @@ export type Spec = {
 
 type Form = 'written' | 'spread' | 'renamed';
 
-export type Failure = { form: Form; code: string; error: unknown };
+export type Failure = { form: Form; code: string; error: RefusalError };
 
 const callDirectly = (_text: string, method: () => void) => {
   method();

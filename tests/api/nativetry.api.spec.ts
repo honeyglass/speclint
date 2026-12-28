@@ -55,6 +55,7 @@ const spec = {
     `${HEAD}\nexport const load = () => {\n  try { return open('a'); } catch { return undefined; }\n};`,
     `${HEAD}\nexport function* steps() {\n  try { yield work(); } catch (error) { say(error); }\n}`,
     `${HEAD}\nexport async function* steps() {\n  try { yield* pages(); } catch (error) { say(error); }\n}`,
+    `${HEAD}\nexport async function* steps() {\n  try { for await (const page of pages()) yield page; } catch (error) { say(error); }\n}`,
   ]
     .map(code => ({ code, errors }))
     .concat({
