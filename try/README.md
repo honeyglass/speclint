@@ -9,9 +9,9 @@ const { data, error } = await $try(work());
 if (error !== null) throw error; // let through
 ```
 
-Both rules take a function for `$try` by its imported name, whatever module it comes from. A
-function of that name in the file itself is another one. They do not see a call through a namespace,
-`utils.$try(work())`.
+`tryawait` and `trycause` take a function for `$try` by its imported name, whatever module it comes
+from: the module is what `tryimport` reads. A function of that name in the file itself is another
+one. They do not see a call through a namespace, `utils.$try(work())`.
 
 ## tryawait
 
@@ -44,3 +44,49 @@ It does not follow these, and reports the call although the error may be passed 
 - a rest element or a default, `const { data, ...rest }` and `const { error = null }`
 - a result or an error that is returned, passed to a function, or stands in an array, as in
   `Promise.all`
+
+## tryimport
+
+`tryimport` reports the names `$try`, `trySync$` and `anyError` wherever they stand for something
+else than the export of `@honeyglass/utils/ts`, the only entry of that package. It has no fix: an
+import to add and a copy to delete are more than one place.
+
+| Code                                                          | Message id |
+| :------------------------------------------------------------ | :--------- |
+| `import { $try } from './copy.ts'`, also with an alias        | `source`   |
+| `import $try from './copy.ts'`, `import * as $try from …`     | `source`   |
+| `const { $try } = require('./copy.cjs')`, or `await import()` | `source`   |
+| `function $try() {}`, a variable, a class or a parameter      | `declared` |
+| `const { $try } = helpers`                                    | `declared` |
+| `export { $try } from …`, or the export of an imported one    | `reexport` |
+
+A type or an interface of such a name passes: it is no function and no variable.
+
+### The option `reexport`
+
+It names the one file that may re-export the helpers, such as `core/try.ts`. The end of a path
+counts, in whole parts and written with `/`. It is compared with two paths:
+
+- the path of the linted file, which says whether this file may re-export
+- the source of an import, without its ending, and with `/index` added where it names a folder
+
+| Source of the import  | Is compared as                             | `core/try.ts` | `core/index.ts` |
+| :-------------------- | :----------------------------------------- | :------------ | :-------------- |
+| `../core/try.ts`      | the path it has from the linted file       | passes        | reported        |
+| `../core/try.js`      | the same                                   | passes        | reported        |
+| `#core/try.ts`        | its text without the first sign: `core/try` | passes        | reported        |
+| `@app/core/try`       | `app/core/try`                             | passes        | reported        |
+| `#core`, or `../core` | `core` and `core/index`                    | reported      | passes          |
+
+The rule does not read where an alias points. A project with an alias therefore writes the part
+that the alias and the file's path share: `lib/try.ts` for `$lib/try` and `src/lib/try.ts`. Where
+they share nothing, such as `#helpers` for `core/try.ts`, the import is written as a relative path.
+A package whose name ends the same way, such as `other/core/try`, passes too.
+
+### What it does not see
+
+- a copy under another name, `const attempt = …`, also where it is exported as `$try`
+- a member: `helpers.$try(work())` on a namespace, and `const attempt = helpers.$try`
+- `export * from …` and `module.exports = { $try }`; a file that imports the name from there is
+  reported
+- `export default $try`, and its import under another name

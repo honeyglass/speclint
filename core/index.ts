@@ -9,6 +9,8 @@ export type {
   TypedRule,
   ValidTestCase,
 } from './eslint.ts';
+export { TRY_HELPERS } from './limits.ts';
+export { endsWithPath, partsOf } from './path.ts';
 export {
   isInFunction,
   keyOf,

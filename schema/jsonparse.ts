@@ -1,5 +1,5 @@
 import type { Ancestor, Rule } from '#core';
-import { isInFunction, keyOf, originalNode, variableOf } from '#core';
+import { endsWithPath, isInFunction, keyOf, originalNode, variableOf } from '#core';
 import { PARSE_JSON } from './limits.ts';
 
 type Helper = { file: string; helper: string };
@@ -56,10 +56,8 @@ export default {
 const isHelper = (option: unknown): option is Helper =>
   typeof option === 'object' && option !== null && 'file' in option && 'helper' in option;
 
-const isInHelper = (context: Rule.RuleContext, node: Ancestor, { file, helper }: Helper) => {
-  const isFile = context.filename === file || context.filename.endsWith(`/${file}`);
-  return isFile && isInFunction(context, node, helper);
-};
+const isInHelper = (context: Rule.RuleContext, node: Ancestor, { file, helper }: Helper) =>
+  endsWithPath(context.filename, file) && isInFunction(context, node, helper);
 
 const isJson = (context: Rule.RuleContext, node: Ancestor) => {
   const original = originalNode(context, node);

@@ -47,6 +47,11 @@ const withHelper = {
       filename: '/project/lib/read.ts',
       options: other,
     },
+    {
+      code: sample('export const readJson = (text: string) => JSON.parse(text) as unknown;'),
+      filename: 'C:\\project\\lib\\read.ts',
+      options: other,
+    },
   ].map(test => ({ options, ...test })),
   invalid: [
     { code: sample('const value = JSON.parse(text);') },

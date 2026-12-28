@@ -1129,6 +1129,39 @@ const settingsOf = (path: string) =>
   $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
 ```
 
+#### `@honeyglass/speclint/tryimport`
+
+`$try`, `trySync$` and `anyError` come from `@honeyglass/utils/ts` alone. A copy in the project
+misses the fixes of the package, and another function under one of these names misleads the reader.
+
+```ts
+// reported
+import { $try } from './try-catch.ts';
+
+const trySync$ = <Value>(work: () => Value) => ({ data: work(), error: null });
+
+// instead
+import { $try, trySync$ } from '@honeyglass/utils/ts';
+```
+
+Where the runtime takes no package name, one file re-exports the helpers, and the others import them
+from it. Name that file in `eslint.config.ts`; every other re-export is reported:
+
+```ts
+{
+  rules: {
+    '@honeyglass/speclint/tryimport': ['error', { reexport: 'core/try.ts' }],
+  },
+},
+```
+
+`reexport` is the end of the file's path. An import is compared with it by its source, without the
+ending: `../core/try.ts` and `#core/try.ts` match `core/try.ts`, and `#core` matches
+`core/index.ts`. The rule does not read where an alias points, so write the part that the alias and
+the path share.
+
+A copy under another name stays invisible to this rule, such as `const attempt = async work => …`.
+
 ### The other rules
 
 These come from two presets, `recommended` of `@eslint/js` and `strictTypeChecked` of

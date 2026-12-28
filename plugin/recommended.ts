@@ -117,6 +117,7 @@ const allOf = (speclint: ESLint.Plugin) =>
       '@honeyglass/speclint/topcomment': 'error',
       '@honeyglass/speclint/tryawait': 'error',
       '@honeyglass/speclint/trycause': 'error',
+      '@honeyglass/speclint/tryimport': 'error',
     },
   }) satisfies Linter.Config;
 
