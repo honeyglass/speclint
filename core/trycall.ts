@@ -1,13 +1,36 @@
 import type { Rule, Scope } from './eslint.ts';
 import { PASSING_ASSIGNMENTS, TRY_HELPERS } from './limits.ts';
 import type { Ancestor } from './resolver.ts';
-import { keyOf, originalName, readsOfVariable, usageOf, variableOf } from './resolver.ts';
+import {
+  keyOf,
+  originalName,
+  originalNode,
+  readsOfVariable,
+  usageOf,
+  variableOf,
+} from './resolver.ts';
 
 /** With a second argument, `{ or, expected }`, `$try` answers no error: it throws each one nobody expects. */
 export const isTryCall = (context: Rule.RuleContext, node: Ancestor) =>
   node.type === 'CallExpression' &&
   node.arguments.length === 1 &&
-  TRY_HELPERS.has(originalName(context, node.callee));
+  helperOf(context, node.callee) !== undefined;
+
+/** A second argument changes what the promise holds, so this takes any number of them. */
+export const isAsyncTryCall = (context: Rule.RuleContext, node: Ancestor) =>
+  node.type === 'CallExpression' && helperOf(context, node.callee) === '$try';
+
+const helperOf = (context: Rule.RuleContext, callee: Ancestor) => {
+  const name = originalName(context, callee);
+  return TRY_HELPERS.has(name) && isOwnFunction(context, callee) === false ? name : undefined;
+};
+
+const isOwnFunction = (context: Rule.RuleContext, callee: Ancestor) => {
+  const { type } = originalNode(context, callee);
+  if (type === 'ArrowFunctionExpression' || type === 'FunctionExpression') return true;
+  if (callee.type !== 'Identifier') return false;
+  return variableOf(context, callee)?.defs[0]?.type === 'FunctionName';
+};
 
 /** The nodes that hold a value, and the variables it goes to. */
 type Flow = { nodes: Ancestor[]; variables: Scope.Variable[] };

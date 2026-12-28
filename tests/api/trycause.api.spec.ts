@@ -47,6 +47,7 @@ const spec = {
     `const failure = new Error('work failed');\nconst { error } = await $try(work());\nfailure.cause = error;\nthrow failure;`,
 
     `const { data } = await files.$try(work());\n(() => work())();\nreturn import('./work.ts');`,
+    `const $try = (run: unknown) => ({ data: run });\nfunction trySync$(run: unknown) {\n  return { data: run };\n}\nreturn [$try(work), trySync$(work)];`,
   ].map(body => ({ code: sample(body) })),
   invalid: [
     `const { data } = await $try(work());\nreturn data;`,

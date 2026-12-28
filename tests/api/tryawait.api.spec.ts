@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { it } from 'node:test';
+import type { Spec } from '#tester';
+import { runSpec } from '#tester';
+import { tryawait } from '#try';
+
+const HEAD = `
+import { $try, trySync$, anyError } from '@honeyglass/utils/ts';
+import { $try as attempt } from '@honeyglass/utils/ts';
+declare const work: () => Promise<string>;
+declare const isCached: boolean;`;
+
+const sample = (body: string) => `${HEAD}
+export const load = async () => {
+${body}
+};`;
+
+const errors = [{ messageId: 'await' }];
+
+const spec = {
+  rule: tryawait,
+  valid: [
+    ...[
+      `const { data, error } = await $try(work());\nif (error !== null) throw error;\nreturn data;`,
+      `const { data } = await attempt(work());\nreturn data;`,
+      `return $try(work(), { or: '', expected: anyError });`,
+      `const { length } = await $try(work(), { or: '', expected: anyError });\nreturn length;`,
+      `const { data, error } = trySync$(() => work());\nif (error !== null) throw error;\nreturn data;`,
+
+      `const result = $try(work());\nreturn result;`,
+      `const pending = $try(work());\nconst { data } = await pending;\nreturn data;`,
+      `const [first, second] = await Promise.all([$try(work()), $try(work())]);\nreturn [first, second];`,
+      `const { data } = (await $try(work())) as { data: string };\nreturn data;`,
+      `const { data } = await (isCached ? $try(work()) : attempt(work()));\nreturn data;`,
+      `let data;\n({ data } = await $try(work()));\nreturn data;`,
+
+      `const { data } = void $try(work());\nreturn data;`,
+      `const { data } = { data: $try(work()) };\nreturn data;`,
+      `for (const { data } of [$try(work())]) await data;`,
+
+      `const { data } = files.$try(work());\nconst { size } = (() => work())();\nreturn [data, size, import('./work.ts')];`,
+      `const $try = (run: unknown) => ({ data: run });\nconst { data } = $try(work());\nreturn data;`,
+      `function $try(run: unknown) {\n  return { data: run };\n}\nconst { data } = $try(work());\nreturn data;`,
+    ].map(sample),
+    `import { attempt as $try } from './attempt.ts';\nexport const { data } = $try(1);`,
+  ].map(code => ({ code })),
+  invalid: [
+    ...[
+      `const { data, error } = $try(work());\nif (error !== null) throw error;\nreturn data;`,
+      `const { data } = $try(work());\nreturn data;`,
+      `const { error } = $try(work());\nreturn error;`,
+      `const { error: failed } = $try(work());\nreturn failed;`,
+      `let { data } = $try(work());\ndata = '';\nreturn data;`,
+      `const { data } = attempt(work());\nreturn data;`,
+      `const { data } = $try(() => work());\nreturn data;`,
+
+      `const { length } = $try(work(), { or: '', expected: anyError });\nreturn length;`,
+      `const [first] = $try(work(), { or: '', expected: anyError });\nreturn first;`,
+      `let data;\n({ data } = $try(work()));\nreturn data;`,
+
+      `const { data } = ($try(work()));\nreturn data;`,
+      `const { data } = $try(work()) as unknown as { data: string };\nreturn data;`,
+      `const { data } = $try(work())!;\nreturn data;`,
+      `const { data } = $try(work()) satisfies unknown;\nreturn data;`,
+      `const { data } = isCached ? $try(work()) : await attempt(work());\nreturn data;`,
+      `const { data } = $try(await work());\nreturn data;`,
+      `return await Promise.all([1, 2].map(() => {\n  const { data } = $try(work());\n  return data;\n}));`,
+    ].map(sample),
+    `${HEAD}\nexport const load = () => {\n  const { data } = $try(work());\n  return data;\n};`,
+    `${HEAD}\nexport const { data } = $try(work());`,
+  ].map(code => ({ code, errors })),
+} satisfies Spec;
+
+it('reports a $try call that is destructured without await', () => {
+  assert.deepEqual(runSpec('tryawait', spec), []);
+});
+
+it('takes a $try that comes from require for the helper', () => {
+  const code = `const { $try } = require('@honeyglass/utils/ts');\nconst { data } = $try(work());`;
+  const required = { rule: tryawait, keep: ['$try'], valid: [], invalid: [{ code, errors }] };
+  assert.deepEqual(runSpec('tryawait', required), []);
+});

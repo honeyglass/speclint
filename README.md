@@ -1065,6 +1065,31 @@ start it with `^`.
 
 ### `$try` and `RefusalError`
 
+#### `@honeyglass/speclint/tryawait`
+
+`$try` answers a promise, so its call is awaited before `data` and `error` are taken from it.
+Without `await`, both are `undefined`. In TypeScript the compiler reports the missing property; in
+JavaScript only this rule does.
+
+```ts
+// reported
+const settingsOf = async (path: string) => {
+  const { data, error } = $try(readFile(path, 'utf8'));
+  if (error !== null) throw error;
+  return data;
+};
+
+// instead
+const settingsOf = async (path: string) => {
+  const { data, error } = await $try(readFile(path, 'utf8'));
+  if (error !== null) throw error;
+  return data;
+};
+```
+
+A function that must stay synchronous calls `trySync$` instead, which answers `{ data, error }` at
+once. A `$try` call that is returned passes: the caller awaits it.
+
 #### `@honeyglass/speclint/trycause`
 
 The error of `$try` or `trySync$` is thrown again, or stands whole as the `cause` of another error.

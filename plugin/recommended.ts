@@ -115,6 +115,7 @@ const allOf = (speclint: ESLint.Plugin) =>
       '@honeyglass/speclint/namedcondition': 'error',
       '@honeyglass/speclint/schemafile': 'error',
       '@honeyglass/speclint/topcomment': 'error',
+      '@honeyglass/speclint/tryawait': 'error',
       '@honeyglass/speclint/trycause': 'error',
     },
   }) satisfies Linter.Config;
