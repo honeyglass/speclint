@@ -1,7 +1,15 @@
-import type { ESLint } from '#core';
+import type { ESLint, Linter } from '#core';
+import { recommendedOf } from './recommended.ts';
 
-export default {
+const speclint = {
   meta: { name: '@honeyglass/speclint', namespace: '@honeyglass/speclint' },
   rules: {},
-  configs: { recommended: [] },
+  configs: {
+    // A getter, since the config registers the plugin that holds it.
+    get recommended(): Linter.Config[] {
+      return recommendedOf(speclint);
+    },
+  },
 } satisfies ESLint.Plugin;
+
+export default speclint;

@@ -459,7 +459,7 @@ its files until task 22.
 **Produces:** `configs.recommended` with the blocks "all", "typescript" and "javascript", and
 every ready rule written out.
 
-- [ ] Write `tests/api/recommended.api.spec.ts` first:
+- [x] Write `tests/api/recommended.api.spec.ts` first:
   - every id in `recommended` names a rule that a registered plugin or ESLint's core has
   - every value is `'error'` or `['error', …]`, except the `'off'` entries this plan names
   - no rule id stands twice in one block
@@ -469,14 +469,14 @@ every ready rule written out.
   - no `@typescript-eslint/*` rule stands outside the block "typescript"
   - `recommended` holds no `no-restricted-syntax` and no `no-restricted-imports`
   - the cases 1 and 2 of "Review focus"; a `.jsx` fixture parses
-- [ ] Generate the two written-out lists once, with a throwaway script that prints the presets'
+- [x] Generate the two written-out lists once, with a throwaway script that prints the presets'
       rules; paste them as lines. The script is not kept.
-- [ ] Add the ready rules of the tables with their entries, and the four differences.
-- [ ] README: one section per ready rule of the tables, with its example. The other written-out
+- [x] Add the ready rules of the tables with their entries, and the four differences.
+- [x] README: one section per ready rule of the tables, with its example. The other written-out
       rules stand as a list, each id linking its official page.
-- [ ] `tests/api/readme.api.spec.ts`: every own rule and every ready rule of the tables has a
+- [x] `tests/api/readme.api.spec.ts`: every own rule and every ready rule of the tables has a
       README section.
-- [ ] Fix what the config reports in this repository. Commit.
+- [x] Fix what the config reports in this repository. Commit.
 
 ## The task of one rule (tasks 4 to 20)
 

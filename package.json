@@ -26,7 +26,7 @@
     "test": "ls tests/api/*.api.spec.ts >/dev/null && pnpm run build && node --test 'tests/api/*.api.spec.ts'",
     "test:e2e": "ls tests/e2e/*.e2e.spec.ts >/dev/null && node --test 'tests/e2e/*.e2e.spec.ts'",
     "speed": "node tools/speed.ts",
-    "lint": "eslint . --no-error-on-unmatched-pattern",
+    "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -44,6 +44,7 @@
     "typescript": ">=4.8.4 <6.1.0"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
     "jiti": "2.7.0",

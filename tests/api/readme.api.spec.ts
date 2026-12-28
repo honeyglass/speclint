@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { it } from 'node:test';
+import speclint from '../../index.ts';
+
+const READY = [
+  '@typescript-eslint/no-explicit-any',
+  '@typescript-eslint/no-unsafe-argument',
+  '@typescript-eslint/no-unsafe-assignment',
+  '@typescript-eslint/no-unsafe-call',
+  '@typescript-eslint/no-unsafe-member-access',
+  '@typescript-eslint/no-unsafe-return',
+  '@typescript-eslint/consistent-type-assertions',
+  '@typescript-eslint/no-non-null-assertion',
+  '@typescript-eslint/ban-ts-comment',
+  '@typescript-eslint/consistent-type-imports',
+  '@typescript-eslint/array-type',
+  '@typescript-eslint/naming-convention',
+  '@typescript-eslint/switch-exhaustiveness-check',
+  'no-else-return',
+  'unicorn/prefer-early-return',
+  'unicorn/prefer-continue',
+  'no-lonely-if',
+  'unicorn/explicit-length-check',
+  'unicorn/prefer-switch',
+  '@typescript-eslint/prefer-for-of',
+  '@typescript-eslint/prefer-optional-chain',
+  '@typescript-eslint/prefer-nullish-coalescing',
+  '@typescript-eslint/no-unnecessary-type-conversion',
+  'eqeqeq',
+  'prefer-const',
+  'no-var',
+  'object-shorthand',
+  'prefer-template',
+  'no-nested-ternary',
+  'unicorn/consistent-function-scoping',
+  'preserve-caught-error',
+  '@typescript-eslint/only-throw-error',
+  'no-eval',
+  'no-new-func',
+  'no-script-url',
+  '@typescript-eslint/no-implied-eval',
+  'jsdoc/no-restricted-syntax',
+  'jsdoc/reject-any-type',
+  'jsdoc/reject-function-type',
+  'jsdoc/check-types',
+];
+
+it('has a README section for every own rule and every ready rule', async () => {
+  const readme = await readFile(`${import.meta.dirname}/../../README.md`, 'utf8');
+  const sections = new Set(Array.from(readme.matchAll(/^#### `(.+)`$/gm), ([, id]) => id));
+  const own = Object.keys(speclint.rules).map(name => `${speclint.meta.namespace}/${name}`);
+  assert.deepEqual(
+    [...own, ...READY].filter(id => sections.has(id) === false),
+    [],
+  );
+});
