@@ -435,25 +435,25 @@ its files until task 22.
   three forms and returns its failures, and a function that measures the time each rule takes on
   a tree the caller names with a config the caller passes.
 
-- [ ] The resolver's error message names `lean-code/` today: give it a text without a project.
-- [ ] Take from `run.ts` only the three forms and the time measurement. Its list of folders, its
+- [x] The resolver's error message names `lean-code/` today: give it a text without a project.
+- [x] Take from `run.ts` only the three forms and the time measurement. Its list of folders, its
       ceilings per rule, its processor cases and its fence cases are lean-code's and stay there.
-- [ ] adx's worktree holds an extended copy of the three forms (`tests/utils/forms.ts`) and a
+- [x] adx's worktree holds an extended copy of the three forms (`tests/utils/forms.ts`) and a
       helper of its own for types (`eslint/typed.ts`). Read both and take what a rule of this
       plan needs, so that adx can later use the package in their place.
-- [ ] A typed case needs a file path and the folder of a `tsconfig.json`; both come from the
+- [x] A typed case needs a file path and the folder of a `tsconfig.json`; both come from the
       caller, since lean-code's `refusaltext` will pass its own.
-- [ ] The measurement returns milliseconds per rule; the caller compares them with its ceiling.
+- [x] The measurement returns milliseconds per rule; the caller compares them with its ceiling.
       lean-code's ceilings are 50 ms, and 1000 ms for a typed rule.
-- [ ] `pnpm run speed` measures this repository's rules on its own code against those two
+- [x] `pnpm run speed` measures this repository's rules on its own code against those two
       numbers. It is no part of `pnpm test`: a time can fail under load for no bug. CI runs it.
-- [ ] Tests: one rule written for the test, run through the three forms; a rule that fails only
+- [x] Tests: one rule written for the test, run through the three forms; a rule that fails only
       in the renamed form gives a failure.
-- [ ] Each file in `tests/api/` runs its own `Spec` through the rule tester under `node:test`, so
+- [x] Each file in `tests/api/` runs its own `Spec` through the rule tester under `node:test`, so
       a new rule needs no entry in a list. (`run.ts` of lean-code imports every spec by hand.)
-- [ ] The copied code throws plain `Error` and uses a native `try`. Leave both until tasks 7 and
+- [x] The copied code throws plain `Error` and uses a native `try`. Leave both until tasks 7 and
       17 report them; those tasks fix them with `RefusalError` and `trySync$`.
-- [ ] Commit.
+- [x] Commit.
 
 ## Task 3: `recommended` with the ready rules
 

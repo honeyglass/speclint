@@ -5,5 +5,5 @@
     "declaration": true
   },
   "include": [],
-  "files": ["index.ts"]
+  "files": ["index.ts", "resolver/index.ts", "tester/index.ts"]
 }

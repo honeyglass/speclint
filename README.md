@@ -37,6 +37,8 @@ Name `@honeyglass/utils` in your `package.json` by a full commit id, as
 
 ## More
 
+- [resolver/README.md](resolver/README.md): what a name in linted code stands for, for a rule of your own
+- [tester/README.md](tester/README.md): run the cases of such a rule, and measure its time
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to work on speclint
 - [SECURITY.md](SECURITY.md): how this repository guards its supply chain
 - [TODO.md](TODO.md): what comes later

@@ -1,4 +1,4 @@
-import type { ESLint } from 'eslint';
+import type { ESLint } from '#core';
 
 export default {
   meta: { name: '@honeyglass/speclint', namespace: '@honeyglass/speclint' },

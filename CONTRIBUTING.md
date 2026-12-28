@@ -31,6 +31,7 @@ pnpm run build
 pnpm run typecheck
 pnpm run test
 pnpm run lint
+pnpm run speed
 pnpm run format:check
 ```
 
