@@ -97,7 +97,14 @@ check below from them.
   token and no secret. It lets a pull request through only when Dependabot opened it and pushed
   its one verified commit, the commit changes nothing but `package.json` and `pnpm-lock.yaml`,
   the versions `pnpm-lock.yaml` moves pass the check's rule, and every check the default branch
-  requires passed, the supply check among them. An update of a listed action in an `action.yml`
+  requires passed, the supply check among them. A package that another package brings along may also
+  make a larger move, such as a major version, or be new to the lockfile, when the package that
+  brings it moves a minor or patch version or passes this way itself. A version the lockfile did
+  not hold passes then only when the npm registry serves it with the lockfile's checksum, and
+  either confirms its origin (the publisher of a held version, or for a new package the maintainers
+  of the package that brings it, and provenance that fits theirs) or has had it public for 14 days.
+  The `REFERENCE.md` of honeyglass/actions' `dependabot-auto-merge` lists the cases.
+  An update of a listed action in an `action.yml`
   outside `.github/workflows/` passes by a rule of its own. A major version of a direct
   dependency, an update of an action in a workflow file, and a version younger than 14 days whose
   publisher or provenance the npm registry does not confirm wait for the person. The job `merge`
