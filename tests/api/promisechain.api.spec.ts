@@ -100,6 +100,7 @@ const spec = {
       `declare const work: { then: PromiseLike<string>['then'] };\nwork.then(say);`,
       `declare const work: { then?: PromiseLike<string>['then'] };\nwork.then?.(say);`,
       `declare const work: { then<Done extends typeof say | null>(done: Done, failed: Done): void };\nwork.then(say, null);`,
+      `declare const work: { then<Failed extends ((error: Error) => void) | null>(done: () => void, failed?: Failed): void };\nwork.then(() => {});`,
       `declare const work: { then(done: () => void): void; then(done: () => void, failed: (error: unknown) => void): void };\nwork.then(say);`,
     ].map(body => ({ code: sample(body), errors: [{ messageId: 'then' }] })),
     ...[
