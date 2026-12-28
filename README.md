@@ -234,8 +234,9 @@ class Counter {
 }
 ```
 
-A name with `#` cannot stand in a parameter list. Declare the field, and assign it in the
-constructor:
+A name with `#` cannot stand in a parameter list. Declare the field, with `readonly` if the
+parameter has it. Take `private` and `readonly` off the parameter, assign it in the constructor, and
+use the new name wherever the class reads or writes the field:
 
 ```ts
 // reported

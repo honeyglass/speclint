@@ -88,6 +88,8 @@ it("reports 'private' on a field and on a parameter that declares one", () => {
 });
 
 it('says what to write instead', () => {
+  const rewritten =
+    /^The parameter 'name' .* declare the field '#name' in the class, with 'readonly' if the parameter has it\. .* this\.#name = name, and use '#name' wherever/;
   const failures = runSpec('privatefield', {
     rule: privatefield,
     valid: [],
@@ -102,7 +104,11 @@ it('says what to write instead', () => {
       },
       {
         code: `class User { constructor(private name = '') {} }`,
-        errors: [{ message: /^The parameter 'name' .*: this\.#name = name;$/ }],
+        errors: [{ message: rewritten }],
+      },
+      {
+        code: `class User { constructor(private readonly name: string) {} }`,
+        errors: [{ message: rewritten }],
       },
     ],
   });

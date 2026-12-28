@@ -37,7 +37,8 @@ class Counter {
 
 `privatefield` reports the keyword `private` on a field, static or not, and on a parameter that
 declares one, as in `constructor(private name: string)`. The two get a message each, since a name
-with `#` cannot stand in a parameter list.
+with `#` cannot stand in a parameter list: there the class declares the field, with `readonly` if the
+parameter has it, and the constructor assigns it.
 
 It lets these through:
 
