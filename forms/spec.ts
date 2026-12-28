@@ -1,6 +1,8 @@
+import { trySync$ } from '@honeyglass/utils/ts';
 import type { InvalidTestCase, Rule, ValidTestCase } from '#core';
 import { ts } from '#core';
 import { Linter, parser, RuleTester } from './eslint.ts';
+import { caseFailed } from './issues.ts';
 import { renamed } from './renamed.ts';
 import { spread } from './spread.ts';
 
@@ -42,11 +44,11 @@ export const runSpec = (name: string, spec: Spec): Failure[] => {
     })),
   ];
   return runs.flatMap(({ form, test, tests }) => {
-    const { error } = attempt(() => {
+    const { error: cause } = trySync$(() => {
       tester.run(name, spec.rule, tests);
     });
     restoreFile(spec, test.filename);
-    return error === null ? [] : [{ form, code: test.code, error }];
+    return cause === null ? [] : [{ form, code: test.code, error: caseFailed({ cause }) }];
   });
 };
 
@@ -87,13 +89,4 @@ const codesOf = (written: string, keep: string[]) => {
     { form: 'renamed', code: renamed(written, keep) },
   ];
   return codes.filter(({ code }, i) => codes.findIndex(other => other.code === code) === i);
-};
-
-const attempt = (work: () => void) => {
-  try {
-    work();
-    return { data: true, error: null };
-  } catch (error) {
-    return { data: null, error };
-  }
 };

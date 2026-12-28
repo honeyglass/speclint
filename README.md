@@ -1065,6 +1065,45 @@ start it with `^`.
 
 ### `$try` and `RefusalError`
 
+#### `@honeyglass/speclint/nativetry`
+
+An error the code expects is caught with `$try`, which answers it as a value, and not with a native
+`try` block. A `try` with `finally` and no `catch` passes.
+
+```ts
+// reported
+const settingsOf = async (path: string) => {
+  try {
+    return await readFile(path, 'utf8');
+  } catch (error) {
+    if (isMissing(error)) return '';
+    throw error;
+  }
+};
+
+const hostOf = (href: string) => {
+  try {
+    return new URL(href).host;
+  } catch (error) {
+    throw new RefusalError({ ...noUrl, cause: error });
+  }
+};
+
+// instead
+const settingsOf = (path: string) =>
+  $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
+
+const hostOf = (href: string) => {
+  const { data, error } = trySync$(() => new URL(href).host);
+  if (error === null) return data;
+  throw new RefusalError({ ...noUrl, cause: error });
+};
+```
+
+`trySync$` is for a function that must stay synchronous, since its caller uses the answer at once.
+A `return`, `break`, `continue` or `yield` in the block cannot leave the function handed to `$try`:
+[try/README.md](try/README.md#nativetry) shows what to write for each.
+
 #### `@honeyglass/speclint/tryawait`
 
 `$try` answers a promise, so its call is awaited before `data` and `error` are taken from it.

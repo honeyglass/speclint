@@ -113,6 +113,7 @@ const allOf = (speclint: ESLint.Plugin) =>
       '@honeyglass/speclint/jsonparse': 'error',
       '@honeyglass/speclint/leadingnot': 'error',
       '@honeyglass/speclint/namedcondition': 'error',
+      '@honeyglass/speclint/nativetry': 'error',
       '@honeyglass/speclint/schemafile': 'error',
       '@honeyglass/speclint/topcomment': 'error',
       '@honeyglass/speclint/tryawait': 'error',

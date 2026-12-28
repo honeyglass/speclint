@@ -10,6 +10,15 @@ export const caseUnparsed = (message: string, code: string) =>
     cause: `${code}\n${message}`,
   });
 
+export const caseFailed = ({ cause }: { cause: Error }) =>
+  new RefusalError({
+    kind: 'fix',
+    step: 'run case',
+    reason: 'the rule does not pass this case',
+    next: 'read the cause, then correct the rule or the case',
+    cause,
+  });
+
 export const fileUnparsed = (path: string, message: string) =>
   new RefusalError({
     kind: 'fix',

@@ -23,7 +23,8 @@ it('reports a call of open', () => {
 - A case is a case of ESLint's `RuleTester`. A place such as `line`, and an `output`, fit one form
   only, so a case names neither.
 - `keep` lists the names the rule itself reads, such as `['open']`. The renamed form leaves them.
-- A failure holds the `form`, its `code` and the `error`.
+- A failure holds the `form`, its `code` and the `error`, a `RefusalError` whose `cause` is what
+  `RuleTester` threw.
 
 ## A typed rule
 

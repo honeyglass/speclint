@@ -1,7 +1,8 @@
 # try
 
 The rules about `$try` and `trySync$` of `@honeyglass/utils/ts`, which answer a failure as
-`{ data, error }` instead of throwing it, and the rule about the promise chains it replaces.
+`{ data, error }` instead of throwing it, and the rules about what they replace: the native `try` block
+and the promise chain.
 
 ```ts
 const { data } = await $try(work()); // reported: the error is lost
@@ -12,6 +13,32 @@ if (error !== null) throw error; // let through
 `tryawait` and `trycause` take a function for `$try` by its imported name, whatever module it comes
 from: the module is what `tryimport` reads. A function of that name in the file itself is another
 one. They do not see a call through a namespace, `utils.$try(work())`.
+
+## nativetry
+
+`nativetry` reports every `try` block with a `catch`, also one with a `finally`, one inside a function
+handed to `$try`, and one in a test. A `try` with `finally` alone passes. It has no fix: the code
+after the block changes too.
+
+`await $try(…)` stands in an async function or at the top level of a module, `trySync$(…)` in a
+function that must stay synchronous. What the block holds decides how it moves:
+
+| In the `try` block                        | Instead                                                                                                   |
+| :---------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| several steps                             | one function for `$try`, which returns what `data` holds                                                  |
+| `await`, a `for await` loop               | the function is async: `await $try(async () => { … })`                                                    |
+| `using file = open(path)`                 | it moves into the function and closes the file when that ends; return what was read, not `file`           |
+| `return`                                  | the function returns the value, and `return data` stands after the check of `error`                       |
+| `break`, `continue` of a loop around it   | the function returns what decides, and the `break` stands after the check                                 |
+| a variable the code below reads           | the function returns it, several as one object                                                            |
+| a `catch` that answers a value            | `await $try(work, { or, expected })`; after `trySync$`, answer it for the expected error, throw the others |
+| a `finally` beside the `catch`            | `try { … } finally { … }` stays, with the `$try` call inside                                              |
+| `yield`                                   | `$try` or `trySync$` gets the value, and `yield data` stands after the check                              |
+| `yield*` of a generator that throws       | a loop that calls its `next()` in `$try` or `trySync$` and yields each value                              |
+
+> [!WARNING]
+> A generator whose caller hands it an error with `.throw(error)` gets it at its `yield`. No function
+> can hold that `yield`, so neither helper catches this error. The rule reports the block all the same.
 
 ## tryawait
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
+import { RefusalError } from '@honeyglass/utils/ts';
 import tseslint from 'typescript-eslint';
 import type { Ancestor, Rule, TypedRule } from '#core';
 import { originalName, typesOf } from '#resolver';
@@ -336,6 +337,16 @@ it('answers a failure that names the rule when a typed rule runs without a proje
   const failures = runSpec('numbers', { rule: numbers, ...typedCases });
   assert.equal(failures.length, 6);
   for (const { error } of failures) assert.match(String(error), /numbers/);
+});
+
+it('keeps what the rule tester of ESLint threw as the cause of the error', () => {
+  const failures = runSpec('open', specOf(bySpelling));
+  assert.equal(failures.length, 1);
+  for (const { error } of failures) {
+    assert.ok(error instanceof RefusalError);
+    assert.deepEqual([error.kind, error.step], ['fix', 'run case']);
+    assert.ok(error.cause instanceof assert.AssertionError);
+  }
 });
 
 const TREE = { cwd: ROOT, files: ['index.ts', 'plugin/index.ts'] };

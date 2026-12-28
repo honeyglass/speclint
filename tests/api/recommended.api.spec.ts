@@ -149,6 +149,15 @@ it('lets a test build a schema of its own', async () => {
     assert.deepEqual(await severityIn(file), [0], file);
 });
 
+it('refuses a native try in JavaScript, in JSX and in a test as in TypeScript', async () => {
+  const eslint = consumerOf();
+  const files = ['a.ts', 'a.tsx', 'a.mjs', 'a.jsx', 'a.spec.ts', 'a.test.jsx', 'tests/a.ts'];
+  for (const file of files) {
+    const rules = await rulesFor(eslint, file);
+    assert.deepEqual(rules['@honeyglass/speclint/nativetry'], [2], file);
+  }
+});
+
 it('takes the options a consumer sets for a rule, and changes no other rule', async () => {
   const own: Linter.Config = {
     rules: {
