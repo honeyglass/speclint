@@ -1,0 +1,12 @@
+declare const callback: () => void;
+declare const popup: Window;
+declare const scheduler: { setTimeout(handler: () => void): number };
+let timer: ReturnType<typeof setTimeout> | undefined;
+timer = setTimeout(callback, 10);
+const child: number = popup.setTimeout(callback);
+const rest: [() => void] = [callback];
+const spread: number = setTimeout(...rest);
+const own: number = scheduler.setTimeout(callback);
+const optional: number = setTimeout?.(callback);
+const wait: (handler: () => void, delay: number) => number = window.setTimeout;
+export {};

@@ -1,0 +1,12 @@
+declare const element: HTMLElement;
+const ATTRIBUTE = 'data-id';
+const value: string | null = element.getAttribute(ATTRIBUTE);
+const present: boolean = element.hasAttribute(ATTRIBUTE);
+element.setAttribute(ATTRIBUTE, 'x');
+const byParameter = (name: 'data-id'): string | null => element.getAttribute(name);
+const generic = <K extends string>(name: K): string | null => element.getAttribute(name);
+declare const anything: any;
+const loose: string | null = element.getAttribute(anything);
+declare const either: 'data-id' | 'title';
+const mixed: string | null = element.getAttribute(either);
+export {};

@@ -1,0 +1,12 @@
+declare const element: HTMLElement;
+declare const key: string;
+declare const attribute: `data-${string}`;
+declare function take(value: string | null): void;
+const first: string | null = element.getAttribute(`data-${key}`);
+const second: string | null = element.getAttribute(attribute);
+take(element.getAttribute(`data-${key}`));
+const inherited: boolean = element.hasAttribute('data-constructor');
+element.setAttribute(attribute, 'x');
+const third: string | null = element.getAttribute(key);
+const label: string | null = element.getAttribute('aria-label');
+export {};

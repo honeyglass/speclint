@@ -1,0 +1,12 @@
+declare const date: Date;
+declare const fallback: number;
+declare function take(value: number): void;
+const time = date.getTime();
+const copy: Date = new Date(time);
+take(date.getTime());
+let stamp: number = date.getTime();
+stamp = fallback;
+let last = date.getTime();
+last = fallback;
+const later: Date = new Date(date.getTime() + 1000);
+export {};
