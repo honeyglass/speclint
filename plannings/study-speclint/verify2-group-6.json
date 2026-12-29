@@ -1,0 +1,326 @@
+[
+ {
+  "name": "prefer-string-slice",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 5,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 6,
+   "refused": 3,
+   "refusedLines": [
+    "const one: string = str.substring(index, index + 1);",
+    "const initials: string[] = words.map(word => word.substring(0, 1));",
+    "const called: string = String.prototype.substring.call(str, 1);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-string-trim-start-end",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 5,
+   "refused": 2,
+   "refusedLines": [
+    "const legacy: string | undefined = text.trimLeft?.();",
+    "const called: string = String.prototype.trimLeft.call(text);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-temporal",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 6,
+  "caughtLines": 6,
+  "ruleReportsBadUsed": 6,
+  "goodUsed": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 1,
+   "refusedLines": [
+    "const Stamp = class extends Date {};"
+   ]
+  }
+ },
+ {
+  "name": "prefer-temporal-conversion",
+  "chunk": 9,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 4,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 8,
+  "goodUsed": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 2,
+   "refusedLines": [
+    "const day: Temporal.PlainDate = Temporal.PlainDate.from(text);",
+    "const clock: Temporal.PlainTime = Temporal.PlainTime.from(json);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-then-catch",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 1,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 5,
+   "refused": 1,
+   "refusedLines": [
+    "const Logged = class extends Promise<number> { override then<A = number, B = never>(f?: ((v: number) => A | PromiseLike<A>) | null, r?: ((e:"
+   ]
+  }
+ },
+ {
+  "name": "prefer-uint8array-base64",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": true,
+  "adviceShown": 8,
+  "caughtLines": 9,
+  "ruleReportsBadUsed": 6,
+  "goodUsed": {
+   "total": 8,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const trimmed: string = encoded.replace(/=+$/, '');",
+    "const first: string = bytes.toBase64().replace('+', '-');",
+    "const dashed: string = bytes.toBase64().replaceAll('+', '-');",
+    "const decoded: string[] = lines.map(atob);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-uint8array-hex",
+  "chunk": 9,
+  "verdict": "partial",
+  "flags": [],
+  "node": true,
+  "adviceShown": 7,
+  "caughtLines": 11,
+  "ruleReportsBadUsed": 13,
+  "goodUsed": {
+   "total": 8,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 5,
+   "refusedLines": [
+    "const color: string = [12, 34, 56].map(channel => channel.toString(16).padStart(2, '0')).join('');",
+    "const joined: string = pairs.join('');",
+    "const copy: Uint8Array = new Uint8Array(parsed);",
+    "const decoded: Uint8Array = Uint8Array.from(fields, field => parseInt(field, 16));"
+   ]
+  }
+ },
+ {
+  "name": "prefer-url-href",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 5,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 2,
+   "refusedLines": [
+    "const links: string[] = urls.map(String);",
+    "const Link = class extends URL { override toString(): string { return this.href; } };"
+   ]
+  }
+ },
+ {
+  "name": "prefer-url-search-parameters",
+  "chunk": 9,
+  "verdict": "yes",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const pairs: string[][] = parts.map(part => part.split('='));",
+    "list = ['a=1'];",
+    "const other: string[][] = query.split('&').map(part => extra.split('='));",
+    "const decoded: string[][] = query.split('&').map(part => decodeURIComponent(part).split('='));"
+   ]
+  }
+ },
+ {
+  "name": "require-array-join-separator",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  }
+ },
+ {
+  "name": "require-array-sort-compare",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 7,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 6,
+   "refused": 1,
+   "refusedLines": [
+    "const Ranked = class extends Array<number> { override sort(by = (a: number, b: number) => a - b): this { return super.sort(by); } };"
+   ]
+  }
+ },
+ {
+  "name": "require-number-to-fixed-digits-argument",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 7,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 6,
+   "refused": 2,
+   "refusedLines": [
+    "const maybe: string | undefined = price.toFixed?.();",
+    "const called: string = Number.prototype.toFixed.call(price);"
+   ]
+  }
+ },
+ {
+  "name": "text-encoding-identifier-case",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": true,
+  "adviceShown": 1,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 6,
+   "refused": 1,
+   "refusedLines": [
+    "const configured: string = buffer.toString(options.encoding);"
+   ]
+  }
+ },
+ {
+  "name": "throw-new-error",
+  "chunk": 9,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const aliased: Error = Failure('a');",
+    "const chained: Error = Error?.('b');",
+    "const made: Error[] = messages.map(Error);",
+    "const called: Error = Error.call(undefined, 'c');"
+   ]
+  }
+ }
+]

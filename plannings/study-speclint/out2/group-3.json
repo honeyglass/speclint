@@ -1,0 +1,19 @@
+[
+ {"name": "no-unnecessary-string-trim", "cause": "mark", "note": "A trimmed string kept in a variable keeps the mark, so a later text.startsWith('-') is refused although the rule allows it."},
+ {"name": "no-unsafe-buffer-conversion", "cause": "wide", "note": "slice() without arguments is refused on every ArrayBuffer and SharedArrayBuffer, not only on the .buffer of a view."},
+ {"name": "no-unsafe-dom-html", "cause": "inherit", "note": "write() is refused on every Document where its value is returned as void, although the rule only reports the global document, and the added overload also changes what insertAdjacentHTML.call() answers."},
+ {"name": "no-unsafe-json-serialization", "cause": "wide", "note": "The type walk refuses declared types, class instances, spreads and mixed unions that hold a Set or Map, which the rule does not traverse."},
+ {"name": "no-unsafe-sqlite-interpolation", "cause": "none", "note": "No refusal for a placeholder string, a string variable, a concatenation, a literal union, a joined array, a later use of the statement and RegExp exec."},
+ {"name": "no-unsafe-string-replacement", "cause": "wide", "note": "A replacement of type string that the rule accepts by its syntax, such as String.raw, is refused (a second refused line, an object cast to never, is contrived)."},
+ {"name": "no-useless-boolean-cast", "cause": "mark", "note": "The result of Boolean() keeps the mark, so reassigning it or returning it from a later predicate is refused, and so is the wrapper name => Boolean(name), which the rule leaves to another rule."},
+ {"name": "no-useless-coercion", "cause": "wide", "note": "String and Number passed as callbacks to map() are refused, and so is the later use of a function that returns Boolean() of a boolean."},
+ {"name": "no-useless-collection-argument", "cause": "wide", "note": "new Set() is refused for any value whose type may be the empty string or an empty tuple, although the rule only reports a written empty value or fallback."},
+ {"name": "no-useless-iterator-to-array", "cause": "mark", "note": "An array from toArray() kept in a variable is refused when it is later passed to new Set() or Promise.all(), or reassigned."},
+ {"name": "no-useless-set-construction", "cause": "mark", "note": "A Set copy or a union() result kept in a variable is refused as a later argument, receiver or constructor input, or on reassignment."},
+ {"name": "prefer-array-find", "cause": "mark", "note": "A filter() result that has other uses is refused on a later [0], shift() or index write."},
+ {"name": "prefer-array-flat", "cause": "wide", "note": "A named identity callback, row => row.slice(), and [].concat(value) or concat.call([], value) without a spread are refused although the rule allows them."},
+ {"name": "prefer-array-flat-map", "cause": "mark", "note": "A map() or filter() result kept in a variable is refused on a later flat() or flatMap() and on reassignment, and filter().flatMap() with a single-item callback is refused too."},
+ {"name": "prefer-array-from-map", "cause": "mark", "note": "An Array.from() result kept in a variable is refused on a later map() or reassignment, and map(toId) or map(String) is refused although the rule only reports inline arrows."},
+ {"name": "prefer-array-from-range", "cause": "mark", "note": "Array(n) and its keys() keep the mark, so Array.from(keys) through a variable, a later reassignment and keys() after fill(0) are refused."},
+ {"name": "prefer-array-last-methods", "cause": "mark", "note": "A reversed array kept in a variable is refused on a later find() or indexOf() and on reassignment."}
+]

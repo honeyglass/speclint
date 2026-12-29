@@ -1,0 +1,87 @@
+[
+ {
+  "name": "no-instanceof-builtins",
+  "chunk": 3,
+  "verdict": "yes"
+ },
+ {
+  "name": "no-invalid-dom-token",
+  "chunk": 3,
+  "verdict": "used"
+ },
+ {
+  "name": "no-invalid-fetch-options",
+  "chunk": 3,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-invalid-intl-options",
+  "chunk": 3,
+  "verdict": "used"
+ },
+ {
+  "name": "no-invalid-property-descriptor",
+  "chunk": 3,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-invalid-temporal-arithmetic",
+  "chunk": 3,
+  "verdict": "used"
+ },
+ {
+  "name": "no-new-array",
+  "chunk": 4,
+  "verdict": "used"
+ },
+ {
+  "name": "no-new-buffer",
+  "chunk": 4,
+  "verdict": "used"
+ },
+ {
+  "name": "no-object-methods-with-collections",
+  "chunk": 4,
+  "verdict": "used"
+ },
+ {
+  "name": "no-prevent-default-in-passive-listener",
+  "chunk": 4,
+  "verdict": "yes"
+ },
+ {
+  "name": "no-return-array-push",
+  "chunk": 4,
+  "verdict": "used"
+ },
+ {
+  "name": "no-selector-as-dom-name",
+  "chunk": 4,
+  "verdict": "used"
+ },
+ {
+  "name": "no-single-promise-in-promise-methods",
+  "chunk": 4,
+  "verdict": "used"
+ },
+ {
+  "name": "no-unnecessary-array-flat-depth",
+  "chunk": 4,
+  "verdict": "used"
+ },
+ {
+  "name": "no-unnecessary-array-flat-map",
+  "chunk": 4,
+  "verdict": "used"
+ },
+ {
+  "name": "no-unnecessary-fetch-options",
+  "chunk": 4,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-unnecessary-splice",
+  "chunk": 5,
+  "verdict": "partial"
+ }
+]

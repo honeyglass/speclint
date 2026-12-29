@@ -1,0 +1,2844 @@
+[
+ {
+  "name": "better-dom-traversing",
+  "description": "Prefer better DOM traversal APIs.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "catch-error-name",
+  "description": "Enforce a specific parameter name in catch clauses.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "class-reference-in-static-methods",
+  "description": "Enforce consistent class references in static methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "comma-spacing",
+  "description": "Enforce consistent spacing before and after commas in JSON and SOML.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "whitespace"
+ },
+ {
+  "name": "comment-content",
+  "description": "Enforce better comment content.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-arrow-return-style",
+  "description": "Enforce a consistent return style for multiline arrow function bodies.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-assert",
+  "description": "Enforce consistent assertion style with `node:assert`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-boolean-name",
+  "description": "Enforce consistent naming for boolean names.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-class-member-order",
+  "description": "Enforce consistent class member order.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "consistent-compound-words",
+  "description": "Enforce consistent spelling of compound words in identifiers.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "consistent-conditional-object-spread",
+  "description": "Enforce consistent conditional object spread style.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-date-clone",
+  "description": "Prefer passing `Date` directly to the constructor when cloning.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-destructuring",
+  "description": "Use destructured variables over properties.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "consistent-empty-array-spread",
+  "description": "Prefer consistent types when spreading a ternary in an array literal.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-existence-index-check",
+  "description": "Enforce consistent style for element existence checks with `indexOf()`, `lastIndexOf()`, `findIndex()`, and `findLastIndex()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-export-decorator-position",
+  "description": "Enforce consistent decorator position on exported classes.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-function-scoping",
+  "description": "Move function definitions to the highest possible scope.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "consistent-function-style",
+  "description": "Enforce function syntax by role.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "consistent-json-file-read",
+  "description": "Enforce consistent JSON file reads before `JSON.parse()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-optional-chaining",
+  "description": "Enforce consistent optional chaining for same-base member access.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "consistent-template-literal-escape",
+  "description": "Enforce consistent style for escaping `${` in template literals.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "consistent-tuple-labels",
+  "description": "Enforce consistent labels on tuple type elements.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "custom-error-definition",
+  "description": "Enforce correct `Error` subclassing.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "default-export-style",
+  "description": "Enforce consistent default export declarations.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "dom-node-dataset",
+  "description": "Enforce consistent style for DOM element dataset access.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "empty-brace-spaces",
+  "description": "Enforce no spaces between braces.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "whitespace"
+ },
+ {
+  "name": "error-message",
+  "description": "Enforce passing a `message` value when creating a built-in error.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "escape-case",
+  "description": "Require escape sequences to use uppercase or lowercase values.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "expiring-todo-comments",
+  "description": "Add expiration conditions to TODO comments.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "explicit-length-check",
+  "description": "Enforce explicitly comparing the `length` or `size` property of a value.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "explicit-timer-delay",
+  "description": "Enforce or disallow explicit `delay` argument for `setTimeout()` and `setInterval()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "filename-case",
+  "description": "Enforce a case style for filenames and directory names.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "id-match",
+  "description": "Require identifiers to match a specified regular expression.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "import-style",
+  "description": "Enforce specific import styles per module.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "indent",
+  "description": "Enforce consistent indentation in JSON and CSS.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "whitespace"
+ },
+ {
+  "name": "isolated-functions",
+  "description": "Prevent usage of variables from outside the scope of isolated functions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "iteration-fallback-style",
+  "description": "Enforce a consistent style for optional loop sources.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "key-name-casing",
+  "description": "Enforce a case style for data keys.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "logical-assignment-operators",
+  "description": "Require or disallow logical assignment operator shorthand",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "max-nested-calls",
+  "description": "Limit the depth of nested calls.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "name-replacements",
+  "description": "Enforce replacements for variable, property, and filenames.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "new-for-builtins",
+  "description": "Enforce correct use of `new` for builtin constructors.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-abusive-eslint-disable",
+  "description": "Enforce specifying rules to disable in `eslint-disable` comments.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-accessor-recursion",
+  "description": "Disallow recursive access to `this` within getters and setters.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-accidental-bitwise-operator",
+  "description": "Disallow bitwise operators where a logical operator was likely intended.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-adjacent-block-comments",
+  "description": "Disallow adjacent plain block comments that can be merged.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-anonymous-default-export",
+  "description": "Disallow anonymous functions and classes as the default export.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-callback-reference",
+  "description": "Prevent passing a function reference directly to iterator methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-concat-in-loop",
+  "description": "Disallow array accumulation with `Array#concat()` in loops.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-fill-with-reference-type",
+  "description": "Disallow using reference values as `Array#fill()` values.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-from-fill",
+  "description": "Disallow `.fill()` after `Array.from({length: …})`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-front-mutation",
+  "description": "Disallow front-of-array mutation.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-method-this-argument",
+  "description": "Disallow using the `this` argument in array methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-array-reduce",
+  "description": "Disallow `Array#reduce()` and `Array#reduceRight()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-array-reverse",
+  "description": "Prefer `Array#toReversed()` over `Array#reverse()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-sort",
+  "description": "Prefer `Array#toSorted()` over `Array#sort()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-sort-for-min-max",
+  "description": "Disallow sorting arrays to get the minimum or maximum value.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-splice",
+  "description": "Prefer `Array#toSpliced()` over `Array#splice()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-asterisk-prefix-in-documentation-comments",
+  "description": "Disallow asterisk prefixes and shared indentation in multiline comments.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "whitespace"
+ },
+ {
+  "name": "no-async-iterator-callback",
+  "description": "Disallow asynchronous callbacks in synchronous iterator helpers.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-async-promise-finally",
+  "description": "Disallow async functions as `Promise#finally()` callbacks.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-await-expression-member",
+  "description": "Disallow member access from await expression.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-await-in-promise-methods",
+  "description": "Disallow using `await` in `Promise` method parameters.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-barrel-files",
+  "description": "Disallow barrel files.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-blob-to-file",
+  "description": "Disallow unnecessary `Blob` to `File` conversion.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-boolean-sort-comparator",
+  "description": "Disallow boolean-returning sort comparators.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-break-in-nested-loop",
+  "description": "Disallow `break` and optionally `continue` in nested loops and switches inside loops.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-canvas-to-image",
+  "description": "Prefer drawing canvases directly instead of converting them to images.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-caught-error-message-rewrite",
+  "description": "Disallow rewriting the message of a caught error before rethrowing it.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-chained-comparison",
+  "description": "Disallow chained comparisons such as `a < b < c`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-collection-bracket-access",
+  "description": "Disallow accessing `Map`, `Set`, `WeakMap`, and `WeakSet` entries with bracket notation.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-computed-property-existence-check",
+  "description": "Disallow dynamic object property existence checks.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-conflicting-constraints",
+  "description": "Disallow conflicting CSS query and HTML form constraints.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-confusing-array-splice",
+  "description": "Disallow confusing uses of `Array#{splice,toSpliced}()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-confusing-array-with",
+  "description": "Disallow confusing uses of `Array#with()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-console-spaces",
+  "description": "Do not use leading/trailing space between `console.log` parameters.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-constant-zero-expression",
+  "description": "Disallow arithmetic and bitwise operations that always evaluate to `0`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-declarations-before-early-exit",
+  "description": "Disallow declarations before conditional early exits when they are only used after the exit.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-document-cookie",
+  "description": "Do not use `document.cookie` directly.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-double-comparison",
+  "description": "Disallow two comparisons of the same operands that can be combined into one.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-duplicate-if-branches",
+  "description": "Disallow duplicate adjacent branches in if chains.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-duplicate-logical-operands",
+  "description": "Disallow adjacent duplicate operands in logical expressions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-duplicate-loops",
+  "description": "Disallow `.map()` and `.filter()` in `for…of` and `for await…of` loop headers.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-duplicate-set-values",
+  "description": "Disallow duplicate values in `Set` constructor array literals.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-empty-file",
+  "description": "Disallow empty files.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-empty-link-text",
+  "description": "Disallow empty link text in Markdown.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-error-property-assignment",
+  "description": "Disallow assigning to built-in error properties.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-exports-in-scripts",
+  "description": "Disallow exports in scripts.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-for-each",
+  "description": "Prefer `for…of` over the `forEach` method.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-for-loop",
+  "description": "Do not use a `for` loop that can be replaced with a `for-of` loop.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-global-object-property-assignment",
+  "description": "Disallow assigning properties on the global object.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-immediate-mutation",
+  "description": "Disallow immediate mutation after assignment and initialization immediately after declaration.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-impossible-length-comparison",
+  "description": "Disallow impossible comparisons against `.length` or `.size`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-incomplete-accessor-override",
+  "description": "Disallow class accessors that hide an inherited getter or setter.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-incorrect-query-selector",
+  "description": "Disallow incorrect `querySelector()` and `querySelectorAll()` usage.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-incorrect-template-string-interpolation",
+  "description": "Disallow incorrect template literal interpolation syntax.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-ineffective-csp-directives",
+  "description": "Disallow ineffective CSP directives in `<meta>` elements.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-instanceof-builtins",
+  "description": "Disallow `instanceof` with built-in objects",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-invalid-argument-count",
+  "description": "Disallow calling functions and constructors with an invalid number of arguments.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-boolean-attribute-value",
+  "description": "Disallow invalid values for HTML boolean attributes.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-character-comparison",
+  "description": "Disallow comparing a single character from a string to a multi-character string.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-dom-token",
+  "description": "Disallow invalid DOM tokens.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-fetch-options",
+  "description": "Disallow invalid options in `fetch()` and `new Request()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-file-input-accept",
+  "description": "Disallow invalid `accept` values on file inputs.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-invalid-integrity",
+  "description": "Disallow invalid subresource integrity metadata.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-intl-options",
+  "description": "Disallow invalid or ignored Intl options.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-property-descriptor",
+  "description": "Disallow invalid property descriptors.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-remove-event-listener",
+  "description": "Prevent calling `EventTarget#removeEventListener()` with the result of an expression.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-response-options",
+  "description": "Disallow invalid options in `new Response()`, `Response.json()`, and `Response.redirect()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-style-set-property",
+  "description": "Disallow invalid arguments to `CSSStyleDeclaration#setProperty()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-temporal-arithmetic",
+  "description": "Disallow statically known invalid Temporal arithmetic.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-url-protocol-comparison",
+  "description": "Disallow invalid protocol strings in comparisons with `URL#protocol`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-invalid-well-known-symbol-methods",
+  "description": "Disallow invalid implementations of well-known symbol methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-javascript-url",
+  "description": "Disallow `javascript:` URLs in Markdown.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-keyword-prefix",
+  "description": "Disallow identifiers starting with `new` or `class`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-late-current-target-access",
+  "description": "Disallow accessing `event.currentTarget` after the synchronous event dispatch has finished.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-late-event-control",
+  "description": "Disallow event-control method calls after the synchronous event dispatch has finished.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-leading-empty-lines",
+  "description": "Disallow empty lines at the beginning of a file.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "whitespace"
+ },
+ {
+  "name": "no-lonely-if",
+  "description": "Disallow `if` statements as the only statement in `if` blocks without `else`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-loop-iterable-mutation",
+  "description": "Disallow mutating a loop iterable during iteration.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-loss-of-precision",
+  "description": "Disallow numeric literals that lose precision when represented as IEEE 754 binary64 values.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-magic-array-flat-depth",
+  "description": "Disallow a magic number as the `depth` argument in `Array#flat(…).`",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-magic-escape-sequences",
+  "description": "Require names for numeric escape sequences in strings and JSX.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-manually-wrapped-comments",
+  "description": "Disallow manually wrapped comments.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "whitespace"
+ },
+ {
+  "name": "no-mismatched-map-key",
+  "description": "Disallow checking a Map key before accessing a different key.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-misrefactored-assignment",
+  "description": "Disallow misrefactored compound assignments where the target is duplicated in the right-hand side.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-missing-local-resource",
+  "description": "Disallow references to missing local resources.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-multiple-promise-resolver-calls",
+  "description": "Disallow calling Promise executor resolver functions more than once on the same execution path.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-named-default",
+  "description": "Disallow named usage of default import and export.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-negated-array-predicate",
+  "description": "Disallow negated array predicate calls.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-negated-comparison",
+  "description": "Disallow negated comparisons.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-negated-condition",
+  "description": "Disallow negated conditions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-negation-in-equality-check",
+  "description": "Disallow negated expression in equality check.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-nested-ternary",
+  "description": "Disallow nested ternary expressions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-new-array",
+  "description": "Disallow `new Array()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-new-buffer",
+  "description": "Enforce the use of `Buffer.from()` and `Buffer.alloc()` instead of the deprecated `new Buffer()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-non-function-verb-prefix",
+  "description": "Disallow non-function values with function-style verb prefixes.",
+  "deprecated": false,
+  "typed": true,
+  "fixable": ""
+ },
+ {
+  "name": "no-nonstandard-builtin-properties",
+  "description": "Disallow non-standard properties on built-in objects.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-null",
+  "description": "Disallow the use of `null`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-object-as-default-parameter",
+  "description": "Disallow the use of objects as default parameters.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-object-methods-with-collections",
+  "description": "Disallow `Object` methods with `Map` or `Set`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-optional-chaining-on-undeclared-variable",
+  "description": "Disallow optional chaining on undeclared variables.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-prevent-default-in-passive-listener",
+  "description": "Disallow ineffective `preventDefault()` calls in passive event listeners.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-process-exit",
+  "description": "Disallow `process.exit()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-redundant-comparison",
+  "description": "Disallow comparisons made redundant by an equality check in the same logical AND.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-repeated-call-wrappers",
+  "description": "Disallow repeating the same wrapper at every call to a function.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-return-array-push",
+  "description": "Disallow using the return value of `Array#push()` and `Array#unshift()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-selector-as-dom-name",
+  "description": "Disallow selector syntax in DOM names.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-shorthand-property-overrides",
+  "description": "Disallow shorthand properties that override related longhand properties.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-single-promise-in-promise-methods",
+  "description": "Disallow passing single-element arrays to `Promise` methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-static-only-class",
+  "description": "Disallow classes that only have static members.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-subtraction-comparison",
+  "description": "Prefer comparing values directly over subtracting and comparing to `0`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-thenable",
+  "description": "Disallow `then` property.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-this-assignment",
+  "description": "Disallow assigning `this` to a variable.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-this-outside-of-class",
+  "description": "Disallow `this` outside of classes.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-top-level-assignment-in-function",
+  "description": "Disallow assigning to top-level variables from inside functions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-top-level-side-effects",
+  "description": "Disallow top-level side effects in exported modules.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-transition-all",
+  "description": "Disallow `all` as a transition property.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-two-element-array-literal-loop",
+  "description": "Disallow `for…of` loops over two-element array literals with a single expression statement.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-typeof-undefined",
+  "description": "Disallow comparing `undefined` using `typeof`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-uncalled-method",
+  "description": "Disallow referencing methods without calling them.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-undeclared-class-members",
+  "description": "Require class members to be declared.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unnecessary-array-flat-depth",
+  "description": "Disallow using `1` as the `depth` argument of `Array#flat()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-array-flat-map",
+  "description": "Disallow unnecessary use of `Array#flatMap()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-array-splice-count",
+  "description": "Disallow using `.length` or `Infinity` as the `deleteCount` or `skipCount` argument of `Array#{splice,toSpliced}()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-await",
+  "description": "Disallow awaiting non-promise values.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-boolean-comparison",
+  "description": "Disallow unnecessary comparisons against boolean literals.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-default-arguments",
+  "description": "Disallow arguments and JSX props that match their defaults.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-fetch-options",
+  "description": "Disallow unnecessary options in `fetch()` and `new Request()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-global-this",
+  "description": "Disallow unnecessary `globalThis` references.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-nested-ternary",
+  "description": "Disallow unnecessary nested ternary expressions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-parameters",
+  "description": "Disallow parameters that receive the same value at every call.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-polyfills",
+  "description": "Enforce the use of built-in methods instead of unnecessary polyfills.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unnecessary-slice-end",
+  "description": "Disallow using `.length` or `Infinity` as the `end` argument of `{Array,String,TypedArray}#slice()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-splice",
+  "description": "Disallow `Array#splice()` when simpler alternatives exist.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unnecessary-string-trim",
+  "description": "Disallow `String#trim()` before `String#startsWith()` or `String#endsWith()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unreadable-array-destructuring",
+  "description": "Disallow unreadable array destructuring.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-unreadable-for-of-expression",
+  "description": "Disallow unreadable iterable expressions in `for…of` and `for await…of` loop headers.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unreadable-iife",
+  "description": "Disallow unreadable IIFEs.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unreadable-new-expression",
+  "description": "Disallow unreadable `new` expressions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unreadable-object-destructuring",
+  "description": "Disallow unreadable object destructuring.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unsafe-buffer-conversion",
+  "description": "Prevent unsafe use of ArrayBuffer view `.buffer`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unsafe-dom-html",
+  "description": "Disallow unsafe DOM HTML APIs.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unsafe-json-serialization",
+  "description": "Disallow known values that JSON serialization cannot represent faithfully.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unsafe-promise-all-settled-values",
+  "description": "Disallow reading `.value` from `Promise.allSettled()` results without a fulfilled status guard.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unsafe-property-key",
+  "description": "Disallow unsafe values as property keys.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unsafe-sqlite-interpolation",
+  "description": "Disallow interpolation into SQL strings passed to Node’s `node:sqlite` APIs.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unsafe-string-replacement",
+  "description": "Disallow non-literal replacement values in `String#replace()` and `String#replaceAll()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unused-builtin-method-return",
+  "description": "Disallow ignoring the return value of selected built-in methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unused-iterator-helper",
+  "description": "Disallow discarding lazy iterator helpers.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unused-properties",
+  "description": "Disallow unused object properties.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-url-in-search-params",
+  "description": "Disallow passing full URLs to `URLSearchParams`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-useless-boolean-cast",
+  "description": "Disallow unnecessary `Boolean()` and `!!` casts in array predicate callbacks.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-coercion",
+  "description": "Disallow useless type coercions of values that are already of the target type.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-collection-argument",
+  "description": "Disallow useless values or fallbacks in `Set`, `Map`, `WeakSet`, or `WeakMap`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-compound-assignment",
+  "description": "Disallow useless compound assignments such as `x += 0`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-useless-concat",
+  "description": "Disallow useless concatenation of literals.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-continue",
+  "description": "Disallow useless `continue` statements.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-delete-check",
+  "description": "Disallow unnecessary existence checks before deletion.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-else",
+  "description": "Disallow `else` after a statement that exits.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-error-capture-stack-trace",
+  "description": "Disallow unnecessary `Error.captureStackTrace(…)`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-fallback-in-spread",
+  "description": "Disallow useless fallback when spreading in object literals.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-iterator-to-array",
+  "description": "Disallow unnecessary `.toArray()` on iterators.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-length-check",
+  "description": "Disallow useless array length check.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-logical-operand",
+  "description": "Disallow unnecessary operands in logical expressions involving boolean literals.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-override",
+  "description": "Disallow useless overrides of class methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-promise-resolve-reject",
+  "description": "Disallow returning/yielding `Promise.resolve/reject()` in async functions or promise callbacks",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-re-export",
+  "description": "Disallow redundant re-exports.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-useless-recursion",
+  "description": "Disallow simple recursive function calls that can be replaced with a loop.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-useless-set-construction",
+  "description": "Disallow unnecessary `Set` construction around `Set` methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-spread",
+  "description": "Disallow unnecessary spread.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-switch-case",
+  "description": "Disallow useless case in switch statements.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-useless-template-literals",
+  "description": "Disallow useless template literal expressions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-useless-undefined",
+  "description": "Disallow useless `undefined`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "no-using-resource-escape",
+  "description": "Disallow returning or exporting resources declared with `using`, including through capturing functions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-xor-as-exponentiation",
+  "description": "Disallow the bitwise XOR operator where exponentiation was likely intended.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-zero-fractions",
+  "description": "Require consistent decimal numbers without redundant zeros.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "number-literal-case",
+  "description": "Enforce proper case for numeric literals.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "numeric-separators-style",
+  "description": "Enforce the style of numeric separators by correctly grouping digits.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "operator-assignment",
+  "description": "Require assignment operator shorthand where possible.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-abort-signal-any",
+  "description": "Prefer `AbortSignal.any()` over manually forwarding abort events between signals.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-abort-signal-timeout",
+  "description": "Prefer `AbortSignal.timeout()` over manually aborting an `AbortController` with `setTimeout()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-add-event-listener",
+  "description": "Prefer `.addEventListener()` and `.removeEventListener()` over `on`-functions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-add-event-listener-options",
+  "description": "Prefer an options object over a boolean in `.addEventListener()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-aggregate-error",
+  "description": "Prefer `AggregateError` when throwing collected errors.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-array-find",
+  "description": "Prefer `.find(…)` and `.findLast(…)` over the first or last element from `.filter(…)`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-array-flat",
+  "description": "Prefer `Array#flat()` over legacy techniques to flatten arrays.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-array-flat-map",
+  "description": "Prefer `.flatMap(…)` over `.map(…).flat()` and `.filter(…).flatMap(…)`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-array-from-async",
+  "description": "Prefer `Array.fromAsync()` over array accumulation loops.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-array-from-map",
+  "description": "Prefer using the `Array.from()` mapping function argument.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-array-from-range",
+  "description": "Prefer `Array.from({length}, …)` when creating range arrays.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-array-index-of",
+  "description": "Prefer `Array#{indexOf,lastIndexOf}()` over `Array#{findIndex,findLastIndex}()` when looking for the index of an item.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-array-iterable-methods",
+  "description": "Prefer iterating an array directly or with `Array#keys()` over `Array#entries()` when the index or value is unused.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-array-last-methods",
+  "description": "Prefer last-oriented array methods over `Array#reverse()` or `Array#toReversed()` followed by a method.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-array-slice",
+  "description": "Prefer `Array#slice()` over `Array#splice()` when reading from the returned array.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-array-some",
+  "description": "Prefer `.some(…)` over `.filter(…).length` check and `.{find,findLast,findIndex,findLastIndex}(…)`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-at",
+  "description": "Prefer `.at()` method for index access and `String#charAt()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-await",
+  "description": "Prefer `await` over promise chaining.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-bigint-literals",
+  "description": "Prefer `BigInt` literals over the constructor.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-blob-reading-methods",
+  "description": "Prefer `Blob#arrayBuffer()` over `FileReader#readAsArrayBuffer(…)` and `Blob#text()` over `FileReader#readAsText(…)`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-block-statement-over-iife",
+  "description": "Prefer block statements over IIFEs used only for scoping.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-boolean-return",
+  "description": "Prefer directly returning boolean expressions over `if` statements.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-class-fields",
+  "description": "Prefer class field declarations over `this` assignments in constructors.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-classlist-toggle",
+  "description": "Prefer using `Element#classList.toggle()` to toggle class names.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-code-point",
+  "description": "Prefer `String#codePointAt(…)` over `String#charCodeAt(…)` and `String.fromCodePoint(…)` over `String.fromCharCode(…)`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-combined-guards",
+  "description": "Prefer combining consecutive guards with identical exit statements.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-continue",
+  "description": "Prefer early continues over conditionals wrapping the remainder of the loop body.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-date-now",
+  "description": "Prefer `Date.now()` to get the number of milliseconds since the Unix Epoch.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-default-parameters",
+  "description": "Prefer default parameters and destructuring defaults over reassignment and fallback expressions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-direct-iteration",
+  "description": "Prefer direct iteration over default iterator method calls.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-dispose",
+  "description": "Prefer using `using`/`await using` over manual `try`/`finally` resource disposal.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-dom-node-append",
+  "description": "Prefer `Element#append()` over `Node#appendChild()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-dom-node-html-methods",
+  "description": "Prefer `.getHTML()` and `.setHTML()` over `.innerHTML`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-dom-node-remove",
+  "description": "Prefer `childNode.remove()` over `parentNode.removeChild(childNode)`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-dom-node-replace-children",
+  "description": "Prefer `.replaceChildren()` when replacing DOM children.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-dom-node-text-content",
+  "description": "Prefer `.textContent` over `.innerText`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-early-return",
+  "description": "Prefer early returns over conditionals wrapping the remainder of the function body.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-else-if",
+  "description": "Prefer `else if` over adjacent `if` statements with related conditions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-error-is-error",
+  "description": "Prefer `Error.isError()` when checking for errors.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-escaped-irregular-whitespace",
+  "description": "Prefer escape sequences for irregular whitespace characters.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-event-target",
+  "description": "Prefer `EventTarget` over `EventEmitter`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-export-from",
+  "description": "Prefer `export…from` when re-exporting.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-flat-math-min-max",
+  "description": "Prefer flat `Math.min()` and `Math.max()` calls over nested calls.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-get-or-insert-computed",
+  "description": "Prefer `.getOrInsertComputed()` when the default value has side effects.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-global-number-constants",
+  "description": "Prefer global numeric constants over `Number` static properties.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-global-this",
+  "description": "Prefer `globalThis` over `window`, `self`, and `global`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-group-by",
+  "description": "Prefer `Object.groupBy()` or `Map.groupBy()` over manual grouping.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-has-check",
+  "description": "Prefer `.has()` when checking existence.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-hoisting-branch-code",
+  "description": "Prefer moving code shared by all branches of an `if` statement out of the branches.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-https",
+  "description": "Prefer HTTPS over HTTP.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-identifier-import-export-specifiers",
+  "description": "Prefer identifiers over string literals in import and export specifiers.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-import-meta-properties",
+  "description": "Prefer `import.meta.{dirname,filename}` over legacy techniques for getting file paths.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-includes",
+  "description": "Prefer `.includes()` over `.indexOf()`, `.lastIndexOf()`, and `Array#some()` when checking for existence or non-existence.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-includes-over-repeated-comparisons",
+  "description": "Prefer `.includes()` over repeated equality comparisons.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-iterable-in-constructor",
+  "description": "Prefer passing iterables directly to constructors instead of filling empty collections.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-iterator-concat",
+  "description": "Prefer `Iterator.concat(…)` over temporary spread arrays.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-iterator-helpers",
+  "description": "Prefer iterator helpers over temporary arrays from iterators.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-iterator-to-array",
+  "description": "Prefer `Iterator#toArray()` over temporary arrays from iterator spreads.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-iterator-to-array-at-end",
+  "description": "Prefer moving `.toArray()` to the end of iterator helper chains.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-iterator-zip",
+  "description": "Prefer `Iterator.zip()` over parallel-array indexing.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-json-import",
+  "description": "Prefer JSON imports over reading and parsing JSON files.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-keyboard-event-key",
+  "description": "Prefer `KeyboardEvent#key` over deprecated keyboard event properties.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-literal-ascii",
+  "description": "Prefer literal printable ASCII characters over escape sequences.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-location-assign",
+  "description": "Prefer `location.assign()` over assigning to `location.href`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-logical-operator-over-ternary",
+  "description": "Prefer using a logical operator over a ternary.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-map-from-entries",
+  "description": "Prefer `new Map()` over `Object.fromEntries()` when using the result as a map.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-map-get",
+  "description": "Prefer reusing the result of `Map#get()` when checking and reading an entry.",
+  "deprecated": false,
+  "typed": true,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-math-abs",
+  "description": "Prefer `Math.abs()` over manual absolute value expressions and symmetric range checks.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-math-constants",
+  "description": "Prefer `Math` constants over their approximate numeric values.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-math-min-max",
+  "description": "Prefer `Math.min()` and `Math.max()` over ternaries for simple comparisons.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-math-trunc",
+  "description": "Prefer `Math.trunc()` for truncating numbers.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-minimal-ternary",
+  "description": "Prefer moving ternaries into the minimal varying part of an expression.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-modern-dom-apis",
+  "description": "Prefer modern DOM APIs.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-modern-math-apis",
+  "description": "Prefer modern `Math` APIs over legacy patterns.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-module",
+  "description": "Prefer JavaScript modules (ESM) over CommonJS.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-named-character-references",
+  "description": "Prefer named character references over numeric references.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-native-coercion-functions",
+  "description": "Prefer using `String`, `Number`, `BigInt`, `Boolean`, and `Symbol` directly.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-negative-index",
+  "description": "Prefer negative index over `.length - index` when possible.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-node-protocol",
+  "description": "Prefer using the `node:` protocol when importing Node.js builtin modules.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-number-coercion",
+  "description": "Prefer `Number()` over `parseFloat()` and base-10 `parseInt()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-number-is-safe-integer",
+  "description": "Prefer `Number.isSafeInteger()` over integer checks.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-number-properties",
+  "description": "Prefer `Number` static methods over global functions and optionally static properties over global constants.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-object-define-properties",
+  "description": "Prefer `Object.defineProperties()` over multiple `Object.defineProperty()` calls.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-object-destructuring-defaults",
+  "description": "Prefer object destructuring defaults over default object literals with spread.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-object-from-entries",
+  "description": "Prefer using `Object.fromEntries(…)` to transform a list of key-value pairs into an object.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-object-iterable-methods",
+  "description": "Prefer the most specific `Object` iterable method.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-observer-apis",
+  "description": "Prefer observer APIs over resize and scroll listeners with layout reads.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-optional-catch-binding",
+  "description": "Prefer omitting the `catch` binding parameter.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-options-parameter",
+  "description": "Prefer an options object over optional positional parameters.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-path2d",
+  "description": "Prefer `Path2D` for repeatedly drawn canvas paths.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-private-class-fields",
+  "description": "Prefer private class fields over the underscore-prefix convention.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-promise-static-methods",
+  "description": "Prefer `Promise.resolve()` and `Promise.reject()` over trivial `new Promise()` calls.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-promise-try",
+  "description": "Prefer `Promise.try()` over promise-wrapping boilerplate.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-promise-with-resolvers",
+  "description": "Prefer `Promise.withResolvers()` when extracting resolver functions from `new Promise()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-prototype-methods",
+  "description": "Prefer borrowing methods from the prototype instead of the instance.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-query-selector",
+  "description": "Prefer `.querySelector()` and `.querySelectorAll()` over older DOM query methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-queue-microtask",
+  "description": "Prefer `queueMicrotask()` over `process.nextTick()`, `setImmediate()`, and `setTimeout(…, 0)`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-reflect-apply",
+  "description": "Prefer `Reflect.apply()` over `Function#apply()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-regexp-escape",
+  "description": "Prefer `RegExp.escape()` for escaping strings to use in regular expressions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-regexp-exec",
+  "description": "Prefer `RegExp#exec()` over `String#match()` for non-global regular expressions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-regexp-test",
+  "description": "Prefer `RegExp#test()` over `String#match()`, `String#search()`, and `RegExp#exec()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-response-static-json",
+  "description": "Prefer `Response.json()` over `new Response(JSON.stringify())`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-scoped-selector",
+  "description": "Prefer `:scope` when using element query selector methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-set-has",
+  "description": "Prefer `Set#has()` over `Array#includes()` when checking for existence or non-existence.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-set-methods",
+  "description": "Prefer `Set` methods for Set operations.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-set-size",
+  "description": "Prefer using `Set#size` instead of `Array#length`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-short-arrow-method",
+  "description": "Prefer arrow function properties over methods with a single return.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-short-escape-sequences",
+  "description": "Prefer shorter alternatives to Unicode escape sequences.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-simple-condition-first",
+  "description": "Prefer simple conditions first in logical expressions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-simple-sort-comparator",
+  "description": "Prefer a simple comparison function for `Array#sort()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-simplified-conditions",
+  "description": "Prefer simplified conditions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-single-array-predicate",
+  "description": "Prefer a single `Array#some()` or `Array#every()` with a combined predicate.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-single-call",
+  "description": "Enforce combining multiple `Array#{push,unshift}()`, `Element#classList.{add,remove}()`, and `importScripts()` into one call.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-single-object-destructuring",
+  "description": "Prefer a single object destructuring declaration per local const source.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-single-replace",
+  "description": "Enforce combining multiple single-character replacements into a single `String#replaceAll()` with a regular expression.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-smaller-scope",
+  "description": "Prefer declaring variables and type aliases in the smallest possible scope.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-split-limit",
+  "description": "Prefer `String#split()` with a limit.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-spread",
+  "description": "Prefer the spread operator over `Array.from(…)`, `Array#concat(…)`, `Array#{slice,toSpliced}()`, and trivial `for…of` copies.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-string-coercion",
+  "description": "Prefer `String()` for decimal string conversion of numbers.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-string-match-all",
+  "description": "Prefer `String#matchAll()` over `RegExp#exec()` loops.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-string-pad-start-end",
+  "description": "Prefer `String#padStart()` and `String#padEnd()` over manual string padding.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-string-raw",
+  "description": "Prefer using the `String.raw` tag to avoid escaping `\\`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-string-repeat",
+  "description": "Prefer `String#repeat()` for repeated whitespace.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-string-replace-all",
+  "description": "Prefer `String#replaceAll()` over regex searches with the global flag and `String#split().join()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-string-slice",
+  "description": "Prefer `String#slice()` over `String#substr()` and `String#substring()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-string-starts-ends-with",
+  "description": "Prefer `String#startsWith()` & `String#endsWith()` over regexes, `String#indexOf() === 0`, and slice checks.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-string-trim-start-end",
+  "description": "Prefer `String#trimStart()` / `String#trimEnd()` over `String#trimLeft()` / `String#trimRight()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-structured-clone",
+  "description": "Prefer using `structuredClone` to create a deep clone.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-switch",
+  "description": "Prefer `switch` over multiple `else-if`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-temporal",
+  "description": "Prefer `Temporal` over `Date`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-temporal-conversion",
+  "description": "Prefer direct Temporal conversion methods.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-ternary",
+  "description": "Prefer ternary expressions over simple `if` statements.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-then-catch",
+  "description": "Prefer `.then().catch()` over `.then(…, …)` for error handling.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-toggle-attribute",
+  "description": "Prefer using `Element#toggleAttribute()` to toggle attributes.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-top-level-await",
+  "description": "Prefer top-level await over top-level promises and async function calls.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-type-error",
+  "description": "Enforce throwing `TypeError` in type checking conditions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-type-literal-last",
+  "description": "Require type literals to be last in union types.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-uint8array-base64",
+  "description": "Prefer `Uint8Array#toBase64()` and `Uint8Array.fromBase64()` over legacy base64 conversions and manual postprocessing.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-uint8array-hex",
+  "description": "Prefer `Uint8Array#toHex()` and `Uint8Array.fromHex()` over manual and Buffer hex conversions.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-unary-minus",
+  "description": "Prefer the unary minus operator over multiplying or dividing by `-1`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-unicode-code-point-escapes",
+  "description": "Prefer Unicode code point escapes over legacy escape sequences.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-url-can-parse",
+  "description": "Prefer `URL.canParse()` over constructing a `URL` in a try/catch for validation.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-url-href",
+  "description": "Prefer `URL#href` over stringifying a `URL`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "prefer-url-search-parameters",
+  "description": "Prefer `URLSearchParams` over manually splitting query strings.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-while-loop-condition",
+  "description": "Prefer putting the condition in the while statement.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "relative-url-style",
+  "description": "Enforce consistent relative URL style.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "require-array-join-separator",
+  "description": "Enforce using the separator argument with `Array#join()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "require-array-sort-compare",
+  "description": "Require a compare function when calling `Array#sort()` or `Array#toSorted()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "require-css-escape",
+  "description": "Require `CSS.escape()` for interpolated values in CSS selectors.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "require-frontmatter-fields",
+  "description": "Require configured YAML frontmatter fields.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "require-module-attributes",
+  "description": "Require non-empty module attributes for imports and exports",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "require-module-specifiers",
+  "description": "Require non-empty specifier list in import and export statements.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "require-number-to-fixed-digits-argument",
+  "description": "Enforce using the digits argument with `Number#toFixed()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "require-passive-events",
+  "description": "Require passive event listeners for high-frequency events.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "require-post-message-target-origin",
+  "description": "Enforce using the `targetOrigin` argument with `window.postMessage()`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "require-proxy-trap-boolean-return",
+  "description": "Require boolean-returning Proxy traps to return booleans.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "require-spread-parentheses",
+  "description": "Require parentheses around complex spread arguments.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "require-text-decoder-streaming",
+  "description": "Require streaming decoding of fetch-body chunks with `TextDecoder`.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "single-line-block-comment-style",
+  "description": "Enforce a consistent style for single-line block comments.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "whitespace"
+ },
+ {
+  "name": "string-content",
+  "description": "Enforce better string content.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "switch-case-braces",
+  "description": "Enforce consistent brace style for `case` clauses.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "switch-case-break-position",
+  "description": "Enforce consistent `break`/`return`/`continue`/`throw` position in `case` clauses.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "template-indent",
+  "description": "Fix whitespace-insensitive template indentation.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "text-encoding-identifier-case",
+  "description": "Enforce consistent case for text encoding identifiers.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "throw-new-error",
+  "description": "Require `new` when creating an error.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": "code"
+ },
+ {
+  "name": "try-complexity",
+  "description": "Limit the complexity of `try` blocks.",
+  "deprecated": false,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unused-array-method-return",
+  "description": "Replaced by `unicorn/no-unused-builtin-method-return` which covers more cases.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "better-regex",
+  "description": "Removed. Prefer `eslint-plugin-regexp`",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-instanceof-array",
+  "description": "Replaced by `unicorn/no-instanceof-builtins` which covers more cases.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-length-as-slice-end",
+  "description": "Replaced by `unicorn/no-unnecessary-slice-end` which covers more cases.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-hex-escape",
+  "description": "Replaced by `unicorn/prefer-literal-ascii` and `unicorn/prefer-unicode-code-point-escapes`, which cover more cases.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-array-push-push",
+  "description": "Replaced by `unicorn/prefer-single-call` which covers more cases.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prevent-abbreviations",
+  "description": "Renamed to `unicorn/name-replacements`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-json-parse-buffer",
+  "description": "Renamed to `unicorn/consistent-json-file-read`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-dom-node-dataset",
+  "description": "Renamed to `unicorn/dom-node-dataset`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-deprecated-css-features",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/no-deprecated-features`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-duplicate-css-selectors",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/no-duplicate-selectors`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-duplicate-font-family-names",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/no-duplicate-font-family-names`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-invalid-media-features",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/no-invalid-media-features`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-nesting-with-mixed-specificity",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/no-nesting-with-mixed-specificity`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-redundant-nested-style-rules",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/no-redundant-nested-style-rules`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unknown-css-annotations",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/no-unknown-annotations`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unknown-pseudo-selectors",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/no-unknown-pseudo-selectors`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "no-unscoped-css-nesting-selector",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/no-unscoped-nesting-selector`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-explicit-viewport-units",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/prefer-explicit-viewport-units`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ },
+ {
+  "name": "prefer-media-feature-range-syntax",
+  "description": "Moved to `eslint-cssicorn` as `cssicorn/prefer-media-feature-range-syntax`.",
+  "deprecated": true,
+  "typed": false,
+  "fixable": ""
+ }
+]

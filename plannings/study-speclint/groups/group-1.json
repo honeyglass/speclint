@@ -1,0 +1,87 @@
+[
+ {
+  "name": "consistent-date-clone",
+  "chunk": 1,
+  "verdict": "used"
+ },
+ {
+  "name": "dom-node-dataset",
+  "chunk": 1,
+  "verdict": "used"
+ },
+ {
+  "name": "error-message",
+  "chunk": 1,
+  "verdict": "used"
+ },
+ {
+  "name": "explicit-timer-delay",
+  "chunk": 1,
+  "verdict": "used"
+ },
+ {
+  "name": "new-for-builtins",
+  "chunk": 1,
+  "verdict": "used"
+ },
+ {
+  "name": "no-array-fill-with-reference-type",
+  "chunk": 2,
+  "verdict": "used"
+ },
+ {
+  "name": "no-array-from-fill",
+  "chunk": 2,
+  "verdict": "used"
+ },
+ {
+  "name": "no-array-front-mutation",
+  "chunk": 2,
+  "verdict": "used"
+ },
+ {
+  "name": "no-array-method-this-argument",
+  "chunk": 2,
+  "verdict": "used"
+ },
+ {
+  "name": "no-array-reverse",
+  "chunk": 2,
+  "verdict": "used"
+ },
+ {
+  "name": "no-array-sort",
+  "chunk": 2,
+  "verdict": "used"
+ },
+ {
+  "name": "no-array-sort-for-min-max",
+  "chunk": 2,
+  "verdict": "used"
+ },
+ {
+  "name": "no-async-iterator-callback",
+  "chunk": 2,
+  "verdict": "used"
+ },
+ {
+  "name": "no-confusing-array-splice",
+  "chunk": 2,
+  "verdict": "used"
+ },
+ {
+  "name": "no-confusing-array-with",
+  "chunk": 2,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-duplicate-set-values",
+  "chunk": 2,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-incorrect-query-selector",
+  "chunk": 3,
+  "verdict": "partial"
+ }
+]

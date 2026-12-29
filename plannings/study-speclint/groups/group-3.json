@@ -1,0 +1,87 @@
+[
+ {
+  "name": "no-unnecessary-string-trim",
+  "chunk": 5,
+  "verdict": "used"
+ },
+ {
+  "name": "no-unsafe-buffer-conversion",
+  "chunk": 5,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-unsafe-dom-html",
+  "chunk": 5,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-unsafe-json-serialization",
+  "chunk": 5,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-unsafe-sqlite-interpolation",
+  "chunk": 5,
+  "verdict": "used"
+ },
+ {
+  "name": "no-unsafe-string-replacement",
+  "chunk": 5,
+  "verdict": "used"
+ },
+ {
+  "name": "no-useless-boolean-cast",
+  "chunk": 5,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-useless-coercion",
+  "chunk": 5,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-useless-collection-argument",
+  "chunk": 5,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-useless-iterator-to-array",
+  "chunk": 5,
+  "verdict": "partial"
+ },
+ {
+  "name": "no-useless-set-construction",
+  "chunk": 5,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-array-find",
+  "chunk": 6,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-array-flat",
+  "chunk": 6,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-array-flat-map",
+  "chunk": 6,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-array-from-map",
+  "chunk": 6,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-array-from-range",
+  "chunk": 6,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-array-last-methods",
+  "chunk": 6,
+  "verdict": "used"
+ }
+]

@@ -1,0 +1,174 @@
+[
+ {
+  "name": "better-dom-traversing",
+  "description": "Prefer better DOM traversal APIs."
+ },
+ {
+  "name": "catch-error-name",
+  "description": "Enforce a specific parameter name in catch clauses."
+ },
+ {
+  "name": "class-reference-in-static-methods",
+  "description": "Enforce consistent class references in static methods."
+ },
+ {
+  "name": "comma-spacing",
+  "description": "Enforce consistent spacing before and after commas in JSON and SOML."
+ },
+ {
+  "name": "comment-content",
+  "description": "Enforce better comment content."
+ },
+ {
+  "name": "consistent-arrow-return-style",
+  "description": "Enforce a consistent return style for multiline arrow function bodies."
+ },
+ {
+  "name": "consistent-assert",
+  "description": "Enforce consistent assertion style with `node:assert`."
+ },
+ {
+  "name": "consistent-boolean-name",
+  "description": "Enforce consistent naming for boolean names."
+ },
+ {
+  "name": "consistent-class-member-order",
+  "description": "Enforce consistent class member order."
+ },
+ {
+  "name": "consistent-compound-words",
+  "description": "Enforce consistent spelling of compound words in identifiers."
+ },
+ {
+  "name": "consistent-conditional-object-spread",
+  "description": "Enforce consistent conditional object spread style."
+ },
+ {
+  "name": "consistent-date-clone",
+  "description": "Prefer passing `Date` directly to the constructor when cloning."
+ },
+ {
+  "name": "consistent-destructuring",
+  "description": "Use destructured variables over properties."
+ },
+ {
+  "name": "consistent-empty-array-spread",
+  "description": "Prefer consistent types when spreading a ternary in an array literal."
+ },
+ {
+  "name": "consistent-existence-index-check",
+  "description": "Enforce consistent style for element existence checks with `indexOf()`, `lastIndexOf()`, `findIndex()`, and `findLastIndex()`."
+ },
+ {
+  "name": "consistent-export-decorator-position",
+  "description": "Enforce consistent decorator position on exported classes."
+ },
+ {
+  "name": "consistent-function-scoping",
+  "description": "Move function definitions to the highest possible scope."
+ },
+ {
+  "name": "consistent-function-style",
+  "description": "Enforce function syntax by role."
+ },
+ {
+  "name": "consistent-json-file-read",
+  "description": "Enforce consistent JSON file reads before `JSON.parse()`."
+ },
+ {
+  "name": "consistent-optional-chaining",
+  "description": "Enforce consistent optional chaining for same-base member access."
+ },
+ {
+  "name": "consistent-template-literal-escape",
+  "description": "Enforce consistent style for escaping `${` in template literals."
+ },
+ {
+  "name": "consistent-tuple-labels",
+  "description": "Enforce consistent labels on tuple type elements."
+ },
+ {
+  "name": "custom-error-definition",
+  "description": "Enforce correct `Error` subclassing."
+ },
+ {
+  "name": "default-export-style",
+  "description": "Enforce consistent default export declarations."
+ },
+ {
+  "name": "dom-node-dataset",
+  "description": "Enforce consistent style for DOM element dataset access."
+ },
+ {
+  "name": "empty-brace-spaces",
+  "description": "Enforce no spaces between braces."
+ },
+ {
+  "name": "error-message",
+  "description": "Enforce passing a `message` value when creating a built-in error."
+ },
+ {
+  "name": "escape-case",
+  "description": "Require escape sequences to use uppercase or lowercase values."
+ },
+ {
+  "name": "expiring-todo-comments",
+  "description": "Add expiration conditions to TODO comments."
+ },
+ {
+  "name": "explicit-length-check",
+  "description": "Enforce explicitly comparing the `length` or `size` property of a value."
+ },
+ {
+  "name": "explicit-timer-delay",
+  "description": "Enforce or disallow explicit `delay` argument for `setTimeout()` and `setInterval()`."
+ },
+ {
+  "name": "filename-case",
+  "description": "Enforce a case style for filenames and directory names."
+ },
+ {
+  "name": "id-match",
+  "description": "Require identifiers to match a specified regular expression."
+ },
+ {
+  "name": "import-style",
+  "description": "Enforce specific import styles per module."
+ },
+ {
+  "name": "indent",
+  "description": "Enforce consistent indentation in JSON and CSS."
+ },
+ {
+  "name": "isolated-functions",
+  "description": "Prevent usage of variables from outside the scope of isolated functions."
+ },
+ {
+  "name": "iteration-fallback-style",
+  "description": "Enforce a consistent style for optional loop sources."
+ },
+ {
+  "name": "key-name-casing",
+  "description": "Enforce a case style for data keys."
+ },
+ {
+  "name": "logical-assignment-operators",
+  "description": "Require or disallow logical assignment operator shorthand"
+ },
+ {
+  "name": "max-nested-calls",
+  "description": "Limit the depth of nested calls."
+ },
+ {
+  "name": "name-replacements",
+  "description": "Enforce replacements for variable, property, and filenames."
+ },
+ {
+  "name": "new-for-builtins",
+  "description": "Enforce correct use of `new` for builtin constructors."
+ },
+ {
+  "name": "no-abusive-eslint-disable",
+  "description": "Enforce specifying rules to disable in `eslint-disable` comments."
+ }
+]

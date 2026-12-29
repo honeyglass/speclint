@@ -1,0 +1,72 @@
+[
+ {
+  "name": "prefer-string-slice",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-string-trim-start-end",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-temporal",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-temporal-conversion",
+  "chunk": 9,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-then-catch",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-uint8array-base64",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-uint8array-hex",
+  "chunk": 9,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-url-href",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-url-search-parameters",
+  "chunk": 9,
+  "verdict": "yes"
+ },
+ {
+  "name": "require-array-join-separator",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "require-array-sort-compare",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "require-number-to-fixed-digits-argument",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "text-encoding-identifier-case",
+  "chunk": 9,
+  "verdict": "used"
+ },
+ {
+  "name": "throw-new-error",
+  "chunk": 9,
+  "verdict": "used"
+ }
+]

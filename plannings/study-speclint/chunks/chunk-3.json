@@ -1,0 +1,174 @@
+[
+ {
+  "name": "no-error-property-assignment",
+  "description": "Disallow assigning to built-in error properties."
+ },
+ {
+  "name": "no-exports-in-scripts",
+  "description": "Disallow exports in scripts."
+ },
+ {
+  "name": "no-for-each",
+  "description": "Prefer `for…of` over the `forEach` method."
+ },
+ {
+  "name": "no-for-loop",
+  "description": "Do not use a `for` loop that can be replaced with a `for-of` loop."
+ },
+ {
+  "name": "no-global-object-property-assignment",
+  "description": "Disallow assigning properties on the global object."
+ },
+ {
+  "name": "no-immediate-mutation",
+  "description": "Disallow immediate mutation after assignment and initialization immediately after declaration."
+ },
+ {
+  "name": "no-impossible-length-comparison",
+  "description": "Disallow impossible comparisons against `.length` or `.size`."
+ },
+ {
+  "name": "no-incomplete-accessor-override",
+  "description": "Disallow class accessors that hide an inherited getter or setter."
+ },
+ {
+  "name": "no-incorrect-query-selector",
+  "description": "Disallow incorrect `querySelector()` and `querySelectorAll()` usage."
+ },
+ {
+  "name": "no-incorrect-template-string-interpolation",
+  "description": "Disallow incorrect template literal interpolation syntax."
+ },
+ {
+  "name": "no-ineffective-csp-directives",
+  "description": "Disallow ineffective CSP directives in `<meta>` elements."
+ },
+ {
+  "name": "no-instanceof-builtins",
+  "description": "Disallow `instanceof` with built-in objects"
+ },
+ {
+  "name": "no-invalid-argument-count",
+  "description": "Disallow calling functions and constructors with an invalid number of arguments."
+ },
+ {
+  "name": "no-invalid-boolean-attribute-value",
+  "description": "Disallow invalid values for HTML boolean attributes."
+ },
+ {
+  "name": "no-invalid-character-comparison",
+  "description": "Disallow comparing a single character from a string to a multi-character string."
+ },
+ {
+  "name": "no-invalid-dom-token",
+  "description": "Disallow invalid DOM tokens."
+ },
+ {
+  "name": "no-invalid-fetch-options",
+  "description": "Disallow invalid options in `fetch()` and `new Request()`."
+ },
+ {
+  "name": "no-invalid-file-input-accept",
+  "description": "Disallow invalid `accept` values on file inputs."
+ },
+ {
+  "name": "no-invalid-integrity",
+  "description": "Disallow invalid subresource integrity metadata."
+ },
+ {
+  "name": "no-invalid-intl-options",
+  "description": "Disallow invalid or ignored Intl options."
+ },
+ {
+  "name": "no-invalid-property-descriptor",
+  "description": "Disallow invalid property descriptors."
+ },
+ {
+  "name": "no-invalid-remove-event-listener",
+  "description": "Prevent calling `EventTarget#removeEventListener()` with the result of an expression."
+ },
+ {
+  "name": "no-invalid-response-options",
+  "description": "Disallow invalid options in `new Response()`, `Response.json()`, and `Response.redirect()`."
+ },
+ {
+  "name": "no-invalid-style-set-property",
+  "description": "Disallow invalid arguments to `CSSStyleDeclaration#setProperty()`."
+ },
+ {
+  "name": "no-invalid-temporal-arithmetic",
+  "description": "Disallow statically known invalid Temporal arithmetic."
+ },
+ {
+  "name": "no-invalid-url-protocol-comparison",
+  "description": "Disallow invalid protocol strings in comparisons with `URL#protocol`."
+ },
+ {
+  "name": "no-invalid-well-known-symbol-methods",
+  "description": "Disallow invalid implementations of well-known symbol methods."
+ },
+ {
+  "name": "no-javascript-url",
+  "description": "Disallow `javascript:` URLs in Markdown."
+ },
+ {
+  "name": "no-keyword-prefix",
+  "description": "Disallow identifiers starting with `new` or `class`."
+ },
+ {
+  "name": "no-late-current-target-access",
+  "description": "Disallow accessing `event.currentTarget` after the synchronous event dispatch has finished."
+ },
+ {
+  "name": "no-late-event-control",
+  "description": "Disallow event-control method calls after the synchronous event dispatch has finished."
+ },
+ {
+  "name": "no-leading-empty-lines",
+  "description": "Disallow empty lines at the beginning of a file."
+ },
+ {
+  "name": "no-lonely-if",
+  "description": "Disallow `if` statements as the only statement in `if` blocks without `else`."
+ },
+ {
+  "name": "no-loop-iterable-mutation",
+  "description": "Disallow mutating a loop iterable during iteration."
+ },
+ {
+  "name": "no-loss-of-precision",
+  "description": "Disallow numeric literals that lose precision when represented as IEEE 754 binary64 values."
+ },
+ {
+  "name": "no-magic-array-flat-depth",
+  "description": "Disallow a magic number as the `depth` argument in `Array#flat(…).`"
+ },
+ {
+  "name": "no-magic-escape-sequences",
+  "description": "Require names for numeric escape sequences in strings and JSX."
+ },
+ {
+  "name": "no-manually-wrapped-comments",
+  "description": "Disallow manually wrapped comments."
+ },
+ {
+  "name": "no-mismatched-map-key",
+  "description": "Disallow checking a Map key before accessing a different key."
+ },
+ {
+  "name": "no-misrefactored-assignment",
+  "description": "Disallow misrefactored compound assignments where the target is duplicated in the right-hand side."
+ },
+ {
+  "name": "no-missing-local-resource",
+  "description": "Disallow references to missing local resources."
+ },
+ {
+  "name": "no-multiple-promise-resolver-calls",
+  "description": "Disallow calling Promise executor resolver functions more than once on the same execution path."
+ },
+ {
+  "name": "no-named-default",
+  "description": "Disallow named usage of default import and export."
+ }
+]

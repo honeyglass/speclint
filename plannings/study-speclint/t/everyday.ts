@@ -1,0 +1,25 @@
+// Everyday code no rule of the study reports: stand-ins for tests, and borrowed methods.
+declare const bar: ArrayLike<number>;
+declare const nodes: NodeListOf<Element>;
+globalThis.fetch = async () => new Response('{}');
+const stubFetch: typeof fetch = async () => new Response();
+globalThis.atob = (text: string): string => text;
+globalThis.btoa = (text: string): string => text;
+globalThis.parseInt = (text: string): number => Number(text);
+globalThis.isNaN = (value: number): boolean => value !== value;
+document.getElementById = () => null;
+document.querySelector = () => null;
+const page: Pick<Document, 'getElementById'> = { getElementById: () => null };
+JSON.stringify = () => '';
+Date.parse = () => 0;
+Number.isInteger = (value: unknown): boolean => typeof value === 'number';
+const clock: Pick<Window, 'setTimeout'> = { setTimeout: () => 0 };
+const fakeNode: Pick<Node, 'appendChild'> = { appendChild: <T extends Node>(node: T): T => node };
+const makeError: ErrorConstructor = Error;
+const copied: number[] = Array.prototype.slice.call(bar);
+const tags: string[] = Array.prototype.map.call(nodes, (node: Element) => node.tagName) as string[];
+const owns: boolean = Object.prototype.hasOwnProperty.call(page, 'getElementById');
+const text: string = Object.prototype.toString.call(bar);
+const bound = console.log.bind(console);
+const applied: number = Math.max.apply(null, [1, 2, 3]);
+export { stubFetch, page, clock, fakeNode, makeError, copied, tags, owns, text, bound, applied };

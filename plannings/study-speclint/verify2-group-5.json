@@ -1,0 +1,406 @@
+[
+ {
+  "name": "prefer-math-trunc",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 8,
+  "goodUsed": {
+   "total": 7,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 1,
+   "refusedLines": [
+    "const b: number = parseInt(text, 10);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-modern-dom-apis",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 8,
+  "caughtLines": 8,
+  "ruleReportsBadUsed": 9,
+  "goodUsed": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 6,
+   "refused": 5,
+   "refusedLines": [
+    "const a: HTMLElement = parentNode.insertBefore(newNode, referenceNode.nextSibling);",
+    "const b: HTMLElement = document.body.replaceChild(newNode, oldNode);",
+    "const c: HTMLElement = parentNode.replaceChild(nodes[0], nodes[1]);",
+    "const d: Element | null = referenceNode.insertAdjacentElement(position, newNode);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-module",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": true,
+  "adviceShown": 1,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const settings: { name: string } = load('./settings.json');",
+    "{ const require = createRequire(import.meta.url); const data: { id: number } = require('./data.json'); }",
+    "const size: number = load('./size.json');"
+   ]
+  }
+ },
+ {
+  "name": "prefer-node-protocol",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": true,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 5,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 3,
+   "refusedLines": [
+    "const a: typeof import('node:fs') = load('fs');",
+    "const b: typeof import('node:fs') = require(name);",
+    "const c: typeof import('node:fs') = process.getBuiltinModule(name);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-number-coercion",
+  "chunk": 7,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 4,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const a: number[] = values.map(Number.parseFloat);",
+    "const e: number = Number.parseInt(value, fixed);",
+    "const f: number[] = values.map(parseFloat);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-number-is-safe-integer",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 5,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const a: boolean = isInteger(value);",
+    "const b: boolean[] = values.map(Number.isInteger);",
+    "const d: boolean = Number['isInteger'](value);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-number-properties",
+  "chunk": 8,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 4,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 11,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 0,
+   "refusedLines": []
+  }
+ },
+ {
+  "name": "prefer-object-from-entries",
+  "chunk": 8,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 1,
+   "refusedLines": [
+    "const same: object = pairs.reduce((all, [key]) => all, {});"
+   ]
+  }
+ },
+ {
+  "name": "prefer-promise-try",
+  "chunk": 8,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 2,
+   "refusedLines": [
+    "const a: Promise<number> = ready.then(compute);",
+    "const b: Promise<number> = Promise.resolve().then(makeCallback());"
+   ]
+  }
+ },
+ {
+  "name": "prefer-prototype-methods",
+  "chunk": 8,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const a: never[] = none.slice.apply(bar);",
+    "const b: never[] = listNothing.apply(bar);",
+    "const c: string = fail.apply(bar);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-query-selector",
+  "chunk": 8,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 10,
+  "caughtLines": 10,
+  "ruleReportsBadUsed": 10,
+  "goodUsed": {
+   "total": 7,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const a: HTMLElement | null = document?.getElementById('foo');",
+    "const b: HTMLElement | null = byId('foo');",
+    "const c: HTMLElement | null = document.getElementById?.('foo');",
+    "const d: (HTMLElement | null)[] = ids.map(document.getElementById, document);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-reflect-apply",
+  "chunk": 8,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const a: number = Math.max.apply(null, numbers);",
+    "const b: number = Function.prototype.apply.call(foo, null, numbers);",
+    "const f: string = String.fromCharCode.apply(null, codes);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-scoped-selector",
+  "chunk": 8,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 1,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const a: Element | null = element.querySelector('[title=\"a b\"]');",
+    "const b: Element | null = element.querySelector(':not(.a > .b)');",
+    "const c: Element | null = element.querySelector(selector);",
+    "const e: Element | null = element.querySelector('li:nth-child(2n + 1)');"
+   ]
+  }
+ },
+ {
+  "name": "prefer-single-replace",
+  "chunk": 8,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 3,
+   "refusedLines": [
+    "const b: string = dashed.replaceAll('b', '-');",
+    "const d: string = text.replaceAll('a', '-').replaceAll('b', '_');",
+    "const e: string = text.replaceAll('a', 'b').replaceAll('b', 'b');"
+   ]
+  }
+ },
+ {
+  "name": "prefer-spread",
+  "chunk": 8,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 4,
+  "caughtLines": 5,
+  "ruleReportsBadUsed": 6,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const a: number[] = Array.from([...first, ...second]);",
+    "const b: number[] = buffer.slice();",
+    "const c: number[] | undefined = maybe?.slice();",
+    "const d: number[] = [1, 2, 3].slice();"
+   ]
+  }
+ },
+ {
+  "name": "prefer-string-coercion",
+  "chunk": 8,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const a: string | undefined = holder?.count.toString();",
+    "const d: string = Number.prototype.toString.call(count);",
+    "const e: string = either.toString();"
+   ]
+  }
+ },
+ {
+  "name": "prefer-string-replace-all",
+  "chunk": 8,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 6,
+  "goodUsed": {
+   "total": 9,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const b: string = parts.join(';');",
+    "const c: string = text.split(separator).join('-');",
+    "const d: string = text.split(',').join(glue);",
+    "const e: string = text.split(',').join();"
+   ]
+  }
+ }
+]

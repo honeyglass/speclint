@@ -1,0 +1,1152 @@
+[
+ {
+  "rule": "new-for-builtins",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const list: any[] = new Array(10);",
+  "by": [
+   "no-new-array"
+  ],
+  "reporters": [
+   "no-new-array"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-new-array: write Array.from({ length }) or [item] instead of new Array(…) with one argument.\">' is missing the following properties from type 'any[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "no-array-fill-with-reference-type",
+  "file": "bad.ts",
+  "kind": "gained, right",
+  "statement": "new Array(3).fill({});",
+  "by": [
+   "no-new-array"
+  ],
+  "reporters": [
+   "no-new-array",
+   "no-array-fill-with-reference-type"
+  ],
+  "error": "Property 'fill' does not exist on type 'Refused<\"unicorn/no-new-array: write Array.from({ length }) or [item] instead of new Array(…) with one argument.\">'. "
+ },
+ {
+  "rule": "no-array-method-this-argument",
+  "file": "near.ts",
+  "kind": "lost refusal",
+  "statement": "let some: ReturnType<typeof values.some> = false;",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const sorted: number[] = [...array].sort((a, b) => a - b);",
+  "by": [],
+  "reporters": [
+   "no-array-sort"
+  ],
+  "error": "",
+  "displacedBy": [
+   "require-array-sort-compare"
+  ]
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const sorted: number[] = array.toSorted();",
+  "by": [
+   "require-array-sort-compare"
+  ],
+  "reporters": [
+   "require-array-sort-compare"
+  ],
+  "error": "Type 'Refused<\"unicorn/require-array-sort-compare: pass a compare function to toSorted().\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const unique: number[] = [...iterable].toSorted();",
+  "by": [
+   "require-array-sort-compare"
+  ],
+  "reporters": [
+   "require-array-sort-compare"
+  ],
+  "error": "Type 'Refused<\"unicorn/require-array-sort-compare: pass a compare function to toSorted().\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "near.ts",
+  "kind": "lost refusal",
+  "statement": "const optional: number[] = array.sort?.((a, b) => a - b);",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "near.ts",
+  "kind": "lost refusal",
+  "statement": "const borrowed: number[] = Array.prototype.sort.call(array);",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "near.ts",
+  "kind": "lost refusal",
+  "statement": "let result: ReturnType<typeof array.sort> = array;",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "near2.ts",
+  "kind": "lost refusal",
+  "statement": "const borrowed: string[] = Array.prototype.sort.call(rows);",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "own.ts",
+  "kind": "lost refusal",
+  "statement": "return list.toSorted(compare);",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "own.ts",
+  "kind": "lost refusal",
+  "statement": "const a: number[] = numbers.toSorted((x, y) => x - y);",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-array-sort",
+  "file": "own.ts",
+  "kind": "lost refusal",
+  "statement": "const b: string[] = names.toSorted();",
+  "by": [],
+  "reporters": [
+   "require-array-sort-compare"
+  ],
+  "error": ""
+ },
+ {
+  "rule": "no-confusing-array-splice",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const first: string[] = array.splice(index, 1, element);",
+  "by": [],
+  "reporters": [
+   "no-confusing-array-splice"
+  ],
+  "error": "",
+  "displacedBy": [
+   "no-unnecessary-splice"
+  ]
+ },
+ {
+  "rule": "no-confusing-array-splice",
+  "file": "near2.ts",
+  "kind": "lost refusal",
+  "statement": "const replaced: string[] = array.splice(0, ONE, element);",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-incorrect-query-selector",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const nested: number = root.querySelectorAll('#main li').length;",
+  "by": [
+   "prefer-scoped-selector"
+  ],
+  "reporters": [
+   "prefer-scoped-selector"
+  ],
+  "error": "Property 'length' does not exist on type 'Refused<\"unicorn/prefer-scoped-selector: start the selector with :scope.\">'. "
+ },
+ {
+  "rule": "no-invalid-dom-token",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const a: boolean = element.classList.toggle(' primary', isActive);",
+  "by": [],
+  "reporters": [
+   "no-invalid-dom-token"
+  ],
+  "error": "",
+  "displacedBy": [
+   "no-selector-as-dom-name"
+  ]
+ },
+ {
+  "rule": "no-invalid-dom-token",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const b: boolean = element.classList.replace('primary', 'active selected');",
+  "by": [],
+  "reporters": [
+   "no-invalid-dom-token"
+  ],
+  "error": "",
+  "displacedBy": [
+   "no-selector-as-dom-name"
+  ]
+ },
+ {
+  "rule": "no-invalid-dom-token",
+  "file": "near2.ts",
+  "kind": "lost refusal",
+  "statement": "const f: boolean = element.classList.toggle(spaced);",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-invalid-dom-token",
+  "file": "near2.ts",
+  "kind": "lost refusal",
+  "statement": "void ((blank: '') => { const g: boolean = element.classList.replace('a', blank); });",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "no-new-array",
+  "file": "own.ts",
+  "kind": "gained, right",
+  "statement": "const h: number[] = Array(3).fill(0);",
+  "by": [
+   "new-for-builtins"
+  ],
+  "reporters": [
+   "new-for-builtins"
+  ],
+  "error": "Property 'fill' does not exist on type 'Refused<\"unicorn/new-for-builtins: write new Array() instead of Array().\">'. "
+ },
+ {
+  "rule": "no-new-buffer",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const a: Buffer = Buffer.from('7468697320697320612074c3a97374', 'hex');",
+  "by": [
+   "prefer-uint8array-hex"
+  ],
+  "reporters": [
+   "prefer-uint8array-hex"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-uint8array-hex: use Uint8Array.fromHex().\">' is missing the following properties from type 'Buffer<ArrayBufferLike>': slice, subarray, write, toJSON, and 102 more. "
+ },
+ {
+  "rule": "no-object-methods-with-collections",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const a: string[] = Array.from(map.keys());",
+  "by": [
+   "prefer-spread"
+  ],
+  "reporters": [
+   "prefer-spread"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-spread: use [...iterable].\">' is missing the following properties from type 'string[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "no-object-methods-with-collections",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const b: number[] = Array.from(map.values());",
+  "by": [
+   "prefer-spread"
+  ],
+  "reporters": [
+   "prefer-spread"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-spread: use [...iterable].\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "no-object-methods-with-collections",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const c: [string, string][] = Array.from(set.entries());",
+  "by": [
+   "prefer-spread"
+  ],
+  "reporters": [
+   "prefer-spread"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-spread: use [...iterable].\">' is missing the following properties from type '[string, string][]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "no-return-array-push",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "void (<E>(list: E[], value: E) => { const d: string = list.push(value).toFixed(); });",
+  "by": [
+   "require-number-to-fixed-digits-argument"
+  ],
+  "reporters": [
+   "require-number-to-fixed-digits-argument"
+  ],
+  "error": "Type 'Refused<\"unicorn/require-number-to-fixed-digits-argument: pass the digits, as in toFixed(0).\">' is not assignable to type 'string'. "
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const d: HTMLCollectionOf<Element> = document.getElementsByClassName('item');",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [
+   "prefer-query-selector"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-query-selector: use .querySelectorAll().\">' is missing the following properties from type 'HTMLCollectionOf<Element>': item, namedItem, [Symbol.iterator], length "
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const e: HTMLElement | null = document.getElementById('app');",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [
+   "prefer-query-selector"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-query-selector: use .querySelector().\">' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. "
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const c: HTMLElement | null = document.getElementById(anyName);",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [
+   "prefer-query-selector"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-query-selector: use .querySelector().\">' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. "
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const d: HTMLCollectionOf<Element> = document.getElementsByClassName(anyName);",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [
+   "prefer-query-selector"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-query-selector: use .querySelectorAll().\">' is missing the following properties from type 'HTMLCollectionOf<Element>': item, namedItem, [Symbol.iterator], length "
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const e: HTMLElement | null = document.getElementById('#app'.slice(1));",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [
+   "prefer-query-selector"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-query-selector: use .querySelector().\">' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. "
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const b: HTMLElement | null = document.getElementById(hash);",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [
+   "prefer-query-selector"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-query-selector: use .querySelector().\">' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. "
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const c: HTMLElement | null = document.getElementById(either);",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [
+   "prefer-query-selector"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-query-selector: use .querySelector().\">' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. "
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const d: (HTMLElement | null)[] = ['a', 'b'].map(id => document.getElementById(id));",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [
+   "prefer-query-selector"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-query-selector: use .querySelector().\">[]' is not assignable to type '(HTMLElement | null)[]'.   Type 'Refused<\"unicorn/prefer-query-selector: use .querySelector().\">' is missing the following properties from type 'HTMLElement': a"
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const e: (HTMLElement | null)[] = ['a'].map(document.getElementById, document);",
+  "by": [
+   "no-array-method-this-argument"
+  ],
+  "reporters": [
+   "no-array-method-this-argument"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-array-method-this-argument: drop thisArg; use the variable directly or callback.bind(thisArg).\">' is missing the following properties from type '(HTMLElement | null)[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "near2.ts",
+  "kind": "gained, open",
+  "statement": "const fake: Pick<Document, 'getElementById'> = { getElementById: (id: string) => null };",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [],
+  "error": "Type '(id: string) => null' is not assignable to type '{ (elementId: string): HTMLElement | null; <G>(elementId: G & string & Selector<G>): IsAny__25<G> extends true ? HTMLElement | null : Refused<...>; (elementId: string): HTMLElement | null; (elementId: stri"
+ },
+ {
+  "rule": "no-selector-as-dom-name",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "void (<N extends string>(name: N) => { const f: HTMLElement | null = document.getElementById(name); });",
+  "by": [
+   "prefer-query-selector"
+  ],
+  "reporters": [
+   "prefer-query-selector"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-query-selector: use .querySelector().\">' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. "
+ },
+ {
+  "rule": "no-unnecessary-splice",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const a: string | undefined = array.shift();",
+  "by": [
+   "no-array-front-mutation"
+  ],
+  "reporters": [
+   "no-array-front-mutation"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-array-front-mutation: iterate, keep an index cursor or use a queue instead of Array#shift().\">' is not assignable to type 'string'. "
+ },
+ {
+  "rule": "no-unnecessary-splice",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const b: number = array.unshift(item);",
+  "by": [
+   "no-return-array-push"
+  ],
+  "reporters": [
+   "no-array-front-mutation",
+   "no-return-array-push"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-return-array-push: call unshift() as its own statement, then read array.length.\"> & Number' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "no-unnecessary-splice",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const d: number = array.push(item);",
+  "by": [
+   "no-return-array-push"
+  ],
+  "reporters": [
+   "no-return-array-push"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-return-array-push: call push() as its own statement, then read array.length.\"> & Number' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "no-unsafe-dom-html",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const mapped: DocumentFragment[] = parts.map(range.createContextualFragment, range);",
+  "by": [
+   "no-array-method-this-argument"
+  ],
+  "reporters": [
+   "no-array-method-this-argument"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-array-method-this-argument: drop thisArg; use the variable directly or callback.bind(thisArg).\">' is missing the following properties from type 'DocumentFragment[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "no-useless-coercion",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const b: string = String('hello');",
+  "by": [],
+  "reporters": [
+   "no-useless-coercion"
+  ],
+  "error": "",
+  "displacedBy": [
+   "prefer-url-href"
+  ]
+ },
+ {
+  "rule": "no-useless-coercion",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const a: string = String(String(value));",
+  "by": [],
+  "reporters": [
+   "no-useless-coercion"
+  ],
+  "error": "",
+  "displacedBy": [
+   "prefer-url-href"
+  ]
+ },
+ {
+  "rule": "no-useless-coercion",
+  "file": "good.ts",
+  "kind": "gained, right",
+  "statement": "const a: boolean = Boolean(1);",
+  "by": [
+   "prefer-bigint-literals"
+  ],
+  "reporters": [
+   "prefer-bigint-literals"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-bigint-literals: write the literal with the n suffix, such as 1n.\">' is not assignable to type 'bigint'. "
+ },
+ {
+  "rule": "no-useless-coercion",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const k: bigint = BigInt(5);",
+  "by": [
+   "prefer-bigint-literals"
+  ],
+  "reporters": [
+   "prefer-bigint-literals"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-bigint-literals: write the literal with the n suffix, such as 1n.\">' is not assignable to type 'bigint'. "
+ },
+ {
+  "rule": "prefer-at",
+  "file": "bad.ts",
+  "kind": "gained, right",
+  "statement": "const lastElement = Array.from(elements).slice(-1)[0];",
+  "by": [
+   "prefer-spread"
+  ],
+  "reporters": [
+   "prefer-spread",
+   "prefer-at"
+  ],
+  "error": "Property 'slice' does not exist on type 'Refused<\"unicorn/prefer-spread: use [...iterable].\">'. "
+ },
+ {
+  "rule": "prefer-at",
+  "file": "bad-used.ts",
+  "kind": "gained, right",
+  "statement": "const foo: string | undefined = array.slice(-1).shift();",
+  "by": [
+   "no-array-front-mutation"
+  ],
+  "reporters": [
+   "prefer-at",
+   "no-array-front-mutation"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-array-front-mutation: iterate, keep an index cursor or use a queue instead of Array#shift().\">' is not assignable to type 'string'. "
+ },
+ {
+  "rule": "prefer-at",
+  "file": "good.ts",
+  "kind": "gained, right",
+  "statement": "const lastElement = Array.from(elements).at(-1);",
+  "by": [
+   "prefer-spread"
+  ],
+  "reporters": [
+   "prefer-spread"
+  ],
+  "error": "Property 'at' does not exist on type 'Refused<\"unicorn/prefer-spread: use [...iterable].\">'. "
+ },
+ {
+  "rule": "prefer-at",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const lastElement: HTMLDivElement | undefined = Array.from(elements).at(-1);",
+  "by": [
+   "prefer-spread"
+  ],
+  "reporters": [
+   "prefer-spread"
+  ],
+  "error": "Property 'at' does not exist on type 'Refused<\"unicorn/prefer-spread: use [...iterable].\">'. "
+ },
+ {
+  "rule": "prefer-await",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const result: Promise<number> = promise.then(value => { return transform(value); });",
+  "by": [],
+  "reporters": [
+   "prefer-await"
+  ],
+  "error": "",
+  "displacedBy": [
+   "prefer-then-catch"
+  ]
+ },
+ {
+  "rule": "prefer-dom-node-append",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const results: Node[] = nodes.map(element.appendChild, element);",
+  "by": [
+   "no-array-method-this-argument"
+  ],
+  "reporters": [
+   "no-array-method-this-argument"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-array-method-this-argument: drop thisArg; use the variable directly or callback.bind(thisArg).\">' is missing the following properties from type 'Node[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "prefer-dom-node-remove",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const results: Node[] = items.map(list.removeChild, list);",
+  "by": [
+   "no-array-method-this-argument"
+  ],
+  "reporters": [
+   "no-array-method-this-argument"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-array-method-this-argument: drop thisArg; use the variable directly or callback.bind(thisArg).\">' is missing the following properties from type 'Node[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "prefer-error-is-error",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const list: boolean = error instanceof Array;",
+  "by": [
+   "no-instanceof-builtins"
+  ],
+  "reporters": [
+   "no-instanceof-builtins"
+  ],
+  "error": "The left-hand side of an 'instanceof' expression must be assignable to the first argument of the right-hand side's '[Symbol.hasInstance]' method.   Argument of type 'unknown' is not assignable to parameter of type 'Refused<\"unicorn/no-instanceof-builtins: use "
+ },
+ {
+  "rule": "prefer-number-coercion",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const f: number[] = values.map(parseFloat);",
+  "by": [
+   "prefer-number-properties"
+  ],
+  "reporters": [
+   "prefer-number-properties"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">[]' is not assignable to type 'number[]'.   Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-coercion",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const a: number[] = values.flatMap(parseFloat);",
+  "by": [
+   "prefer-number-properties"
+  ],
+  "reporters": [
+   "prefer-number-properties"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">[]' is not assignable to type 'number[]'.   Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-coercion",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const b: number[] = values.map(parseFloat);",
+  "by": [
+   "prefer-number-properties"
+  ],
+  "reporters": [
+   "prefer-number-properties"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">[]' is not assignable to type 'number[]'.   Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-coercion",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "let d: ReturnType<typeof parseFloat> = 1;",
+  "by": [
+   "prefer-number-properties"
+  ],
+  "reporters": [
+   "prefer-number-properties"
+  ],
+  "error": "Type 'number' is not assignable to type 'Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">'. "
+ },
+ {
+  "rule": "prefer-number-coercion",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const g: number[] = Array.from(values, parseFloat);",
+  "by": [
+   "prefer-number-properties"
+  ],
+  "reporters": [
+   "prefer-number-properties"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">[]' is not assignable to type 'number[]'.   Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-coercion",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const i: Promise<number> = response.then(parseFloat);",
+  "by": [
+   "prefer-number-properties"
+  ],
+  "reporters": [
+   "prefer-await",
+   "prefer-number-properties"
+  ],
+  "error": "Type 'Promise<number | Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">>' is not assignable to type 'Promise<number>'.   Type 'number | Refused<\"unicorn/prefer-number-properties: use Number.parseFloat().\">' is not assignable to type 'numbe"
+ },
+ {
+  "rule": "prefer-number-coercion",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const l: number = parseInt(value, anything);",
+  "by": [
+   "prefer-number-properties"
+  ],
+  "reporters": [
+   "prefer-number-properties"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseInt().\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-coercion",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const m: number[] = values.map(parseInt);",
+  "by": [
+   "no-array-method-this-argument",
+   "prefer-number-coercion",
+   "prefer-number-properties"
+  ],
+  "reporters": [
+   "prefer-number-properties"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-array-method-this-argument: drop thisArg; use the variable directly or callback.bind(thisArg).\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 35 more. Argument of type '{ (string: string, r"
+ },
+ {
+  "rule": "prefer-number-properties",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const foo: number = Number.parseFloat('10.5');",
+  "by": [
+   "prefer-number-coercion"
+  ],
+  "reporters": [
+   "prefer-number-coercion"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-coercion: use Number(value).\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-properties",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const foo: number = parseInt('10', 10);",
+  "by": [
+   "prefer-number-coercion"
+  ],
+  "reporters": [
+   "prefer-number-coercion"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-coercion: use Math.trunc(Number(value)).\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-properties",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const { parseFloat } = Number;",
+  "by": [
+   "prefer-number-coercion"
+  ],
+  "reporters": [
+   "prefer-number-coercion"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-coercion: use Number(value).\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-properties",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const b: number = parseInt(value, 10);",
+  "by": [
+   "prefer-number-coercion"
+  ],
+  "reporters": [
+   "prefer-number-coercion"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-coercion: use Math.trunc(Number(value)).\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-properties",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const c: number = parseInt(value, radix);",
+  "by": [
+   "prefer-number-coercion"
+  ],
+  "reporters": [
+   "prefer-number-coercion"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-coercion: use Math.trunc(Number(value)).\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-properties",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const d: number = parseInt?.(value, 10);",
+  "by": [
+   "prefer-number-coercion"
+  ],
+  "reporters": [
+   "prefer-number-coercion"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-coercion: use Math.trunc(Number(value)).\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-properties",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const e: number = parseInt(value, 10 as const);",
+  "by": [
+   "prefer-number-coercion"
+  ],
+  "reporters": [
+   "prefer-number-coercion"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-coercion: use Math.trunc(Number(value)).\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-properties",
+  "file": "own.ts",
+  "kind": "gained, right",
+  "statement": "const a: number = Number.parseInt(text, 10);",
+  "by": [
+   "prefer-number-coercion"
+  ],
+  "reporters": [
+   "prefer-number-coercion"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-coercion: use Math.trunc(Number(value)).\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-number-properties",
+  "file": "own.ts",
+  "kind": "gained, right",
+  "statement": "const b: number = Number.parseFloat(text);",
+  "by": [
+   "prefer-number-coercion"
+  ],
+  "reporters": [
+   "prefer-number-coercion"
+  ],
+  "error": "Type 'Refused<\"unicorn/prefer-number-coercion: use Number(value).\">' is not assignable to type 'number'. "
+ },
+ {
+  "rule": "prefer-prototype-methods",
+  "file": "near2.ts",
+  "kind": "gained, open",
+  "statement": "const c: number[] = Array.prototype.slice.call(bar);",
+  "by": [
+   "prefer-reflect-apply",
+   "require-array-join-separator",
+   "prefer-array-flat"
+  ],
+  "reporters": [],
+  "error": "Type 'Refused<\"unicorn/prefer-reflect-apply: use Reflect.apply().\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 35 more. No overload matches this call.   Overload 1 of 4, '(this: () => Refused<\"unicorn/require-arra"
+ },
+ {
+  "rule": "prefer-query-selector",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const d: (HTMLElement | null)[] = ids.map(document.getElementById, document);",
+  "by": [
+   "no-array-method-this-argument"
+  ],
+  "reporters": [
+   "no-array-method-this-argument"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-array-method-this-argument: drop thisArg; use the variable directly or callback.bind(thisArg).\">' is missing the following properties from type '(HTMLElement | null)[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "prefer-query-selector",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const a: NodeListOf<HTMLElement>[] = names.map(document.getElementsByName, document);",
+  "by": [
+   "no-array-method-this-argument"
+  ],
+  "reporters": [
+   "no-array-method-this-argument"
+  ],
+  "error": "Type 'Refused<\"unicorn/no-array-method-this-argument: drop thisArg; use the variable directly or callback.bind(thisArg).\">' is missing the following properties from type 'NodeListOf<HTMLElement>[]': length, pop, push, concat, and 35 more. "
+ },
+ {
+  "rule": "prefer-then-catch",
+  "file": "good-used.ts",
+  "kind": "gained, right",
+  "statement": "const a: Promise<any> = fetch(url).then(response => JSON.parse(response as any)).catch(error => { log(error); });",
+  "by": [
+   "prefer-await"
+  ],
+  "reporters": [
+   "prefer-await"
+  ],
+  "error": "Property '[Symbol.toStringTag]' is missing in type 'Pick<Promise<any>, \"then\" | \"catch\" | \"finally\"> & Partial<Refused<\"unicorn/prefer-await: use try/catch with await instead of .catch().\">>' but required in type 'Promise<any>'. "
+ },
+ {
+  "rule": "prefer-then-catch",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const done: Promise<void> = promise.then(onFulfilled).catch(handleError);",
+  "by": [
+   "prefer-await"
+  ],
+  "reporters": [
+   "prefer-await"
+  ],
+  "error": "Property '[Symbol.toStringTag]' is missing in type 'Pick<Promise<void>, \"then\" | \"catch\" | \"finally\"> & Partial<Refused<\"unicorn/prefer-await: use try/catch with await instead of .catch().\">>' but required in type 'Promise<void>'. "
+ },
+ {
+  "rule": "prefer-uint8array-base64",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const c: Buffer = Buffer.from(base64, 'base64');",
+  "by": [],
+  "reporters": [
+   "prefer-uint8array-base64"
+  ],
+  "error": "",
+  "displacedBy": [
+   "prefer-uint8array-hex"
+  ]
+ },
+ {
+  "rule": "prefer-uint8array-base64",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const d: string = buffer.toString('base64');",
+  "by": [],
+  "reporters": [
+   "prefer-uint8array-base64"
+  ],
+  "error": "",
+  "displacedBy": [
+   "prefer-uint8array-hex",
+   "text-encoding-identifier-case"
+  ]
+ },
+ {
+  "rule": "prefer-uint8array-base64",
+  "file": "bad-used.ts",
+  "kind": "lost catch",
+  "statement": "const g: Buffer = Buffer.from(base64url, 'base64url');",
+  "by": [],
+  "reporters": [
+   "prefer-uint8array-base64"
+  ],
+  "error": "",
+  "displacedBy": [
+   "prefer-uint8array-hex"
+  ]
+ },
+ {
+  "rule": "prefer-uint8array-base64",
+  "file": "near2.ts",
+  "kind": "lost refusal",
+  "statement": "const held: string = buffer.toString(fixed);",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "prefer-uint8array-base64",
+  "file": "near2.ts",
+  "kind": "lost refusal",
+  "statement": "const loaded: Buffer = Buffer.from('YQ==', fixed);",
+  "by": [],
+  "reporters": [],
+  "error": ""
+ },
+ {
+  "rule": "prefer-uint8array-hex",
+  "file": "bad.ts",
+  "kind": "gained, right",
+  "statement": "const hex = Array.from(bytes).map(byte => byte.toString(16).padStart(2, '0')).join('');",
+  "by": [
+   "prefer-spread"
+  ],
+  "reporters": [
+   "prefer-uint8array-hex",
+   "prefer-spread"
+  ],
+  "error": "Property 'map' does not exist on type 'Refused<\"unicorn/prefer-spread: use [...iterable].\">'. Parameter 'byte' implicitly has an 'any' type. "
+ },
+ {
+  "rule": "prefer-uint8array-hex",
+  "file": "bad.ts",
+  "kind": "gained, open",
+  "statement": "const hex = Array.prototype.map.call(bytes, byte => `0${byte.toString(16)}`.slice(-2)).join('');",
+  "by": [
+   "no-array-method-this-argument",
+   "prefer-reflect-apply"
+  ],
+  "reporters": [
+   "prefer-uint8array-hex"
+  ],
+  "error": "The 'this' context of type '{ <U>(callbackfn: (value: any, index: number, array: any[]) => U, thisArg?: any): U[]; (callback: ArrayCallback<any>, thisArgument: unknown): Refused<\"unicorn/no-array-method-this-argument: drop thisArg; use the variable directly or"
+ },
+ {
+  "rule": "prefer-uint8array-hex",
+  "file": "bad-used.ts",
+  "kind": "gained, right",
+  "statement": "const b: string = Array.from(bytes).map(byte => byte.toString(16).padStart(2, '0')).join('');",
+  "by": [
+   "prefer-spread"
+  ],
+  "reporters": [
+   "prefer-uint8array-hex",
+   "prefer-spread"
+  ],
+  "error": "Property 'map' does not exist on type 'Refused<\"unicorn/prefer-spread: use [...iterable].\">'. Parameter 'byte' implicitly has an 'any' type. "
+ },
+ {
+  "rule": "prefer-uint8array-hex",
+  "file": "bad-used.ts",
+  "kind": "gained, open",
+  "statement": "const e: string = Array.prototype.map.call(bytes, byte => `0${byte.toString(16)}`.slice(-2)).join('');",
+  "by": [
+   "no-array-method-this-argument",
+   "prefer-reflect-apply"
+  ],
+  "reporters": [
+   "prefer-uint8array-hex"
+  ],
+  "error": "The 'this' context of type '{ <U>(callbackfn: (value: any, index: number, array: any[]) => U, thisArg?: any): U[]; (callback: ArrayCallback<any>, thisArgument: unknown): Refused<\"unicorn/no-array-method-this-argument: drop thisArg; use the variable directly or"
+ },
+ {
+  "rule": "prefer-uint8array-hex",
+  "file": "near.ts",
+  "kind": "gained, open",
+  "statement": "const copy: Uint8Array = new Uint8Array(parsed);",
+  "by": [
+   "prefer-number-properties"
+  ],
+  "reporters": [],
+  "error": "No overload matches this call.   The last overload gave the following error.     Argument of type 'Refused<\"unicorn/prefer-number-properties: use Number.parseInt().\">[]' is not assignable to parameter of type 'ArrayBuffer | ArrayLike<number>'.       Type 'Refu"
+ },
+ {
+  "rule": "prefer-uint8array-hex",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const decoded: Uint8Array = Uint8Array.from(fields, field => parseInt(field, 16));",
+  "by": [
+   "prefer-number-properties"
+  ],
+  "reporters": [
+   "prefer-number-properties"
+  ],
+  "error": "No overload matches this call.   Overload 1 of 4, '(elements: Iterable<string>, mapfn?: ((v: string, k: number) => number) | undefined, thisArg?: any): Uint8Array<ArrayBuffer>', gave the following error.     Argument of type '(field: string) => Refused<\"unicor"
+ },
+ {
+  "rule": "require-array-sort-compare",
+  "file": "near.ts",
+  "kind": "gained, right",
+  "statement": "const Ranked = class extends Array<number> { override sort(by = (a: number, b: number) => a - b): this { return super.sort(by); } ",
+  "by": [
+   "no-array-sort"
+  ],
+  "reporters": [
+   "no-array-sort"
+  ],
+  "error": "Property 'sort' in type 'Ranked' is not assignable to the same property in base type 'number[]'.   Type '(by?: (a: number, b: number) => number) => this' is not assignable to type '{ (compareFn?: ((a: number, b: number) => number) | undefined): this; (compareF"
+ },
+ {
+  "rule": "require-array-sort-compare",
+  "file": "near2.ts",
+  "kind": "gained, right",
+  "statement": "const Queue = class extends Array<number> { override sort(order?: (a: number, b: number) => number): this { return super.sort(orde",
+  "by": [
+   "no-array-sort"
+  ],
+  "reporters": [
+   "no-array-sort"
+  ],
+  "error": "Property 'sort' in type 'Queue' is not assignable to the same property in base type 'number[]'.   Type '(order?: ((a: number, b: number) => number) | undefined) => this' is not assignable to type '{ (compareFn?: ((a: number, b: number) => number) | undefined):"
+ },
+ {
+  "rule": "text-encoding-identifier-case",
+  "file": "near.ts",
+  "kind": "gained, open",
+  "statement": "const hex: string = read('hex');",
+  "by": [
+   "prefer-uint8array-hex"
+  ],
+  "reporters": [],
+  "error": "Type 'Refused<\"unicorn/prefer-uint8array-hex: use toHex().\">' is not assignable to type 'string'. "
+ },
+ {
+  "rule": "throw-new-error",
+  "file": "own.ts",
+  "kind": "gained, right",
+  "statement": "const e: boolean = a instanceof Error;",
+  "by": [
+   "prefer-error-is-error"
+  ],
+  "reporters": [
+   "prefer-error-is-error"
+  ],
+  "error": "The left-hand side of an 'instanceof' expression must be assignable to the first argument of the right-hand side's '[Symbol.hasInstance]' method.   Argument of type 'Error' is not assignable to parameter of type 'Refused<\"unicorn/prefer-error-is-error: use Err"
+ },
+ {
+  "rule": "throw-new-error",
+  "file": "own.ts",
+  "kind": "gained, right",
+  "statement": "const i: string = Date();",
+  "by": [
+   "new-for-builtins"
+  ],
+  "reporters": [
+   "new-for-builtins",
+   "prefer-temporal"
+  ],
+  "error": "Type 'Refused<\"unicorn/new-for-builtins: write String(new Date()) instead of Date().\">' is not assignable to type 'string'. "
+ }
+]

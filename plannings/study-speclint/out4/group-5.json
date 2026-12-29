@@ -1,0 +1,52 @@
+[
+  {"name": "prefer-math-trunc", "practical": false, "catches": "", "refused": [], "note": "parseInt(String(x), 10) needs a mark that stays on a variable, and the bitwise operators have no signature."},
+  {"name": "prefer-modern-dom-apis", "practical": false, "catches": "", "refused": [], "note": "The one form the types can tell, insertBefore(x, null), would refuse the everyday optional call `maybe?.insertBefore(node, null)` on a nullable element (judged wrong); the other forms depend on names and receivers."},
+  {"name": "prefer-module", "practical": false, "catches": "", "refused": [], "note": "wrong: `const settings: { name: string } = load('./settings.json');` with a createRequire loader, which has the type of the global require."},
+  {"name": "prefer-node-protocol", "practical": true, "catches": "require() and process.getBuiltinModule() of a Node.js builtin without the node: prefix, where the result is used; import statements are not covered", "refused": [
+    {"statement": "const a: typeof import('node:fs') = load('fs');", "kind": "same", "why": "a createRequire loader is a wrapper around require and loads fs without node:"},
+    {"statement": "const b: typeof import('node:fs') = require(name);", "kind": "same", "why": "name is a const with the value 'fs'"},
+    {"statement": "const c: typeof import('node:fs') = process.getBuiltinModule(name);", "kind": "same", "why": "name is a const with the value 'fs'"},
+    {"statement": "const a: typeof import('node:fs') = load('fs');", "kind": "same", "why": "the same statement in near2.ts"}
+  ], "note": ""},
+  {"name": "prefer-number-coercion", "practical": true, "catches": "parseFloat() and parseInt() with radix 10, global and on Number, where the result is used", "refused": [
+    {"statement": "const e: number = Number.parseInt(value, fixed);", "kind": "same", "why": "fixed has the literal type 10"},
+    {"statement": "const h: number = Number['parseFloat'](value);", "kind": "rare", "why": "bracket access to a static method"},
+    {"statement": "const k = (radix: 10): number => parseInt(value, radix);", "kind": "same", "why": "a parameter with the literal type 10"}
+  ], "note": "A plain signature after the refusing one keeps map(), then() and flatMap() with parseFloat and parseInt free."},
+  {"name": "prefer-number-is-safe-integer", "practical": true, "catches": "Number.isInteger() where the result is used; the modulo and lodash checks are not covered", "refused": [
+    {"statement": "const a: boolean = isInteger(value);", "kind": "same", "why": "an alias of Number.isInteger"},
+    {"statement": "const d: boolean = Number['isInteger'](value);", "kind": "rare", "why": "bracket access to a static method"},
+    {"statement": "const c: boolean = check(value);", "kind": "same", "why": "an alias of Number.isInteger"}
+  ], "note": "A plain signature after the refusing one keeps map(), then() and Array.from() with Number.isInteger free."},
+  {"name": "prefer-number-properties", "practical": false, "catches": "", "refused": [], "note": "tight.d.ts already catches everything in bad-used.ts and refuses nothing."},
+  {"name": "prefer-object-from-entries", "practical": false, "catches": "", "refused": [], "note": "The rule reads the body of the reduce callback, which is not in the types."},
+  {"name": "prefer-promise-try", "practical": false, "catches": "", "refused": [], "note": "Promise.resolve().then(fn) needs a mark that stays on a variable, and the executor body of new Promise is not in the types."},
+  {"name": "prefer-prototype-methods", "practical": true, "catches": "apply() on a method of an empty array literal, such as [].slice.apply(x); the {} and globalThis forms are not covered", "refused": [
+    {"statement": "const a: never[] = none.slice.apply(bar);", "kind": "same", "why": "none is a const holding an empty array"},
+    {"statement": "const b: never[] = listNothing.apply(bar);", "kind": "rare", "why": "apply() on a function declared to return never[]"},
+    {"statement": "const a: never[] = none.slice.apply(bar);", "kind": "same", "why": "the same statement in near2.ts"}
+  ], "note": "Functions returning any or never stay free."},
+  {"name": "prefer-query-selector", "practical": true, "catches": "getElementById, getElementsByClassName, getElementsByTagName and getElementsByName called on a document; calls on elements are not covered", "refused": [
+    {"statement": "const a: HTMLElement | null = document?.getElementById('foo');", "kind": "rare", "why": "optional access on document, which always exists"},
+    {"statement": "const b: HTMLElement | null = byId('foo');", "kind": "rare", "why": "a method bound with bind()"},
+    {"statement": "const c: HTMLElement | null = document.getElementById?.('foo');", "kind": "rare", "why": "an optional call on a method that always exists"},
+    {"statement": "const b: NodeListOf<HTMLElement> = byName('foo');", "kind": "rare", "why": "a method bound with bind()"},
+    {"statement": "const h: HTMLCollectionOf<Element> = document?.getElementsByTagName('a');", "kind": "rare", "why": "optional access on document, which always exists"},
+    {"statement": "const i: HTMLCollectionOf<Element> = document['getElementsByTagName']('a');", "kind": "rare", "why": "bracket access to a method"}
+  ], "note": "Elements are left out because `maybe?.getElementsByClassName('foo')` is everyday code. A method passed as a value takes the plain signature, so it loses the specific element type of a tag name."},
+  {"name": "prefer-reflect-apply", "practical": true, "catches": "Function.prototype.apply.call(fn, null, list); fn.apply() is not covered", "refused": [
+    {"statement": "const b: number = Function.prototype.apply.call(foo, null, numbers);", "kind": "same", "why": "the argument list arrives through a variable"},
+    {"statement": "const b: number = Function.prototype.apply.call(foo, null, list);", "kind": "same", "why": "the argument list arrives through a variable"},
+    {"statement": "const c: number = Function.prototype.apply.call(foo, null, pair);", "kind": "same", "why": "the argument list arrives through a variable"}
+  ], "note": "fn.apply() is left out because `maybe?.apply(null, [1])` is everyday code. The 1/1 of bad-used counts one function statement with several calls."},
+  {"name": "prefer-scoped-selector", "practical": true, "catches": "querySelector() and querySelectorAll() on an element with a literal selector that has a combinator and no :scope", "refused": [
+    {"statement": "const c: Element | null = element.querySelector(selector);", "kind": "same", "why": "selector is a const holding the literal"},
+    {"statement": "const a: Element | null = element.querySelector(selector);", "kind": "same", "why": "selector is a const holding the literal"}
+  ], "note": "A type strips strings, () and [] before it looks for combinators. A selector with :scope in any part passes."},
+  {"name": "prefer-single-replace", "practical": false, "catches": "", "refused": [], "note": "The chain needs a mark that stays on a variable."},
+  {"name": "prefer-spread", "practical": true, "catches": "Array.from() of an iterable that is no array; slice, toSpliced, concat and loops are not covered", "refused": [
+    {"statement": "const d: unknown[][] = sets.map(Array.from);", "kind": "rare", "why": "a built-in method passed to map(), which throws at runtime"}
+  ], "note": ""},
+  {"name": "prefer-string-coercion", "practical": false, "catches": "", "refused": [], "note": "wrong: `const a: string | undefined = holder?.count.toString();` cannot be told from the reported call."},
+  {"name": "prefer-string-replace-all", "practical": false, "catches": "", "refused": [], "note": "split().join() needs a mark that stays on a variable, and regex flags are not in the types."}
+]

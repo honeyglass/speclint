@@ -1,0 +1,10 @@
+declare const text: string;
+const a: string = text.substr(1);
+const b = text.substr(1).length;
+text.substr(1);
+const c: number = parseInt(text);
+const d = parseInt(text) + 1;
+const e: number[] = new Array(3);
+[1, 2].forEach(value => { console.log(value); });
+console.log(text.substr(1));
+export { a, b, c, d, e };

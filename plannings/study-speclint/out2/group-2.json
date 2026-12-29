@@ -1,0 +1,19 @@
+[
+  {"name": "no-instanceof-builtins", "cause": "inherit", "note": "instanceof on a class that extends Array or String, or on an alias of Array, and a direct String[Symbol.hasInstance]() call are refused, although the rule allows them."},
+  {"name": "no-invalid-dom-token", "cause": "wide", "note": "An argument of type any matches the added signature, so toggle() and replace() with an unknown token are refused when the result is used."},
+  {"name": "no-invalid-fetch-options", "cause": "wide", "note": "Options of type any, options held in a variable and a later spread that may replace method are refused, although the rule reads only what it can see in an object literal."},
+  {"name": "no-invalid-intl-options", "cause": "wide", "note": "Options of type any and options held in a typed variable match the added constructor signatures, which the rule does not report."},
+  {"name": "no-invalid-property-descriptor", "cause": "wide", "note": "A descriptor of type any (such as JSON.parse()) and an object that has get, set and value by its type are refused."},
+  {"name": "no-invalid-temporal-arithmetic", "cause": "mark", "note": "A let variable keeps the calendar-unit mark after a reassignment with hours; besides that, add(any), add({days: 0}) and a roundingIncrement typed 7 | 15 are refused."},
+  {"name": "no-new-array", "cause": "wide", "note": "new Array() with a spread and one more argument is refused, and a class that extends Array<number> no longer compiles."},
+  {"name": "no-new-buffer", "cause": "inherit", "note": "A class that extends Buffer no longer compiles, and new on a variable typed BufferConstructor is refused."},
+  {"name": "no-object-methods-with-collections", "cause": "inherit", "note": "URLSearchParams and a Map with extra properties match the added signature, and Object.keys passed as a callback picks it too."},
+  {"name": "no-prevent-default-in-passive-listener", "cause": "wide", "note": "preventDefault() after an await is refused, which the rule allows; passing the event on as a WheelEvent, another event, a non-literal passive value and options in a variable were accepted."},
+  {"name": "no-return-array-push", "cause": "other", "note": "push.apply() and Array.prototype.push.call() take the added signature as the last overload and lose the number result."},
+  {"name": "no-selector-as-dom-name", "cause": "wide", "note": "A name of type any or typed as `.${string}` matches the added signature, although the rule reports only names it can read."},
+  {"name": "no-single-promise-in-promise-methods", "cause": "wide", "note": "A one-element tuple held in a variable or written with as const matches the added signature, while the rule reports only an array literal in the call."},
+  {"name": "no-unnecessary-array-flat-depth", "cause": "wide", "note": "A depth of type 1 from a variable or constant is refused, while the rule reports only the literal 1."},
+  {"name": "no-unnecessary-array-flat-map", "cause": "wide", "note": "A named callback, a call inside the callback, a block body and an explicit return type that yield a one-element tuple are refused."},
+  {"name": "no-unnecessary-fetch-options", "cause": "wide", "note": "Options of type any or {}, options in a variable and method: 'GET' followed by a spread are refused."},
+  {"name": "no-unnecessary-splice", "cause": "wide", "note": "A splice(0) whose result is used, arguments of type any and a delete count typed 0 are refused."}
+]

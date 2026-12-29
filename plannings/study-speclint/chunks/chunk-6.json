@@ -1,0 +1,174 @@
+[
+ {
+  "name": "no-xor-as-exponentiation",
+  "description": "Disallow the bitwise XOR operator where exponentiation was likely intended."
+ },
+ {
+  "name": "no-zero-fractions",
+  "description": "Require consistent decimal numbers without redundant zeros."
+ },
+ {
+  "name": "number-literal-case",
+  "description": "Enforce proper case for numeric literals."
+ },
+ {
+  "name": "numeric-separators-style",
+  "description": "Enforce the style of numeric separators by correctly grouping digits."
+ },
+ {
+  "name": "operator-assignment",
+  "description": "Require assignment operator shorthand where possible."
+ },
+ {
+  "name": "prefer-abort-signal-any",
+  "description": "Prefer `AbortSignal.any()` over manually forwarding abort events between signals."
+ },
+ {
+  "name": "prefer-abort-signal-timeout",
+  "description": "Prefer `AbortSignal.timeout()` over manually aborting an `AbortController` with `setTimeout()`."
+ },
+ {
+  "name": "prefer-add-event-listener",
+  "description": "Prefer `.addEventListener()` and `.removeEventListener()` over `on`-functions."
+ },
+ {
+  "name": "prefer-add-event-listener-options",
+  "description": "Prefer an options object over a boolean in `.addEventListener()`."
+ },
+ {
+  "name": "prefer-aggregate-error",
+  "description": "Prefer `AggregateError` when throwing collected errors."
+ },
+ {
+  "name": "prefer-array-find",
+  "description": "Prefer `.find(…)` and `.findLast(…)` over the first or last element from `.filter(…)`."
+ },
+ {
+  "name": "prefer-array-flat",
+  "description": "Prefer `Array#flat()` over legacy techniques to flatten arrays."
+ },
+ {
+  "name": "prefer-array-flat-map",
+  "description": "Prefer `.flatMap(…)` over `.map(…).flat()` and `.filter(…).flatMap(…)`."
+ },
+ {
+  "name": "prefer-array-from-async",
+  "description": "Prefer `Array.fromAsync()` over array accumulation loops."
+ },
+ {
+  "name": "prefer-array-from-map",
+  "description": "Prefer using the `Array.from()` mapping function argument."
+ },
+ {
+  "name": "prefer-array-from-range",
+  "description": "Prefer `Array.from({length}, …)` when creating range arrays."
+ },
+ {
+  "name": "prefer-array-index-of",
+  "description": "Prefer `Array#{indexOf,lastIndexOf}()` over `Array#{findIndex,findLastIndex}()` when looking for the index of an item."
+ },
+ {
+  "name": "prefer-array-iterable-methods",
+  "description": "Prefer iterating an array directly or with `Array#keys()` over `Array#entries()` when the index or value is unused."
+ },
+ {
+  "name": "prefer-array-last-methods",
+  "description": "Prefer last-oriented array methods over `Array#reverse()` or `Array#toReversed()` followed by a method."
+ },
+ {
+  "name": "prefer-array-slice",
+  "description": "Prefer `Array#slice()` over `Array#splice()` when reading from the returned array."
+ },
+ {
+  "name": "prefer-array-some",
+  "description": "Prefer `.some(…)` over `.filter(…).length` check and `.{find,findLast,findIndex,findLastIndex}(…)`."
+ },
+ {
+  "name": "prefer-at",
+  "description": "Prefer `.at()` method for index access and `String#charAt()`."
+ },
+ {
+  "name": "prefer-await",
+  "description": "Prefer `await` over promise chaining."
+ },
+ {
+  "name": "prefer-bigint-literals",
+  "description": "Prefer `BigInt` literals over the constructor."
+ },
+ {
+  "name": "prefer-blob-reading-methods",
+  "description": "Prefer `Blob#arrayBuffer()` over `FileReader#readAsArrayBuffer(…)` and `Blob#text()` over `FileReader#readAsText(…)`."
+ },
+ {
+  "name": "prefer-block-statement-over-iife",
+  "description": "Prefer block statements over IIFEs used only for scoping."
+ },
+ {
+  "name": "prefer-boolean-return",
+  "description": "Prefer directly returning boolean expressions over `if` statements."
+ },
+ {
+  "name": "prefer-class-fields",
+  "description": "Prefer class field declarations over `this` assignments in constructors."
+ },
+ {
+  "name": "prefer-classlist-toggle",
+  "description": "Prefer using `Element#classList.toggle()` to toggle class names."
+ },
+ {
+  "name": "prefer-code-point",
+  "description": "Prefer `String#codePointAt(…)` over `String#charCodeAt(…)` and `String.fromCodePoint(…)` over `String.fromCharCode(…)`."
+ },
+ {
+  "name": "prefer-combined-guards",
+  "description": "Prefer combining consecutive guards with identical exit statements."
+ },
+ {
+  "name": "prefer-continue",
+  "description": "Prefer early continues over conditionals wrapping the remainder of the loop body."
+ },
+ {
+  "name": "prefer-date-now",
+  "description": "Prefer `Date.now()` to get the number of milliseconds since the Unix Epoch."
+ },
+ {
+  "name": "prefer-default-parameters",
+  "description": "Prefer default parameters and destructuring defaults over reassignment and fallback expressions."
+ },
+ {
+  "name": "prefer-direct-iteration",
+  "description": "Prefer direct iteration over default iterator method calls."
+ },
+ {
+  "name": "prefer-dispose",
+  "description": "Prefer using `using`/`await using` over manual `try`/`finally` resource disposal."
+ },
+ {
+  "name": "prefer-dom-node-append",
+  "description": "Prefer `Element#append()` over `Node#appendChild()`."
+ },
+ {
+  "name": "prefer-dom-node-html-methods",
+  "description": "Prefer `.getHTML()` and `.setHTML()` over `.innerHTML`."
+ },
+ {
+  "name": "prefer-dom-node-remove",
+  "description": "Prefer `childNode.remove()` over `parentNode.removeChild(childNode)`."
+ },
+ {
+  "name": "prefer-dom-node-replace-children",
+  "description": "Prefer `.replaceChildren()` when replacing DOM children."
+ },
+ {
+  "name": "prefer-dom-node-text-content",
+  "description": "Prefer `.textContent` over `.innerText`."
+ },
+ {
+  "name": "prefer-early-return",
+  "description": "Prefer early returns over conditionals wrapping the remainder of the function body."
+ },
+ {
+  "name": "prefer-else-if",
+  "description": "Prefer `else if` over adjacent `if` statements with related conditions."
+ }
+]

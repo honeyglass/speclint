@@ -1,0 +1,415 @@
+[
+ {
+  "name": "prefer-array-slice",
+  "chunk": 6,
+  "verdict": "used",
+  "flags": [],
+  "node": true,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const first: string | undefined = removed[0];",
+    "const last: string | undefined = removed.at(-1);",
+    "let tail = array.splice(index); tail = array;",
+    "const [head] = array.splice(index); const copy: string | undefined = head;"
+   ]
+  }
+ },
+ {
+  "name": "prefer-array-some",
+  "chunk": 6,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 12,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const match = array.find(item => item > 2); const copy: number | undefined = match; const exists: boolean = Boolean(match);",
+    "let pick = array.find(item => item > 1); pick = 5;",
+    "const results = [array.find(item => item > 1)]; results.push(7);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-at",
+  "chunk": 6,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 4,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 9,
+  "goodUsed": {
+   "total": 10,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const tail = array.slice(-1); const first: string | undefined = tail[0];",
+    "const rest = array.slice(-1); const popped: string | undefined = rest.pop();",
+    "let last = array.slice(-1); last = other;",
+    "const [only] = array.slice(-1); const text: string | undefined = only;"
+   ]
+  }
+ },
+ {
+  "name": "prefer-await",
+  "chunk": 6,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 2,
+   "refusedLines": [
+    "void promise.then(value => take(value)).catch(handleError);",
+    "void promise.catch(handleError).finally(cleanup);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-bigint-literals",
+  "chunk": 6,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 5,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const size = 1024; const big: bigint = BigInt(size);",
+    "const fromLevel: bigint = BigInt(level);",
+    "take(BigInt(id));"
+   ]
+  }
+ },
+ {
+  "name": "prefer-code-point",
+  "chunk": 6,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 0,
+   "refusedLines": []
+  }
+ },
+ {
+  "name": "prefer-date-now",
+  "chunk": 6,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 5,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const now = new Date(); const time: number = now.getTime();",
+    "const today = new Date(); const amount: number = Number(today);",
+    "let cursor = new Date(); cursor = saved;",
+    "const dates = [new Date()]; dates.push(saved);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-direct-iteration",
+  "chunk": 6,
+  "verdict": "yes",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 5,
+   "refusedLines": [
+    "const doubled: number[] = array.values().map(value => value * 2).toArray();",
+    "take(map.entries());",
+    "const entries = map.entries(); const pairs: [string, number][] = [...entries];",
+    "let names: Iterable<string> = set.values(); names = set;"
+   ]
+  }
+ },
+ {
+  "name": "prefer-dom-node-append",
+  "chunk": 6,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 5,
+  "caughtLines": 5,
+  "ruleReportsBadUsed": 5,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const added: HTMLElement | undefined = element.appendChild?.(child);",
+    "const results: Node[] = nodes.map(element.appendChild, element);",
+    "const moved: Node = element.appendChild.call(element, child);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-dom-node-remove",
+  "chunk": 6,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const removed: HTMLElement | undefined = list.removeChild?.(item);",
+    "const results: Node[] = items.map(list.removeChild, list);",
+    "const gone: Node = list.removeChild.call(list, item);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-error-is-error",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const isRange: boolean = error instanceof RangeError;",
+    "const isSyntax: boolean = error instanceof SyntaxError;",
+    "const isHttp: boolean = error instanceof HttpError;"
+   ]
+  }
+ },
+ {
+  "name": "prefer-flat-math-min-max",
+  "chunk": 7,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const low = Math.min(a, b); const lowest: number = Math.min(low, c);",
+    "const high = Math.max(a, b); const highest: number = Math.max(high, c);",
+    "const lows = rows.map(row => Math.min(...row)); const bottom: number = Math.min(...lows);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-import-meta-properties",
+  "chunk": 7,
+  "verdict": "used",
+  "flags": [],
+  "node": true,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const resolved: string = fileURLToPath(moduleUrl);",
+    "take(fileURLToPath('file:///tmp/data.txt'));",
+    "const paths: string[] = [moduleUrl].map(value => fileURLToPath(value));"
+   ]
+  }
+ },
+ {
+  "name": "prefer-includes",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 4,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 12,
+  "goodUsed": {
+   "total": 16,
+   "refused": 1,
+   "refusedLines": [
+    "const h: boolean = foo.some(x => x == undefined);"
+   ]
+  },
+  "near": {
+   "total": 7,
+   "refused": 5,
+   "refusedLines": [
+    "const hasText: boolean = values.some(isText);",
+    "const hasString: boolean = values.some(value => typeof value === 'string');",
+    "const hasName: boolean = names.some(name => name !== undefined);",
+    "const hasEdge: boolean = sizes.some(size => size === 'small' || size === 'large');"
+   ]
+  }
+ },
+ {
+  "name": "prefer-iterator-helpers",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 5,
+   "refusedLines": [
+    "const all = iterator.toArray(); const page: number[] = all.slice(20, 30);",
+    "const copy: number[] = iterator.toArray().slice();",
+    "const tail: number[] = iterator.toArray().slice(-3);",
+    "const some: number[] = iterator.toArray().slice(0, count);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-iterator-to-array-at-end",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 6,
+   "refusedLines": [
+    "const all = iterator.toArray(); const doubled: number[] = all.map(element => element * 2);",
+    "const rest = iterator.toArray(); const large: number[] = rest.filter(element => element > 1);",
+    "const mapped: number[] = iterator.toArray().map(double);",
+    "const kept: number[] = iterator.toArray().filter(Boolean);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-json-import",
+  "chunk": 7,
+  "verdict": "partial",
+  "flags": [],
+  "node": true,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const load = (): {name: string} => JSON.parse(fs.readFileSync('./data.json', 'utf8'));",
+    "const text = fs.readFileSync('./data.json', 'utf8'); const parsed: {name: string} = JSON.parse(text);",
+    "const loadRequired = (): {name: string} => require('./data.json');",
+    "let later: {name: string}; later = JSON.parse(fs.readFileSync('./data.json', 'utf8'));"
+   ]
+  }
+ }
+]

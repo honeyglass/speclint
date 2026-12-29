@@ -1,0 +1,200 @@
+[
+ {
+  "name": "consistent-date-clone",
+  "practical": false,
+  "catches": "",
+  "refused": [],
+  "note": "It needs a mark on getTime(), which refuses the ordinary const time = date.getTime(); new Date(time)."
+ },
+ {
+  "name": "dom-node-dataset",
+  "practical": true,
+  "catches": "getAttribute() and hasAttribute() with a literal data-* name whose result is used",
+  "refused": [
+   { "statement": "const value: string | null = element.getAttribute(ATTRIBUTE);", "kind": "same", "why": "ATTRIBUTE is a const holding 'data-id'" },
+   { "statement": "const present: boolean = element.hasAttribute(ATTRIBUTE);", "kind": "same", "why": "ATTRIBUTE is a const holding 'data-id'" },
+   { "statement": "const byParameter = (name: 'data-id'): string | null => element.getAttribute(name);", "kind": "same", "why": "a parameter typed with the literal name" }
+  ],
+  "note": "setAttribute() and removeAttribute() return void, so a return type cannot refuse them. A subclass overriding getAttribute() was not tested."
+ },
+ {
+  "name": "error-message",
+  "practical": true,
+  "catches": "new without a message or with '' on Error, TypeError, RangeError, AggregateError and SuppressedError, where the result is used",
+  "refused": [
+   { "statement": "const make = (Kind: ErrorConstructor): Error => new Kind();", "kind": "rare", "why": "a built-in constructor passed around as a value" },
+   { "statement": "const build = (Kind: TypeErrorConstructor): Error => new Kind();", "kind": "rare", "why": "a built-in constructor passed around as a value" },
+   { "statement": "const group = (Kind: AggregateErrorConstructor, errors: Error[]): Error => new Kind(errors);", "kind": "rare", "why": "a built-in constructor passed around as a value" },
+   { "statement": "const made: Error = new Factory();", "kind": "rare", "why": "Factory is the Error constructor held as a value" },
+   { "statement": "const empty: Error = new Error(blank);", "kind": "same", "why": "blank is declared with the literal type ''" }
+  ],
+  "note": "EvalError, ReferenceError, SyntaxError, URIError and calls without new are not covered."
+ },
+ {
+  "name": "explicit-timer-delay",
+  "practical": true,
+  "catches": "setTimeout() and setInterval() with only a () => void callback where the result is used, also on window and globalThis",
+  "refused": [
+   { "statement": "const child: number = popup.setTimeout(callback);", "kind": "same", "why": "another window's timer without a delay" },
+   { "statement": "const spread: number = setTimeout(...rest);", "kind": "rare", "why": "a one-element tuple spread into the timer" },
+   { "statement": "const optional: number = setTimeout?.(callback);", "kind": "rare", "why": "an optional call on a function that always exists" },
+   { "statement": "const spread: number = setTimeout(...pair);", "kind": "rare", "why": "a one-element tuple spread into the timer" },
+   { "statement": "const repeated: number = setInterval(...pair);", "kind": "rare", "why": "a one-element tuple spread into the timer" },
+   { "statement": "const run = (...args: [() => void]): number => setTimeout(...args);", "kind": "rare", "why": "a wrapper that spreads a one-element tuple" }
+  ],
+  "note": "The restated signatures are the DOM library's; a project with Node.js types was not tested."
+ },
+ {
+  "name": "new-for-builtins",
+  "practical": true,
+  "catches": "Array(length) and Date() without new, where the result is used",
+  "refused": [
+   { "statement": "const build = (make: ArrayConstructor): unknown[] => make(size);", "kind": "rare", "why": "a built-in constructor passed around as a value" },
+   { "statement": "const read = (clock: DateConstructor): string => clock();", "kind": "rare", "why": "a built-in constructor passed around as a value" },
+   { "statement": "let now: ReturnType<typeof Date> = 'never';", "kind": "rare", "why": "ReturnType of the changed function" },
+   { "statement": "const twice = (clock: DateConstructor): string => clock() + clock();", "kind": "rare", "why": "a built-in constructor passed around as a value" },
+   { "statement": "const fill = (make: ArrayConstructor, size: number): unknown[] => make(size);", "kind": "rare", "why": "a built-in constructor passed around as a value" }
+  ],
+  "note": "Map() without new is a compiler error anyway; the other built-ins the rule lists are not covered."
+ },
+ {
+  "name": "no-array-fill-with-reference-type",
+  "practical": true,
+  "catches": "fill() with a mutable object where the result is used; any, functions, promises, branded primitives and all-readonly values pass",
+  "refused": [
+   { "statement": "const same: Row[] = slots.fill(blank);", "kind": "same", "why": "one mutable object fills every slot" },
+   { "statement": "const pad = (cells: Row[], cell: Row): Row[] => cells.fill(cell);", "kind": "same", "why": "one object passed as a parameter fills every slot" },
+   { "statement": "const shared = (cells: unknown[], value: Map<string, string>): unknown[] => cells.fill(value);", "kind": "same", "why": "one Map fills every slot" },
+   { "statement": "const literal = (cells: {}[], value: {}): {}[] => cells.fill(value);", "kind": "rare", "why": "a value typed {} has the same type as the literal {}, which must be refused" },
+   { "statement": "const generic = <T extends object>(cells: T[], value: T): T[] => cells.fill(value);", "kind": "same", "why": "one object fills every slot" }
+  ],
+  "note": "An immutable object whose type does not say readonly is refused too."
+ },
+ {
+  "name": "no-array-from-fill",
+  "practical": false,
+  "catches": "",
+  "refused": [],
+  "note": "It needs a mark on the array from Array.from({ length }), which the brief excludes; a required mark also refuses cells = ['a', 'b']. An optional mark was not tried."
+ },
+ {
+  "name": "no-array-front-mutation",
+  "practical": true,
+  "catches": "shift() and unshift() on an array where the result is used",
+  "refused": [
+   { "statement": "const first: string | undefined = queue.shift?.();", "kind": "rare", "why": "an optional call on a method that always exists" },
+   { "statement": "const length: number = stream.unshift(item);", "kind": "same", "why": "stream is an array; the rule skips it by its name" },
+   { "statement": "const second: string | undefined = queue['shift']();", "kind": "rare", "why": "a method called by a computed name" },
+   { "statement": "const third: string | undefined = Array.prototype.shift.call(queue);", "kind": "rare", "why": "a borrowed method" },
+   { "statement": "const size: number = stream.unshift(item);", "kind": "same", "why": "stream is an array; the rule skips it by its name" },
+   { "statement": "const head: string | undefined = stream.shift?.();", "kind": "rare", "why": "an optional call on a method that always exists" },
+   { "statement": "const next: string | undefined = stream['shift']();", "kind": "rare", "why": "a method called by a computed name" }
+  ],
+  "note": ""
+ },
+ {
+  "name": "no-array-method-this-argument",
+  "practical": true,
+  "catches": "a thisArg on every, filter, find, findIndex, findLast, findLastIndex, flatMap, forEach, map and some, where the result is used",
+  "refused": [
+   { "statement": "const optional: string[] = values.map?.(trim, scope);", "kind": "rare", "why": "an optional call on a method that always exists" },
+   { "statement": "const kept: string[] = values.filter(...filterArgs);", "kind": "same", "why": "the spread tuple passes a thisArg" },
+   { "statement": "const mapped: string[] = values.map(...mapArgs);", "kind": "same", "why": "the spread tuple passes a thisArg" },
+   { "statement": "let some: ReturnType<typeof values.some> = false;", "kind": "rare", "why": "ReturnType of the changed method" },
+   { "statement": "const parameters: Parameters<typeof values.map> = [trim];", "kind": "rare", "why": "Parameters of the changed method" },
+   { "statement": "const spread: string[] = names.map(...pair);", "kind": "same", "why": "the spread tuple passes a thisArg" },
+   { "statement": "const optional: string[] = names.map?.(...pair);", "kind": "rare", "why": "an optional call on a method that always exists" },
+   { "statement": "const wrapped = (...args: [(value: string) => boolean, object]): boolean => names.some(...args);", "kind": "same", "why": "the spread tuple passes a thisArg" }
+  ],
+  "note": "ReadonlyArray and Array.from() with a thisArg are not covered."
+ },
+ {
+  "name": "no-array-reverse",
+  "practical": true,
+  "catches": "reverse() on an array where the result is used",
+  "refused": [
+   { "statement": "const optional: number[] = array.reverse?.();", "kind": "rare", "why": "an optional call on a method that always exists" },
+   { "statement": "const borrowed: number[] = Array.prototype.reverse.call(array);", "kind": "rare", "why": "a borrowed method" },
+   { "statement": "let result: ReturnType<typeof array.reverse> = array;", "kind": "rare", "why": "ReturnType of the changed method" },
+   { "statement": "const flipped: string[] = rows.reverse?.();", "kind": "rare", "why": "an optional call on a method that always exists" },
+   { "statement": "const borrowed: string[] = Array.prototype.reverse.call(rows);", "kind": "rare", "why": "a borrowed method" }
+  ],
+  "note": ""
+ },
+ {
+  "name": "no-array-sort",
+  "practical": true,
+  "catches": "sort() on an array where the result is used",
+  "refused": [
+   { "statement": "const optional: number[] = array.sort?.((a, b) => a - b);", "kind": "rare", "why": "an optional call on a method that always exists" },
+   { "statement": "const borrowed: number[] = Array.prototype.sort.call(array);", "kind": "rare", "why": "a borrowed method" },
+   { "statement": "let result: ReturnType<typeof array.sort> = array;", "kind": "rare", "why": "ReturnType of the changed method" },
+   { "statement": "const ordered: string[] = rows.sort?.();", "kind": "rare", "why": "an optional call on a method that always exists" },
+   { "statement": "const borrowed: string[] = Array.prototype.sort.call(rows);", "kind": "rare", "why": "a borrowed method" }
+  ],
+  "note": ""
+ },
+ {
+  "name": "no-array-sort-for-min-max",
+  "practical": false,
+  "catches": "",
+  "refused": [],
+  "note": "It needs a mark on the sorted array, which the brief excludes and which refuses the reassignment scores = [1, 2]."
+ },
+ {
+  "name": "no-async-iterator-callback",
+  "practical": false,
+  "catches": "",
+  "refused": [],
+  "note": "tight.d.ts is the final answer: it refuses no allowed statement."
+ },
+ {
+  "name": "no-confusing-array-splice",
+  "practical": true,
+  "catches": "splice() and toSpliced() with delete count 1, or start -1 and delete count 0, and one item, where the result is used",
+  "refused": [
+   { "statement": "const typedOne: string[] = array.toSpliced(index, one, element);", "kind": "same", "why": "one is declared with the literal type 1" },
+   { "statement": "const replaced: string[] = array.splice(0, ONE, element);", "kind": "same", "why": "ONE is a const holding 1" },
+   { "statement": "const copied: string[] = array.toSpliced(0, ONE, element);", "kind": "same", "why": "ONE is a const holding 1" },
+   { "statement": "const inserted: string[] = array.splice(LAST, 0, element);", "kind": "same", "why": "LAST is a const holding -1" }
+  ],
+  "note": ""
+ },
+ {
+  "name": "no-confusing-array-with",
+  "practical": true,
+  "catches": "with() with a negative index",
+  "refused": [
+   { "statement": "const atBack: string[] = array.with(back, value);", "kind": "same", "why": "back is declared with the literal type -1" },
+   { "statement": "const changed: string[] = array.with(LAST, value);", "kind": "same", "why": "LAST is a const holding -1" },
+   { "statement": "const again: string[] = array.with?.(LAST, value);", "kind": "rare", "why": "an optional call on a method that always exists, with a const -1" },
+   { "statement": "const put = (index: -1): string[] => array.with(index, value);", "kind": "same", "why": "a parameter typed -1" }
+  ],
+  "note": "with(array.length, value) is not in the types."
+ },
+ {
+  "name": "no-duplicate-set-values",
+  "practical": true,
+  "catches": "new Set() of an array with a repeated string or number literal type, where the result is used",
+  "refused": [
+   { "statement": "const both: Set<string> = new Set([left, right]);", "kind": "same", "why": "both are declared 'a', so the set gets one value twice" },
+   { "statement": "const kinds: Set<string> = new Set([admin.kind, guest.kind]);", "kind": "same", "why": "both properties have the literal type 'user'" },
+   { "statement": "const fromPair: Set<string> = new Set(pair);", "kind": "same", "why": "pair is a const tuple ['x', 'x']" },
+   { "statement": "const fromTuple: Set<string> = new Set(repeated);", "kind": "same", "why": "repeated is declared ['x', 'x']" },
+   { "statement": "const kinds: Set<string> = new Set([source.kind, target.kind]);", "kind": "same", "why": "both properties have the literal type 'file'" },
+   { "statement": "const merge = (first: 'a', second: 'a'): Set<string> => new Set([first, second]);", "kind": "same", "why": "both parameters are typed 'a'" },
+   { "statement": "const sizes: number = new Set([source.kind, target.kind]).size;", "kind": "same", "why": "both properties have the literal type 'file'" }
+  ],
+  "note": ""
+ },
+ {
+  "name": "no-incorrect-query-selector",
+  "practical": true,
+  "catches": "querySelectorAll() with a simple literal ID selector, where the result is used",
+  "refused": [
+   { "statement": "const panels: number = document.querySelectorAll(PANEL).length;", "kind": "same", "why": "PANEL is a const holding '#panel'" },
+   { "statement": "const byParameter = (id: '#panel'): number => document.querySelectorAll(id).length;", "kind": "same", "why": "a parameter typed '#panel'" }
+  ],
+  "note": "First-match access and NodeList checks are not covered."
+ }
+]

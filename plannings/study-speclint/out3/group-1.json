@@ -1,0 +1,121 @@
+[
+ {
+  "name": "consistent-date-clone",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "new Date(date.getTime()): it needs a mark on getTime(), which stays on a timestamp kept in a variable",
+  "note": ""
+ },
+ {
+  "name": "dom-node-dataset",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "all data-* attribute calls: a literal check also refuses a name held in a const, which the rule allows",
+  "note": "A check on literal names only would be possible for a project that accepts refusing const ATTRIBUTE = 'data-id'; its catch count was not measured."
+ },
+ {
+  "name": "error-message",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "missing and empty messages: they need construct signatures on Error classes, and new Kind() on a constructor parameter has the same type as new Error()",
+  "note": "A generic construct signature for the empty string alone was not tried, because the brief excludes construct signatures on classes code may extend."
+ },
+ {
+  "name": "explicit-timer-delay",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "setTimeout(callback): the types cannot tell it from setTimeout(...[callback]), which the rule allows",
+  "note": "Only the tuple spread blocks it; it is a rare form."
+ },
+ {
+  "name": "new-for-builtins",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "Array(10) and Date(): a constructor received as a parameter has the same type as the builtin",
+  "note": "Map() without new is already a compiler error without any declaration."
+ },
+ {
+  "name": "no-array-fill-with-reference-type",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "fill() with an object: a new object and an object passed in as a parameter have the same type",
+  "note": ""
+ },
+ {
+  "name": "no-array-from-fill",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "Array.from({ length }).fill(): it needs a mark on the returned array, which stays on a variable",
+  "note": ""
+ },
+ {
+  "name": "no-array-front-mutation",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "shift() and unshift(): optional calls, computed access and stream.unshift() have the same types",
+  "note": "The blocking forms are exemptions by syntax or by receiver name."
+ },
+ {
+  "name": "no-array-method-this-argument",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "a thisArg argument: spread argument tuples and optional calls have the same types",
+  "note": "Only rare forms block it."
+ },
+ {
+  "name": "no-array-reverse",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "reverse() with a used result: optional calls and Array.prototype.reverse.call() have the same types and the rule allows them",
+  "note": "Only rare forms block it."
+ },
+ {
+  "name": "no-array-sort",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "sort() with a used result: optional calls and Array.prototype.sort.call() have the same types and the rule allows them",
+  "note": "Only rare forms block it."
+ },
+ {
+  "name": "no-array-sort-for-min-max",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "sort()[0] and toSorted().at(-1): they need a mark on the sorted array, which stays on a variable",
+  "note": ""
+ },
+ {
+  "name": "no-async-iterator-callback",
+  "core": "all",
+  "catches": "a callback that returns only a promise in filter(), some(), every() and find() on iterators, where the result is used",
+  "gaveUp": "",
+  "note": "4 of the 5 lines of bad-used.ts come from the declaration; the flatMap() line is a compiler error without it. forEach() and unused results stay uncaught (bad.ts 0 of 6). A union such as boolean | Promise<boolean> is not refused."
+ },
+ {
+  "name": "no-confusing-array-splice",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "delete count 1 and start -1: a literal type also comes from a const or a declared type, which the rule allows",
+  "note": ""
+ },
+ {
+  "name": "no-confusing-array-with",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "with(-1, value): const LAST = -1 has the same type and the rule allows it; with(array.length, value) is not in the types",
+  "note": ""
+ },
+ {
+  "name": "no-duplicate-set-values",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "repeated values: two different expressions of the same literal type look the same as a repeated literal",
+  "note": ""
+ },
+ {
+  "name": "no-incorrect-query-selector",
+  "core": "none",
+  "catches": "",
+  "gaveUp": "querySelectorAll('#id'): a const selector has the same type and the rule allows it; first-match access and NodeList checks need a mark or are not type errors",
+  "note": "A check on literal ID selectors would be possible for a project that accepts refusing const PANEL = '#panel'; its catch count was not measured."
+ }
+]

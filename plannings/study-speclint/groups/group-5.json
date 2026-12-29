@@ -1,0 +1,87 @@
+[
+ {
+  "name": "prefer-math-trunc",
+  "chunk": 7,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-modern-dom-apis",
+  "chunk": 7,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-module",
+  "chunk": 7,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-node-protocol",
+  "chunk": 7,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-number-coercion",
+  "chunk": 7,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-number-is-safe-integer",
+  "chunk": 7,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-number-properties",
+  "chunk": 8,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-object-from-entries",
+  "chunk": 8,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-promise-try",
+  "chunk": 8,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-prototype-methods",
+  "chunk": 8,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-query-selector",
+  "chunk": 8,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-reflect-apply",
+  "chunk": 8,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-scoped-selector",
+  "chunk": 8,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-single-replace",
+  "chunk": 8,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-spread",
+  "chunk": 8,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-string-coercion",
+  "chunk": 8,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-string-replace-all",
+  "chunk": 8,
+  "verdict": "partial"
+ }
+]

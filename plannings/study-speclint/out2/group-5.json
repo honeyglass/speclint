@@ -1,0 +1,19 @@
+[
+  {"name": "prefer-math-trunc", "cause": "mark", "note": "String(number) returns a marked string, so parseInt(text, 10) on a variable holding it is refused, although the rule only reports the nested call."},
+  {"name": "prefer-modern-dom-apis", "cause": "wide", "note": "insertBefore, replaceChild and insertAdjacentElement are refused for every argument and receiver, including the member expressions and dynamic positions the rule lets pass."},
+  {"name": "prefer-module", "cause": "inherit", "note": "The signature sits on NodeJS.Require, so a local require or loader made with createRequire, which the rule allows, is refused too."},
+  {"name": "prefer-node-protocol", "cause": "wide", "note": "require and getBuiltinModule with a constant of type 'fs' are refused although the rule only reads literals, and so is a createRequire loader called with 'fs' (inherit)."},
+  {"name": "prefer-number-coercion", "cause": "wide", "note": "Passing parseFloat or Number.parseFloat to map() is refused, and so is parseInt with a radix that is only typed as 10, neither of which the rule reports."},
+  {"name": "prefer-number-is-safe-integer", "cause": "wide", "note": "Number.isInteger used through an alias, passed to map() or called as Number['isInteger'] is refused, while the rule only reports the direct member call."},
+  {"name": "prefer-number-properties", "cause": "none", "note": "Tried parseInt without radix and with radix 10 (literal and const), Number.parseFloat, isNaN and isFinite, also passed to map(), and parseFloat taken from Number."},
+  {"name": "prefer-object-from-entries", "cause": "wide", "note": "A reduce over pairs with {} whose callback only returns the accumulator is refused, because the signature cannot see the callback body."},
+  {"name": "prefer-promise-try", "cause": "mark", "note": "Promise.resolve() kept in a variable is refused on a later then(), and Promise.resolve().then(makeCallback()) is refused too (wide)."},
+  {"name": "prefer-prototype-methods", "cause": "wide", "note": "apply() on any function returning never[] or never is refused, not only on a method borrowed from a [] literal."},
+  {"name": "prefer-query-selector", "cause": "wide", "note": "Optional calls, a bound getElementById and getElementById passed to map() are refused, none of which the rule reports."},
+  {"name": "prefer-reflect-apply", "cause": "wide", "note": "apply(null, array) with an array held in a variable is refused, while the rule only reports an array literal or arguments."},
+  {"name": "prefer-scoped-selector", "cause": "wide", "note": "Spaces or > inside attribute strings, :not() and :nth-child(), and a selector held in a const, are refused although the rule allows them."},
+  {"name": "prefer-single-replace", "cause": "wide", "note": "A following replaceAll() with a different replacement or one that reintroduces a searched character is refused, and the mark also refuses a later replaceAll() on a variable."},
+  {"name": "prefer-spread", "cause": "wide", "note": "Array.from([...a, ...b]), slice() on a variable named buffer or on an array literal, and maybe?.slice() are refused although the rule allows them."},
+  {"name": "prefer-string-coercion", "cause": "wide", "note": "toString() in an optional chain, on a number | string union and through Number.prototype.toString.call() is refused; the rule was run without type information."},
+  {"name": "prefer-string-replace-all", "cause": "wide", "note": "split().join() with a non-literal separator or replacement or with join() is refused, and the mark also refuses join() on a stored split() result."}
+]

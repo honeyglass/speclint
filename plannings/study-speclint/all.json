@@ -1,0 +1,6450 @@
+[
+ {
+  "chunk": 1,
+  "name": "better-dom-traversing",
+  "reports": "Positional DOM traversal (childNodes[0], children[n]), chained parentElement and chained querySelector() calls",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": {
+   "total": 5,
+   "caught": 2
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 2
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad.ts(6,1): error TS2531: Object is possibly 'null'.",
+  "limit": null,
+  "note": "Four of five examples are property or index reads; the two errors come from strict mode itself (nullable parentElement and querySelector), and the rule does not report the chain written with ?. which TypeScript accepts."
+ },
+ {
+  "chunk": 1,
+  "name": "catch-error-name",
+  "reports": "A catch or rejection-handler parameter that is not named error",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The rule is about a parameter's name."
+ },
+ {
+  "chunk": 1,
+  "name": "class-reference-in-static-methods",
+  "reports": "A class or superclass name used instead of this or super in static methods (or the reverse)",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about which expression is written as the receiver inside a class body."
+ },
+ {
+  "chunk": 1,
+  "name": "comma-spacing",
+  "reports": "Spacing around commas in JSON and SOML",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The rule runs on JSON and SOML formatting only."
+ },
+ {
+  "chunk": 1,
+  "name": "comment-content",
+  "reports": "Wrongly spelled or discouraged terms in comments",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Types do not see comments."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-arrow-return-style",
+  "reports": "Multiline concise arrow bodies and single-line block returns",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the form of an arrow function body."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-assert",
+  "reports": "A direct assert() call of node:assert instead of assert.ok()",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "assert() is a statement that returns nothing, so no place carries a refused type."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-boolean-name",
+  "reports": "Boolean names without a prefix such as is or has, and such prefixes on non-booleans",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The rule is about naming."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-class-member-order",
+  "reports": "Class members in the wrong group order",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Types do not see the order of class members."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-compound-words",
+  "reports": "Identifiers that split a compound word, such as passWord",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The rule is about the spelling of names."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-conditional-object-spread",
+  "reports": "Ternary or boolean-cast forms of a conditional object spread",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about which operator is written inside an object spread."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-date-clone",
+  "reports": "new Date(date.getTime())",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(3,7): error TS2740: Type 'Refused<\"unicorn/consistent-date-clone: pass the date itself, as in new Date(date).\">' is missing the following properties from type 'Date': toDateString, toTimeString, toLocaleDateString, toLocaleTimeString, and 37 more.",
+  "limit": "A new Date whose result is unused or untyped is not caught.",
+  "note": "getTime() returns a branded number, so a timestamp kept in a variable and passed to new Date later is also refused, which the ESLint rule does not report."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-destructuring",
+  "reports": "A property access where a destructured variable already exists",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs to follow which variables were destructured earlier."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-empty-array-spread",
+  "reports": "A spread ternary in an array literal with branches of different kinds",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about a ternary inside an array spread."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-existence-index-check",
+  "reports": "index < 0, >= 0 or > -1 checks on indexOf-like results",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the comparison operator, which types cannot refuse on numbers."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-export-decorator-position",
+  "reports": "Decorator placement relative to export",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the position of a decorator."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-function-scoping",
+  "reports": "Functions that capture nothing and could move to an outer scope",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs to know which variables a function captures."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-function-style",
+  "reports": "Function syntax that does not match the configured role",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about declaration versus arrow versus expression."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-json-file-read",
+  "reports": "JSON.parse() of a file read without an encoding",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 2,
+   "caught": 2
+  },
+  "badUsed": null,
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad.ts(3,34): error TS2345: Argument of type 'NonSharedBuffer' is not assignable to parameter of type 'string'.",
+  "limit": "Only for the default 'string' option and with the Node.js types; the 'buffer' option is not covered.",
+  "note": "TS2345 without any declaration file."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-optional-chaining",
+  "reports": "Mixed optional and plain member access on one base in && or ||",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the ?. operator."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-template-literal-escape",
+  "reports": "$\\{ or \\$\\{ escapes in template literals",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about how a literal is spelled; the type only carries its value."
+ },
+ {
+  "chunk": 1,
+  "name": "consistent-tuple-labels",
+  "reports": "Tuple types with only some elements labeled",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the form of a type declaration."
+ },
+ {
+  "chunk": 1,
+  "name": "custom-error-definition",
+  "reports": "Error subclasses that set name or message wrongly or misuse super()",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the structure of a class and its constructor."
+ },
+ {
+  "chunk": 1,
+  "name": "default-export-style",
+  "reports": "Inline versus separate default export of functions and classes",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the export form."
+ },
+ {
+  "chunk": 1,
+  "name": "dom-node-dataset",
+  "reports": "getAttribute, setAttribute, removeAttribute and hasAttribute with a data- attribute name",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 8,
+   "ok": 8
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2322: Type 'Refused<\"unicorn/dom-node-dataset: read element.dataset instead.\">' is not assignable to type 'string'.",
+  "limit": "setAttribute() and removeAttribute() return void and are never caught; an unused or untyped read is not caught either.",
+  "note": "'used' covers only the two reading methods, two of the four reported forms."
+ },
+ {
+  "chunk": 1,
+  "name": "empty-brace-spaces",
+  "reports": "Whitespace inside empty braces",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The rule is about formatting."
+ },
+ {
+  "chunk": 1,
+  "name": "error-message",
+  "reports": "Built-in errors created without a message or with an empty one",
+  "verdict": "used",
+  "reason": null,
+  "technique": 3,
+  "bad": {
+   "total": 5,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 5
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(7,7): error TS2739: Type 'Refused<\"unicorn/error-message: pass a message to new TypeError().\">' is missing the following properties from type 'TypeError': name, message",
+  "limit": "throw new Error() is not caught, since throw accepts any type; unused or untyped results are not caught.",
+  "note": "A plain added construct signature breaks every class that extends Error (TS2510); a required type parameter, new <_>(), avoids that and good.ts holds such a class as proof."
+ },
+ {
+  "chunk": 1,
+  "name": "escape-case",
+  "reports": "Escape sequences in the wrong letter case",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about how a literal is spelled; the type only carries its value."
+ },
+ {
+  "chunk": 1,
+  "name": "expiring-todo-comments",
+  "reports": "TODO comments whose expiry condition is met",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Types do not see comments."
+ },
+ {
+  "chunk": 1,
+  "name": "explicit-length-check",
+  "reports": "length or size used as a boolean or compared in another form than === 0 or > 0",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about operators and conditions on a property."
+ },
+ {
+  "chunk": 1,
+  "name": "explicit-timer-delay",
+  "reports": "setTimeout() or setInterval() without a delay",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 4
+  },
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2322: Type 'Refused<\"unicorn/explicit-timer-delay: pass the delay, as in setTimeout(callback, 0).\">' is not assignable to type 'number'.",
+  "limit": "The usual statement form, whose timer id nobody uses, is not caught.",
+  "note": "Proven with the DOM library only; window methods are merged into WindowOrWorkerGlobalScope, since merging into Window gives TS2430."
+ },
+ {
+  "chunk": 1,
+  "name": "filename-case",
+  "reports": "File and directory names in the wrong case",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about file names."
+ },
+ {
+  "chunk": 1,
+  "name": "id-match",
+  "reports": "Identifiers that do not match a regular expression",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about naming."
+ },
+ {
+  "chunk": 1,
+  "name": "import-style",
+  "reports": "A default, namespace or named import style not allowed for a module",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the import form."
+ },
+ {
+  "chunk": 1,
+  "name": "indent",
+  "reports": "Indentation in JSON and CSS",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The rule runs on JSON and CSS only."
+ },
+ {
+  "chunk": 1,
+  "name": "isolated-functions",
+  "reports": "Outer variables used inside functions that must be self-contained",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs to follow where each variable is declared."
+ },
+ {
+  "chunk": 1,
+  "name": "iteration-fallback-style",
+  "reports": "Empty fallbacks versus if guards around loop sources",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about loop and if statement forms."
+ },
+ {
+  "chunk": 1,
+  "name": "key-name-casing",
+  "reports": "Data keys in the wrong case in JSON, YAML, TOML and SOML",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The rule runs on data files only."
+ },
+ {
+  "chunk": 1,
+  "name": "logical-assignment-operators",
+  "reports": "Assignments that could use a logical assignment operator",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about operators and if statements."
+ },
+ {
+  "chunk": 1,
+  "name": "max-nested-calls",
+  "reports": "Calls nested deeper than a limit",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It counts nesting of arbitrary calls in the source."
+ },
+ {
+  "chunk": 1,
+  "name": "name-replacements",
+  "reports": "Abbreviated or discouraged names",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about naming."
+ },
+ {
+  "chunk": 1,
+  "name": "new-for-builtins",
+  "reports": "Builtins called without new, or new on primitive wrappers",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2322: Type 'Refused<\"unicorn/new-for-builtins: write String(new Date()) instead of Date().\">' is not assignable to type 'string'.",
+  "limit": "Array() or Date() whose result is unused or untyped is not caught.",
+  "note": "Map() without new is refused by TypeScript itself (TS2348), so only Array() and Date() need declarations; the other listed builtins and new String() were not probed."
+ },
+ {
+  "chunk": 1,
+  "name": "no-abusive-eslint-disable",
+  "reports": "eslint-disable comments that name no rules",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Types do not see comments."
+ },
+ {
+  "chunk": 2,
+  "name": "no-accessor-recursion",
+  "reports": "A getter reading, or a setter writing, its own property through this",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on a property access inside an accessor body naming that same accessor, which is the structure of a class or object."
+ },
+ {
+  "chunk": 2,
+  "name": "no-accidental-bitwise-operator",
+  "reports": "&, | and |= where &&, || or ||= was meant",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 3,
+   "caught": 3
+  },
+  "badUsed": null,
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad.ts(4,5): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.",
+  "limit": "Holds for operands typed as objects or strings; operands typed number or any pass, and the message carries no advice of the rule.",
+  "note": "TS2362 and TS2363 without any declaration file; the probe typed object as an object, options as an object or undefined and input as a string."
+ },
+ {
+  "chunk": 2,
+  "name": "no-adjacent-block-comments",
+  "reports": "Adjacent one-line block comments",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns comments."
+ },
+ {
+  "chunk": 2,
+  "name": "no-anonymous-default-export",
+  "reports": "Anonymous functions and classes as the default export",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about an export form."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-callback-reference",
+  "reports": "A function reference passed directly to an iterator method",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A named function and an inline wrapper can have the same type; only the way the argument is written differs."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-concat-in-loop",
+  "reports": "An accumulator reassigned with concat() inside a loop",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on the loop and on the variable being reassigned."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-fill-with-reference-type",
+  "reports": "Array#fill() with an object value",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2740: Type 'Refused<\"unicorn/no-array-fill-with-reference-type: create each value with Array.from({ length }, () => …).\">' is missing the following properties from type 'unknown[]': length, pop, push, concat, and 29 more.",
+  "limit": "A fill() whose result is unused is not caught, and neither is a value typed any or unknown.",
+  "note": ""
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-from-fill",
+  "reports": "fill() called on Array.from({length})",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 2,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2740: Type 'Refused<\"unicorn/no-array-from-fill: pass a map function, as in Array.from({ length }, mapFunction).\">' is missing the following properties from type 'unknown[]': length, pop, push, concat, and 29 more.",
+  "limit": "fill(value) as an unused statement is not caught; the chain is lost once the array passes through a variable annotated as a plain array.",
+  "note": "TypeScript already refuses fill() without an argument (TS2554, one error in bad.ts without base.d.ts); base.d.ts replaces it with the advice."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-front-mutation",
+  "reports": "Array#shift() and Array#unshift()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(3,7): error TS2322: Type 'Refused<\"unicorn/no-array-front-mutation: iterate, keep an index cursor or use a queue instead of Array#shift().\">' is not assignable to type 'string'.",
+  "limit": "A call whose result is unused, the usual form of unshift(), is not caught.",
+  "note": "good.ts declares class Queue in place of the yocto-queue import."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-method-this-argument",
+  "reports": "A thisArg passed to an array method or Array.from()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(5,8): error TS2322: Type 'NoThisArgument' is not assignable to type 'string'.",
+  "limit": "A call whose result is unused, such as any forEach(), is not caught; the probe declares no signature for Array.from(), Array.fromAsync(), findLast(), findLastIndex() or typed arrays.",
+  "note": "The callbacks that use this need a this: annotation, without which TypeScript reports TS2683."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-reduce",
+  "reports": "Array#reduce() and Array#reduceRight(), except a simple operation",
+  "verdict": "no",
+  "reason": "false-positives",
+  "technique": 1,
+  "bad": {
+   "total": 1,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 1,
+   "caught": 1
+  },
+  "good": {
+   "total": 1,
+   "ok": 0
+  },
+  "sampleError": "good.ts(3,7): error TS2322: Type 'Refused<\"unicorn/no-array-reduce: use a for…of loop instead of Array#reduce().\">' is not assignable to type 'number'.",
+  "limit": null,
+  "note": "The passing example array.reduce((total, value) => total + value) breaks once its result is used (good.ts assigns it): the exception depends on the callback body, which no type carries. With allowSimpleOperations: false the whole method could be refused."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-reverse",
+  "reports": "Array#reverse() whose result is used",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 1,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 1,
+   "caught": 1
+  },
+  "good": {
+   "total": 1,
+   "ok": 1
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2740: Type 'Refused<\"unicorn/no-array-reverse: use Array#toReversed() instead of Array#reverse().\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 29 more.",
+  "limit": "A result that is not typed, as in const reversed = [...array].reverse(), errors only once it is used as an array.",
+  "note": "An unused statement passes, which matches the rule's default allowExpressionStatement: true. toReversed() needs the lib es2023.array."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-sort",
+  "reports": "Array#sort() whose result is used",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(4,8): error TS2740: Type 'Refused<\"unicorn/no-array-sort: use Array#toSorted() instead of Array#sort().\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 29 more.",
+  "limit": "A result that is not typed errors only once it is used as an array.",
+  "note": "An unused statement passes, which matches the rule's default allowExpressionStatement: true. toSorted() needs the lib es2023.array."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-sort-for-min-max",
+  "reports": "Sorting numbers only to read the first or last item",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 4
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(4,8): error TS2322: Type 'UseMathMinMax' is not assignable to type 'number'.",
+  "limit": "Any number comparator counts, not only a - b and b - a, and [0] read later from a stored sorted array is also refused; both report more than the rule.",
+  "note": "The sorted number array is branded so that [0], at(0) and at(-1) return the refused type."
+ },
+ {
+  "chunk": 2,
+  "name": "no-array-splice",
+  "reports": "An unused splice() on a local array the scope owns",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Only calls with an unused result are reported, so no place carries the error."
+ },
+ {
+  "chunk": 2,
+  "name": "no-asterisk-prefix-in-documentation-comments",
+  "reports": "Asterisk prefixes and shared indentation in multiline comments",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns comments."
+ },
+ {
+  "chunk": 2,
+  "name": "no-async-iterator-callback",
+  "reports": "Async callbacks in filter, some, every, find, forEach and flatMap of synchronous iterators",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 6,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 5
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad-used.ts(8,7): error TS2322: Type 'Refused<\"unicorn/no-async-iterator-callback: iterator helpers do not await; use a for…of loop with await.\">' is not assignable to type 'boolean'.",
+  "limit": "A call whose result is unused is not caught, and forEach() returns nothing to use.",
+  "note": "flatMap with an async callback is already a TS2322 error. The signatures must stand in declare global, because the lib declares the methods there; a plain interface merge is silently ignored. Needs the lib esnext.iterator."
+ },
+ {
+  "chunk": 2,
+  "name": "no-async-promise-finally",
+  "reports": "An async function as the callback of Promise#finally()",
+  "verdict": "no",
+  "reason": "false-positives",
+  "technique": 2,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 3,
+   "ok": 2
+  },
+  "sampleError": "good.ts(16,8): error TS2739: Type 'Refused<\"unicorn/no-async-promise-finally: pass a function that is not async to Promise#finally().\">' is missing the following properties from type 'Promise<void>': then, catch, finally, [Symbol.toStringTag]",
+  "limit": null,
+  "note": "The passing example promise.finally(() => { return cleanup().catch(…); }) breaks: an async function and one that returns a promise have the same type."
+ },
+ {
+  "chunk": 2,
+  "name": "no-await-expression-member",
+  "reports": "Member access on an await expression",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about how an expression is written."
+ },
+ {
+  "chunk": 2,
+  "name": "no-await-in-promise-methods",
+  "reports": "await inside the array passed to Promise.all, allSettled, any or race",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "An awaited element has the same type as any other value of that type."
+ },
+ {
+  "chunk": 2,
+  "name": "no-barrel-files",
+  "reports": "A file that only imports and re-exports",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the file as a whole."
+ },
+ {
+  "chunk": 2,
+  "name": "no-blob-to-file",
+  "reports": "new File([blob], name) used once where a Blob is accepted",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs to follow the const to its single use in createObjectURL, FormData#append or FormData#set; the same new File() is accepted elsewhere."
+ },
+ {
+  "chunk": 2,
+  "name": "no-boolean-sort-comparator",
+  "reports": "A sort comparator that returns a boolean",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 3,
+   "caught": 3
+  },
+  "badUsed": null,
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad.ts(6,18): error TS2345: Argument of type '(a: string, b: string) => boolean' is not assignable to parameter of type '(a: string, b: string) => number'.",
+  "limit": "The message carries no advice of the rule; a comparator typed any passes.",
+  "note": "TS2345 without any declaration file."
+ },
+ {
+  "chunk": 2,
+  "name": "no-break-in-nested-loop",
+  "reports": "break in nested loops and in switches inside loops",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is control flow."
+ },
+ {
+  "chunk": 2,
+  "name": "no-canvas-to-image",
+  "reports": "Converting a canvas to an image or ImageData only to draw it",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on where the converted value goes and whether it is changed on the way."
+ },
+ {
+  "chunk": 2,
+  "name": "no-caught-error-message-rewrite",
+  "reports": "Assigning error.message in a catch block before rethrowing",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is a property write followed by a throw inside a catch clause."
+ },
+ {
+  "chunk": 2,
+  "name": "no-chained-comparison",
+  "reports": "Chained comparisons such as a < b < c",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 2,
+   "caught": 2
+  },
+  "badUsed": null,
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad.ts(4,5): error TS2365: Operator '<' cannot be applied to types 'boolean' and 'number'.",
+  "limit": "Operands typed any or boolean can pass.",
+  "note": "TS2365 and TS2367 without any declaration file."
+ },
+ {
+  "chunk": 2,
+  "name": "no-collection-bracket-access",
+  "reports": "Bracket access on Map, Set, WeakMap and WeakSet",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 4,
+   "caught": 4
+  },
+  "badUsed": null,
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad.ts(2,1): error TS7052: Element implicitly has an 'any' type because type 'Map<string, string>' has no index signature. Did you mean to call 'map.set'?",
+  "limit": "Needs noImplicitAny, which strict sets.",
+  "note": "TS7052 and TS7053 without any declaration file."
+ },
+ {
+  "chunk": 2,
+  "name": "no-computed-property-existence-check",
+  "reports": "object[key] used as a condition, and key in object",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on an element access or the in operator standing in a condition."
+ },
+ {
+  "chunk": 2,
+  "name": "no-conflicting-constraints",
+  "reports": "Conflicting bounds in CSS queries and HTML or JSX form controls",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns CSS, HTML and JSX attributes."
+ },
+ {
+  "chunk": 2,
+  "name": "no-confusing-array-splice",
+  "reports": "splice() or toSpliced() that replaces one element or inserts at -1",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 4
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2740: Type 'AssignInstead' is missing the following properties from type 'string[]': length, pop, push, concat, and 35 more.",
+  "limit": "A call whose result is unused, the usual form of splice(), is not caught; the advice shows as the alias name, not as its text.",
+  "note": "toSpliced() and with() need the lib es2023.array."
+ },
+ {
+  "chunk": 2,
+  "name": "no-confusing-array-with",
+  "reports": "Array#with() with a negative index or .length as the index",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 5,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 1
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(5,8): error TS2740: Type 'Refused<\"unicorn/no-confusing-array-with: check that the array is not empty and pass array.length - 1.\">' is missing the following properties from type 'string[]': length, pop, push, concat, and 35 more.",
+  "limit": "array.length as the index is typed number like any other index, so only a negative literal is caught, and only when the result is used.",
+  "note": ""
+ },
+ {
+  "chunk": 2,
+  "name": "no-console-spaces",
+  "reports": "Leading or trailing spaces in console.log() arguments",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The console methods return void, so no place carries the error."
+ },
+ {
+  "chunk": 2,
+  "name": "no-constant-zero-expression",
+  "reports": "x * 0, x & 0 and 0 / x",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about operators."
+ },
+ {
+  "chunk": 2,
+  "name": "no-declarations-before-early-exit",
+  "reports": "A declaration before an early exit that is only used after it",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs to follow where a variable is declared and used."
+ },
+ {
+  "chunk": 2,
+  "name": "no-document-cookie",
+  "reports": "Assignments to document.cookie",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property is written; no call is involved."
+ },
+ {
+  "chunk": 2,
+  "name": "no-double-comparison",
+  "reports": "Two comparisons of the same operands joined by || or &&",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about operators."
+ },
+ {
+  "chunk": 2,
+  "name": "no-duplicate-if-branches",
+  "reports": "Adjacent if branches with the same body",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It compares statement blocks."
+ },
+ {
+  "chunk": 2,
+  "name": "no-duplicate-logical-operands",
+  "reports": "The same operand on both sides of && or ||",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about operators."
+ },
+ {
+  "chunk": 2,
+  "name": "no-duplicate-loops",
+  "reports": "map() or filter() in the header of a for…of loop",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The same calls are accepted outside a loop header."
+ },
+ {
+  "chunk": 2,
+  "name": "no-duplicate-set-values",
+  "reports": "Repeated values in the array literal of new Set()",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 5,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 2
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(3,8): error TS2740: Type 'Refused<\"unicorn/no-duplicate-set-values: remove the repeated value from the Set literal.\">' is missing the following properties from type 'Set<string>': add, clear, delete, forEach, and 7 more.",
+  "limit": "Only repeated string and number literal types are caught, not a repeated expression such as foo.bar, and only when the result is used.",
+  "note": ""
+ },
+ {
+  "chunk": 2,
+  "name": "no-empty-file",
+  "reports": "Files with no meaningful content",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the file as a whole."
+ },
+ {
+  "chunk": 2,
+  "name": "no-empty-link-text",
+  "reports": "Empty link text in Markdown",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns Markdown."
+ },
+ {
+  "chunk": 3,
+  "name": "no-error-property-assignment",
+  "reports": "Assignment or Object.assign() that overwrites name, stack, cause or errors of a freshly constructed built-in error",
+  "verdict": "no",
+  "reason": "false-positives",
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 2
+  },
+  "good": {
+   "total": 3,
+   "ok": 2
+  },
+  "sampleError": "good.ts(8,7): error TS2322: Type 'Refused<\"unicorn/no-error-property-assignment: pass the data to the error constructor, or use your own property.\">' is not assignable to type 'Error & { name: string; }'.",
+  "limit": null,
+  "note": "Object.assign(error, {name}) on a variable of type Error breaks: the types cannot see that the rule only reports a freshly constructed error; error.stack = x is a property write."
+ },
+ {
+  "chunk": 3,
+  "name": "no-exports-in-scripts",
+  "reports": "An export in a file that starts with a hashbang",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on the file as a whole (hashbang plus export)."
+ },
+ {
+  "chunk": 3,
+  "name": "no-for-each",
+  "reports": "Calls of the forEach method",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "forEach returns void, so no place uses the result and carries the error."
+ },
+ {
+  "chunk": 3,
+  "name": "no-for-loop",
+  "reports": "An index-based for loop that can be a for-of loop",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A loop form."
+ },
+ {
+  "chunk": 3,
+  "name": "no-global-object-property-assignment",
+  "reports": "Assignment to a property of the global object",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property write through an operator; no call is involved."
+ },
+ {
+  "chunk": 3,
+  "name": "no-immediate-mutation",
+  "reports": "A variable that is mutated or assigned right after its declaration",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs the order of a declaration and the next statement on the same variable."
+ },
+ {
+  "chunk": 3,
+  "name": "no-impossible-length-comparison",
+  "reports": "Comparisons of .length or .size that have a constant result",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A comparison operator on a number property."
+ },
+ {
+  "chunk": 3,
+  "name": "no-incomplete-accessor-override",
+  "reports": "A subclass getter or setter that hides the inherited counterpart",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The structure of a class; a probe confirmed that TypeScript accepts the reported example once the parameter is annotated."
+ },
+ {
+  "chunk": 3,
+  "name": "no-incorrect-query-selector",
+  "reports": "querySelectorAll() used for one element or an ID, and wrong existence checks on query results",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 5,
+  "bad": {
+   "total": 7,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 7,
+   "caught": 2
+  },
+  "good": {
+   "total": 7,
+   "ok": 7
+  },
+  "sampleError": "bad-used.ts(3,7): error TS2740: Type 'Refused<\"unicorn/no-incorrect-query-selector: use querySelector() for an ID selector.\">' is missing the following properties from type 'NodeListOf<Element>': item, forEach, entries, keys, and 3 more.",
+  "limit": "Only querySelectorAll('#id') with a used result is caught by the declaration, and .at(0) by the compiler itself (TS2339). [0] is an index access, and the if and === checks are operators.",
+  "note": ""
+ },
+ {
+  "chunk": 3,
+  "name": "no-incorrect-template-string-interpolation",
+  "reports": "{name} or $name} in an untagged template literal",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The spelling of a literal that need not be an argument of any call."
+ },
+ {
+  "chunk": 3,
+  "name": "no-ineffective-csp-directives",
+  "reports": "CSP directives in a meta element that browsers ignore",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns HTML and JSX attributes."
+ },
+ {
+  "chunk": 3,
+  "name": "no-instanceof-builtins",
+  "reports": "instanceof with String, Number, Boolean, BigInt, Symbol, Array or Function (default strategy)",
+  "verdict": "yes",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 7,
+   "caught": 7
+  },
+  "badUsed": {
+   "total": 7,
+   "caught": 7
+  },
+  "good": {
+   "total": 9,
+   "ok": 9
+  },
+  "sampleError": "bad.ts(2,1): error TS2860: The left-hand side of an 'instanceof' expression must be assignable to the first argument of the right-hand side's '[Symbol.hasInstance]' method.",
+  "limit": "A left operand of type any is not caught. A subclass is refused too (x instanceof MyArray, where MyArray extends Array, gave TS2860), which the rule does not report. The advice stands on the second line of the error. The strict strategy was not probed.",
+  "note": "Technique: add [Symbol.hasInstance](value: Refused<...>) to the ...Constructor interface, so the instanceof operator itself errors."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-argument-count",
+  "reports": "Calls of local functions and built-ins with too few or too many arguments",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 8,
+   "caught": 8
+  },
+  "badUsed": null,
+  "good": {
+   "total": 9,
+   "ok": 9
+  },
+  "sampleError": "bad.ts(11,11): error TS2554: Expected 2 arguments, but got 3.",
+  "limit": "Proven for typed code. The spread example is TS2556; TypeScript also refuses spreading a plain array into new Set(...values), which the rule allows, so the good probe types it as a tuple. Custom configured patterns are not covered.",
+  "note": "TS2554 and TS2556 without any declaration file."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-boolean-attribute-value",
+  "reports": "setAttribute() with an invalid value for an HTML boolean attribute",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "setAttribute returns void."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-character-comparison",
+  "reports": "Comparing one character of a string with a longer string",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A comparison operator; a return type cannot depend on the other operand."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-dom-token",
+  "reports": "Empty or whitespace-containing tokens passed to DOMTokenList methods",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 5,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2322: Type 'Refused<\"unicorn/no-invalid-dom-token: pass one non-empty token without whitespace.\">' is not assignable to type 'boolean'.",
+  "limit": "Only toggle() and replace() with a used result are caught; add() and remove() return void (3 of the 5 examples), so they are never caught.",
+  "note": ""
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-fetch-options",
+  "reports": "A body in a GET or HEAD request of fetch() or new Request()",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 2
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2740: Type 'Refused<\"unicorn/no-invalid-fetch-options: a GET or HEAD request takes no body; set method or drop body.\">' is missing the following properties from type 'Response': headers, ok, redirected, status, and 12 more.",
+  "limit": "new Request() is not caught: lib.dom declares Request as a var with an anonymous type that cannot be extended. fetch() is caught only when its result is used.",
+  "note": ""
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-file-input-accept",
+  "reports": "Invalid accept values on file inputs",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns HTML and JSX attributes."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-integrity",
+  "reports": "Malformed integrity attributes on script and link elements",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns HTML and JSX attributes."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-intl-options",
+  "reports": "Misspelled, invalid, missing, incompatible or ignored Intl options",
+  "verdict": "used",
+  "reason": null,
+  "technique": 3,
+  "bad": {
+   "total": 3,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2739: Type 'Refused<\"unicorn/no-invalid-intl-options: style \\\"currency\\\" needs the currency option.\">' is missing the following properties from type 'NumberFormat': format, resolvedOptions, formatToParts",
+  "limit": "The misspelled name is refused by TypeScript itself (TS2769); the other two need a used result. Only the two combinations of the docs were declared, the rule checks many more.",
+  "note": ""
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-property-descriptor",
+  "reports": "Invalid property descriptors in defineProperty, defineProperties and Object.create",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 6,
+   "caught": 3
+  },
+  "badUsed": {
+   "total": 6,
+   "caught": 5
+  },
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2741: Property 'a' is missing in type 'Refused<\"unicorn/no-invalid-property-descriptor: use get/set or value/writable, not both.\">' but required in type '{ a: number; }'.",
+  "limit": "get: null, writeable and a number descriptor are refused by TypeScript itself. Mixed get and value needs a used result, and with a {} target the refused type is assignable to {}, so that example is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-remove-event-listener",
+  "reports": "removeEventListener() with an inline function or .bind() result",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "removeEventListener returns void."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-response-options",
+  "reports": "Invalid status or body in new Response(), Response.json() and Response.redirect()",
+  "verdict": "no",
+  "reason": "other",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "lib.dom declares Response as a var with an anonymous type, so no signature can be added: a probe got TS2403 with declare var and TS2300 with declare namespace."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-style-set-property",
+  "reports": "Invalid arguments to CSSStyleDeclaration#setProperty()",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "setProperty returns void."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-temporal-arithmetic",
+  "reports": "Temporal arithmetic that is statically known to throw",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 4
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2740: Type 'Refused<\"unicorn/no-invalid-temporal-arithmetic: Instant takes hours or smaller units.\">' is missing the following properties from type 'Instant': epochMilliseconds, epochNanoseconds, add, subtract, and 7 more.",
+  "limit": "Needs lib esnext.temporal. total({smallestUnit}) is refused by TypeScript itself; the rest needs a used result. Only the forms of the docs were declared, the rule's unit and rounding tables were not.",
+  "note": "A branded return of Duration.from() carries calendar units to total()."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-url-protocol-comparison",
+  "reports": "Comparing URL#protocol with a string that can never match",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "protocol is a property of type string that cannot be retyped, and it is compared with operators, switch or collection lookups."
+ },
+ {
+  "chunk": 3,
+  "name": "no-invalid-well-known-symbol-methods",
+  "reports": "async or generator implementations of well-known symbol methods that must be synchronous or direct",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The declaration form of a method."
+ },
+ {
+  "chunk": 3,
+  "name": "no-javascript-url",
+  "reports": "javascript: URLs in Markdown",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns Markdown."
+ },
+ {
+  "chunk": 3,
+  "name": "no-keyword-prefix",
+  "reports": "Identifiers that start with new or class",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Naming."
+ },
+ {
+  "chunk": 3,
+  "name": "no-late-current-target-access",
+  "reports": "Reading event.currentTarget after an await or in a nested function",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property read whose position in the control flow decides."
+ },
+ {
+  "chunk": 3,
+  "name": "no-late-event-control",
+  "reports": "preventDefault() or stopPropagation() after the event dispatch has finished",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The methods return void, and only the position of the call decides."
+ },
+ {
+  "chunk": 3,
+  "name": "no-leading-empty-lines",
+  "reports": "Empty lines at the start of a file",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Formatting."
+ },
+ {
+  "chunk": 3,
+  "name": "no-lonely-if",
+  "reports": "An if as the only statement of an if block without else",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A statement form."
+ },
+ {
+  "chunk": 3,
+  "name": "no-loop-iterable-mutation",
+  "reports": "Mutating the iterable of a for-of loop inside the loop",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs to know that the mutated variable is the one the surrounding loop iterates."
+ },
+ {
+  "chunk": 3,
+  "name": "no-loss-of-precision",
+  "reports": "Numeric literals in JSON, TOML, CSS or SOML that lose precision",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns non-JavaScript languages."
+ },
+ {
+  "chunk": 3,
+  "name": "no-magic-array-flat-depth",
+  "reports": "A bare number other than 1 as the depth of Array#flat() without a comment",
+  "verdict": "no",
+  "reason": "false-positives",
+  "technique": 2,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 5,
+   "ok": 4
+  },
+  "sampleError": "good.ts(16,7): error TS2740: Type 'Refused<\"unicorn/no-magic-array-flat-depth: name the depth, or explain it with a comment.\">' is missing the following properties from type 'unknown[]': length, pop, push, concat, and 29 more.",
+  "limit": null,
+  "note": "array.flat(/* The depth is always 2 */ 2) breaks because types see no comment; a named const of literal type 2 would look the same as the literal."
+ },
+ {
+  "chunk": 3,
+  "name": "no-magic-escape-sequences",
+  "reports": "Numeric escape sequences in strings and JSX that have no name",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The spelling of a literal."
+ },
+ {
+  "chunk": 3,
+  "name": "no-manually-wrapped-comments",
+  "reports": "Comments wrapped by hand",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Comments."
+ },
+ {
+  "chunk": 3,
+  "name": "no-mismatched-map-key",
+  "reports": "Checking one Map key and accessing another in the guarded branch",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It compares the variables of two calls on the same map."
+ },
+ {
+  "chunk": 3,
+  "name": "no-misrefactored-assignment",
+  "reports": "A compound assignment that repeats its target on the right side",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Operators."
+ },
+ {
+  "chunk": 3,
+  "name": "no-missing-local-resource",
+  "reports": "References to local files that do not exist",
+  "verdict": "no",
+  "reason": "other",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on the file system relative to the linted file."
+ },
+ {
+  "chunk": 3,
+  "name": "no-multiple-promise-resolver-calls",
+  "reports": "resolve or reject called more than once on one execution path",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Control flow."
+ },
+ {
+  "chunk": 3,
+  "name": "no-named-default",
+  "reports": "Default imports or exports written in the named form",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "An import and export form."
+ },
+ {
+  "chunk": 4,
+  "name": "no-negated-array-predicate",
+  "reports": "A negated Array#some() or Array#every() call with a directly returned predicate.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The reported thing is the ! operator, which accepts a value of any type."
+ },
+ {
+  "chunk": 4,
+  "name": "no-negated-comparison",
+  "reports": "A ! applied to a whole equality comparison.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Operators on an expression, no call."
+ },
+ {
+  "chunk": 4,
+  "name": "no-negated-condition",
+  "reports": "A negated condition in a ternary, an if/else or an && / || chain.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Control flow and operators."
+ },
+ {
+  "chunk": 4,
+  "name": "no-negation-in-equality-check",
+  "reports": "A negated expression as the left side of an equality check.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Operators only."
+ },
+ {
+  "chunk": 4,
+  "name": "no-nested-ternary",
+  "reports": "Unparenthesized or deeply nested ternaries.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Depends on nesting and parentheses."
+ },
+ {
+  "chunk": 4,
+  "name": "no-new-array",
+  "reports": "new Array() with one argument or one spread argument.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 3,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2740: Type 'Refused<\"unicorn/no-new-array: write Array.from({ length }) instead of new Array(length).\">' is missing the following properties from type 'any[]': length, pop, push, concat, and 29 more.",
+  "limit": "A result that nothing types, such as const array = new Array(length); without an annotation, gives no error.",
+  "note": "base.d.ts redeclares the zero and two-or-more argument forms first, so that only the one-argument and spread forms reach the refusal."
+ },
+ {
+  "chunk": 4,
+  "name": "no-new-buffer",
+  "reports": "new Buffer(...) in any form.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 3,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(1,7): error TS2740: Type 'Refused<\"unicorn/no-new-buffer: use Buffer.from() for data or Buffer.alloc() for a size instead of new Buffer().\">' is missing the following properties from type 'Buffer<ArrayBufferLike>': slice, subarray, write, toJSON, and 97 more.",
+  "limit": "A result that nothing types, such as const buffer = new Buffer(10);, gives no error.",
+  "note": "Compiled with --node."
+ },
+ {
+  "chunk": 4,
+  "name": "no-non-function-verb-prefix",
+  "reports": "A binding named with a function-style verb prefix whose value is not callable.",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It checks the spelling of a binding's name."
+ },
+ {
+  "chunk": 4,
+  "name": "no-nonstandard-builtin-properties",
+  "reports": "Reading, calling or constructing a property that is not standard on a built-in, or using a standard one in an invalid way.",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 6,
+   "caught": 6
+  },
+  "badUsed": null,
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad.ts(4,8): error TS2551: Property 'entires' does not exist on type 'ObjectConstructor'. Did you mean 'entries'?",
+  "limit": "TypeScript reports this without the rule's advice (TS2551, TS2339, TS2349, TS2351), and only for names its libraries do not declare.",
+  "note": "Proven without base.d.ts."
+ },
+ {
+  "chunk": 4,
+  "name": "no-null",
+  "reports": "The null literal and the null type.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A literal and a type spelling; a declaration cannot refuse them."
+ },
+ {
+  "chunk": 4,
+  "name": "no-object-as-default-parameter",
+  "reports": "An object literal as the default value of a parameter.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A declaration form of a function."
+ },
+ {
+  "chunk": 4,
+  "name": "no-object-methods-with-collections",
+  "reports": "Object.keys(), Object.values() and Object.entries() on a Map or Set.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(6,7): error TS2740: Type 'Refused<\"unicorn/no-object-methods-with-collections: use Array.from(collection.keys()) instead of Object.keys().\">' is missing the following properties from type 'string[]': length, pop, push, concat, and 29 more.",
+  "limit": "A call whose result is unused or goes into any or unknown is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 4,
+  "name": "no-optional-chaining-on-undeclared-variable",
+  "reports": "Optional member access or call rooted in an undeclared identifier.",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 3,
+   "caught": 3
+  },
+  "badUsed": null,
+  "good": {
+   "total": 3,
+   "ok": 0
+  },
+  "sampleError": "bad.ts(1,1): error TS2304: Cannot find name 'iDontExist'.",
+  "limit": "TypeScript is stricter than the rule: it also reports the passing examples (TS7017 on globalThis.iDontExist, TS2349 on the unassigned let).",
+  "note": "Proven without base.d.ts."
+ },
+ {
+  "chunk": 4,
+  "name": "no-prevent-default-in-passive-listener",
+  "reports": "preventDefault() on the event of a listener registered with {passive: true}.",
+  "verdict": "yes",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 2,
+   "caught": 2
+  },
+  "badUsed": {
+   "total": 0,
+   "caught": 0
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad.ts(4,2): error TS2684: The 'this' context of type 'PassiveEvent<WheelEvent>' is not assignable to method's 'this' of type 'Refused<\"unicorn/no-prevent-default-in-passive-listener: remove preventDefault() or register the listener with {passive: false}.\">'.",
+  "limit": "Only HTMLElement receivers as declared (Window, Document and EventTarget need the same signature), only known event names, only an inline listener with a literal passive: true.",
+  "note": "The added overload types the callback's event with a preventDefault() whose this parameter refuses the call, so the error needs no use of a result. Both calls return void, so there is no bad-used.ts."
+ },
+ {
+  "chunk": 4,
+  "name": "no-process-exit",
+  "reports": "process.exit() outside hashbang files, process event handlers and worker_threads files.",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "exit() returns never and is called as a statement, so no place carries the error; the exemptions by file and handler are invisible to a signature too."
+ },
+ {
+  "chunk": 4,
+  "name": "no-redundant-comparison",
+  "reports": "A comparison in an && chain that another comparison and an equality check already imply.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Relations between operator expressions."
+ },
+ {
+  "chunk": 4,
+  "name": "no-repeated-call-wrappers",
+  "reports": "A local function whose every call is wrapped in the same constructor or conversion.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs all call sites of a user's own function."
+ },
+ {
+  "chunk": 4,
+  "name": "no-return-array-push",
+  "reports": "Use of the return value of Array#push() or Array#unshift() with arguments.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 4
+  },
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad-used.ts(6,2): error TS2322: Type 'Refused<\"unicorn/no-return-array-push: call push() as its own statement, then read array.length.\">' is not assignable to type 'number'.",
+  "limit": "A use that no type checks is not caught: return without a return type, a concise arrow, const length = items.unshift(item);, a void callback.",
+  "note": ""
+ },
+ {
+  "chunk": 4,
+  "name": "no-selector-as-dom-name",
+  "reports": "A class name or ID with a leading . or # passed to DOM APIs that take raw names.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 5,
+  "bad": {
+   "total": 7,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 5
+  },
+  "good": {
+   "total": 7,
+   "ok": 7
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2322: Type 'Refused<\"unicorn/no-selector-as-dom-name: pass the raw class name to classList.contains(), without \\\".\\\".\">' is not assignable to type 'boolean'.",
+  "limit": "classList.add() and classList.remove() return void and are never caught (2 of the 7 reported examples, left out of bad-used.ts); the other calls are caught only when the result is used.",
+  "note": ""
+ },
+ {
+  "chunk": 4,
+  "name": "no-shorthand-property-overrides",
+  "reports": "A CSS shorthand after a related longhand, in CSS or a JSX style prop.",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "CSS declarations and JSX style objects."
+ },
+ {
+  "chunk": 4,
+  "name": "no-single-promise-in-promise-methods",
+  "reports": "Promise.all(), any() or race() with a one-element array.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 3
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 4
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad.ts(3,41): error TS1320: Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member.",
+  "limit": "Without await, a result that nothing types (const promise = Promise.all([nonPromise]);) gives no error.",
+  "note": "The refused return type has a then() with a refusing this parameter, so await itself reports it and the second error line carries the advice. The allSettled passing example needs 'as any' because TypeScript refuses its destructuring."
+ },
+ {
+  "chunk": 4,
+  "name": "no-static-only-class",
+  "reports": "A class with only static members.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The structure of a class."
+ },
+ {
+  "chunk": 4,
+  "name": "no-subtraction-comparison",
+  "reports": "A subtraction compared with 0.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Operators only."
+ },
+ {
+  "chunk": 4,
+  "name": "no-thenable",
+  "reports": "A then property, method or export being defined.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Declaration forms and an assignment, no call of a built-in in the examples."
+ },
+ {
+  "chunk": 4,
+  "name": "no-this-assignment",
+  "reports": "Assigning this to a variable.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A declaration form."
+ },
+ {
+  "chunk": 4,
+  "name": "no-this-outside-of-class",
+  "reports": "this outside a class or a function with an explicit this parameter.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Depends on the enclosing structure; no call is involved."
+ },
+ {
+  "chunk": 4,
+  "name": "no-top-level-assignment-in-function",
+  "reports": "Assigning a top-level variable from inside a function.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It follows where a variable is declared and written."
+ },
+ {
+  "chunk": 4,
+  "name": "no-top-level-side-effects",
+  "reports": "Global mutations at the top level of a module with runtime exports.",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Depends on the module's exports and on the position in the file."
+ },
+ {
+  "chunk": 4,
+  "name": "no-transition-all",
+  "reports": "all as a CSS transition property, in CSS and in static DOM style strings.",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "CSS; the DOM style forms it also checks are a property write or setProperty(), which returns void."
+ },
+ {
+  "chunk": 4,
+  "name": "no-two-element-array-literal-loop",
+  "reports": "A for...of over a two-element array literal with a single expression statement.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A loop form."
+ },
+ {
+  "chunk": 4,
+  "name": "no-typeof-undefined",
+  "reports": "Comparing typeof x with 'undefined'.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Operators only."
+ },
+ {
+  "chunk": 4,
+  "name": "no-uncalled-method",
+  "reports": "Referencing an Array or String method without calling it.",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property read, whose type a declaration cannot change."
+ },
+ {
+  "chunk": 4,
+  "name": "no-undeclared-class-members",
+  "reports": "A class member used through this without a declaration in the class.",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 2,
+   "caught": 2
+  },
+  "badUsed": null,
+  "good": {
+   "total": 3,
+   "ok": 2
+  },
+  "sampleError": "bad.ts(3,15): error TS2339: Property 'name' does not exist on type 'Foo'.",
+  "limit": "TypeScript also reports the passing example that declares a member only by assigning it in the constructor.",
+  "note": "Proven without base.d.ts."
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-array-flat-depth",
+  "reports": "Array#flat(1).",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2740: Type 'Refused<\"unicorn/no-unnecessary-array-flat-depth: call flat() without a depth; 1 is the default.\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 29 more.",
+  "limit": "A call whose result is unused is not caught; the signature covers Array, not ReadonlyArray.",
+  "note": ""
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-array-flat-map",
+  "reports": "flatMap() whose callback wraps the item in a one-element or empty array.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 6,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 6,
+   "caught": 6
+  },
+  "good": {
+   "total": 8,
+   "ok": 8
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2740: Type 'Refused<\"unicorn/no-unnecessary-array-flat-map: use map() or filter().map() instead of wrapping the item for flatMap().\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 29 more.",
+  "limit": "A call whose result is unused or untyped is not caught; the signature covers Array, not ReadonlyArray or iterators.",
+  "note": "A conditional return type reads the tuple type of the callback's result."
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-array-splice-count",
+  "reports": ".length or Infinity as the delete count of splice() or toSpliced().",
+  "verdict": "no",
+  "reason": "value",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "array.length, Infinity and Number.POSITIVE_INFINITY all have the type number, the same as any other count."
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-await",
+  "reports": "await on a value that is not a promise.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "await is an operator; refusing it for arrays or promises would mean adding a then member to those types."
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-boolean-comparison",
+  "reports": "Comparing a boolean value with true or false.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Operators only."
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-default-arguments",
+  "reports": "Arguments, properties and JSX props that equal the defaults of the user's own functions.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It reads the default values in the implementation of the called function."
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-fetch-options",
+  "reports": "Options of fetch() and new Request() that equal their omission.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 5,
+   "caught": 4
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 4
+  },
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad.ts(2,29): error TS1320: Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member.",
+  "limit": "new Request(url, {body: null}) is not caught: lib.dom declares Request as a variable with an anonymous constructor type, to which nothing can be added. Only the listed option values with a string or URL input are matched.",
+  "note": "The refused return type has a then() with a refusing this parameter, so await reports it and the second error line carries the advice."
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-global-this",
+  "reports": "A static globalThis property access for a known global.",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property of globalThis is read, and it has the same type as the bare global."
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-nested-ternary",
+  "reports": "Nested ternaries that a logical operator can combine.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Compares the expressions of branches."
+ },
+ {
+  "chunk": 4,
+  "name": "no-unnecessary-parameters",
+  "reports": "Parameters of local functions that receive the same value at every call.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs all call sites of a user's own function."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unnecessary-polyfills",
+  "reports": "Imports of polyfill packages for methods the targets already have.",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The rule reports an import or require of a package, chosen by the project's targets."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unnecessary-slice-end",
+  "reports": "`.length` or `Infinity` as the end argument of slice().",
+  "verdict": "no",
+  "reason": "value",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "x.length, Infinity and Number.POSITIVE_INFINITY all have the type number, the same as any other end index."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unnecessary-splice",
+  "reports": "Array#splice() calls that a simpler operation replaces.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 6,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 6,
+   "caught": 4
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2740: Type 'Refused<\"unicorn/no-unnecessary-splice: use array.shift().\">' is missing the following properties from type 'string[]': length, pop, push, concat, and 29 more.",
+  "limit": "splice(array.length - 1, 1) and splice(array.length, 0, item) are not caught: array.length is a plain number. A splice used as a statement gives no error.",
+  "note": ""
+ },
+ {
+  "chunk": 5,
+  "name": "no-unnecessary-string-trim",
+  "reports": "String#trim() directly before startsWith() or endsWith().",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2322: Type 'Refused<\"unicorn/no-unnecessary-string-trim: use trimStart() before startsWith().\">' is not assignable to type 'boolean'.",
+  "limit": "An inferred result is not caught. The brand stays on a variable (compiled): `const t = value.trim(); t.startsWith('-')` is refused, and `let line = value.trim(); line = line.toLowerCase();` is an error (TS2322), both on code the rule accepts.",
+  "note": "Serious side effect on ordinary code; see limit."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unreadable-array-destructuring",
+  "reports": "Array destructuring patterns that are hard to read.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A destructuring pattern is syntax."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unreadable-for-of-expression",
+  "reports": "Complex iterable expressions in for-of loop headers.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on the shape of the expression in a loop header."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unreadable-iife",
+  "reports": "Immediately invoked functions written in a hard to read form.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on the form of the function body."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unreadable-new-expression",
+  "reports": "`new` expressions that are hard to read.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on how the expression is written around new."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unreadable-object-destructuring",
+  "reports": "Object destructuring patterns that are hard to read.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A destructuring pattern is syntax."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unsafe-buffer-conversion",
+  "reports": "A view's .buffer used without byteOffset and byteLength.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 3
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(6,7): error TS2322: Type 'ViewRefused' is not assignable to type 'ArrayBuffer | SharedArrayBuffer'.",
+  "limit": "new Uint32Array(buffer.buffer, byteOffset, byteLength) has the same types as the correct call. Any value typed ArrayBufferLike is refused, also one that came from no view; a .buffer typed ArrayBuffer is not caught.",
+  "note": "Probe with --node. base.d.ts must be a module with `declare global`, else the Node.js overloads of Buffer.from win."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unsafe-dom-html",
+  "reports": "DOM APIs that parse or insert HTML.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 10,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 1
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(7,7): error TS2740: Type 'HtmlRefused' is missing the following properties from type 'DocumentFragment': ownerDocument, getElementById, textContent, baseURI, and 57 more.",
+  "limit": "Only range.createContextualFragment() is caught. innerHTML, outerHTML and srcdoc are property writes; five methods return void; Document.parseHTMLUnsafe() is on a var with a type literal, which takes no added signature.",
+  "note": "good.ts declares setHTML and parseHTML itself, because the DOM library of TypeScript 6.0.3 lacks them."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unsafe-json-serialization",
+  "reports": "JSON.stringify() and Response.json() of values JSON cannot represent.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 5,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 4
+  },
+  "good": {
+   "total": 9,
+   "ok": 9
+  },
+  "sampleError": "bad-used.ts(1,7): error TS2322: Type 'JsonRefused' is not assignable to type 'string'.",
+  "limit": "Response.json() cannot get a signature (Response is a var with a type literal). A call with a replacer or space argument is not checked; NaN and Infinity have the type number.",
+  "note": ""
+ },
+ {
+  "chunk": 5,
+  "name": "no-unsafe-promise-all-settled-values",
+  "reports": "Reading .value of Promise.allSettled() results without a status check.",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 2,
+   "caught": 2
+  },
+  "badUsed": null,
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad.ts(2,95): error TS2339: Property 'value' does not exist on type 'PromiseSettledResult<number>'.",
+  "limit": null,
+  "note": "TS2339 without any declaration file."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unsafe-property-key",
+  "reports": "Objects, arrays, bigints and unsafe numbers used as property keys.",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 5,
+   "caught": 4
+  },
+  "badUsed": null,
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad.ts(4,26): error TS2538: Type '{}' cannot be used as an index type.",
+  "limit": "The literal key 9007199254740992 is not reported (4 of 5).",
+  "note": "TS2538 and TS2464 without any declaration file."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unsafe-sqlite-interpolation",
+  "reports": "Interpolated SQL passed to exec() or prepare() of node:sqlite.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 5,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 1,
+   "caught": 1
+  },
+  "good": {
+   "total": 1,
+   "ok": 1
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2740: Type 'SqlRefused' is missing the following properties from type 'StatementSync': all, columns, expandedSQL, get, and 7 more.",
+  "limit": "exec() returns void, so one of the two reported methods is never caught; only prepare() with a used result is.",
+  "note": "Probe with --node; the signature needs a const type parameter."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unsafe-string-replacement",
+  "reports": "A non-literal replacement string in replace() or replaceAll().",
+  "verdict": "used",
+  "reason": null,
+  "technique": 5,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 7,
+   "ok": 7
+  },
+  "sampleError": "bad-used.ts(6,7): error TS2322: Type 'ReplaceRefused' is not assignable to type 'string'.",
+  "limit": "A result that goes unused is not caught. The added repeat() brand makes a variable initialised with ' '.repeat(n) refuse a later plain string (by the types, not compiled).",
+  "note": ""
+ },
+ {
+  "chunk": 5,
+  "name": "no-unused-builtin-method-return",
+  "reports": "A call of selected built-in methods whose result is thrown away.",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The reported case is exactly a result nobody uses."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unused-iterator-helper",
+  "reports": "A lazy iterator helper whose result is discarded.",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The reported case is exactly a discarded result, also under void or await."
+ },
+ {
+  "chunk": 5,
+  "name": "no-unused-properties",
+  "reports": "Object properties that are never used.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It follows every use of a variable's properties."
+ },
+ {
+  "chunk": 5,
+  "name": "no-url-in-search-params",
+  "reports": "A full URL passed to new URLSearchParams().",
+  "verdict": "no",
+  "reason": "other",
+  "technique": null,
+  "bad": {
+   "total": 4,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 1
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad.ts(5,42): error TS2345: Argument of type 'URL' is not assignable to parameter of type 'string | Record<string, string> | URLSearchParams | string[][] | undefined'.",
+  "limit": null,
+  "note": "URLSearchParams is a var with a type literal, so no construct signature can be added (TS2403); TypeScript itself refuses only the URL object form (1 of 4)."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-boolean-cast",
+  "reports": "Boolean() or !! inside array predicate callbacks.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 2
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2322: Type 'CastRefused' is not assignable to type 'boolean'.",
+  "limit": "!! is an operator and is not caught. A predicate result that is inferred, not annotated, gives no error.",
+  "note": "The brand from Boolean() travels with variables, so a stored cast returned from a predicate is refused too (by the types, not compiled)."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-coercion",
+  "reports": "Coercing a value that already has the target type.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 11,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 11,
+   "caught": 8
+  },
+  "good": {
+   "total": 15,
+   "ok": 15
+  },
+  "sampleError": "bad-used.ts(7,9): error TS2322: Type 'CoercionRefused' is not assignable to type 'string'.",
+  "limit": "!!value, +value and value + '' are operators. Side effect (compiled): names.map(String) on a string[] becomes an error, which the rule does not report.",
+  "note": ""
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-collection-argument",
+  "reports": "Empty arrays or strings, or such fallbacks, passed to Set, Map, WeakSet or WeakMap.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 3
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2740: Type 'EmptyRefused' is missing the following properties from type 'Set<unknown>': add, clear, delete, forEach, and 7 more.",
+  "limit": "new Set(foo ?? []) is not caught: its type equals that of foo. Only Set was compiled, as the docs show no other collection.",
+  "note": ""
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-compound-assignment",
+  "reports": "Compound assignments without effect, such as x += 0.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "An operator."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-concat",
+  "reports": "Concatenation of two literals.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "An operator."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-continue",
+  "reports": "continue statements without effect.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Control flow."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-delete-check",
+  "reports": "An existence check before a deletion.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It reports an if statement around a delete."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-else",
+  "reports": "else after a statement that exits.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Control flow."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-error-capture-stack-trace",
+  "reports": "Error.captureStackTrace() in an Error subclass constructor.",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The call returns void."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-fallback-in-spread",
+  "reports": "An empty object fallback in an object spread.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Spread syntax with an operator."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-iterator-to-array",
+  "reports": ".toArray() on an iterator where the iterator itself is accepted.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 7,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 7,
+   "caught": 2
+  },
+  "good": {
+   "total": 9,
+   "ok": 9
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2740: Type 'ToArrayRefused' is missing the following properties from type 'Set<number>': add, clear, delete, forEach, and 7 more.",
+  "limit": "Caught: new Set() and Promise.all(). for-of, yield* and spread are syntax. every() is left out because a signature cannot tell an inline callback from the accepted named one. Other consumers of the rule's list were not declared.",
+  "note": "base.d.ts must be a module with `declare global`, else the library's toArray() wins."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-length-check",
+  "reports": "A length check combined with some(), every() or for-of.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Logical operators and if statements."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-logical-operand",
+  "reports": "Boolean literal operands without effect.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "An operator."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-override",
+  "reports": "Class methods that only call the parent method.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The structure of a class."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-promise-resolve-reject",
+  "reports": "Returning or yielding Promise.resolve/reject() in async functions or promise callbacks.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The same call is fine elsewhere; only the return or yield inside such a function is reported."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-re-export",
+  "reports": "Redundant re-exports.",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Export forms."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-recursion",
+  "reports": "Simple recursion that a loop replaces.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The structure of a function."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-set-construction",
+  "reports": "A new Set() copy around the receiver, argument or result of a Set method.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 6,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 6,
+   "caught": 6
+  },
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2740: Type 'SetRefused' is missing the following properties from type 'Set<number>': add, clear, delete, forEach, and 14 more.",
+  "limit": "An inferred result is not caught. The brand stays on a variable (compiled): `const s = new Set(other); s.union(x)` is refused, though the rule accepts it.",
+  "note": "Serious side effect on ordinary code; see limit."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-spread",
+  "reports": "Spread that makes a needless copy.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Spread syntax."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-switch-case",
+  "reports": "Useless cases in switch statements.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A statement form."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-template-literals",
+  "reports": "Template literal expressions that interpolate nothing useful.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Template literal syntax."
+ },
+ {
+  "chunk": 5,
+  "name": "no-useless-undefined",
+  "reports": "Explicit undefined where leaving it out means the same.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Initialisers, returns, defaults and arguments of the project's own functions."
+ },
+ {
+  "chunk": 5,
+  "name": "no-using-resource-escape",
+  "reports": "Returning or exporting a resource declared with using.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It follows where a declared variable goes."
+ },
+ {
+  "chunk": 6,
+  "name": "no-xor-as-exponentiation",
+  "reports": "The ^ operator between two decimal integer literals",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is an operator; no declaration takes part in ^ on two numbers."
+ },
+ {
+  "chunk": 6,
+  "name": "no-zero-fractions",
+  "reports": "Number literals with redundant zeros or a dangling decimal point",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns the spelling of a literal; 1.0 and 1 have the same type."
+ },
+ {
+  "chunk": 6,
+  "name": "number-literal-case",
+  "reports": "The letter case of numeric literal prefixes, hex digits and exponents",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns the spelling of a literal."
+ },
+ {
+  "chunk": 6,
+  "name": "numeric-separators-style",
+  "reports": "Wrong digit grouping with numeric separators",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns the spelling of a literal."
+ },
+ {
+  "chunk": 6,
+  "name": "operator-assignment",
+  "reports": "x = x + y and similar where a compound assignment would do",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns the form of an assignment and its operator."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-abort-signal-any",
+  "reports": "An AbortController that only forwards abort events of other signals",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The report depends on every other use of the controller and on the listener's body."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-abort-signal-timeout",
+  "reports": "An AbortController aborted only by an adjacent setTimeout()",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The accepted example has the same setTimeout() call; only another use of the controller differs."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-add-event-listener",
+  "reports": "Assignments to on-properties such as foo.onclick",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property is written; its declared type cannot be changed."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-add-event-listener-options",
+  "reports": "A boolean as the third argument of addEventListener()",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "addEventListener() returns void, so no place carries a refused return type."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-aggregate-error",
+  "reports": "A generic Error thrown under a guard on a collected errors array",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on an if statement around a throw and on the variable's name."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-find",
+  "reports": "Taking the first or last element of a .filter() result",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 6,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 6,
+   "caught": 6
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(4,9): error TS2322: Type 'Refused<\"unicorn/prefer-array-find: use .find() or .findLast() instead of .filter().\">' is not assignable to type 'string'.",
+  "limit": "An element that is never used is not caught. The filtered array keeps its brand in a variable, so a later const f = a.filter(p); f[0] is refused too.",
+  "note": "filter() returns an array type whose 0, shift, pop, at and slice(-1) are refused."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-flat",
+  "reports": "flatMap(x => x), concat reducers, [].concat forms and library flatten() calls",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 9,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 9,
+   "caught": 5
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(6,9): error TS2740: Type 'Refused<\"unicorn/prefer-array-flat: use .flat() instead of .flatMap(x => x).\">' is missing the following properties from type 'any[]': length, pop, push, concat, and 29 more.",
+  "limit": "Not caught: [].concat.apply([], array), and _.flatten, lodash.flatten, underscore.flatten (third-party declarations, not augmented). Results that are unused are not caught.",
+  "note": "Measured with array typed any[]; with string[][] TypeScript itself refuses [].concat(...array). [].concat(value) with an array value, which the docs say is not reported, would be refused. The non-default utils.flat example is not counted."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-flat-map",
+  "reports": ".map().flat() and .filter().flatMap()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad-used.ts(5,9): error TS2740: Type 'Refused<\"unicorn/prefer-array-flat-map: use .flatMap() instead of .map().flat().\">' is missing the following properties from type 'string[]': length, pop, push, concat, and 29 more.",
+  "limit": "Unused results are not caught. filter().flatMap() with a single-item callback is refused too, and a variable inferred from map() no longer accepts a plain array.",
+  "note": ""
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-from-async",
+  "reports": "An empty array filled by push() in a for-of or for-await-of loop",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is a loop form after a declaration."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-from-map",
+  "reports": "Array.from().map() and a mapping push() loop",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 2
+  },
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad-used.ts(4,9): error TS2740: Type 'Refused<\"unicorn/prefer-array-from-map: pass the mapping function to Array.from(items, mapper).\">' is missing the following properties from type 'string[]': length, pop, push, concat, and 29 more.",
+  "limit": "The two loop forms are syntax and are not caught; unused results are not caught.",
+  "note": "A variable inferred from Array.from(x) no longer accepts a plain array."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-from-range",
+  "reports": "Materializing Array(n).keys() with a spread or Array.from()",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 1
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(5,9): error TS2740: Type 'Refused<\"unicorn/prefer-array-from-range: write Array.from({length}, (_, index) => index).\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 29 more.",
+  "limit": "The spread form [...Array(n).keys()] is not caught: a spread and the accepted for-of loop use the same iterator.",
+  "note": ""
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-index-of",
+  "reports": "findIndex() or findLastIndex() with a plain equality callback",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Only the callback's body differs from the accepted forms; its type is the same boolean callback."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-iterable-methods",
+  "reports": "for-of over entries() that discards the index or the value",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on the destructuring pattern of the loop."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-last-methods",
+  "reports": "reverse() or toReversed() followed by find, findIndex, indexOf or reduce",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(7,9): error TS2322: Type 'Refused<\"unicorn/prefer-array-last-methods: use .findLast() on the array itself.\">' is not assignable to type 'string'.",
+  "limit": "Unused results are not caught. A reversed array kept in a variable is refused on a later find() too.",
+  "note": "toReversed() and findLast() need the es2023.array lib."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-slice",
+  "reports": "Reading an element from the result of splice()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(4,9): error TS2322: Type 'Refused<\"unicorn/prefer-array-slice: use .slice() to read elements, not .splice().\">' is not assignable to type 'string'.",
+  "limit": "An element that is never used is not caught. splice(n) kept in a variable and read later is refused too.",
+  "note": "Probed with the Node.js types for process.argv."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-array-some",
+  "reports": "filter().length checks and find()/findIndex() results used only as an existence test",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 12,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 12,
+   "caught": 1
+  },
+  "good": {
+   "total": 9,
+   "ok": 9
+  },
+  "sampleError": "bad-used.ts(18,8): error TS2322: Type 'Refused<\"unicorn/prefer-array-some: use .some() instead of testing the result of .find().\">' is not assignable to type 'boolean'.",
+  "limit": "Only Boolean(found) is caught. Comparisons, conditions, ternaries and filter().length > 0 are operators and boolean contexts that no signature sees.",
+  "note": "Vue template examples are not counted."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-at",
+  "reports": "Index access from the end, slice(-1) reads, charAt() from the end, one-character substring() and last() helpers",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 9,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 9,
+   "caught": 4
+  },
+  "good": {
+   "total": 11,
+   "ok": 11
+  },
+  "sampleError": "bad-used.ts(8,9): error TS2322: Type 'Refused<\"unicorn/prefer-at: use .at(-1) instead of .slice(-1)[0].\">' is not assignable to type 'string'.",
+  "limit": "Not caught: array[array.length - n], charAt(string.length - n) and substring(i, i + 1) (the index expression is not in the types), and lodash.last (third-party declaration, not augmented).",
+  "note": "Only the slice(-1) forms are caught; examples of non-default options are not counted."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-await",
+  "reports": "Promise chaining with then(), catch() and finally()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 7,
+   "ok": 7
+  },
+  "sampleError": "bad-used.ts(8,9): error TS2739: Type 'Refused<\"unicorn/prefer-await: await the promise instead of .then().\">' is missing the following properties from type 'Promise<number>': then, catch, finally, [Symbol.toStringTag]",
+  "limit": "A chain whose result is unused, such as promise.catch(handle); as a statement, or returned from a function without a return type, is not caught.",
+  "note": "void promise.catch() stays free, as the rule wants."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-bigint-literals",
+  "reports": "BigInt() called with a number or string literal",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad-used.ts(2,9): error TS2322: Type 'Refused<\"unicorn/prefer-bigint-literals: write the literal with the n suffix, such as 1n.\">' is not assignable to type 'bigint'.",
+  "limit": "Unused results are not caught. Literals that are no integer, such as BigInt(1.5), are refused too.",
+  "note": ""
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-blob-reading-methods",
+  "reports": "FileReader#readAsArrayBuffer() and readAsText() without an encoding",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Both methods return void, so no place carries a refused return type."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-block-statement-over-iife",
+  "reports": "An IIFE used only to open a scope",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns a function expression that is called at once."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-boolean-return",
+  "reports": "if statements that only return boolean literals",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is control flow."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-class-fields",
+  "reports": "Literal assignments to this in a constructor",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns the structure of a class."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-classlist-toggle",
+  "reports": "Conditional classList.add() and remove() that toggle a class",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Each call alone is accepted; only the condition around the pair is reported."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-code-point",
+  "reports": "String#charCodeAt() and String.fromCharCode()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 3,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(3,9): error TS2322: Type 'Refused<\"unicorn/prefer-code-point: use String.fromCodePoint() instead of String.fromCharCode().\">' is not assignable to type 'string'.",
+  "limit": "A fromCharCode() result that is unused is not caught; a charCodeAt() result passed to any or unknown is not caught either.",
+  "note": "charCodeAt(0).toString(16) is caught as written because toString is refused on the returned type."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-combined-guards",
+  "reports": "Consecutive if guards with the same exit statement",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is control flow."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-continue",
+  "reports": "A trailing if that wraps the rest of a loop body",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is control flow."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-date-now",
+  "reports": "new Date().getTime(), valueOf(), +new Date, Number(new Date()) and arithmetic on new Date()",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 5,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 4
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(2,9): error TS2322: Type 'Refused<\"unicorn/prefer-date-now: use Date.now().\">' is not assignable to type 'number'.",
+  "limit": "+new Date is an operator and is not caught. new Date() * 2 is refused by TypeScript itself (TS2362), without the advice.",
+  "note": "A Date made with new Date() and kept in a variable is refused on a later getTime(), and such a variable no longer accepts another Date."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-default-parameters",
+  "reports": "Fallback expressions and reassignments that a default value would replace",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns operators, assignments and the form of parameters."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-direct-iteration",
+  "reports": "entries(), values() or keys() where the default iterator is the same",
+  "verdict": "yes",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 3,
+   "caught": 3
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad.ts(4,22): error TS2488: Type 'Refused<\"unicorn/prefer-direct-iteration: iterate the Map itself.\"> & { next(): IteratorResult<[any, any], any>; }' must have a '[Symbol.iterator]()' method that returns an iterator.",
+  "limit": "Manual next() stays free. Other uses of the returned iterator that need it to be iterable, or iterator helpers such as .map(), are refused too.",
+  "note": "The returned type has next() but no usable iterator, so for-of, spread and new Map() fail."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-dispose",
+  "reports": "try/finally that only disposes a resource",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is a statement form."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-dom-node-append",
+  "reports": "Node#appendChild()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(10,9): error TS2740: Type 'Refused<\"unicorn/prefer-dom-node-append: use .append() instead of .appendChild().\">' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more.",
+  "limit": "appendChild() as a statement, its usual form, is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-dom-node-html-methods",
+  "reports": "Reads of .innerHTML (and writes, by option)",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property is read or written; its declared type cannot be changed."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-dom-node-remove",
+  "reports": "parentNode.removeChild(childNode)",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(4,9): error TS2740: Type 'Refused<\"unicorn/prefer-dom-node-remove: call child.remove() instead of parent.removeChild(child).\">' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more.",
+  "limit": "removeChild() as a statement, its usual form, is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-dom-node-replace-children",
+  "reports": "innerHTML = '', removeChild() loops and replaceChildren() followed by append()",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The reported shapes are an assignment, a loop and two adjacent statements."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-dom-node-text-content",
+  "reports": "Uses of .innerText",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property is read or written; its declared type cannot be changed."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-early-return",
+  "reports": "A trailing if that wraps the rest of a function body",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is control flow."
+ },
+ {
+  "chunk": 6,
+  "name": "prefer-else-if",
+  "reports": "Adjacent if statements with exclusive conditions",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is control flow."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-error-is-error",
+  "reports": "`instanceof Error` and comparisons of Object.prototype.toString.call(x) with '[object Error]'",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 1
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad.ts(2,1): error TS2860: The left-hand side of an 'instanceof' expression must be assignable to the first argument of the right-hand side's '[Symbol.hasInstance]' method.",
+  "limit": "The two toString.call comparisons are not caught: a signature on call() cannot tell Object.prototype.toString from another method without arguments.",
+  "note": "Declares ErrorConstructor[Symbol.hasInstance] with a Refused parameter; the advice is on the second line of TS2860. Over-reports instanceof of other Error subclasses (RangeError, user classes), since only TypeError is redeclared; an `any` left operand passes."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-escaped-irregular-whitespace",
+  "reports": "Irregular whitespace characters written literally in strings, templates and regular expressions",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns how a literal is spelled in the source, and no call is involved."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-event-target",
+  "reports": "Use of EventEmitter from node:events, as a base class or with `new`",
+  "verdict": "no",
+  "reason": "other",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "EventEmitter is a class: a declaration file cannot add a construct signature to it, and the import and `extends` forms are module syntax (not probed)."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-export-from",
+  "reports": "Importing a binding only to export it again",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the form of import and export declarations."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-flat-math-min-max",
+  "reports": "Math.min() or Math.max() nested inside a call of the same function",
+  "verdict": "used",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2322: Type 'Refused<\"unicorn/prefer-flat-math-min-max: pass all values to one Math.max() call.\">' is not assignable to type 'number'.",
+  "limit": "An unused result is not caught.",
+  "note": "The result of min and max carries an optional brand, so plain numbers stay assignable."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-get-or-insert-computed",
+  "reports": "Map#getOrInsert() whose default value argument has side effects, such as a call",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Whether the argument is a call expression or a plain value does not show in its type."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-global-number-constants",
+  "reports": "Number.NaN, Number.POSITIVE_INFINITY and Number.NEGATIVE_INFINITY",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property is read, and its type cannot be changed."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-global-this",
+  "reports": "References to window, self and global where globalThis works",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It reports identifier references and property reads; the one call example (window.addEventListener) returns void."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-group-by",
+  "reports": "Manual grouping with reduce() or a for…of loop",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "What makes a reduce or a loop a grouping is the body of the callback or loop."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-has-check",
+  "reports": "get() used only to test whether an entry exists",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The same get() call is accepted or reported depending on whether its result is used as a condition or compared with undefined or null."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-hoisting-branch-code",
+  "reports": "Code repeated at the start or end of every branch of an if chain",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It compares statements of control flow."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-https",
+  "reports": "http: URLs anywhere in the source text, comments and JSX included",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It reports the spelling of any literal or comment, where no call is involved."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-identifier-import-export-specifiers",
+  "reports": "String literals in import and export specifiers that could be identifiers",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about the form of import and export specifiers."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-import-meta-properties",
+  "reports": "fileURLToPath(import.meta.url) and path.dirname() of it",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 2,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2322: Type 'Refused<\"unicorn/prefer-import-meta-properties: use import.meta.filename or import.meta.dirname.\">' is not assignable to type 'string'.",
+  "limit": "An unused result is not caught.",
+  "note": "Over-reports: every fileURLToPath() with a string argument is refused, not only import.meta.url, whose type is plain string. Probed with --node in an ES module (package.json type module)."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-includes",
+  "reports": "indexOf()/lastIndexOf() compared for existence, and some() with a plain equality callback",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 14,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 14,
+   "caught": 4
+  },
+  "good": {
+   "total": 18,
+   "ok": 18
+  },
+  "sampleError": "bad-used.ts(7,7): error TS2322: Type 'Refused<\"unicorn/prefer-includes: use .includes(value).\">' is not assignable to type 'boolean'.",
+  "limit": "All indexOf/lastIndexOf comparisons are not caught (the comparison is an operator), nor some() over booleans. Only the four some(x => x === 'foo') forms are.",
+  "note": "Matches the type predicate TypeScript infers for the callback; it also refuses hand-written type guards on primitive elements passed to some()."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-includes-over-repeated-comparisons",
+  "reports": "Several equality comparisons of one value joined by || or &&",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Only operators are involved."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-iterable-in-constructor",
+  "reports": "Loops that fill an empty collection, and new URLSearchParams(Object.entries(record))",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Three of four examples are a declaration followed by a loop; the URLSearchParams form was not probed."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-iterator-concat",
+  "reports": "Temporary arrays made only of spreads where an iterable is accepted",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Spread syntax in an array literal is invisible to a declaration."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-iterator-helpers",
+  "reports": "Array methods on temporary arrays made from iterators",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 1
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2740: Type 'Refused<\"unicorn/prefer-iterator-helpers: use .drop() and .take() before .toArray().\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 29 more.",
+  "limit": "The two spread forms ([...x].find, [...x].slice) are not caught; only toArray().slice() is.",
+  "note": "Needs lib es2025.iterator; base.d.ts must be a module with `declare global`, or its toArray() loses to the library's."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-iterator-to-array",
+  "reports": "A single iterator spread into an array literal",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Spread syntax in an array literal is invisible to a declaration."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-iterator-to-array-at-end",
+  "reports": "map(), filter() or flatMap() called on the result of toArray()",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 3
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2740: Type 'Refused<\"unicorn/prefer-iterator-to-array-at-end: call .map() on the iterator, then .toArray().\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 29 more.",
+  "limit": "A user-defined toArray() (makeVector().toArray().map()) is not caught, since only the built-in Iterator#toArray() is branded. An unused result is not caught.",
+  "note": "Needs lib es2025.iterator and a base.d.ts that is a module with `declare global`."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-iterator-zip",
+  "reports": "for loops that index parallel arrays up to the shortest length",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about a loop form."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-json-import",
+  "reports": "Reading and parsing a static JSON file, or require() of it, at the top level of a module",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 2
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(7,7): error TS2741: Property 'name' is missing in type 'Refused<\"unicorn/prefer-json-import: import the file with { type: \\\"json\\\" }.\">' but required in type 'Data'.",
+  "limit": "readFile(new URL('./settings.json', import.meta.url)) is not caught: URL does not carry its path in the type. An unused result is not caught.",
+  "note": "Over-reports the same reads inside functions once their result is used (the rule allows them). Probed with --node; base.d.ts must augment through `declare global`."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-keyboard-event-key",
+  "reports": "Deprecated keyCode, charCode and which of keyboard events",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property is read."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-literal-ascii",
+  "reports": "Escape sequences that stand for printable ASCII characters",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns how a literal is spelled."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-location-assign",
+  "reports": "Assignment to location.href",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A property is written."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-logical-operator-over-ternary",
+  "reports": "Ternaries that a logical operator or optional chaining can replace",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Only operators are involved."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-map-from-entries",
+  "reports": "An Object.fromEntries() result that is only used like a map",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs every later use of the variable."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-map-get",
+  "reports": "has() guarding a branch that starts with get() of the same key",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It needs to connect two calls with the same variable and key across an if statement."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-math-abs",
+  "reports": "Hand-written absolute value ternaries and symmetric range checks",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Only operators are involved."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-math-constants",
+  "reports": "Number literals that approximate a Math constant",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It reports a literal's spelling wherever it stands, mostly as an operand."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-math-min-max",
+  "reports": "Ternaries that pick the smaller or larger of two numbers",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Only operators are involved."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-math-trunc",
+  "reports": "Bitwise truncation tricks and parseInt(String(x), 10)",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 8,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 8,
+   "caught": 2
+  },
+  "good": {
+   "total": 7,
+   "ok": 7
+  },
+  "sampleError": "bad-used.ts(7,7): error TS2322: Type 'Refused<\"unicorn/prefer-math-trunc: use Math.trunc(value).\">' is not assignable to type 'number'.",
+  "limit": "The six operator forms (| 0, ~~, << 0, >> 0, ^ 0, |= 0) are not caught. A result that goes into console.log or is unused is not caught.",
+  "note": "String(number) returns a string with an optional brand that parseInt(text, 10) matches."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-minimal-ternary",
+  "reports": "Ternaries whose branches differ in only one subexpression",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It compares the shape of two expressions."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-modern-dom-apis",
+  "reports": "replaceChild(), insertBefore(), insertAdjacentText(), insertAdjacentElement() and child removal loops",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 13,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 9,
+   "caught": 8
+  },
+  "good": {
+   "total": 13,
+   "ok": 13
+  },
+  "sampleError": "bad-used.ts(3,7): error TS2740: Type 'Refused<\"unicorn/prefer-modern-dom-apis: use oldNode.replaceWith(newNode).\">' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more.",
+  "limit": "insertAdjacentText() returns void (4 forms, left out of bad-used) and is never caught; the removal loop is not caught; statement calls of the other methods are not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-modern-math-apis",
+  "reports": "Math.log() scaled by a constant, and Math.sqrt() of squares",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The pattern is in the operators around or inside the call, and the types only see number."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-module",
+  "reports": "CommonJS: 'use strict', top-level return, __dirname, __filename, require(), module.exports and exports",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 7,
+   "caught": 2
+  },
+  "badUsed": {
+   "total": 7,
+   "caught": 2
+  },
+  "good": {
+   "total": 7,
+   "ok": 7
+  },
+  "sampleError": "bad.ts(11,8): error TS2339: Property 'fromPairs' does not exist on type 'Refused<\"unicorn/prefer-module: use import or import() instead of require().\">'.",
+  "limit": "Only require() comes from base.d.ts; the top-level return is reported by TypeScript itself (TS1108). 'use strict', __dirname, __filename, module.exports and exports.foo are not caught.",
+  "note": "Probed with --node in an ES module; without @types/node TypeScript reports the CommonJS globals by itself. Over-reports calls of a createRequire() require."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-named-character-references",
+  "reports": "Numeric character references in JSX, HTML, Markdown and optionally strings",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns markup text."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-native-coercion-functions",
+  "reports": "Functions that only wrap String, Number, BigInt, Boolean or Symbol",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on the body of a function."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-negative-index",
+  "reports": "`.length - n` passed as an index to slice, at, splice and similar",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The subtraction gives a plain number, so the types cannot see it."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-node-protocol",
+  "reports": "Node.js builtin modules named without the node: prefix",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 5,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 2
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2740: Type 'Refused<\"unicorn/prefer-node-protocol: add the node: prefix.\">' is missing the following properties from type 'typeof import(\"node:fs/promises\")': access, copyFile, open, rename, and 29 more.",
+  "limit": "import and export-from declarations are not caught. require() and process.getBuiltinModule() are caught only when the result is used with a type.",
+  "note": "The type import('fs') example is left out: TypeScript refuses it and the node: form alike (TS1340). base.d.ts lists the probed module names and must augment through `declare global`."
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-number-coercion",
+  "reports": "parseFloat() and parseInt() with radix 10, global or on Number",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 4
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2322: Type 'Refused<\"unicorn/prefer-number-coercion: use Number(value).\">' is not assignable to type 'number'.",
+  "limit": "An unused result is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 7,
+  "name": "prefer-number-is-safe-integer",
+  "reports": "Number.isInteger(), `x % 1 === 0`, trunc/floor comparisons and lodash isInteger()",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 5,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 3
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2322: Type 'Refused<\"unicorn/prefer-number-is-safe-integer: use Number.isSafeInteger().\">' is not assignable to type 'boolean'.",
+  "limit": "`value % 1 === 0` and `_.isInteger()` are not caught. A result used only as a condition (`if (!Number.isInteger(x))`) is not caught.",
+  "note": "The line `largeNumber === 9007199254740993` in the docs block is an illustration, not a reported form, and is left out."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-number-properties",
+  "reports": "Global parseInt() with a radix other than 10, parseFloat(), isNaN(), isFinite(), and with options the globals Infinity and NaN.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 7,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 7,
+   "caught": 4
+  },
+  "good": {
+   "total": 12,
+   "ok": 12
+  },
+  "sampleError": "bad-used.ts(1,9): error TS2322: Type 'Refused<\"unicorn/prefer-number-properties: use Number.parseInt().\">' is not assignable to type 'number'.",
+  "limit": "Infinity, -Infinity and NaN are value reads, not calls (opt-in via checkInfinity/checkNaN); all 4 default-reported calls are caught when the result is used. A non-literal radix is not matched.",
+  "note": "With default options the docs report only the 4 calls."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-object-define-properties",
+  "reports": "Adjacent Object.defineProperty() statements on the same target.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "One call is fine; only two statements next to each other are reported."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-object-destructuring-defaults",
+  "reports": "Destructuring from an object literal of defaults with a final spread.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A declaration and destructuring form with no call."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-object-from-entries",
+  "reports": "reduce() or for…of loops that build an object from pairs, and fromPairs() helpers.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 5,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 5,
+   "caught": 2
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(5,8): error TS2322: Type 'Refused<\"unicorn/prefer-object-from-entries: use Object.fromEntries(pairs).\"> | null' is not assignable to type '{}'.",
+  "limit": "The for…of loop and the third-party _.fromPairs/utils.fromPairs are not caught. The signature cannot see the callback body, so it also refuses every other reduce of pairs into {}.",
+  "note": "The return type needs '| null', because a plain Refused object is assignable to the '{}' that reduce returned before. Over-reporting makes this unsafe to ship despite the clean docs examples."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-object-iterable-methods",
+  "reports": "Object.keys()/entries() iteration whose callback or loop body uses less or more than the method yields.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on how the loop or callback body uses the key and value bindings."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-observer-apis",
+  "reports": "resize or scroll listeners whose body reads layout.",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "addEventListener() returns void, and the layout read is inside the listener body."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-optional-catch-binding",
+  "reports": "An unused catch binding.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A catch clause form."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-options-parameter",
+  "reports": "Function declarations with optional positional parameters before an options object.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns the parameter list of a declaration."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-path2d",
+  "reports": "Canvas paths rebuilt in loops or animation callbacks.",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Path methods return void, and repetition depends on the surrounding control flow."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-private-class-fields",
+  "reports": "Class members named with a leading underscore.",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A member naming convention."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-promise-static-methods",
+  "reports": "new Promise() whose executor only calls resolve or reject with a simple value.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Only the executor body tells it apart from other executors."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-promise-try",
+  "reports": "new Promise(resolve => resolve(fn())) and Promise.resolve().then(fn).",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 1
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(5,9): error TS2739: Type 'Refused<\"unicorn/prefer-promise-try: use Promise.try(fn).\">' is missing the following properties from type 'Promise<string>': then, catch, finally, [Symbol.toStringTag]",
+  "limit": "The new Promise() forms are not caught: the executor body is not visible to types.",
+  "note": "good.ts declares Promise.try, which the es2022 library lacks."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-promise-with-resolvers",
+  "reports": "new Promise() executors that only copy resolve and reject to outer variables.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on assignments to outer variables inside the executor."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-prototype-methods",
+  "reports": "Methods borrowed from an instance ([].slice, {}.toString, globalThis.toString) instead of the prototype.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 4,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 1
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(3,9): error TS2740: Type 'Refused<\"unicorn/prefer-prototype-methods: borrow the method from the prototype, as in Array.prototype.slice.\">' is missing the following properties from type 'never[]': length, pop, push, concat, and 29 more.",
+  "limit": "Only a never[]-returning array method with .apply() is told apart. {}.toString and globalThis.toString have the same type as Object.prototype.toString; Reflect.apply([].forEach, …) returns void.",
+  "note": ""
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-query-selector",
+  "reports": "getElementById(), getElementsByClassName(), getElementsByTagName() and getElementsByName().",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 10,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 10,
+   "caught": 10
+  },
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad-used.ts(5,9): error TS2739: Type 'Refused<\"unicorn/prefer-query-selector: use .querySelectorAll().\">' is missing the following properties from type 'HTMLCollectionOf<Element>': item, namedItem, [Symbol.iterator], length",
+  "limit": "A call whose result is unused is not caught. Only Document and Element receivers are declared.",
+  "note": "The two variable-argument calls that pass only with the opt-in allowWithVariables are not in good.ts."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-queue-microtask",
+  "reports": "process.nextTick(), and with options setImmediate() and setTimeout(…, 0) with an unused handle.",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "nextTick returns void, and the timer forms are reported only when the handle is unused."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-reflect-apply",
+  "reports": "fn.apply(null|this, array|arguments) and Function.prototype.apply.call() of the same shape.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 8,
+   "caught": 2
+  },
+  "badUsed": {
+   "total": 4,
+   "caught": 2
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(3,10): error TS2322: Type 'Refused<\"unicorn/prefer-reflect-apply: use Reflect.apply().\">' is not assignable to type 'number'.",
+  "limit": "A this argument cannot be told apart from any other receiver. Direct foo.apply() returns void here. The 2 errors in bad.ts are not the rule being enforced: foo.apply(…, arguments) is refused by TypeScript itself (TS2345) for a typed function.",
+  "note": "foo is declared as foo(...values: any) so the [42] examples compile. The added signature makes foo.apply(null, array) match even where the array does not fit foo."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-regexp-escape",
+  "reports": "Hand-written regexp escaping and escape helper packages.",
+  "verdict": "no",
+  "reason": "value",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on the characters and flags of a regular expression; the helpers are third-party, not built-ins."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-regexp-exec",
+  "reports": "String#match() with a non-global regexp.",
+  "verdict": "no",
+  "reason": "value",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The g flag is not part of the RegExp type."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-regexp-test",
+  "reports": "match(), search() or exec() used only as a boolean.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Whether the call stands in a condition is its position in the code; the same call used as a value is allowed."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-response-static-json",
+  "reports": "new Response(JSON.stringify(…)).",
+  "verdict": "no",
+  "reason": "other",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": "base.d.ts(6,13): error TS2403: Subsequent variable declarations must have the same type.  Variable 'Response' must be of type '{ new (body?: BodyInit | null | undefined, init?: ResponseInit | undefined): Response; prototype: Response; error(): Response; json(data: any, init?: ResponseInit | undefined): Response; redirect(url: string | URL, status?: number | undefined): Response; }', but here has type 'new (body: Json",
+  "limit": null,
+  "note": "lib.dom declares the Response constructor as a var with an anonymous type, so no construct signature can be added."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-scoped-selector",
+  "reports": "Element#querySelector(All) with a literal selector that has a combinator and no :scope.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 5,
+  "bad": {
+   "total": 1,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 1,
+   "caught": 1
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(2,7): error TS2740: Type 'Refused<\"unicorn/prefer-scoped-selector: start the selector with :scope.\">' is missing the following properties from type 'NodeListOf<Element>': item, forEach, entries, keys, and 3 more.",
+  "limit": "A statement whose result is unused is not caught. Commas inside functional pseudo-classes or attribute values are split naively.",
+  "note": ""
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-set-has",
+  "reports": "An array only used for includes() lookups and similar.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on every use of the variable."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-set-methods",
+  "reports": "Set operations spelled with spread, filter, every, some or size comparisons.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Spread loses that the source was a Set, and the other forms depend on callback bodies or comparisons."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-set-size",
+  "reports": "[...set].length.",
+  "verdict": "no",
+  "reason": "property",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It reads .length of a spread array, and no call is involved that types could refuse."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-short-arrow-method",
+  "reports": "Object literal methods with a single return.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A method declaration form."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-short-escape-sequences",
+  "reports": "Long unicode escapes that have a shorter spelling.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A literal's spelling."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-simple-condition-first",
+  "reports": "A simple operand after a complex one in a logical condition.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Operand order around an operator."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-simple-sort-comparator",
+  "reports": "Verbose sort comparators that could be a subtraction.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It concerns the comparator's body."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-simplified-conditions",
+  "reports": "Logical expressions that can be simplified.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Operators only."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-single-array-predicate",
+  "reports": "Two some() or every() calls on one array joined by || or &&.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Each call is fine alone; the operator joining them is reported."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-single-call",
+  "reports": "Adjacent push(), unshift(), classList.add/remove() or importScripts() statements.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Only the adjacency of statements is reported."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-single-object-destructuring",
+  "reports": "Consecutive destructuring declarations from one const.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Declaration form and adjacency."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-single-replace",
+  "reports": "Chains of global single-character replacements with the same replacement.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 2,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 1
+  },
+  "good": {
+   "total": 2,
+   "ok": 2
+  },
+  "sampleError": "bad-used.ts(2,75): error TS2339: Property 'replaceAll' does not exist on type 'Refused<\"unicorn/prefer-single-replace: use one replaceAll() with a character class, such as /[ab]/g.\">'.",
+  "limit": "A chain that uses a regex literal such as /a/g is not caught: its content and flags are not in the type. A chain of only two calls is caught only when the result is used.",
+  "note": ""
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-smaller-scope",
+  "reports": "Variables or type aliases declared wider than their uses.",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It follows where a variable is used."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-split-limit",
+  "reports": "split() without a limit whose result is indexed or destructured for a prefix.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Only the following index access or destructuring pattern tells it apart from allowed uses of split()."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-spread",
+  "reports": "Array.from(iterable), concat(), slice() or slice(0), toSpliced() and for…of copies.",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 6,
+   "caught": 1
+  },
+  "badUsed": {
+   "total": 6,
+   "caught": 5
+  },
+  "good": {
+   "total": 5,
+   "ok": 5
+  },
+  "sampleError": "bad-used.ts(7,9): error TS2740: Type 'Refused<\"unicorn/prefer-spread: use [...array, ...other].\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 30 more.",
+  "limit": "The for…of copy loop is syntax. Unused results are not caught.",
+  "note": "toSpliced is not in the es2022 library, so the probe declares it on the example's array."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-string-coercion",
+  "reports": "Zero-argument toString() on a number or bigint.",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(1,9): error TS2322: Type 'Refused<\"unicorn/prefer-string-coercion: use String(value).\">' is not assignable to type 'string'.",
+  "limit": "A result that is unused or goes into any or unknown is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-string-match-all",
+  "reports": "RegExp#exec() loops that collect every match.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A loop form; exec() outside such a loop is allowed."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-string-pad-start-end",
+  "reports": "Padding built with repeat() and + concatenation.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The + operator drops any brand from repeat()."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-string-raw",
+  "reports": "Literals with escaped backslashes, and String.raw without a backslash.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A literal's spelling."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-string-repeat",
+  "reports": "Literals made of repeated whitespace.",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "A literal's spelling with no call."
+ },
+ {
+  "chunk": 8,
+  "name": "prefer-string-replace-all",
+  "reports": "replace()/replaceAll() with global literal regexes, and split().join().",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 6,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 6,
+   "caught": 1
+  },
+  "good": {
+   "total": 11,
+   "ok": 11
+  },
+  "sampleError": "bad-used.ts(7,9): error TS2322: Type 'Refused<\"unicorn/prefer-string-replace-all: use String#replaceAll().\">' is not assignable to type 'string'.",
+  "limit": "The regex forms are not caught: a regex's flags and pattern are not in its type. Only split(string).join() is.",
+  "note": ""
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-string-slice",
+  "reports": "String#substr() and String#substring()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2322: Type 'Refused<\"unicorn/prefer-string-slice: use String#slice() instead of String#substr().\">' is not assignable to type 'string'.",
+  "limit": "A call whose result is unused or goes into any or unknown is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-string-starts-ends-with",
+  "reports": "regex tests for a prefix or suffix, indexOf() === 0 and slice comparisons",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The report is a comparison with an operator or the content of a regular expression; indexOf() and slice() alone are accepted."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-string-trim-start-end",
+  "reports": "String#trimLeft() and String#trimRight()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2322: Type 'Refused<\"unicorn/prefer-string-trim-start-end: use String#trimStart().\">' is not assignable to type 'string'.",
+  "limit": "A call whose result is unused or goes into any or unknown is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-structured-clone",
+  "reports": "JSON.parse(JSON.stringify(x)) and deep-clone functions such as _.cloneDeep()",
+  "verdict": "no",
+  "reason": "other",
+  "technique": 4,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 0
+  },
+  "good": {
+   "total": 1,
+   "ok": 1
+  },
+  "sampleError": null,
+  "limit": null,
+  "note": "JSON.parse() returned any, which accepts the refused type, and _.cloneDeep() is a third-party function; only a result typed as something other than any would fail."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-switch",
+  "reports": "an else-if chain that compares one value several times",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is control flow."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-temporal",
+  "reports": "new Date(), Date.parse() and Date.UTC()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 3,
+  "bad": {
+   "total": 6,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 6,
+   "caught": 6
+  },
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad-used.ts(9,7): error TS2322: Type 'Refused<\"unicorn/prefer-temporal: use Temporal.PlainDate.from() or Temporal.Instant.from().\">' is not assignable to type 'number'.",
+  "limit": "A call whose result is unused or goes into any or unknown is not caught.",
+  "note": "The good examples need lib esnext.temporal; the optional checks (Date.now, references, methods) were not probed."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-temporal-conversion",
+  "reports": "a Temporal value built indirectly from another one instead of with its conversion method",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 8,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 8,
+   "caught": 4
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(6,7): error TS2740: Type 'Refused<\"unicorn/prefer-temporal-conversion: use .toInstant().\">' is missing the following properties from type 'Instant': epochMilliseconds, epochNanoseconds, add, subtract, and 7 more.",
+  "limit": "Rebuilding from numbers or bigints (epochMilliseconds, epochNanoseconds, year/month/day in a constructor or property bag) is not caught: those values carry no mark of their source.",
+  "note": "Needs lib esnext.temporal."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-ternary",
+  "reports": "an if/else that only chooses between two similar statements",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is a statement form."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-then-catch",
+  "reports": ".then(onFulfilled, onRejected)",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 1,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 1,
+   "caught": 1
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2739: Type 'Refused<\"unicorn/prefer-then-catch: write .then(onFulfilled).catch(onRejected).\">' is missing the following properties from type 'Promise<any>': then, catch, finally, [Symbol.toStringTag]",
+  "limit": "A chain whose result is unused, the usual form of the documented example, is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-toggle-attribute",
+  "reports": "a condition that chooses between setAttribute() and removeAttribute()",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Each call alone is accepted; only the surrounding if or ternary is reported."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-top-level-await",
+  "reports": "top-level promise chains and async function calls",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It depends on the call standing at the top level of a module."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-type-error",
+  "reports": "throwing Error inside an if that only checks types",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "new Error() is accepted except inside such an if block."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-type-literal-last",
+  "reports": "an object type literal that is not last in a union",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "Types do not see the order in which a union is written."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-uint8array-base64",
+  "reports": "atob(), btoa(), Buffer base64 conversions and replacements applied to toBase64()",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 9,
+   "caught": 3
+  },
+  "badUsed": {
+   "total": 9,
+   "caught": 9
+  },
+  "good": {
+   "total": 7,
+   "ok": 7
+  },
+  "sampleError": "bad-used.ts(15,7): error TS2322: Type 'Refused<\"unicorn/prefer-uint8array-base64: use toBase64().\">' is not assignable to type 'string'.",
+  "limit": "A call whose result is unused or goes into any or unknown is not caught.",
+  "note": "Buffer.fromBase64() is already a compiler error (TS2339) with @types/node 24, without the rule's advice. Needs --node types; base.d.ts must augment with declare global."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-uint8array-hex",
+  "reports": "manual and Buffer hex encoding and decoding",
+  "verdict": "partial",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 13,
+   "caught": 4
+  },
+  "badUsed": {
+   "total": 13,
+   "caught": 11
+  },
+  "good": {
+   "total": 6,
+   "ok": 6
+  },
+  "sampleError": "bad-used.ts(10,7): error TS2322: Type 'Refused<\"unicorn/prefer-uint8array-hex: use bytes.toHex().\">' is not assignable to type 'string'.",
+  "limit": "The ('0' + x.toString(16)).slice(-2) and template-literal callbacks are not caught: concatenation drops the mark.",
+  "note": "TypeScript itself reports [].map.call (TS2339 on never), text.match() without a null fallback (TS2531, TS2769) and Buffer.fromHex() (TS2339)."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-unary-minus",
+  "reports": "multiplying or dividing by -1",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is an operator."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-unicode-code-point-escapes",
+  "reports": "legacy escape sequences in strings, templates and regular expressions",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is a literal's spelling."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-url-can-parse",
+  "reports": "new URL() in a try/catch used only for validation",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "new URL() is accepted except inside that try/catch shape."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-url-href",
+  "reports": "toString() or String() on a URL",
+  "verdict": "used",
+  "reason": null,
+  "technique": 1,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(3,7): error TS2322: Type 'Refused<\"unicorn/prefer-url-href: use url.href.\">' is not assignable to type 'string'.",
+  "limit": "A call whose result is unused or goes into any or unknown is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-url-search-parameters",
+  "reports": "split('&').map(part => part.split('='))",
+  "verdict": "yes",
+  "reason": null,
+  "technique": 4,
+  "bad": {
+   "total": 3,
+   "caught": 3
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad.ts(13,40): error TS2345: Argument of type 'Refused<\"unicorn/prefer-url-search-parameters: use new URLSearchParams(query).\"> & { readonly length: number; }' is not assignable to parameter of type 'string | Record<string, string> | URLSearchParams | string[][] | undefined'.",
+  "limit": "The documented examples pass the pipeline on to a consumer; a bare query.split('&').map(...) whose result is unused is not caught.",
+  "note": "TypeScript already refuses the new Map(...) example without base.d.ts (TS2769), without the rule's advice."
+ },
+ {
+  "chunk": 9,
+  "name": "prefer-while-loop-condition",
+  "reports": "an infinite loop that starts with a break guard",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is a loop form."
+ },
+ {
+  "chunk": 9,
+  "name": "relative-url-style",
+  "reports": "a ./ prefix in relative URLs",
+  "verdict": "no",
+  "reason": "other",
+  "technique": 5,
+  "bad": {
+   "total": 1,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 1,
+   "caught": 0
+  },
+  "good": {
+   "total": 1,
+   "ok": 1
+  },
+  "sampleError": "base.d.ts(1,13): error TS2403: Subsequent variable declarations must have the same type.  Variable 'URL' must be of type '{ new (url: string | URL, base?: string | URL | undefined): URL; prototype: URL; canParse(url: string | URL, base?: string | URL | undefined): boolean; createObjectURL(obj: Blob | MediaSource): string; parse(url: string | URL, base?: string | ... 1 more ... | undefined): URL | null; revokeObjectUR",
+  "limit": null,
+  "note": "lib.dom declares URL's constructor as an inline type of var URL, so no signature can be added (TS2403; an interface URLConstructor has no effect); CSS, HTML and Markdown targets are outside TypeScript."
+ },
+ {
+  "chunk": 9,
+  "name": "require-array-join-separator",
+  "reports": "Array#join() without a separator",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(5,7): error TS2322: Type 'Refused<\"unicorn/require-array-join-separator: pass the separator, as in join(\\\",\\\").\">' is not assignable to type 'string'.",
+  "limit": "A call whose result is unused or goes into any or unknown is not caught.",
+  "note": "base.d.ts must restate join(separator: string) after join(), or join.call(list, ',') breaks."
+ },
+ {
+  "chunk": 9,
+  "name": "require-array-sort-compare",
+  "reports": "sort() and toSorted() without a compare function",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(7,7): error TS2740: Type 'Refused<\"unicorn/require-array-sort-compare: pass a compare function to sort().\">' is missing the following properties from type 'number[]': length, pop, push, concat, and 35 more.",
+  "limit": "sort() used as a statement, its usual form, is not caught.",
+  "note": "toSorted() needs lib es2023.array."
+ },
+ {
+  "chunk": 9,
+  "name": "require-css-escape",
+  "reports": "an unescaped value interpolated into an attribute selector",
+  "verdict": "no",
+  "reason": "false-positives",
+  "technique": 5,
+  "bad": {
+   "total": 2,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 2,
+   "caught": 2
+  },
+  "good": {
+   "total": 3,
+   "ok": 2
+  },
+  "sampleError": "good.ts(7,7): error TS2740: Type 'Refused<\"unicorn/require-css-escape: wrap the value in CSS.escape().\">' is missing the following properties from type 'Element': attributes, classList, className, clientHeight, and 183 more.",
+  "limit": null,
+  "note": "Three attempts could not tell CSS.escape(id) from a raw string: the good example [data-id=\"${CSS.escape(id)}\"] stays reported."
+ },
+ {
+  "chunk": 9,
+  "name": "require-frontmatter-fields",
+  "reports": "missing YAML frontmatter keys in Markdown",
+  "verdict": "no",
+  "reason": "non-ts",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It checks YAML in Markdown files."
+ },
+ {
+  "chunk": 9,
+  "name": "require-module-attributes",
+  "reports": "empty import or export attributes",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is an import and export form."
+ },
+ {
+  "chunk": 9,
+  "name": "require-module-specifiers",
+  "reports": "empty specifier lists in import and export statements",
+  "verdict": "no",
+  "reason": "module",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is an import and export form."
+ },
+ {
+  "chunk": 9,
+  "name": "require-number-to-fixed-digits-argument",
+  "reports": "Number#toFixed() without digits",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 4,
+   "ok": 4
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2322: Type 'Refused<\"unicorn/require-number-to-fixed-digits-argument: pass the digits, as in toFixed(0).\">' is not assignable to type 'string'.",
+  "limit": "A call whose result is unused or goes into any or unknown is not caught.",
+  "note": ""
+ },
+ {
+  "chunk": 9,
+  "name": "require-passive-events",
+  "reports": "addEventListener() for a high-frequency event without passive: true",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "addEventListener() returns void."
+ },
+ {
+  "chunk": 9,
+  "name": "require-post-message-target-origin",
+  "reports": "window.postMessage() without targetOrigin",
+  "verdict": "no",
+  "reason": "unused-result",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "postMessage() returns void."
+ },
+ {
+  "chunk": 9,
+  "name": "require-proxy-trap-boolean-return",
+  "reports": "a boolean Proxy trap that does not return a boolean",
+  "verdict": "compiler",
+  "reason": null,
+  "technique": null,
+  "bad": {
+   "total": 2,
+   "caught": 2
+  },
+  "badUsed": null,
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad.ts(5,2): error TS2322: Type '(target: Record<string | symbol, unknown>, property: string | symbol, value: any) => void' is not assignable to type '(target: Record<string | symbol, unknown>, p: string | symbol, newValue: any, receiver: any) => boolean'.",
+  "limit": "A trap whose return type is any is not reported by the compiler; only the two documented forms were probed.",
+  "note": "TS2322."
+ },
+ {
+  "chunk": 9,
+  "name": "require-spread-parentheses",
+  "reports": "a complex spread argument without parentheses",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about parentheses."
+ },
+ {
+  "chunk": 9,
+  "name": "require-text-decoder-streaming",
+  "reports": "TextDecoder#decode() of fetch-body chunks without stream: true",
+  "verdict": "no",
+  "reason": "scope",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "The report depends on where the decoded chunk came from; other decode() calls on the same type are accepted."
+ },
+ {
+  "chunk": 9,
+  "name": "single-line-block-comment-style",
+  "reports": "the layout of single-line block comments",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is about comments."
+ },
+ {
+  "chunk": 9,
+  "name": "string-content",
+  "reports": "configured patterns found in string content",
+  "verdict": "no",
+  "reason": "value",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It searches the content of any string with patterns from the options and does nothing by default."
+ },
+ {
+  "chunk": 9,
+  "name": "switch-case-braces",
+  "reports": "braces around case clauses",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is a statement form."
+ },
+ {
+  "chunk": 9,
+  "name": "switch-case-break-position",
+  "reports": "break, return, continue or throw after a case block",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is a statement's position."
+ },
+ {
+  "chunk": 9,
+  "name": "template-indent",
+  "reports": "the indentation of multiline templates",
+  "verdict": "no",
+  "reason": "style",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It is formatting."
+ },
+ {
+  "chunk": 9,
+  "name": "text-encoding-identifier-case",
+  "reports": "non-canonical spellings of utf8 and ascii",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 2
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(10,7): error TS2322: Type 'Refused<\"unicorn/text-encoding-identifier-case: write utf8.\">' is not assignable to type 'string'.",
+  "limit": "buffer.toString('utf-8') with an unused result is not caught; other receivers and the withDash option were not probed.",
+  "note": "TypeScript already refuses 'UTF-8' and 'ASCII' for readFile (TS2769), without the rule's advice. Needs --node types."
+ },
+ {
+  "chunk": 9,
+  "name": "throw-new-error",
+  "reports": "calling an error constructor without new",
+  "verdict": "used",
+  "reason": null,
+  "technique": 2,
+  "bad": {
+   "total": 3,
+   "caught": 0
+  },
+  "badUsed": {
+   "total": 3,
+   "caught": 3
+  },
+  "good": {
+   "total": 3,
+   "ok": 3
+  },
+  "sampleError": "bad-used.ts(4,7): error TS2739: Type 'Refused<\"unicorn/throw-new-error: write new Error(message).\">' is missing the following properties from type 'Error': name, message",
+  "limit": "throw TypeError('x') is not caught, because throw accepts any value.",
+  "note": "Each error constructor interface needs its own signature."
+ },
+ {
+  "chunk": 9,
+  "name": "try-complexity",
+  "reports": "a try block above a complexity limit",
+  "verdict": "no",
+  "reason": "syntax",
+  "technique": null,
+  "bad": null,
+  "badUsed": null,
+  "good": null,
+  "sampleError": null,
+  "limit": null,
+  "note": "It counts control flow."
+ }
+]

@@ -1,0 +1,80 @@
+[
+  {"name": "no-instanceof-builtins", "practical": true, "catches": "instanceof String, Number, Boolean, BigInt, Symbol, Array and Function; a subclass of one of them is let through", "refused": [
+    {"statement": "const d: boolean = String[Symbol.hasInstance](value);", "kind": "rare", "why": "the instanceof hook called by hand"},
+    {"statement": "const e: boolean = Array[Symbol.hasInstance](value);", "kind": "rare", "why": "the instanceof hook called by hand"},
+    {"statement": "const f: boolean = value instanceof ListType;", "kind": "same", "why": "ListType is Array under another name"},
+    {"statement": "const a: boolean = value instanceof Text;", "kind": "same", "why": "Text is String under another name"},
+    {"statement": "const b: boolean = Number[Symbol.hasInstance](value);", "kind": "rare", "why": "the instanceof hook called by hand"}
+  ], "note": ""},
+  {"name": "no-invalid-dom-token", "practical": true, "catches": "toggle() and replace() with an empty token or one with whitespace, when the result is used", "refused": [
+    {"statement": "const f: boolean = element.classList.toggle(spaced);", "kind": "same", "why": "spaced has the literal type 'a b'"},
+    {"statement": "void ((blank: '') => { const g: boolean = element.classList.replace('a', blank); });", "kind": "same", "why": "a parameter typed as the empty string"}
+  ], "note": "add() and remove() return void, so nothing shows."},
+  {"name": "no-invalid-fetch-options", "practical": true, "catches": "fetch() with a string or URL input, a body and no method or GET/HEAD, also with further options and a non-literal body, when the result is used", "refused": [
+    {"statement": "const b: Promise<Response> = fetch('/', prepared);", "kind": "same", "why": "prepared is typed as an object with a body and no method"},
+    {"statement": "const c: Promise<Response> = fetch('/', {body: 'foo=bar', ...overrides});", "kind": "same", "why": "the type of the spread holds no method, so this is a GET with a body"},
+    {"statement": "const h: Promise<Response> = fetch('/', fixed);", "kind": "same", "why": "fixed has the literal type {body: 'foo=bar'}"}
+  ], "note": "new Request() is not declared."},
+  {"name": "no-invalid-intl-options", "practical": true, "catches": "style 'currency' without currency; dateStyle with a date or time part; options of which no name is known", "refused": [
+    {"statement": "const d: Intl.DateTimeFormat = new Intl.DateTimeFormat('en', dates);", "kind": "same", "why": "dates is typed with dateStyle and year, which throws"},
+    {"statement": "const g: Intl.NumberFormat = new Intl.NumberFormat('en', bare);", "kind": "same", "why": "bare is typed {style: 'currency'} without currency"}
+  ], "note": "The measure still reports 2 of 3 bad-used statements: the misspelled option is not caught."},
+  {"name": "no-invalid-property-descriptor", "practical": true, "catches": "Object.defineProperty() with get or set next to value or writable, when the result is used", "refused": [
+    {"statement": "const c: typeof object = Object.defineProperty(object, 'property', signal);", "kind": "same", "why": "a typed value with get, set and value; defineProperty throws on it"},
+    {"statement": "const a: typeof object = Object.defineProperty(object, 'property', cache);", "kind": "same", "why": "a typed value with get, set and value"},
+    {"statement": "const g: typeof object = Object.defineProperty(object, 'property', lazy);", "kind": "same", "why": "a typed value with get and value"}
+  ], "note": ""},
+  {"name": "no-invalid-temporal-arithmetic", "practical": true, "catches": "Instant.add() with a nonzero calendar unit; PlainTime.round() with a minute increment that does not divide 60", "refused": [
+    {"statement": "const h: Temporal.Instant = Temporal.Now.instant().add(week);", "kind": "same", "why": "week has the literal type {days: 7}"},
+    {"statement": "const i: Temporal.PlainTime = Temporal.Now.plainTimeISO().round({smallestUnit: 'minute', roundingIncrement: ninety});", "kind": "same", "why": "ninety has the literal type 90"}
+  ], "note": "Same content as tight.d.ts. Duration.total() stays out: it needs a mark that stays on a variable."},
+  {"name": "no-new-array", "practical": true, "catches": "new Array() with one argument, when the result is used", "refused": [
+    {"statement": "const a: number[] = new Ctor(3);", "kind": "same", "why": "Ctor is typed ArrayConstructor"}
+  ], "note": "new Array(...items) is not caught; class extends Array still compiles."},
+  {"name": "no-new-buffer", "practical": true, "catches": "new Buffer() with any arguments, when the result is used", "refused": [
+    {"statement": "const c: Buffer = new Ctor(4);", "kind": "same", "why": "Ctor is typed BufferConstructor"},
+    {"statement": "const a: Buffer = new Ctor(8);", "kind": "same", "why": "Ctor is typed typeof Buffer"}
+  ], "note": "class extends Buffer still compiles."},
+  {"name": "no-object-methods-with-collections", "practical": false, "catches": "", "refused": [], "note": "tight.d.ts already catches all three bad-used statements and refuses nothing."},
+  {"name": "no-prevent-default-in-passive-listener", "practical": true, "catches": "preventDefault() in an inline listener of an HTMLElement registered with {passive: true}", "refused": [
+    {"statement": "element.addEventListener('wheel', async event => { await Promise.resolve(); event.preventDefault(); }, {passive: true});", "kind": "same", "why": "preventDefault() in a passive listener has no effect, after an await too"},
+    {"statement": "element.addEventListener('touchstart', async event => { await load(); event.preventDefault(); }, {passive: true});", "kind": "same", "why": "preventDefault() in a passive listener has no effect, after an await too"}
+  ], "note": "Judgement call: the value does not arrive through a const or wrapper; the rule skips calls after an await. The code is ineffective, so it is not correct code."},
+  {"name": "no-return-array-push", "practical": false, "catches": "", "refused": [], "note": "tight.d.ts already catches all four bad-used statements and refuses nothing."},
+  {"name": "no-selector-as-dom-name", "practical": true, "catches": "a name starting with . or # in classList contains(), toggle(), replace(), getElementById() and getElementsByClassName(), when the result is used", "refused": [
+    {"statement": "const list = element.classList;", "kind": "same", "why": "first part of a line whose second part is list.contains('.selected') on the list kept in a const"},
+    {"statement": "const h: HTMLElement | null = document.getElementById(appId);", "kind": "same", "why": "appId has the literal type '#app'"}
+  ], "note": "add() and remove() are not declared, they return void. The classList signatures sit on DOMTokenList, so relList and sandbox are checked too."},
+  {"name": "no-single-promise-in-promise-methods", "practical": true, "catches": "Promise.all(), any() and race() on a tuple of one element, when the result is awaited or used", "refused": [
+    {"statement": "const a: Promise<[string]> = Promise.all(single);", "kind": "same", "why": "single is typed as a one-element tuple"},
+    {"statement": "const b: Promise<string> = Promise.race(single);", "kind": "same", "why": "single is typed as a one-element tuple"},
+    {"statement": "const list = [promise] as const;", "kind": "same", "why": "first part of a line that passes this one-element list to Promise.any()"},
+    {"statement": "const e: Promise<[string]> = Promise.all([promise] as const);", "kind": "same", "why": "the reported call with as const"},
+    {"statement": "const a: Promise<[string]> = Promise.all(pair);", "kind": "same", "why": "pair is typed as a one-element tuple"},
+    {"statement": "const b: Promise<string> = Promise.any(pair);", "kind": "same", "why": "pair is typed as a one-element tuple"}
+  ], "note": ""},
+  {"name": "no-unnecessary-array-flat-depth", "practical": true, "catches": "flat(1) on an array or readonly array, when the result is used", "refused": [
+    {"statement": "const b: number[] = rows.flat(one);", "kind": "same", "why": "one has the literal type 1"},
+    {"statement": "const depth = 1;", "kind": "same", "why": "first part of a line that passes depth to rows.flat()"},
+    {"statement": "const b: number[] = rows.flat(single);", "kind": "same", "why": "single has the literal type 1"}
+  ], "note": ""},
+  {"name": "no-unnecessary-array-flat-map", "practical": true, "catches": "a callback whose every branch answers one non-array item or nothing, when the result is used", "refused": [
+    {"statement": "const a: number[] = ids.flatMap(single);", "kind": "same", "why": "a named callback that wraps one item"},
+    {"statement": "const b: number[] = ids.flatMap((id, index) => single(id + index));", "kind": "same", "why": "the callback wraps one item through a function"},
+    {"statement": "const d: number[] = ids.flatMap((id): [number] => [id]);", "kind": "same", "why": "the reported form with a return type written out"},
+    {"statement": "const f: number[] = ids.flatMap(id => single(id));", "kind": "same", "why": "the callback wraps one item through a function"},
+    {"statement": "const a: string[] = ids.flatMap(wrap);", "kind": "same", "why": "a named callback that wraps one item"},
+    {"statement": "const b: string[] = ids.flatMap(id => wrap(id));", "kind": "same", "why": "the callback wraps one item through a function"}
+  ], "note": "base.d.ts also refused branches such as item ? item : [item]; practical.d.ts lets a longer or plain array branch through."},
+  {"name": "no-unnecessary-fetch-options", "practical": true, "catches": "fetch() with a string or URL input and {} or a required option whose only value is the default, when the result is used", "refused": [
+    {"statement": "const b: Promise<Response> = fetch('/', empty);", "kind": "same", "why": "empty is typed {}"},
+    {"statement": "const c: Promise<Response> = fetch('/', prepared);", "kind": "same", "why": "prepared is typed with method 'GET'"},
+    {"statement": "const d: Promise<Response> = fetch('/', {method: 'GET', ...overrides});", "kind": "same", "why": "method 'GET' is the default and the spread holds no method"},
+    {"statement": "const i: Promise<Response> = fetch('/', getOnly);", "kind": "same", "why": "getOnly has the literal type {method: 'GET'}"}
+  ], "note": "new Request() is not declared. The {} case is the weakest 'same': {} as a declared type says little about the value."},
+  {"name": "no-unnecessary-splice", "practical": true, "catches": "splice(0, 1), splice(i, 0) and splice(0, 0, item), when the result is used", "refused": [
+    {"statement": "const c: string[] = array.splice(count, zero);", "kind": "same", "why": "zero has the literal type 0, so nothing changes"},
+    {"statement": "const i: string[] = array.splice(none, 1);", "kind": "same", "why": "none has the literal type 0"},
+    {"statement": "void ((at: 0) => { const j: string[] = array.splice(at, 0, 'x'); });", "kind": "same", "why": "a parameter typed 0"}
+  ], "note": "splice(0) stays out: const removed = array.splice(0) is ordinary code the rule allows. A splice statement whose result is unused is not caught."}
+]

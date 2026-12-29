@@ -1,0 +1,87 @@
+[
+ {
+  "name": "consistent-date-clone",
+  "cause": "mark",
+  "note": "getTime() returns a marked number, so a timestamp kept in a variable is refused in new Date(time) and cannot be reassigned a plain number."
+ },
+ {
+  "name": "dom-node-dataset",
+  "cause": "wide",
+  "note": "The data-${string} signatures also match names that are not static strings and data-constructor, all of which the rule allows."
+ },
+ {
+  "name": "error-message",
+  "cause": "wide",
+  "note": "The added construct signatures also match a message of type any and new on a constructor received as a parameter."
+ },
+ {
+  "name": "explicit-timer-delay",
+  "cause": "wide",
+  "note": "The one-argument signatures also match other Window receivers, a spread tuple and an optional call, and ReturnType<typeof setTimeout> now resolves to the refusal, so assigning a correct call to such a timer variable fails."
+ },
+ {
+  "name": "new-for-builtins",
+  "cause": "wide",
+  "note": "The call signatures also hit a constructor received as a parameter, and ReturnType<typeof Date> now resolves to the refusal."
+ },
+ {
+  "name": "no-array-fill-with-reference-type",
+  "cause": "wide",
+  "note": "fill() is refused for every object-typed or any value, including parameters and arrow functions, which the rule allows."
+ },
+ {
+  "name": "no-array-from-fill",
+  "cause": "mark",
+  "note": "Array.from({ length }) returns a marked array, so fill() on the variable and reassigning the variable are refused; a non-literal { length } argument is refused too."
+ },
+ {
+  "name": "no-array-front-mutation",
+  "cause": "wide",
+  "note": "The signatures also match optional calls, computed access, call() on the prototype method and names the rule ignores such as stream.unshift()."
+ },
+ {
+  "name": "no-array-method-this-argument",
+  "cause": "wide",
+  "note": "The two-argument signatures also match optional calls and spread argument tuples, and ReturnType of the method now resolves to the refusal."
+ },
+ {
+  "name": "no-array-reverse",
+  "cause": "wide",
+  "note": "An optional call, call() on the prototype method and ReturnType<typeof array.reverse> are refused although the rule allows them; a plain expression statement is not refused."
+ },
+ {
+  "name": "no-array-sort",
+  "cause": "wide",
+  "note": "An optional call, call() on the prototype method and ReturnType<typeof array.sort> are refused although the rule allows them; a plain expression statement is not refused."
+ },
+ {
+  "name": "no-array-sort-for-min-max",
+  "cause": "mark",
+  "note": "The sorted array stays marked in a variable, so a later [0] or at(-1) and reassignment are refused, and so is a named comparator the rule does not inspect."
+ },
+ {
+  "name": "no-async-iterator-callback",
+  "cause": "wide",
+  "note": "A callback returning never matches the PromiseLike signature and is refused."
+ },
+ {
+  "name": "no-confusing-array-splice",
+  "cause": "wide",
+  "note": "A start or delete count typed any or as the literal type 1 matches the signatures, while the rule reports only values written as such."
+ },
+ {
+  "name": "no-confusing-array-with",
+  "cause": "wide",
+  "note": "An index declared with the type -1 is refused although the rule cannot see its value."
+ },
+ {
+  "name": "no-duplicate-set-values",
+  "cause": "wide",
+  "note": "The signature compares literal types, so different expressions of the same literal type and an array passed as a variable are refused."
+ },
+ {
+  "name": "no-incorrect-query-selector",
+  "cause": "wide",
+  "note": "Any selector typed any or #${string} is refused by querySelectorAll(), including variables, templates and compound selectors such as #a#b."
+ }
+]

@@ -1,0 +1,87 @@
+[
+ {
+  "name": "prefer-array-slice",
+  "chunk": 6,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-array-some",
+  "chunk": 6,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-at",
+  "chunk": 6,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-await",
+  "chunk": 6,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-bigint-literals",
+  "chunk": 6,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-code-point",
+  "chunk": 6,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-date-now",
+  "chunk": 6,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-direct-iteration",
+  "chunk": 6,
+  "verdict": "yes"
+ },
+ {
+  "name": "prefer-dom-node-append",
+  "chunk": 6,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-dom-node-remove",
+  "chunk": 6,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-error-is-error",
+  "chunk": 7,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-flat-math-min-max",
+  "chunk": 7,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-import-meta-properties",
+  "chunk": 7,
+  "verdict": "used"
+ },
+ {
+  "name": "prefer-includes",
+  "chunk": 7,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-iterator-helpers",
+  "chunk": 7,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-iterator-to-array-at-end",
+  "chunk": 7,
+  "verdict": "partial"
+ },
+ {
+  "name": "prefer-json-import",
+  "chunk": 7,
+  "verdict": "partial"
+ }
+]

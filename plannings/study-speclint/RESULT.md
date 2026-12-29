@@ -1,186 +1,100 @@
-# Rules a declaration file can enforce
+# Which rules of eslint-plugin-unicorn 81.0.2 a generated declaration file can enforce
 
-Research only; nothing is decided. The question was which rules of a well-known ESLint plugin a
-generated TypeScript declaration file could enforce in ESLint's place, so that the compiler
-refuses the code and the rule's advice is the error message.
-
-Measured on 2026-12-29 with `eslint-plugin-unicorn` 81.0.2 (386 of its 406 rules; the other 20
-are deprecated), TypeScript 6.0.3 (`strict`, `es2022`, `dom`) and the real rules, run with type
-information.
-
-## The idea
-
-A declaration file adds a signature to a library function. The signature matches every call, and
-its return type decides: the reported form gets a type that fits nowhere and carries the advice.
-
-```ts
-declare const refused: unique symbol;
-type Refused<Message extends string> = { readonly [refused]: Message };
-type IsAny<T> = 0 extends 1 & T ? true : false;
-
-interface Array<T> {
-  flat<A, D extends number>(
-    this: A,
-    depth: D,
-  ): IsAny<D> extends true ? FlatArray<A, D>[] : number extends D ? FlatArray<A, D>[] : D extends 1
-    ? Refused<'unicorn/no-unnecessary-array-flat-depth: flat() has the depth 1 already, drop the argument.'>
-    : FlatArray<A, D>[];
-}
-```
-
-```ts
-const b: number[] = rows.flat(1);
-// TS2740: Type 'Refused<"unicorn/no-unnecessary-array-flat-depth: flat() has the depth 1 already,
-// drop the argument.">' is missing the following properties from type 'number[]': ...
-const g: number[] = deep.flat(2); // compiles
-const h: unknown[] = rows.flat(depth); // compiles: depth is typed number
-```
-
-## Result
+Measured with TypeScript 6.0.3 (`strict`, `es2022`, `dom`) against the real rule, run with type
+information. "Caught" counts the statements the real rule reports in the documented examples
+whose result is used; "as written" counts them as the docs write them, where a result is often
+unused. "Refused" counts allowed statements of the probes that the declaration refuses: each
+was sorted by hand as the same fault through a constant (`same`) or an unusual form (`rare`).
 
 | Answer | Rules |
-|---|---|
+| :-- | --: |
 | Everything the rule reports is caught | 36 |
 | A part of it is caught | 31 |
 | Nothing is left once no ordinary code may be refused | 32 |
 | TypeScript reports it already, without a declaration file | 12 |
-| Types cannot do it | 275 |
-
-What holds for every rule of the first two rows:
-
-- A declaration catches a call only where its result is used. `list.reverse();` as a statement of
-  its own compiles. Two rules catch the docs' examples as they are written, without that limit:
-  `no-instanceof-builtins` and `no-prevent-default-in-passive-listener`. So a declaration file adds
-  to ESLint and does not replace it.
-- Where it catches, it sees further than the rule: the compiler follows a constant, an alias and a
-  literal type, such as `rows.flat(depth)` with `const depth = 1`, which the rule lets through.
-- "Refuses nothing the rule allows" is measured, not proven: 15 to 30 allowed statements a rule,
-  written around the docs' examples.
-- The 12 rules of the fourth row are of no use in a TypeScript project: the compiler reports the
-  same without them.
-- Two rules of the first two rows depend on one judgement, see "Borrowed methods" below. Without
-  them the first row holds 35 rules and the second 30.
-
-## How it was measured
-
-- Every rule got a folder of probe files: the docs' failing examples as written (`bad.ts`), the
-  same with the result used (`bad-used.ts`), the docs' passing examples (`good.ts`,
-  `good-used.ts`) and two files of allowed code close to the reported forms (`near.ts`,
-  `near2.ts`).
-- Per statement three answers stand beside each other: what the real rule reports, what the
-  compiler refuses without the declaration, and what it refuses with it.
-- A first pass over all 386 rules gave each a verdict. The 99 rules with a chance got a
-  declaration. The first drafts refused allowed code in 98 of the 99, mostly ordinary code such as
-  `new Date(time)` or `names.map(String)`; the declarations of the tables below are the narrowed
-  ones.
-- The goals, in this order: refuse nothing the rule allows, then catch as much as that leaves. An
-  empty declaration is a valid result.
-- An allowed statement that a declaration refuses was sorted by hand into one of three kinds. One
-  `wrong` statement rules the declaration out.
-
-| Kind | What it is |
-|---|---|
-| `same` | the fault the rule reports, reaching the call through a constant, an alias or a literal type |
-| `rare` | an optional call on a method that always exists, `.call` or `.apply` on the changed method, `ReturnType` of it, a built-in constructor passed as a value, a subclass that overrides the changed method, a stand-in for the changed function |
-| `wrong` | ordinary correct code |
-
-Sonnet subagents wrote the probe files and the declarations. Every number in this note comes from
-the measure run over their files, none from their reports.
-
-The columns of the next two tables:
-
-| Column | Meaning |
-|---|---|
-| Caught | of the statements the real rule reports in `bad-used.ts`, how many the declaration refuses; `+n tsc` are refused by TypeScript without it |
-| As written | the same for `bad.ts`, where a result is often unused |
-| Strict | the same for the declaration written to refuse nothing the rule allows; "Caught" is measured with the one that may refuse `same` and `rare` statements |
-| Refused | allowed statements of the probe files that the declaration refuses, and how many of them are `same` and `rare` |
+| Cannot be done with types | 275 |
 
 ## Everything the rule reports is caught (36)
 
-| Rule | Caught | As written | Strict | Refused | What it catches |
-|---|---|---|---|---|---|
-| `dom-node-dataset` | 2/2 | 0/4 | 0/2 | 3 (3 same, 0 rare) | getAttribute() and hasAttribute() with a literal data-* name whose result is used |
-| `error-message` | 5/5 | 0/5 | 0/5 | 5 (1 same, 4 rare) | new without a message or with '' on Error, TypeError, RangeError, AggregateError and SuppressedError, where the result is used |
-| `explicit-timer-delay` | 4/4 | 0/4 | 0/4 | 6 (1 same, 5 rare) | setTimeout() and setInterval() with only a () => void callback where the result is used, also on window and globalThis |
-| `no-array-fill-with-reference-type` | 2/2 | 0/2 | 0/2 | 5 (4 same, 1 rare) | fill() with a mutable object where the result is used; any, functions, promises, branded primitives and all-readonly values pass |
-| `no-array-front-mutation` | 2/2 | 0/2 | 0/2 | 7 (2 same, 5 rare) | shift() and unshift() on an array where the result is used |
-| `no-array-method-this-argument` | 2/2 | 0/2 | 0/2 | 8 (4 same, 4 rare) | a thisArg on every, filter, find, findIndex, findLast, findLastIndex, flatMap, forEach, map and some, where the result is used |
-| `no-array-reverse` | 1/1 | 0/1 | 0/1 | 5 (0 same, 5 rare) | reverse() on an array where the result is used |
-| `no-array-sort` | 3/3 | 0/3 | 0/3 | 5 (0 same, 5 rare) | sort() on an array where the result is used |
-| `no-confusing-array-splice` | 4/4 | 0/4 | 0/4 | 4 (4 same, 0 rare) | splice() and toSpliced() with delete count 1, or start -1 and delete count 0, and one item, where the result is used |
-| `no-instanceof-builtins` | 7/7 | 7/7 | 0/7 | 5 (2 same, 3 rare) | instanceof String, Number, Boolean, BigInt, Symbol, Array and Function; a subclass of one of them is let through |
-| `no-invalid-dom-token` | 2/2 | 0/5 | 2/2 | 2 (2 same, 0 rare) | toggle() and replace() with an empty token or one with whitespace, when the result is used |
-| `no-new-buffer` | 3/3 | 0/3 | 0/3 | 2 (2 same, 0 rare) | new Buffer() with any arguments, when the result is used |
-| `no-object-methods-with-collections` | 3/3 | 0/3 | 3/3 | 0 (0 same, 0 rare) | Object.keys(), values() and entries() on a value whose type has exactly the members of Map, Set, ReadonlyMap or ReadonlySet, when the result is used |
-| `no-prevent-default-in-passive-listener` | 2/2 | 2/2 | 0/2 | 2 (2 same, 0 rare) | preventDefault() in an inline listener of an HTMLElement registered with {passive: true} |
-| `no-return-array-push` | 4/4 | 0/4 | 4/4 | 0 (0 same, 0 rare) | push() and unshift() with arguments whose number result is assigned or returned as a number |
-| `no-selector-as-dom-name` | 5/5 | 0/7 | 2/5 | 2 (2 same, 0 rare) | a name starting with . or # in classList contains(), toggle(), replace(), getElementById() and getElementsByClassName(), when the result is used |
-| `no-single-promise-in-promise-methods` | 4/4 | 3/4 | 0/4 | 6 (6 same, 0 rare) | Promise.all(), any() and race() on a tuple of one element, when the result is awaited or used |
-| `no-unnecessary-array-flat-depth` | 3/3 | 0/3 | 0/3 | 3 (3 same, 0 rare) | flat(1) on an array or readonly array, when the result is used |
-| `no-unsafe-sqlite-interpolation` | 1/1 | 0/2 | 0/1 | 3 (3 same, 0 rare) | exec() and prepare() with an interpolated template, where the result is used |
-| `prefer-await` | 3/3 | 0/3 | 3/3 | 0 (0 same, 0 rare) | A then(), catch() or finally() result that is used where a Promise is required; chains of calls that void discards stay allowed. |
-| `prefer-bigint-literals` | 3/3 | 0/3 | 0/3 | 3 (2 same, 1 rare) | BigInt() of one number or string literal whose result is used |
-| `prefer-code-point` | 3/3 | 1/3 | 2/3 | 2 (0 same, 2 rare) | charCodeAt() and String.fromCharCode() whose result is used |
-| `prefer-dom-node-append` | 5/5 | 0/5 | 0/5 | 2 (0 same, 2 rare) | appendChild() whose result is used |
-| `prefer-dom-node-remove` | 3/3 | 0/3 | 0/3 | 2 (0 same, 2 rare) | removeChild() whose result is used |
-| `prefer-node-protocol` | 2/2 | 0/2 | 0/2 | 4 (4 same, 0 rare) | require() and process.getBuiltinModule() of a Node.js builtin without the node: prefix, where the result is used; import statements are not covered |
-| `prefer-number-coercion` | 4/4 | 0/4 | 2/4 | 3 (2 same, 1 rare) | parseFloat() and parseInt() with radix 10, global and on Number, where the result is used |
-| `prefer-number-properties` | 4/4 | 0/4 | 4/4 | 0 (0 same, 0 rare) | global parseInt with a literal radix other than 10, parseFloat, isNaN and isFinite, where the result is used |
-| `prefer-query-selector` | 10/10 | 1/10 | 6/10 | 6 (0 same, 6 rare) | getElementById, getElementsByClassName, getElementsByTagName and getElementsByName called on a document; calls on elements are not covered |
-| `prefer-scoped-selector` | 1/1 | 0/1 | 0/1 | 2 (2 same, 0 rare) | querySelector() and querySelectorAll() on an element with a literal selector that has a combinator and no :scope |
-| `prefer-string-trim-start-end` | 2/2 | 0/2 | 0/2 | 3 (0 same, 3 rare) | every direct trimLeft() and trimRight() call |
-| `prefer-then-catch` | 1/1 | 0/1 | 1/1 | 1 (1 same, 0 rare) | then(onFulfilled, onRejected) on a value typed Promise |
-| `prefer-url-href` | 3/3 | 0/3 | 3/3 | 1 (1 same, 0 rare) | url.toString() and String(url) on a value typed URL |
-| `require-array-join-separator` | 3/3 | 0/3 | 1/3 | 1 (0 same, 1 rare) | join() without a separator, also through [].join.call(list) and Array.prototype.join.call(list) |
-| `require-array-sort-compare` | 3/3 | 0/3 | 3/3 | 0 (0 same, 0 rare) | sort() and toSorted() without an argument on arrays |
-| `require-number-to-fixed-digits-argument` | 3/3 | 0/3 | 0/3 | 2 (0 same, 2 rare) | every direct toFixed() call without digits |
-| `throw-new-error` | 3/3 | 0/3 | 0/3 | 5 (3 same, 2 rare) | Error, TypeError and the other built-in error constructors called without new, with at most a message |
+| Rule | Caught | As written | Strict | Refused (same / rare) | What it catches |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `dom-node-dataset` | 2/2 | 0/4 | 0/2 | 3 (3 / 0) | getAttribute() and hasAttribute() with a literal data-* name whose result is used |
+| `error-message` | 5/5 | 0/5 | 0/5 | 5 (1 / 4) | new without a message or with '' on Error, TypeError, RangeError, AggregateError and SuppressedError, where the result is used |
+| `explicit-timer-delay` | 4/4 | 0/4 | 0/4 | 6 (1 / 5) | setTimeout() and setInterval() with only a () => void callback where the result is used, also on window and globalThis |
+| `no-array-fill-with-reference-type` | 2/2 | 0/2 | 0/2 | 5 (4 / 1) | fill() with a mutable object where the result is used; any, functions, promises, branded primitives and all-readonly values pass |
+| `no-array-front-mutation` | 2/2 | 0/2 | 0/2 | 7 (2 / 5) | shift() and unshift() on an array where the result is used |
+| `no-array-method-this-argument` | 2/2 | 0/2 | 0/2 | 8 (4 / 4) | a thisArg on every, filter, find, findIndex, findLast, findLastIndex, flatMap, forEach, map and some, where the result is used |
+| `no-array-reverse` | 1/1 | 0/1 | 0/1 | 5 (0 / 5) | reverse() on an array where the result is used |
+| `no-array-sort` | 3/3 | 0/3 | 0/3 | 5 (0 / 5) | sort() on an array where the result is used |
+| `no-confusing-array-splice` | 4/4 | 0/4 | 0/4 | 4 (4 / 0) | splice() and toSpliced() with delete count 1, or start -1 and delete count 0, and one item, where the result is used |
+| `no-instanceof-builtins` | 7/7 | 7/7 | 0/7 | 5 (2 / 3) | instanceof String, Number, Boolean, BigInt, Symbol, Array and Function; a subclass of one of them is let through |
+| `no-invalid-dom-token` | 2/2 | 0/5 | 2/2 | 2 (2 / 0) | toggle() and replace() with an empty token or one with whitespace, when the result is used |
+| `no-new-buffer` | 3/3 | 0/3 | 0/3 | 2 (2 / 0) | new Buffer() with any arguments, when the result is used |
+| `no-object-methods-with-collections` | 3/3 | 0/3 | 3/3 | 0 (0 / 0) | Object.keys(), values() and entries() on a value whose type has exactly the members of Map, Set, ReadonlyMap or ReadonlySet, when the result is used |
+| `no-prevent-default-in-passive-listener` | 2/2 | 2/2 | 0/2 | 2 (2 / 0) | preventDefault() in an inline listener of an HTMLElement registered with {passive: true} |
+| `no-return-array-push` | 4/4 | 0/4 | 4/4 | 0 (0 / 0) | push() and unshift() with arguments whose number result is assigned or returned as a number |
+| `no-selector-as-dom-name` | 5/5 | 0/7 | 2/5 | 2 (2 / 0) | a name starting with . or # in classList contains(), toggle(), replace(), getElementById() and getElementsByClassName(), when the result is used |
+| `no-single-promise-in-promise-methods` | 4/4 | 3/4 | 0/4 | 6 (6 / 0) | Promise.all(), any() and race() on a tuple of one element, when the result is awaited or used |
+| `no-unnecessary-array-flat-depth` | 3/3 | 0/3 | 0/3 | 3 (3 / 0) | flat(1) on an array or readonly array, when the result is used |
+| `no-unsafe-sqlite-interpolation` | 1/1 | 0/2 | 0/1 | 3 (3 / 0) | exec() and prepare() with an interpolated template, where the result is used |
+| `prefer-await` | 3/3 | 0/3 | 3/3 | 0 (0 / 0) | A then(), catch() or finally() result that is used where a Promise is required; chains of calls that void discards stay allowed. |
+| `prefer-bigint-literals` | 3/3 | 0/3 | 0/3 | 3 (2 / 1) | BigInt() of one number or string literal whose result is used |
+| `prefer-code-point` | 3/3 | 1/3 | 2/3 | 2 (0 / 2) | charCodeAt() and String.fromCharCode() whose result is used |
+| `prefer-dom-node-append` | 5/5 | 0/5 | 0/5 | 2 (0 / 2) | appendChild() whose result is used |
+| `prefer-dom-node-remove` | 3/3 | 0/3 | 0/3 | 2 (0 / 2) | removeChild() whose result is used |
+| `prefer-node-protocol` | 2/2 | 0/2 | 0/2 | 4 (4 / 0) | require() and process.getBuiltinModule() of a Node.js builtin without the node: prefix, where the result is used; import statements are not covered |
+| `prefer-number-coercion` | 4/4 | 0/4 | 2/4 | 3 (2 / 1) | parseFloat() and parseInt() with radix 10, global and on Number, where the result is used |
+| `prefer-number-properties` | 4/4 | 0/4 | 4/4 | 0 (0 / 0) | global parseInt with a literal radix other than 10, parseFloat, isNaN and isFinite, where the result is used |
+| `prefer-query-selector` | 10/10 | 1/10 | 6/10 | 6 (0 / 6) | getElementById, getElementsByClassName, getElementsByTagName and getElementsByName called on a document; calls on elements are not covered |
+| `prefer-scoped-selector` | 1/1 | 0/1 | 0/1 | 2 (2 / 0) | querySelector() and querySelectorAll() on an element with a literal selector that has a combinator and no :scope |
+| `prefer-string-trim-start-end` | 2/2 | 0/2 | 0/2 | 3 (0 / 3) | every direct trimLeft() and trimRight() call (bad-used 2/2) |
+| `prefer-then-catch` | 1/1 | 0/1 | 1/1 | 1 (1 / 0) | then(onFulfilled, onRejected) on a value typed Promise |
+| `prefer-url-href` | 3/3 | 0/3 | 3/3 | 1 (1 / 0) | url.toString() and String(url) on a value typed URL |
+| `require-array-join-separator` | 3/3 | 0/3 | 1/3 | 1 (0 / 1) | join() without a separator, also through [].join.call(list) and Array.prototype.join.call(list) (bad-used 3/3) |
+| `require-array-sort-compare` | 3/3 | 0/3 | 3/3 | 0 (0 / 0) | sort() and toSorted() without an argument on arrays |
+| `require-number-to-fixed-digits-argument` | 3/3 | 0/3 | 0/3 | 2 (0 / 2) | every direct toFixed() call without digits (bad-used 3/3) |
+| `throw-new-error` | 3/3 | 0/3 | 0/3 | 5 (3 / 2) | Error, TypeError and the other built-in error constructors called without new, with at most a message (bad-used 3/3) |
 
 ## A part is caught (31)
 
-| Rule | Caught | As written | Strict | Refused | What it catches |
-|---|---|---|---|---|---|
-| `new-for-builtins` | 2/3 (+1 tsc) | 0/3 | 0/3 | 5 (0 same, 5 rare) | Array(length) and Date() without new, where the result is used |
-| `no-async-iterator-callback` | 4/5 (+1 tsc) | 0/6 | 4/5 | 0 (0 same, 0 rare) | a callback that returns only a promise in filter(), some(), every() and find() on iterators, where the result is used |
-| `no-confusing-array-with` | 1/2 | 0/2 | 0/2 | 4 (3 same, 1 rare) | with() with a negative index |
-| `no-duplicate-set-values` | 2/3 | 0/3 | 0/3 | 7 (7 same, 0 rare) | new Set() of an array with a repeated string or number literal type, where the result is used |
-| `no-incorrect-query-selector` | 1/7 (+1 tsc) | 0/7 | 0/7 | 2 (2 same, 0 rare) | querySelectorAll() with a simple literal ID selector, where the result is used |
-| `no-invalid-fetch-options` | 2/4 | 0/4 | 2/4 | 3 (3 same, 0 rare) | fetch() with a string or URL input, a body and no method or GET/HEAD, also with further options and a non-literal body, when the result is used |
-| `no-invalid-intl-options` | 2/3 (+1 tsc) | 0/3 | 2/3 | 2 (2 same, 0 rare) | style 'currency' without currency; dateStyle with a date or time part; options of which no name is known |
-| `no-invalid-property-descriptor` | 1/6 (+3 tsc) | 0/6 | 1/6 | 3 (3 same, 0 rare) | Object.defineProperty() with get or set next to value or writable, when the result is used |
-| `no-invalid-temporal-arithmetic` | 2/4 (+1 tsc) | 0/4 | 2/4 | 2 (2 same, 0 rare) | Instant.add() with a nonzero calendar unit; PlainTime.round() with a minute increment that does not divide 60 |
-| `no-new-array` | 2/3 | 0/3 | 0/3 | 1 (1 same, 0 rare) | new Array() with one argument, when the result is used |
-| `no-unnecessary-array-flat-map` | 4/5 | 0/5 | 0/5 | 6 (6 same, 0 rare) | a callback whose every branch answers one non-array item or nothing, when the result is used |
-| `no-unnecessary-fetch-options` | 3/5 | 0/5 | 3/5 | 1 (1 same, 0 rare) | fetch() with a string or URL input and an inline object holding only method 'GET', credentials 'same-origin' or signal undefined, when the result is used |
-| `no-unnecessary-splice` | 3/5 | 0/6 | 2/5 | 3 (3 same, 0 rare) | splice(0, 1), splice(i, 0) and splice(0, 0, item), when the result is used |
-| `no-unsafe-dom-html` | 1/2 | 0/10 | 1/2 | 0 (0 same, 0 rare) | range.createContextualFragment(html) where the result is used |
-| `no-unsafe-json-serialization` | 2/5 | 0/5 | 2/5 | 0 (0 same, 0 rare) | JSON.stringify() with one argument that is itself a Map, Set, RegExp or bigint, where the result is used |
-| `no-useless-coercion` | 8/11 | 0/11 | 5/11 | 3 (2 same, 1 rare) | Boolean(), String(), Number(), BigInt() and toString() on a value that already has that type, where the result is used |
-| `no-useless-collection-argument` | 3/4 | 0/4 | 0/4 | 4 (4 same, 0 rare) | new Set, Map, WeakSet or WeakMap with [] or "", and a ?? "" fallback, where the result is used |
-| `prefer-array-flat` | 3/9 | 0/9 | 0/9 | 2 (1 same, 1 rare) | [].concat(...array), and concat.apply() and concat.call() with a spread on an empty array, where the result is used and not typed any |
-| `prefer-at` | 2/9 | 0/9 | 0/9 | 4 (4 same, 0 rare) | slice(-1)[0] whose result is used |
-| `prefer-error-is-error` | 1/3 | 1/3 | 0/3 | 2 (0 same, 2 rare) | instanceof Error on an unknown value |
-| `prefer-includes` | 4/14 | 0/14 | 0/14 | 1 (0 same, 1 rare) | some() that compares each element of a string[] or number[] with one literal |
-| `prefer-number-is-safe-integer` | 3/5 | 0/5 | 0/5 | 3 (2 same, 1 rare) | Number.isInteger() where the result is used; the modulo and lodash checks are not covered |
-| `prefer-prototype-methods` | 1/3 | 0/4 | 0/3 | 3 (2 same, 1 rare) | apply() on a method of an empty array literal, such as [].slice.apply(x); the {} and globalThis forms are not covered |
-| `prefer-reflect-apply` | 2/4 | 0/8 | 1/4 | 3 (3 same, 0 rare) | Function.prototype.apply.call(fn, null, list); fn.apply() is not covered |
-| `prefer-spread` | 1/6 | 1/6 | 0/6 | 1 (0 same, 1 rare) | Array.from() of an iterable that is no array; slice, toSpliced, concat and loops are not covered |
-| `prefer-string-slice` | 1/3 | 0/3 | 1/3 | 0 (0 same, 0 rare) | every direct substr() call and every substring() call with one argument |
-| `prefer-temporal` | 2/6 | 0/6 | 2/6 | 1 (1 same, 0 rare) | direct Date.parse() and Date.UTC() calls |
-| `prefer-temporal-conversion` | 2/8 | 0/8 | 2/8 | 0 (0 same, 0 rare) | from() with one argument typed as a ZonedDateTime for Instant, PlainDate and PlainTime, or as a PlainDateTime for PlainDate and PlainTime |
-| `prefer-uint8array-base64` | 6/9 (+1 tsc) | 1/9 | 3/9 | 3 (2 same, 1 rare) | atob(), btoa(), Buffer.from(text, 'base64' or 'base64url') and buffer.toString('base64' or 'base64url') |
-| `prefer-uint8array-hex` | 4/13 (+4 tsc) | 0/13 | 0/13 | 2 (2 same, 0 rare) | Buffer.from(text, 'hex') and buffer.toString('hex') |
-| `text-encoding-identifier-case` | 1/3 (+2 tsc) | 0/3 | 0/3 | 3 (3 same, 0 rare) | buffer.toString('utf-8') |
-
-`no-unnecessary-fetch-options` is measured with its strict declaration: the wider one is ruled out, it refuses a stand-in for fetch in a test, such as `globalThis.fetch = async () => new Response()`.
+| Rule | Caught | As written | Strict | Refused (same / rare) | What it catches |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `new-for-builtins` | 2/3 (+1 tsc) | 0/3 | 0/3 | 5 (0 / 5) | Array(length) and Date() without new, where the result is used |
+| `no-async-iterator-callback` | 4/5 (+1 tsc) | 0/6 | 4/5 | 0 (0 / 0) | a callback that returns only a promise in filter(), some(), every() and find() on iterators, where the result is used |
+| `no-confusing-array-with` | 1/2 | 0/2 | 0/2 | 4 (3 / 1) | with() with a negative index |
+| `no-duplicate-set-values` | 2/3 | 0/3 | 0/3 | 7 (7 / 0) | new Set() of an array with a repeated string or number literal type, where the result is used |
+| `no-incorrect-query-selector` | 1/7 (+1 tsc) | 0/7 | 0/7 | 2 (2 / 0) | querySelectorAll() with a simple literal ID selector, where the result is used |
+| `no-invalid-fetch-options` | 2/4 | 0/4 | 2/4 | 3 (3 / 0) | fetch() with a string or URL input, a body and no method or GET/HEAD, also with further options and a non-literal body, when the result is used |
+| `no-invalid-intl-options` | 2/3 (+1 tsc) | 0/3 | 2/3 | 2 (2 / 0) | style 'currency' without currency; dateStyle with a date or time part; options of which no name is known |
+| `no-invalid-property-descriptor` | 1/6 (+3 tsc) | 0/6 | 1/6 | 3 (3 / 0) | Object.defineProperty() with get or set next to value or writable, when the result is used |
+| `no-invalid-temporal-arithmetic` | 2/4 (+1 tsc) | 0/4 | 2/4 | 2 (2 / 0) | Instant.add() with a nonzero calendar unit; PlainTime.round() with a minute increment that does not divide 60 |
+| `no-new-array` | 2/3 | 0/3 | 0/3 | 1 (1 / 0) | new Array() with one argument, when the result is used |
+| `no-unnecessary-array-flat-map` | 4/5 | 0/5 | 0/5 | 6 (6 / 0) | a callback whose every branch answers one non-array item or nothing, when the result is used |
+| `no-unnecessary-fetch-options` | 3/5 | 0/5 | 3/5 | 1 (1 / 0) | fetch() with a string or URL input and an inline object holding only method 'GET', credentials 'same-origin' or signal undefined, when the result is used |
+| `no-unnecessary-splice` | 3/5 | 0/6 | 2/5 | 3 (3 / 0) | splice(0, 1), splice(i, 0) and splice(0, 0, item), when the result is used |
+| `no-unsafe-dom-html` | 1/2 | 0/10 | 1/2 | 0 (0 / 0) | range.createContextualFragment(html) where the result is used |
+| `no-unsafe-json-serialization` | 2/5 | 0/5 | 2/5 | 0 (0 / 0) | JSON.stringify() with one argument that is itself a Map, Set, RegExp or bigint, where the result is used |
+| `no-useless-coercion` | 8/11 | 0/11 | 5/11 | 3 (2 / 1) | Boolean(), String(), Number(), BigInt() and toString() on a value that already has that type, where the result is used |
+| `no-useless-collection-argument` | 3/4 | 0/4 | 0/4 | 4 (4 / 0) | new Set, Map, WeakSet or WeakMap with [] or "", and a ?? "" fallback, where the result is used |
+| `prefer-array-flat` | 3/9 | 0/9 | 0/9 | 2 (1 / 1) | [].concat(...array), and concat.apply() and concat.call() with a spread on an empty array, where the result is used and not typed any |
+| `prefer-at` | 2/9 | 0/9 | 0/9 | 4 (4 / 0) | slice(-1)[0] whose result is used |
+| `prefer-error-is-error` | 1/3 | 1/3 | 0/3 | 2 (0 / 2) | instanceof Error on an unknown value |
+| `prefer-includes` | 4/14 | 0/14 | 0/14 | 1 (0 / 1) | some() that compares each element of a string[] or number[] with one literal |
+| `prefer-number-is-safe-integer` | 3/5 | 0/5 | 0/5 | 3 (2 / 1) | Number.isInteger() where the result is used; the modulo and lodash checks are not covered |
+| `prefer-prototype-methods` | 1/3 | 0/4 | 0/3 | 3 (2 / 1) | apply() on a method of an empty array literal, such as [].slice.apply(x); the {} and globalThis forms are not covered |
+| `prefer-reflect-apply` | 2/4 | 0/8 | 1/4 | 3 (3 / 0) | Function.prototype.apply.call(fn, null, list); fn.apply() is not covered |
+| `prefer-spread` | 1/6 | 1/6 | 0/6 | 1 (0 / 1) | Array.from() of an iterable that is no array; slice, toSpliced, concat and loops are not covered |
+| `prefer-string-slice` | 1/3 | 0/3 | 1/3 | 0 (0 / 0) | every direct substr() call and every substring() call with one argument |
+| `prefer-temporal` | 2/6 | 0/6 | 2/6 | 1 (1 / 0) | direct Date.parse() and Date.UTC() calls |
+| `prefer-temporal-conversion` | 2/8 | 0/8 | 2/8 | 0 (0 / 0) | from() with one argument typed as a ZonedDateTime for Instant, PlainDate and PlainTime, or as a PlainDateTime for PlainDate and PlainTime |
+| `prefer-uint8array-base64` | 6/9 (+1 tsc) | 1/9 | 3/9 | 3 (2 / 1) | atob(), btoa(), Buffer.from(text, 'base64' or 'base64url') and buffer.toString('base64' or 'base64url') (bad-used 6/9) |
+| `prefer-uint8array-hex` | 4/13 (+4 tsc) | 0/13 | 0/13 | 2 (2 / 0) | Buffer.from(text, 'hex') and buffer.toString('hex') (bad-used 4/13) |
+| `text-encoding-identifier-case` | 1/3 (+2 tsc) | 0/3 | 0/3 | 3 (3 / 0) | buffer.toString('utf-8') (measured bad-used 0/1: the one unit is a whole function that already fails to compile; compile.mjs shows line 10 refused) |
 
 ## Nothing is left (32)
 
-A declaration that refuses nothing the rule allows catches none of the reported statements.
-
 | Rule | Why |
-|---|---|
+| :-- | :-- |
 | `consistent-date-clone` | new Date(date.getTime()): it needs a mark on getTime(), which stays on a timestamp kept in a variable |
 | `no-array-from-fill` | Array.from({ length }).fill(): it needs a mark on the returned array, which stays on a variable |
 | `no-array-sort-for-min-max` | sort()[0] and toSorted().at(-1): they need a mark on the sorted array, which stays on a variable |
@@ -217,7 +131,7 @@ A declaration that refuses nothing the rule allows catches none of the reported 
 ## TypeScript reports it already (12)
 
 | Rule | Limit |
-|---|---|
+| :-- | :-- |
 | `consistent-json-file-read` | Only for the default 'string' option and with the Node.js types; the 'buffer' option is not covered. |
 | `no-accidental-bitwise-operator` | Holds for operands typed as objects or strings; operands typed number or any pass, and the message carries no advice of the rule. |
 | `no-boolean-sort-comparator` | The message carries no advice of the rule; a comparator typed any passes. |
@@ -231,23 +145,10 @@ A declaration that refuses nothing the rule allows catches none of the reported 
 | `no-unsafe-property-key` | The literal key 9007199254740992 is not reported (4 of 5). |
 | `require-proxy-trap-boolean-return` | A trap whose return type is any is not reported by the compiler; only the two documented forms were probed. |
 
-## Types cannot do it (275)
-
-| Reason | Rules | Meaning |
-|---|---|---|
-| syntax | 151 | the rule reads how the code is written: an operator, a form, an order |
-| scope | 24 | the rule follows variables: where one is declared, captured or used |
-| style | 20 | the rule reads names, comments, file names or formatting |
-| unused-result | 19 | the reported call returns nothing that is used, so no place carries a refused type |
-| property | 15 | the rule reports a property read, and a declaration cannot change the type of a property |
-| module | 15 | the rule reads imports and exports |
-| non-ts | 14 | the rule runs on other files, such as JSON |
-| other | 7 | another reason, named in the row |
-| false-positives | 5 | the types of the reported form and of an allowed form are the same |
-| value | 5 | the deciding value is not in the types |
+## Cannot be done with types (275)
 
 | Rule | Reason | What stands in the way |
-|---|---|---|
+| :-- | :-- | :-- |
 | `better-dom-traversing` | property | Four of five examples are property or index reads; the two errors come from strict mode itself (nullable parentElement and querySelector), and the rule does not report the chain written with ?. which TypeScript accepts. |
 | `catch-error-name` | style | The rule is about a parameter's name. |
 | `class-reference-in-static-methods` | syntax | It is about which expression is written as the receiver inside a class body. |
@@ -524,114 +425,42 @@ A declaration that refuses nothing the rule allows catches none of the reported 
 | `template-indent` | style | It is formatting. |
 | `try-complexity` | syntax | It counts control flow. |
 
+## Ruled out by the hand check
+
+These rules are measured with their strict declaration, because the wider one refuses ordinary code.
+
+- `no-unnecessary-fetch-options`: it refuses a stand-in for fetch in a test, such as `globalThis.fetch = async () => new Response()`
+
 ## All declarations at once
 
-Every number above is measured with one declaration alone; a project holds all of them. The
-67 declarations compile in one program once helper types such as `IsAny` are written once.
-Every statement of every probe file was then compiled against all of them.
-91 statements change:
+Every number above is measured with one declaration file alone. With all of them in one
+program (helper types such as `IsAny` written once), every statement of every probe file
+was compiled again. 91 statements change:
 
-| Change | Statements |
-|---|---|
-| refused in addition, and rightly: the rule of the refusing declaration reports the statement | 62 |
-| refused in addition although no rule reports it | 6 |
-| a reported statement is no longer refused | 10 |
-| an allowed statement is no longer refused | 13 |
+- 62 are refused in addition, and rightly: another rule of the study reports them.
+- 6 are refused in addition although no rule reports them (listed below).
+- 10 reported statements are no longer refused: another declaration changes the same method and its signature is taken first (listed below). A generator has to write one signature per method; that is not built.
+- 13 allowed statements are no longer refused.
 
-The statements refused in addition although no rule reports them:
+| Rule | File | Statement | Refused by |
+| :-- | :-- | :-- | :-- |
+| `no-selector-as-dom-name` | near2.ts | `const fake: Pick<Document, 'getElementById'> = { getElementById: (id: string) => null };` | prefer-query-selector |
+| `prefer-prototype-methods` | near2.ts | `const c: number[] = Array.prototype.slice.call(bar);` | prefer-reflect-apply, require-array-join-separator, prefer-array-flat |
+| `prefer-uint8array-hex` | bad.ts | `const hex = Array.prototype.map.call(bytes, byte => `0${byte.toString(16)}`.slice(-2)).join('');` | no-array-method-this-argument, prefer-reflect-apply |
+| `prefer-uint8array-hex` | bad-used.ts | `const e: string = Array.prototype.map.call(bytes, byte => `0${byte.toString(16)}`.slice(-2)).join('');` | no-array-method-this-argument, prefer-reflect-apply |
+| `prefer-uint8array-hex` | near.ts | `const copy: Uint8Array = new Uint8Array(parsed);` | prefer-number-properties |
+| `text-encoding-identifier-case` | near.ts | `const hex: string = read('hex');` | prefer-uint8array-hex |
 
-| Probe of | Statement | Rules the error names | Sorted as |
-|---|---|---|---|
-| `no-selector-as-dom-name` | `const fake: Pick<Document, 'getElementById'> = { getElementById: (id: string) => null };` | `prefer-query-selector` | `rare`: a stand-in, see "Stand-ins" |
-| `prefer-prototype-methods` | `const c: number[] = Array.prototype.slice.call(bar);` | `prefer-reflect-apply`, `require-array-join-separator`, `prefer-array-flat` | `rare`: a borrowed method; the declaration of `prefer-at` alone refuses it too, see "Borrowed methods" |
-| `prefer-uint8array-hex` | `` const hex = Array.prototype.map.call(bytes, byte => `0${byte.toString(16)}`.slice(-2)).join(''); `` | `no-array-method-this-argument`, `prefer-reflect-apply` | `rare`: a borrowed method, see "Borrowed methods" |
-| `prefer-uint8array-hex` | `` const e: string = Array.prototype.map.call(bytes, byte => `0${byte.toString(16)}`.slice(-2)).join(''); `` | `no-array-method-this-argument`, `prefer-reflect-apply` | `rare`: a borrowed method, see "Borrowed methods" |
-| `prefer-uint8array-hex` | `const copy: Uint8Array = new Uint8Array(parsed);` | `prefer-number-properties` | right: `parsed` holds the results of `parseInt(field, 16)` from the line above, which `prefer-number-properties` reports |
-| `text-encoding-identifier-case` | `const hex: string = read('hex');` | `prefer-uint8array-hex` | `same`: `read` is `buffer.toString.bind(buffer)` |
+| Rule | Lost catch | Displaced by |
+| :-- | :-- | :-- |
+| `no-array-sort` | `const sorted: number[] = [...array].sort((a, b) => a - b);` | require-array-sort-compare |
+| `no-confusing-array-splice` | `const first: string[] = array.splice(index, 1, element);` | no-unnecessary-splice |
+| `no-invalid-dom-token` | `const a: boolean = element.classList.toggle(' primary', isActive);` | no-selector-as-dom-name |
+| `no-invalid-dom-token` | `const b: boolean = element.classList.replace('primary', 'active selected');` | no-selector-as-dom-name |
+| `no-useless-coercion` | `const b: string = String('hello');` | prefer-url-href |
+| `no-useless-coercion` | `const a: string = String(String(value));` | prefer-url-href |
+| `prefer-await` | `const result: Promise<number> = promise.then(value => { return transform(value); });` | prefer-then-catch |
+| `prefer-uint8array-base64` | `const c: Buffer = Buffer.from(base64, 'base64');` | prefer-uint8array-hex |
+| `prefer-uint8array-base64` | `const d: string = buffer.toString('base64');` | prefer-uint8array-hex, text-encoding-identifier-case |
+| `prefer-uint8array-base64` | `const g: Buffer = Buffer.from(base64url, 'base64url');` | prefer-uint8array-hex |
 
-The 10 lost catches, in 6 rules: another declaration changes the same method, and its signature is
-taken first. A generator has to write one signature per method. That is neither built nor
-measured.
-
-| Rule | Statement no longer refused | Displaced by |
-|---|---|---|
-| `no-array-sort` | `const sorted: number[] = [...array].sort((a, b) => a - b);` | `require-array-sort-compare` |
-| `no-confusing-array-splice` | `const first: string[] = array.splice(index, 1, element);` | `no-unnecessary-splice` |
-| `no-invalid-dom-token` | `const a: boolean = element.classList.toggle(' primary', isActive);` | `no-selector-as-dom-name` |
-| `no-invalid-dom-token` | `const b: boolean = element.classList.replace('primary', 'active selected');` | `no-selector-as-dom-name` |
-| `no-useless-coercion` | `const b: string = String('hello');` | `prefer-url-href` |
-| `no-useless-coercion` | `const a: string = String(String(value));` | `prefer-url-href` |
-| `prefer-await` | `const result: Promise<number> = promise.then(value => { return transform(value); });` | `prefer-then-catch` |
-| `prefer-uint8array-base64` | `const c: Buffer = Buffer.from(base64, 'base64');` | `prefer-uint8array-hex` |
-| `prefer-uint8array-base64` | `const d: string = buffer.toString('base64');` | `prefer-uint8array-hex`, `text-encoding-identifier-case` |
-| `prefer-uint8array-base64` | `const g: Buffer = Buffer.from(base64url, 'base64url');` | `prefer-uint8array-hex` |
-
-## Code a declaration refuses although no rule reports it
-
-Own everyday code, compiled against each declaration alone, showed two kinds the probe files had
-missed.
-
-### Stand-ins
-
-A function with an added signature that answers `Refused` cannot be replaced by a plain function.
-
-| Statement | Refused by |
-|---|---|
-| `globalThis.fetch = async () => new Response('{}');` | the wider declaration of `no-unnecessary-fetch-options` |
-| `globalThis.atob = (text: string): string => text;` and the same for `btoa` | `prefer-uint8array-base64` |
-| `globalThis.parseInt = (text: string): number => Number(text);` | `prefer-number-coercion`, `prefer-number-properties` |
-| `globalThis.isNaN = (value: number): boolean => value !== value;` | `prefer-number-properties` |
-| `document.getElementById = () => null;` | `prefer-query-selector` |
-| `const page: Pick<Document, 'getElementById'> = { getElementById: () => null };` | `prefer-query-selector` |
-| `document.querySelector = () => null;` | `prefer-scoped-selector` |
-| `JSON.stringify = () => '';` | `no-unsafe-json-serialization` |
-| `Number.isInteger = (value: unknown): boolean => typeof value === 'number';` | `prefer-number-is-safe-integer` |
-| `const clock: Pick<Window, 'setTimeout'> = { setTimeout: () => 0 };` | `explicit-timer-delay` |
-
-A stand-in for `fetch` is ordinary code in a test, so that declaration is ruled out and the rule
-is measured with its strict one, which compiles the stand-in. The other stand-ins are counted
-`rare`.
-
-### Borrowed methods
-
-```ts
-// refused by prefer-at
-const copied: number[] = Array.prototype.slice.call(bar);
-// refused by no-array-method-this-argument
-const tags: string[] = Array.prototype.map.call(nodes, (node: Element) => node.tagName) as string[];
-```
-
-`.call` on the changed method is counted `rare`. It is also the form unicorn's own
-`prefer-prototype-methods` recommends. A project that writes it drops `prefer-at` and
-`no-array-method-this-argument`.
-
-## How a declaration stays narrow
-
-- Decide in the return type of a generic signature, never in a parameter type: the signature
-  matches every call, and overload resolution stays as the library has it.
-- Let `any` through with `IsAny`, and let a wide type through (`number extends D`), so that only a
-  literal is refused.
-- Put the library's real signature last: `map(parseFloat)`, `bind`, `call` and `ReturnType` read
-  the last signature.
-- `method<Self>(this: Self)` keeps a subclass that overrides the method compiling; a construct
-  signature with an extra type parameter keeps `class X extends Array` compiling.
-- Write `Refused<'…'>` inline. Behind a type alias the error names the alias and hides the advice.
-- A declaration against a signature from `declare global`, such as the Node.js types, is itself a
-  module with `declare global`.
-
-## What a declaration file cannot do
-
-- It can add a signature and cannot change one: a property's type stays (TS2717), and `Request`,
-  `Response` and `URL` are variables with anonymous types (TS2403).
-- It sees no syntax, no name, no comment, no order, no scope, no body of a callback, no content of
-  a regular expression and no value that is not a literal type.
-- It gives no error for a result nobody uses.
-- A mark on a return type stays on the variable that holds the result, so a later, allowed use is
-  refused too. This is the main reason of the rules where nothing is left.
-
-## Not built
-
-- A generator that writes the declaration file from the rules.
-- One signature per method for the rules that change the same method, see "All declarations at
-  once".
-- The probe files and the 67 declarations are not part of this note.

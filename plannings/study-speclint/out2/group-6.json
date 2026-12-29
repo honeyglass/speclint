@@ -1,0 +1,16 @@
+[
+ {"name": "prefer-string-slice", "cause": "wide", "note": "The signatures also refuse the single-character form substring(i, i + 1) and substring(0, 1), which the rule exempts, and String.prototype.substring.call()."},
+ {"name": "prefer-string-trim-start-end", "cause": "wide", "note": "The signatures also refuse the optional call trimLeft?.() and String.prototype.trimLeft.call(), which the rule allows."},
+ {"name": "prefer-temporal", "cause": "inherit", "note": "The added construct signatures make `class extends Date` an error, although the rule reports neither the class nor `new` on it."},
+ {"name": "prefer-temporal-conversion", "cause": "mark", "note": "A toString() or toJSON() result kept in a variable stays marked, so a later PlainDate.from() or PlainTime.from() on it is refused, which the rule allows."},
+ {"name": "prefer-then-catch", "cause": "inherit", "note": "A subclass of Promise that overrides then() is refused because the override cannot match the added two-argument signature."},
+ {"name": "prefer-uint8array-base64", "cause": "mark", "note": "A toBase64() result stays marked, so later replace() and replaceAll() calls are refused; a single replacement the rule exempts and passing atob to map() are refused too."},
+ {"name": "prefer-uint8array-hex", "cause": "wide", "note": "Hex joins over a plain array, new Uint8Array() and Uint8Array.from() over parsed fields without match(), and a join of padded pairs kept in a variable (a mark) are refused."},
+ {"name": "prefer-url-href", "cause": "wide", "note": "Passing String to urls.map() is refused, and so is a URL subclass that overrides toString()."},
+ {"name": "prefer-url-search-parameters", "cause": "mark", "note": "The result of split('&') stays marked, so a later map() by '=' and reassigning the variable to a plain array are refused; callbacks that do not split their own parameter are refused too."},
+ {"name": "require-array-join-separator", "cause": "none", "note": "Tried call() on any-returning functions, a bound and an unbound join reference, Object.prototype.toString.call() and join with an empty separator on a readonly array."},
+ {"name": "require-array-sort-compare", "cause": "inherit", "note": "An Array subclass that overrides sort() with a default comparator is refused because the override cannot match the added zero-argument signature."},
+ {"name": "require-number-to-fixed-digits-argument", "cause": "wide", "note": "The signature also refuses the optional call toFixed?.() and Number.prototype.toFixed.call(), which the rule allows."},
+ {"name": "text-encoding-identifier-case", "cause": "wide", "note": "buffer.toString(x) is refused when x is a value typed 'utf-8', where the rule only reports the spelled literal."},
+ {"name": "throw-new-error", "cause": "wide", "note": "Calls through an alias, Error?.(), Error.call() and passing Error to map() are refused, none of which the rule reports."}
+]

@@ -1,0 +1,3294 @@
+[
+ {
+  "name": "consistent-date-clone",
+  "chunk": 1,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "consistent-json-file-read",
+  "chunk": 1,
+  "verdict": "compiler",
+  "node": true,
+  "flags": [],
+  "without": {
+   "bad.ts": 2,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS2345"
+  ]
+ },
+ {
+  "name": "dom-node-dataset",
+  "chunk": 1,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 8,
+    "ok": 8
+   }
+  }
+ },
+ {
+  "name": "error-message",
+  "chunk": 1,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 5,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 5,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 5,
+    "caught": 5
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "explicit-timer-delay",
+  "chunk": 1,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 4
+   },
+   "good": {
+    "total": 6,
+    "ok": 6
+   }
+  }
+ },
+ {
+  "name": "new-for-builtins",
+  "chunk": 1,
+  "verdict": "used",
+  "node": false,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "no-accidental-bitwise-operator",
+  "chunk": 2,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 3,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS2362",
+   "TS2363",
+   "TS2559",
+   "TS18048"
+  ]
+ },
+ {
+  "name": "no-array-fill-with-reference-type",
+  "chunk": 2,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "no-array-from-fill",
+  "chunk": 2,
+  "verdict": "used",
+  "node": false,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "no-array-front-mutation",
+  "chunk": 2,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "no-array-method-this-argument",
+  "chunk": 2,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "no-array-reverse",
+  "chunk": 2,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 1,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 1,
+    "caught": 1
+   },
+   "good": {
+    "total": 1,
+    "ok": 1
+   }
+  }
+ },
+ {
+  "name": "no-array-sort",
+  "chunk": 2,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "no-array-sort-for-min-max",
+  "chunk": 2,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 4
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "no-async-iterator-callback",
+  "chunk": 2,
+  "verdict": "used",
+  "node": false,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 5,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 6,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 5,
+    "caught": 5
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "no-boolean-sort-comparator",
+  "chunk": 2,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 3,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS2345"
+  ]
+ },
+ {
+  "name": "no-chained-comparison",
+  "chunk": 2,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 2,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS2365",
+   "TS2367"
+  ]
+ },
+ {
+  "name": "no-collection-bracket-access",
+  "chunk": 2,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 4,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS7052",
+   "TS7053"
+  ]
+ },
+ {
+  "name": "no-confusing-array-splice",
+  "chunk": 2,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 4
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "no-confusing-array-with",
+  "chunk": 2,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 1
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "no-duplicate-set-values",
+  "chunk": 2,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 2
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "no-incorrect-query-selector",
+  "chunk": 3,
+  "verdict": "partial",
+  "node": false,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 7,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 7,
+    "caught": 2
+   },
+   "good": {
+    "total": 7,
+    "ok": 7
+   }
+  }
+ },
+ {
+  "name": "no-instanceof-builtins",
+  "chunk": 3,
+  "verdict": "yes",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 7,
+   "bad-used.ts": 7,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 7,
+    "caught": 7
+   },
+   "badUsed": {
+    "total": 7,
+    "caught": 7
+   },
+   "good": {
+    "total": 9,
+    "ok": 9
+   }
+  }
+ },
+ {
+  "name": "no-invalid-argument-count",
+  "chunk": 3,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 8,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS2554",
+   "TS2556"
+  ]
+ },
+ {
+  "name": "no-invalid-dom-token",
+  "chunk": 3,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 5,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "no-invalid-fetch-options",
+  "chunk": 3,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 2
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "no-invalid-intl-options",
+  "chunk": 3,
+  "verdict": "used",
+  "node": false,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "no-invalid-property-descriptor",
+  "chunk": 3,
+  "verdict": "partial",
+  "node": false,
+  "flags": [
+   "bad.ts has 3 error line(s) without base.d.ts",
+   "bad-used.ts has 3 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 3,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 3,
+   "bad-used.ts": 5,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 6,
+    "caught": 3
+   },
+   "badUsed": {
+    "total": 6,
+    "caught": 5
+   },
+   "good": {
+    "total": 6,
+    "ok": 6
+   }
+  }
+ },
+ {
+  "name": "no-invalid-temporal-arithmetic",
+  "chunk": 3,
+  "verdict": "used",
+  "node": false,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 4
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "no-new-array",
+  "chunk": 4,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "no-new-buffer",
+  "chunk": 4,
+  "verdict": "used",
+  "node": true,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "no-nonstandard-builtin-properties",
+  "chunk": 4,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 6,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS2551",
+   "TS2339",
+   "TS2349",
+   "TS2351"
+  ]
+ },
+ {
+  "name": "no-object-methods-with-collections",
+  "chunk": 4,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "no-optional-chaining-on-undeclared-variable",
+  "chunk": 4,
+  "verdict": "compiler",
+  "node": true,
+  "flags": [
+   "TypeScript itself refuses 3 line(s) of good.ts"
+  ],
+  "without": {
+   "bad.ts": 3,
+   "good.ts": 3
+  },
+  "codes": [
+   "TS2304"
+  ]
+ },
+ {
+  "name": "no-prevent-default-in-passive-listener",
+  "chunk": 4,
+  "verdict": "yes",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 2
+   },
+   "badUsed": {
+    "total": 0,
+    "caught": 0
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "no-return-array-push",
+  "chunk": 4,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 4
+   },
+   "good": {
+    "total": 6,
+    "ok": 6
+   }
+  }
+ },
+ {
+  "name": "no-selector-as-dom-name",
+  "chunk": 4,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 5,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 7,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 5,
+    "caught": 5
+   },
+   "good": {
+    "total": 7,
+    "ok": 7
+   }
+  }
+ },
+ {
+  "name": "no-single-promise-in-promise-methods",
+  "chunk": 4,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 3,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 3
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 4
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "no-undeclared-class-members",
+  "chunk": 4,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [
+   "TypeScript itself refuses 2 line(s) of good.ts"
+  ],
+  "without": {
+   "bad.ts": 2,
+   "good.ts": 2
+  },
+  "codes": [
+   "TS2339"
+  ]
+ },
+ {
+  "name": "no-unnecessary-array-flat-depth",
+  "chunk": 4,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "no-unnecessary-array-flat-map",
+  "chunk": 4,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 6,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 6,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 6,
+    "caught": 6
+   },
+   "good": {
+    "total": 8,
+    "ok": 8
+   }
+  }
+ },
+ {
+  "name": "no-unnecessary-fetch-options",
+  "chunk": 4,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 4,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 5,
+    "caught": 4
+   },
+   "badUsed": {
+    "total": 5,
+    "caught": 4
+   },
+   "good": {
+    "total": 6,
+    "ok": 6
+   }
+  }
+ },
+ {
+  "name": "no-unnecessary-splice",
+  "chunk": 5,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 6,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 6,
+    "caught": 4
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "no-unnecessary-string-trim",
+  "chunk": 5,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "no-unsafe-buffer-conversion",
+  "chunk": 5,
+  "verdict": "partial",
+  "node": true,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 3
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "no-unsafe-dom-html",
+  "chunk": 5,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 10,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 1
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "no-unsafe-json-serialization",
+  "chunk": 5,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 5,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 5,
+    "caught": 4
+   },
+   "good": {
+    "total": 9,
+    "ok": 9
+   }
+  }
+ },
+ {
+  "name": "no-unsafe-promise-all-settled-values",
+  "chunk": 5,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 2,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS2339"
+  ]
+ },
+ {
+  "name": "no-unsafe-property-key",
+  "chunk": 5,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 4,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS2538",
+   "TS7034",
+   "TS2464",
+   "TS7005"
+  ]
+ },
+ {
+  "name": "no-unsafe-sqlite-interpolation",
+  "chunk": 5,
+  "verdict": "used",
+  "node": true,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 1,
+    "caught": 1
+   },
+   "good": {
+    "total": 1,
+    "ok": 1
+   }
+  }
+ },
+ {
+  "name": "no-unsafe-string-replacement",
+  "chunk": 5,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 7,
+    "ok": 7
+   }
+  }
+ },
+ {
+  "name": "no-useless-boolean-cast",
+  "chunk": 5,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 2
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "no-useless-coercion",
+  "chunk": 5,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 8,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 11,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 11,
+    "caught": 8
+   },
+   "good": {
+    "total": 15,
+    "ok": 15
+   }
+  }
+ },
+ {
+  "name": "no-useless-collection-argument",
+  "chunk": 5,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 3
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "no-useless-iterator-to-array",
+  "chunk": 5,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 7,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 7,
+    "caught": 2
+   },
+   "good": {
+    "total": 9,
+    "ok": 9
+   }
+  }
+ },
+ {
+  "name": "no-useless-set-construction",
+  "chunk": 5,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 6,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 6,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 6,
+    "caught": 6
+   },
+   "good": {
+    "total": 6,
+    "ok": 6
+   }
+  }
+ },
+ {
+  "name": "prefer-array-find",
+  "chunk": 6,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 6,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 6,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 6,
+    "caught": 6
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "prefer-array-flat",
+  "chunk": 6,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 5,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 9,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 9,
+    "caught": 5
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "prefer-array-flat-map",
+  "chunk": 6,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "prefer-array-from-map",
+  "chunk": 6,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 2
+   },
+   "good": {
+    "total": 6,
+    "ok": 6
+   }
+  }
+ },
+ {
+  "name": "prefer-array-from-range",
+  "chunk": 6,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 1
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-array-last-methods",
+  "chunk": 6,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "prefer-array-slice",
+  "chunk": 6,
+  "verdict": "used",
+  "node": true,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-array-some",
+  "chunk": 6,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 12,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 12,
+    "caught": 1
+   },
+   "good": {
+    "total": 9,
+    "ok": 9
+   }
+  }
+ },
+ {
+  "name": "prefer-at",
+  "chunk": 6,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 9,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 9,
+    "caught": 4
+   },
+   "good": {
+    "total": 11,
+    "ok": 11
+   }
+  }
+ },
+ {
+  "name": "prefer-await",
+  "chunk": 6,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 7,
+    "ok": 7
+   }
+  }
+ },
+ {
+  "name": "prefer-bigint-literals",
+  "chunk": 6,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "prefer-code-point",
+  "chunk": 6,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-date-now",
+  "chunk": 6,
+  "verdict": "partial",
+  "node": false,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 5,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 5,
+    "caught": 4
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "prefer-direct-iteration",
+  "chunk": 6,
+  "verdict": "yes",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 3,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 3
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "prefer-dom-node-append",
+  "chunk": 6,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 5,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-dom-node-remove",
+  "chunk": 6,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-error-is-error",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 1
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-flat-math-min-max",
+  "chunk": 7,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-import-meta-properties",
+  "chunk": 7,
+  "verdict": "used",
+  "node": true,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-includes",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 14,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 14,
+    "caught": 4
+   },
+   "good": {
+    "total": 18,
+    "ok": 18
+   }
+  }
+ },
+ {
+  "name": "prefer-iterator-helpers",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 1
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-iterator-to-array-at-end",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 3
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "prefer-json-import",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": true,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 2
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-math-trunc",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 8,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 8,
+    "caught": 2
+   },
+   "good": {
+    "total": 7,
+    "ok": 7
+   }
+  }
+ },
+ {
+  "name": "prefer-modern-dom-apis",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 8,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 13,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 9,
+    "caught": 8
+   },
+   "good": {
+    "total": 13,
+    "ok": 13
+   }
+  }
+ },
+ {
+  "name": "prefer-module",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": true,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 2,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 7,
+    "caught": 2
+   },
+   "badUsed": {
+    "total": 7,
+    "caught": 2
+   },
+   "good": {
+    "total": 7,
+    "ok": 7
+   }
+  }
+ },
+ {
+  "name": "prefer-node-protocol",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": true,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 5,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 5,
+    "caught": 2
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "prefer-number-coercion",
+  "chunk": 7,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 4
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-number-is-safe-integer",
+  "chunk": 7,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 5,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 5,
+    "caught": 3
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-number-properties",
+  "chunk": 8,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 7,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 7,
+    "caught": 4
+   },
+   "good": {
+    "total": 12,
+    "ok": 12
+   }
+  }
+ },
+ {
+  "name": "prefer-object-from-entries",
+  "chunk": 8,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 5,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 5,
+    "caught": 2
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-promise-try",
+  "chunk": 8,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 1
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-prototype-methods",
+  "chunk": 8,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 4,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 1
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-query-selector",
+  "chunk": 8,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 10,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 10,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 10,
+    "caught": 10
+   },
+   "good": {
+    "total": 6,
+    "ok": 6
+   }
+  }
+ },
+ {
+  "name": "prefer-reflect-apply",
+  "chunk": 8,
+  "verdict": "partial",
+  "node": false,
+  "flags": [
+   "bad.ts has 2 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 2,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 2,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 8,
+    "caught": 2
+   },
+   "badUsed": {
+    "total": 4,
+    "caught": 2
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-scoped-selector",
+  "chunk": 8,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 1,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 1,
+    "caught": 1
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-single-replace",
+  "chunk": 8,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 1
+   },
+   "good": {
+    "total": 2,
+    "ok": 2
+   }
+  }
+ },
+ {
+  "name": "prefer-spread",
+  "chunk": 8,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 1,
+   "bad-used.ts": 5,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 6,
+    "caught": 1
+   },
+   "badUsed": {
+    "total": 6,
+    "caught": 5
+   },
+   "good": {
+    "total": 5,
+    "ok": 5
+   }
+  }
+ },
+ {
+  "name": "prefer-string-coercion",
+  "chunk": 8,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-string-replace-all",
+  "chunk": 8,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 6,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 6,
+    "caught": 1
+   },
+   "good": {
+    "total": 11,
+    "ok": 11
+   }
+  }
+ },
+ {
+  "name": "prefer-string-slice",
+  "chunk": 9,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-string-trim-start-end",
+  "chunk": 9,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 2,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 2,
+    "caught": 2
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-temporal",
+  "chunk": 9,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 6,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 6,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 6,
+    "caught": 6
+   },
+   "good": {
+    "total": 6,
+    "ok": 6
+   }
+  }
+ },
+ {
+  "name": "prefer-temporal-conversion",
+  "chunk": 9,
+  "verdict": "partial",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 8,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 8,
+    "caught": 4
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "prefer-then-catch",
+  "chunk": 9,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 1,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 1,
+    "caught": 1
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-uint8array-base64",
+  "chunk": 9,
+  "verdict": "used",
+  "node": true,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 3,
+   "bad-used.ts": 9,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 9,
+    "caught": 3
+   },
+   "badUsed": {
+    "total": 9,
+    "caught": 9
+   },
+   "good": {
+    "total": 7,
+    "ok": 7
+   }
+  }
+ },
+ {
+  "name": "prefer-uint8array-hex",
+  "chunk": 9,
+  "verdict": "partial",
+  "node": true,
+  "flags": [
+   "bad.ts has 4 error line(s) without base.d.ts",
+   "bad-used.ts has 4 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 4,
+   "bad-used.ts": 4,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 4,
+   "bad-used.ts": 11,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 13,
+    "caught": 4
+   },
+   "badUsed": {
+    "total": 13,
+    "caught": 11
+   },
+   "good": {
+    "total": 6,
+    "ok": 6
+   }
+  }
+ },
+ {
+  "name": "prefer-url-href",
+  "chunk": 9,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "prefer-url-search-parameters",
+  "chunk": 9,
+  "verdict": "yes",
+  "node": false,
+  "flags": [
+   "bad.ts has 1 error line(s) without base.d.ts",
+   "bad-used.ts has 1 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 1,
+   "bad-used.ts": 1,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 3,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 3
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "require-array-join-separator",
+  "chunk": 9,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "require-array-sort-compare",
+  "chunk": 9,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "require-number-to-fixed-digits-argument",
+  "chunk": 9,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 4,
+    "ok": 4
+   }
+  }
+ },
+ {
+  "name": "require-proxy-trap-boolean-return",
+  "chunk": 9,
+  "verdict": "compiler",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 2,
+   "good.ts": 0
+  },
+  "codes": [
+   "TS2322"
+  ]
+ },
+ {
+  "name": "text-encoding-identifier-case",
+  "chunk": 9,
+  "verdict": "used",
+  "node": true,
+  "flags": [
+   "bad.ts has 2 error line(s) without base.d.ts",
+   "bad-used.ts has 2 error line(s) without base.d.ts"
+  ],
+  "without": {
+   "bad.ts": 2,
+   "bad-used.ts": 2,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 2,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 2
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ },
+ {
+  "name": "throw-new-error",
+  "chunk": 9,
+  "verdict": "used",
+  "node": false,
+  "flags": [],
+  "without": {
+   "bad.ts": 0,
+   "bad-used.ts": 0,
+   "good.ts": 0
+  },
+  "with": {
+   "bad.ts": 0,
+   "bad-used.ts": 3,
+   "good.ts": 0
+  },
+  "claimed": {
+   "bad": {
+    "total": 3,
+    "caught": 0
+   },
+   "badUsed": {
+    "total": 3,
+    "caught": 3
+   },
+   "good": {
+    "total": 3,
+    "ok": 3
+   }
+  }
+ }
+]

@@ -1,0 +1,35 @@
+[
+ {"name": "no-unnecessary-string-trim", "practical": false, "catches": "", "refused": [], "note": "It needs a mark on trim() that stays on a variable and refuses ordinary code: const text = value.trim(); save(text); text.startsWith('-')."},
+ {"name": "no-unsafe-buffer-conversion", "practical": false, "catches": "", "refused": [], "note": "wrong statement: const a: Uint8Array = new Uint8Array(like) with like: ArrayBufferLike has the same type as view.buffer."},
+ {"name": "no-unsafe-dom-html", "practical": false, "catches": "", "refused": [], "note": "The other sinks return void, so an unused call is not seen and more signatures would catch none of the reported statements; tight.d.ts stays."},
+ {"name": "no-unsafe-json-serialization", "practical": false, "catches": "", "refused": [], "note": "wrong statement for the nested forms: JSON.stringify(state), where the type cannot tell a literal from a declared type."},
+ {"name": "no-unsafe-sqlite-interpolation", "practical": true, "catches": "exec() and prepare() with an interpolated template, where the result is used", "refused": [
+  {"statement": "const a: StatementSync = database.prepare(built);", "kind": "same", "why": "built has a template literal type, so its value was interpolated into SQL"},
+  {"statement": "const b: void = database.exec(built);", "kind": "same", "why": "the same value passed to exec()"},
+  {"statement": "const d = (query: `SELECT ${number}`): StatementSync => database.prepare(query);", "kind": "same", "why": "a parameter with a template literal type, an interpolated value in SQL"}
+ ], "note": "exec() returns void, so a plain exec() statement is not seen."},
+ {"name": "no-unsafe-string-replacement", "practical": false, "catches": "", "refused": [], "note": "wrong statement: text.replaceAll('\\t', ' '.repeat(2)) has the type string, like a computed replacement."},
+ {"name": "no-useless-boolean-cast", "practical": false, "catches": "", "refused": [], "note": "It needs a mark on Boolean() that stays on a variable: let done = Boolean(input); done = false."},
+ {"name": "no-useless-coercion", "practical": true, "catches": "Boolean(), String(), Number(), BigInt() and toString() on a value that already has that type, where the result is used", "refused": [
+  {"statement": "take(toFlag(true));", "kind": "same", "why": "toFlag wraps Boolean() around a boolean; the rule exempts it because of the inferred return"},
+  {"statement": "class Label extends String { toString(): string { return 'label'; } }", "kind": "rare", "why": "a subclass of String that overrides the changed method"},
+  {"statement": "const p: boolean = o(true);", "kind": "same", "why": "o wraps Boolean() around a boolean parameter"}
+ ], "note": "The operators !!, + and + '' cannot be declared."},
+ {"name": "no-useless-collection-argument", "practical": true, "catches": "new Set, Map, WeakSet or WeakMap with [] or \"\", and a ?? \"\" fallback, where the result is used", "refused": [
+  {"statement": "const c: Set<never> = new Set(none);", "kind": "same", "why": "none has the type [], an empty array passed to Set"},
+  {"statement": "const a: Set<never> = new Set(none);", "kind": "same", "why": "none has the type []"},
+  {"statement": "const b: Set<never> = new Set(nothing);", "kind": "same", "why": "nothing has the type never[], which holds no element"},
+  {"statement": "const c: Set<string> = new Set(blank);", "kind": "same", "why": "blank has the type '', the empty string"}
+ ], "note": "The signatures carry one type parameter more than the library's, so class X extends Set<T> or Map<K, V> still compiles. A ?? [] fallback is not in the types. Map, WeakSet and WeakMap were not probed with a refused statement."},
+ {"name": "no-useless-iterator-to-array", "practical": false, "catches": "", "refused": [], "note": "It needs a mark on toArray() that stays on a variable: const items = iterator.toArray(); new Set(items)."},
+ {"name": "no-useless-set-construction", "practical": false, "catches": "", "refused": [], "note": "It needs a mark that stays on a variable: const merged = selected.union(other); new Set(merged)."},
+ {"name": "prefer-array-find", "practical": false, "catches": "", "refused": [], "note": "It needs a mark on filter() that stays on a variable the rule allows to read with [0] or shift()."},
+ {"name": "prefer-array-flat", "practical": true, "catches": "[].concat(...array), and concat.apply() and concat.call() with a spread on an empty array, where the result is used and not typed any", "refused": [
+  {"statement": "const a: never[] = [].concat(...left, ...right);", "kind": "rare", "why": "two spreads into [].concat"},
+  {"statement": "const b: never[] = none.concat(...left);", "kind": "same", "why": "none is a const empty array, the rule wants the literal []"}
+ ], "note": "flatMap(x => x) stays out: the signature also refuses items.flatMap(item => item.tags). The reduce form stays out: it needs concat() to refuse a single argument, and [].concat(value) is allowed. _.flatten cannot be declared. On typed arrays [].concat(...array) is already a TypeScript error."},
+ {"name": "prefer-array-flat-map", "practical": false, "catches": "", "refused": [], "note": "It needs a mark on map() or filter() that stays on a variable: const groups = bar.map(f); groups.flat()."},
+ {"name": "prefer-array-from-map", "practical": false, "catches": "", "refused": [], "note": "It needs a mark on Array.from() that stays on a variable: const items = Array.from(set); items.map(f)."},
+ {"name": "prefer-array-from-range", "practical": false, "catches": "", "refused": [], "note": "It needs a mark on Array(n) that stays on a variable: let cells = new Array(length); cells = [1, 2]."},
+ {"name": "prefer-array-last-methods", "practical": false, "catches": "", "refused": [], "note": "It needs a mark on toReversed() that stays on a variable: const newest = array.toReversed(); newest.find(f)."}
+]

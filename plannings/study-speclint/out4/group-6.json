@@ -1,0 +1,42 @@
+[
+ {"name": "prefer-string-slice", "practical": false, "catches": "", "refused": [], "note": "Stays as is: substring() with two number arguments includes ordinary exempt code, const one: string = str.substring(index, index + 1); telling two literal arguments apart by a type-level adjacency check was not tried."},
+ {"name": "prefer-string-trim-start-end", "practical": true, "catches": "every direct trimLeft() and trimRight() call (bad-used 2/2)", "refused": [
+   {"statement": "const legacy: string | undefined = text.trimLeft?.();", "kind": "rare", "why": "optional call on a method that always exists"},
+   {"statement": "const optional: string | undefined = text.trimRight?.();", "kind": "rare", "why": "optional call on a method that always exists"},
+   {"statement": "const either: string | undefined = loose.trimLeft?.();", "kind": "rare", "why": "optional call on a method that always exists"}
+ ], "note": ""},
+ {"name": "prefer-temporal", "practical": false, "catches": "", "refused": [], "note": "Stays as is: catching new Date() needs a construct signature, which breaks class extends Date; tight.d.ts refuses only a call of a parameter typed typeof Date.parse (rare)."},
+ {"name": "prefer-temporal-conversion", "practical": false, "catches": "", "refused": [], "note": "Stays as is: the other forms need a mark that stays on a variable or the receiver's name, which are not in the types."},
+ {"name": "prefer-then-catch", "practical": false, "catches": "", "refused": [], "note": "tight.d.ts already catches all; it refuses then(a, b) on a Promise subclass that adds no member (rare)."},
+ {"name": "prefer-uint8array-base64", "practical": true, "catches": "atob(), btoa(), Buffer.from(text, 'base64' or 'base64url') and buffer.toString('base64' or 'base64url') (bad-used 6/9)", "refused": [
+   {"statement": "const held: string = buffer.toString(fixed);", "kind": "same", "why": "fixed is typed 'base64'"},
+   {"statement": "const loaded: Buffer = Buffer.from('YQ==', fixed);", "kind": "same", "why": "fixed is typed 'base64'"},
+   {"statement": "function run(decode: typeof atob) { return decode('YQ==').length; }", "kind": "rare", "why": "typeof atob as a parameter type"}
+ ], "note": "replace() after toBase64() stays uncaught: it needs a mark."},
+ {"name": "prefer-uint8array-hex", "practical": true, "catches": "Buffer.from(text, 'hex') and buffer.toString('hex') (bad-used 4/13)", "refused": [
+   {"statement": "const held: string = buffer.toString(fixed);", "kind": "same", "why": "fixed is typed 'hex'"},
+   {"statement": "const loaded: Buffer = Buffer.from('00', fixed);", "kind": "same", "why": "fixed is typed 'hex'"}
+ ], "note": "The join chains and the parsed bytes stay uncaught: they need marks."},
+ {"name": "prefer-url-href", "practical": false, "catches": "", "refused": [], "note": "tight.d.ts already catches all; it refuses String() of a URL subclass that adds no member (rare)."},
+ {"name": "prefer-url-search-parameters", "practical": false, "catches": "", "refused": [], "note": "Stays as is: every form needs a mark on split('&'), and const pairs: string[][] = parts.map(part => part.split('=')); is ordinary code."},
+ {"name": "require-array-join-separator", "practical": true, "catches": "join() without a separator, also through [].join.call(list) and Array.prototype.join.call(list) (bad-used 3/3)", "refused": [
+   {"statement": "const Segments = class extends Array<string> { override join(glue: string = '/'): string { return super.join(glue); } };", "kind": "rare", "why": "a subclass that overrides the changed method"}
+ ], "note": ""},
+ {"name": "require-array-sort-compare", "practical": false, "catches": "", "refused": [], "note": "tight.d.ts already catches all and refuses nothing measured."},
+ {"name": "require-number-to-fixed-digits-argument", "practical": true, "catches": "every direct toFixed() call without digits (bad-used 3/3)", "refused": [
+   {"statement": "const maybe: string | undefined = price.toFixed?.();", "kind": "rare", "why": "optional call on a method that always exists"},
+   {"statement": "const wide: string | undefined = boxed.toFixed?.();", "kind": "rare", "why": "optional call on a method that always exists"}
+ ], "note": ""},
+ {"name": "text-encoding-identifier-case", "practical": true, "catches": "buffer.toString('utf-8') (measured bad-used 0/1: the one unit is a whole function that already fails to compile; compile.mjs shows line 10 refused)", "refused": [
+   {"statement": "const configured: string = buffer.toString(options.encoding);", "kind": "same", "why": "options.encoding is typed 'utf-8'"},
+   {"statement": "const typed: string = buffer.toString(encoding);", "kind": "same", "why": "encoding is typed 'utf-8'"},
+   {"statement": "function decode(value: typeof encoding): string { return buffer.toString(value); }", "kind": "same", "why": "a parameter typed 'utf-8'"}
+ ], "note": "'utf-8' passed to fs.readFile is not declared; 'UTF-8' and 'ASCII' there are compile errors already."},
+ {"name": "throw-new-error", "practical": true, "catches": "Error, TypeError and the other built-in error constructors called without new, with at most a message (bad-used 3/3)", "refused": [
+   {"statement": "const aliased: Error = Failure('a');", "kind": "same", "why": "Failure is a const holding Error"},
+   {"statement": "const chained: Error = Error?.('b');", "kind": "rare", "why": "optional call on a function that always exists"},
+   {"statement": "const aliased: TypeError = Failure('a');", "kind": "same", "why": "Failure is a const holding TypeError"},
+   {"statement": "const chained: Error = Error?.('b');", "kind": "rare", "why": "the same optional call, in near2.ts"},
+   {"statement": "const given: Error = build('d');", "kind": "same", "why": "build is a parameter typed ErrorConstructor"}
+ ], "note": "Not measured: a library interface extending ErrorConstructor with its own call signature could stop compiling."}
+]

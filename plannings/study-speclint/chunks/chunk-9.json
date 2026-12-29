@@ -1,0 +1,170 @@
+[
+ {
+  "name": "prefer-string-slice",
+  "description": "Prefer `String#slice()` over `String#substr()` and `String#substring()`."
+ },
+ {
+  "name": "prefer-string-starts-ends-with",
+  "description": "Prefer `String#startsWith()` & `String#endsWith()` over regexes, `String#indexOf() === 0`, and slice checks."
+ },
+ {
+  "name": "prefer-string-trim-start-end",
+  "description": "Prefer `String#trimStart()` / `String#trimEnd()` over `String#trimLeft()` / `String#trimRight()`."
+ },
+ {
+  "name": "prefer-structured-clone",
+  "description": "Prefer using `structuredClone` to create a deep clone."
+ },
+ {
+  "name": "prefer-switch",
+  "description": "Prefer `switch` over multiple `else-if`."
+ },
+ {
+  "name": "prefer-temporal",
+  "description": "Prefer `Temporal` over `Date`."
+ },
+ {
+  "name": "prefer-temporal-conversion",
+  "description": "Prefer direct Temporal conversion methods."
+ },
+ {
+  "name": "prefer-ternary",
+  "description": "Prefer ternary expressions over simple `if` statements."
+ },
+ {
+  "name": "prefer-then-catch",
+  "description": "Prefer `.then().catch()` over `.then(…, …)` for error handling."
+ },
+ {
+  "name": "prefer-toggle-attribute",
+  "description": "Prefer using `Element#toggleAttribute()` to toggle attributes."
+ },
+ {
+  "name": "prefer-top-level-await",
+  "description": "Prefer top-level await over top-level promises and async function calls."
+ },
+ {
+  "name": "prefer-type-error",
+  "description": "Enforce throwing `TypeError` in type checking conditions."
+ },
+ {
+  "name": "prefer-type-literal-last",
+  "description": "Require type literals to be last in union types."
+ },
+ {
+  "name": "prefer-uint8array-base64",
+  "description": "Prefer `Uint8Array#toBase64()` and `Uint8Array.fromBase64()` over legacy base64 conversions and manual postprocessing."
+ },
+ {
+  "name": "prefer-uint8array-hex",
+  "description": "Prefer `Uint8Array#toHex()` and `Uint8Array.fromHex()` over manual and Buffer hex conversions."
+ },
+ {
+  "name": "prefer-unary-minus",
+  "description": "Prefer the unary minus operator over multiplying or dividing by `-1`."
+ },
+ {
+  "name": "prefer-unicode-code-point-escapes",
+  "description": "Prefer Unicode code point escapes over legacy escape sequences."
+ },
+ {
+  "name": "prefer-url-can-parse",
+  "description": "Prefer `URL.canParse()` over constructing a `URL` in a try/catch for validation."
+ },
+ {
+  "name": "prefer-url-href",
+  "description": "Prefer `URL#href` over stringifying a `URL`."
+ },
+ {
+  "name": "prefer-url-search-parameters",
+  "description": "Prefer `URLSearchParams` over manually splitting query strings."
+ },
+ {
+  "name": "prefer-while-loop-condition",
+  "description": "Prefer putting the condition in the while statement."
+ },
+ {
+  "name": "relative-url-style",
+  "description": "Enforce consistent relative URL style."
+ },
+ {
+  "name": "require-array-join-separator",
+  "description": "Enforce using the separator argument with `Array#join()`."
+ },
+ {
+  "name": "require-array-sort-compare",
+  "description": "Require a compare function when calling `Array#sort()` or `Array#toSorted()`."
+ },
+ {
+  "name": "require-css-escape",
+  "description": "Require `CSS.escape()` for interpolated values in CSS selectors."
+ },
+ {
+  "name": "require-frontmatter-fields",
+  "description": "Require configured YAML frontmatter fields."
+ },
+ {
+  "name": "require-module-attributes",
+  "description": "Require non-empty module attributes for imports and exports"
+ },
+ {
+  "name": "require-module-specifiers",
+  "description": "Require non-empty specifier list in import and export statements."
+ },
+ {
+  "name": "require-number-to-fixed-digits-argument",
+  "description": "Enforce using the digits argument with `Number#toFixed()`."
+ },
+ {
+  "name": "require-passive-events",
+  "description": "Require passive event listeners for high-frequency events."
+ },
+ {
+  "name": "require-post-message-target-origin",
+  "description": "Enforce using the `targetOrigin` argument with `window.postMessage()`."
+ },
+ {
+  "name": "require-proxy-trap-boolean-return",
+  "description": "Require boolean-returning Proxy traps to return booleans."
+ },
+ {
+  "name": "require-spread-parentheses",
+  "description": "Require parentheses around complex spread arguments."
+ },
+ {
+  "name": "require-text-decoder-streaming",
+  "description": "Require streaming decoding of fetch-body chunks with `TextDecoder`."
+ },
+ {
+  "name": "single-line-block-comment-style",
+  "description": "Enforce a consistent style for single-line block comments."
+ },
+ {
+  "name": "string-content",
+  "description": "Enforce better string content."
+ },
+ {
+  "name": "switch-case-braces",
+  "description": "Enforce consistent brace style for `case` clauses."
+ },
+ {
+  "name": "switch-case-break-position",
+  "description": "Enforce consistent `break`/`return`/`continue`/`throw` position in `case` clauses."
+ },
+ {
+  "name": "template-indent",
+  "description": "Fix whitespace-insensitive template indentation."
+ },
+ {
+  "name": "text-encoding-identifier-case",
+  "description": "Enforce consistent case for text encoding identifiers."
+ },
+ {
+  "name": "throw-new-error",
+  "description": "Require `new` when creating an error."
+ },
+ {
+  "name": "try-complexity",
+  "description": "Limit the complexity of `try` blocks."
+ }
+]

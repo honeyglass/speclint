@@ -1,0 +1,174 @@
+[
+ {
+  "name": "no-unnecessary-polyfills",
+  "description": "Enforce the use of built-in methods instead of unnecessary polyfills."
+ },
+ {
+  "name": "no-unnecessary-slice-end",
+  "description": "Disallow using `.length` or `Infinity` as the `end` argument of `{Array,String,TypedArray}#slice()`."
+ },
+ {
+  "name": "no-unnecessary-splice",
+  "description": "Disallow `Array#splice()` when simpler alternatives exist."
+ },
+ {
+  "name": "no-unnecessary-string-trim",
+  "description": "Disallow `String#trim()` before `String#startsWith()` or `String#endsWith()`."
+ },
+ {
+  "name": "no-unreadable-array-destructuring",
+  "description": "Disallow unreadable array destructuring."
+ },
+ {
+  "name": "no-unreadable-for-of-expression",
+  "description": "Disallow unreadable iterable expressions in `for…of` and `for await…of` loop headers."
+ },
+ {
+  "name": "no-unreadable-iife",
+  "description": "Disallow unreadable IIFEs."
+ },
+ {
+  "name": "no-unreadable-new-expression",
+  "description": "Disallow unreadable `new` expressions."
+ },
+ {
+  "name": "no-unreadable-object-destructuring",
+  "description": "Disallow unreadable object destructuring."
+ },
+ {
+  "name": "no-unsafe-buffer-conversion",
+  "description": "Prevent unsafe use of ArrayBuffer view `.buffer`."
+ },
+ {
+  "name": "no-unsafe-dom-html",
+  "description": "Disallow unsafe DOM HTML APIs."
+ },
+ {
+  "name": "no-unsafe-json-serialization",
+  "description": "Disallow known values that JSON serialization cannot represent faithfully."
+ },
+ {
+  "name": "no-unsafe-promise-all-settled-values",
+  "description": "Disallow reading `.value` from `Promise.allSettled()` results without a fulfilled status guard."
+ },
+ {
+  "name": "no-unsafe-property-key",
+  "description": "Disallow unsafe values as property keys."
+ },
+ {
+  "name": "no-unsafe-sqlite-interpolation",
+  "description": "Disallow interpolation into SQL strings passed to Node’s `node:sqlite` APIs."
+ },
+ {
+  "name": "no-unsafe-string-replacement",
+  "description": "Disallow non-literal replacement values in `String#replace()` and `String#replaceAll()`."
+ },
+ {
+  "name": "no-unused-builtin-method-return",
+  "description": "Disallow ignoring the return value of selected built-in methods."
+ },
+ {
+  "name": "no-unused-iterator-helper",
+  "description": "Disallow discarding lazy iterator helpers."
+ },
+ {
+  "name": "no-unused-properties",
+  "description": "Disallow unused object properties."
+ },
+ {
+  "name": "no-url-in-search-params",
+  "description": "Disallow passing full URLs to `URLSearchParams`."
+ },
+ {
+  "name": "no-useless-boolean-cast",
+  "description": "Disallow unnecessary `Boolean()` and `!!` casts in array predicate callbacks."
+ },
+ {
+  "name": "no-useless-coercion",
+  "description": "Disallow useless type coercions of values that are already of the target type."
+ },
+ {
+  "name": "no-useless-collection-argument",
+  "description": "Disallow useless values or fallbacks in `Set`, `Map`, `WeakSet`, or `WeakMap`."
+ },
+ {
+  "name": "no-useless-compound-assignment",
+  "description": "Disallow useless compound assignments such as `x += 0`."
+ },
+ {
+  "name": "no-useless-concat",
+  "description": "Disallow useless concatenation of literals."
+ },
+ {
+  "name": "no-useless-continue",
+  "description": "Disallow useless `continue` statements."
+ },
+ {
+  "name": "no-useless-delete-check",
+  "description": "Disallow unnecessary existence checks before deletion."
+ },
+ {
+  "name": "no-useless-else",
+  "description": "Disallow `else` after a statement that exits."
+ },
+ {
+  "name": "no-useless-error-capture-stack-trace",
+  "description": "Disallow unnecessary `Error.captureStackTrace(…)`."
+ },
+ {
+  "name": "no-useless-fallback-in-spread",
+  "description": "Disallow useless fallback when spreading in object literals."
+ },
+ {
+  "name": "no-useless-iterator-to-array",
+  "description": "Disallow unnecessary `.toArray()` on iterators."
+ },
+ {
+  "name": "no-useless-length-check",
+  "description": "Disallow useless array length check."
+ },
+ {
+  "name": "no-useless-logical-operand",
+  "description": "Disallow unnecessary operands in logical expressions involving boolean literals."
+ },
+ {
+  "name": "no-useless-override",
+  "description": "Disallow useless overrides of class methods."
+ },
+ {
+  "name": "no-useless-promise-resolve-reject",
+  "description": "Disallow returning/yielding `Promise.resolve/reject()` in async functions or promise callbacks"
+ },
+ {
+  "name": "no-useless-re-export",
+  "description": "Disallow redundant re-exports."
+ },
+ {
+  "name": "no-useless-recursion",
+  "description": "Disallow simple recursive function calls that can be replaced with a loop."
+ },
+ {
+  "name": "no-useless-set-construction",
+  "description": "Disallow unnecessary `Set` construction around `Set` methods."
+ },
+ {
+  "name": "no-useless-spread",
+  "description": "Disallow unnecessary spread."
+ },
+ {
+  "name": "no-useless-switch-case",
+  "description": "Disallow useless case in switch statements."
+ },
+ {
+  "name": "no-useless-template-literals",
+  "description": "Disallow useless template literal expressions."
+ },
+ {
+  "name": "no-useless-undefined",
+  "description": "Disallow useless `undefined`."
+ },
+ {
+  "name": "no-using-resource-escape",
+  "description": "Disallow returning or exporting resources declared with `using`, including through capturing functions."
+ }
+]

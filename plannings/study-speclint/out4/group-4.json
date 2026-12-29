@@ -1,0 +1,42 @@
+[
+  {"name": "prefer-array-slice", "practical": false, "catches": "", "refused": [], "note": "A mark on splice() refuses reading removed elements that were kept on purpose: const removed = array.splice(index); const first = removed[0]; is ordinary code."},
+  {"name": "prefer-array-some", "practical": false, "catches": "", "refused": [], "note": "A mark on find() refuses ordinary code such as let pick = array.find(item => item > 1); pick = 5; and a comparison or condition is not in the types."},
+  {"name": "prefer-at", "practical": true, "catches": "slice(-1)[0] whose result is used", "refused": [
+    {"statement": "const tail = array.slice(-1);", "kind": "same", "why": "the same line reads tail[0], the reported form through a const"},
+    {"statement": "const [only] = array.slice(-1);", "kind": "same", "why": "destructuring reads the last element out of slice(-1), which at(-1) does"},
+    {"statement": "const shifted: string | undefined = array.slice(offset)[0];", "kind": "same", "why": "offset is a constant with the literal type -1"},
+    {"statement": "const text: string | undefined = end[0];", "kind": "same", "why": "end is a const holding slice(-1)"}
+  ], "note": "The declaration puts an optional readonly property 0 on the result. It stays on a variable, but only reading or writing element 0 is refused; reassigning, passing on and at(), pop(), shift() compile. pop() and shift() are not caught."},
+  {"name": "prefer-await", "practical": false, "catches": "", "refused": [], "note": "tight.d.ts already catches everything in bad-used.ts and refuses nothing."},
+  {"name": "prefer-bigint-literals", "practical": true, "catches": "BigInt() of one number or string literal whose result is used", "refused": [
+    {"statement": "const size = 1024;", "kind": "same", "why": "the same line calls BigInt(size), a const with a literal value"},
+    {"statement": "enum Flag { Read = 1 }", "kind": "rare", "why": "the same line calls BigInt(Flag.Read); converting an enum member to bigint is unusual"},
+    {"statement": "const big: bigint = BigInt(size);", "kind": "same", "why": "size is a const with the value 10"}
+  ], "note": "Literal unions, template literal types and wide types compile. The measure names the first statement of a line."},
+  {"name": "prefer-code-point", "practical": true, "catches": "charCodeAt() and String.fromCharCode() whose result is used", "refused": [
+    {"statement": "const first: number | undefined = text.charCodeAt?.(0);", "kind": "rare", "why": "optional call on a method that always exists"},
+    {"statement": "const called: number = String.prototype.charCodeAt.call(text, 0);", "kind": "rare", "why": "borrowed method"}
+  ], "note": ""},
+  {"name": "prefer-date-now", "practical": false, "catches": "", "refused": [], "note": "A mark on new Date() refuses a date kept and used later, such as const now = new Date(); const time = now.getTime();, and needs a constructor signature on the extendable Date."},
+  {"name": "prefer-direct-iteration", "practical": false, "catches": "", "refused": [], "note": "A changed return type of values() and entries() refuses ordinary code such as array.values().map(f); that an iterator is consumed at once is not in the types."},
+  {"name": "prefer-dom-node-append", "practical": true, "catches": "appendChild() whose result is used", "refused": [
+    {"statement": "const added: HTMLElement | undefined = element.appendChild?.(child);", "kind": "rare", "why": "optional call on a method that always exists"},
+    {"statement": "const added: HTMLElement | undefined = maybe?.appendChild?.(child);", "kind": "rare", "why": "optional call on a method that always exists"}
+  ], "note": "appendChild passed as a callback, .call, .bind and a subclass override compile."},
+  {"name": "prefer-dom-node-remove", "practical": true, "catches": "removeChild() whose result is used", "refused": [
+    {"statement": "const removed: HTMLElement | undefined = list.removeChild?.(item);", "kind": "rare", "why": "optional call on a method that always exists"},
+    {"statement": "const removed: HTMLElement | undefined = maybe?.removeChild?.(child);", "kind": "rare", "why": "optional call on a method that always exists"}
+  ], "note": "removeChild passed as a callback, .call, .bind and a subclass override compile."},
+  {"name": "prefer-error-is-error", "practical": true, "catches": "instanceof Error on an unknown value", "refused": [
+    {"statement": "const is = (value: unknown, type: ErrorConstructor): boolean => value instanceof type;", "kind": "rare", "why": "a built-in constructor passed around as a value"},
+    {"statement": "const matches: boolean = error instanceof Kind;", "kind": "rare", "why": "a built-in constructor kept as a value"}
+  ], "note": "User subclasses and the built-in subclasses compile and still narrow. A left side typed any is not refused. The Object.prototype.toString forms are not caught."},
+  {"name": "prefer-flat-math-min-max", "practical": false, "catches": "", "refused": [], "note": "A mark on the result refuses a running minimum such as let low = Math.min(a, b); low = Math.min(low, c);."},
+  {"name": "prefer-import-meta-properties", "practical": false, "catches": "", "refused": [], "note": "The needed fact is not in the types: ImportMeta.url cannot be redeclared with a mark (TS2717). The practical.d.ts in the folder is empty."},
+  {"name": "prefer-includes", "practical": true, "catches": "some() that compares each element of a string[] or number[] with one literal", "refused": [
+    {"statement": "const small: boolean = values.some(isSmall);", "kind": "rare", "why": "a hand-written type guard for exactly one literal value"}
+  ], "note": "Arrays of literal unions are left alone, because === and !== give the same predicate there. indexOf() comparisons are not caught."},
+  {"name": "prefer-iterator-helpers", "practical": false, "catches": "", "refused": [], "note": "A mark on toArray() refuses ordinary code such as const all = iterator.toArray(); const head = all.slice(0, 2); beside another use of all."},
+  {"name": "prefer-iterator-to-array-at-end", "practical": false, "catches": "", "refused": [], "note": "A mark on toArray() refuses ordinary code such as const all = iterator.toArray(); const doubled = all.map(value => value * 2);."},
+  {"name": "prefer-json-import", "practical": false, "catches": "", "refused": [], "note": "The rule reports only top-level declarations, and const read = () => JSON.parse(fs.readFileSync('./data.json', 'utf8')); has the same types."}
+]

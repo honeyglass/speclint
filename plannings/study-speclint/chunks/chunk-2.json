@@ -1,0 +1,174 @@
+[
+ {
+  "name": "no-accessor-recursion",
+  "description": "Disallow recursive access to `this` within getters and setters."
+ },
+ {
+  "name": "no-accidental-bitwise-operator",
+  "description": "Disallow bitwise operators where a logical operator was likely intended."
+ },
+ {
+  "name": "no-adjacent-block-comments",
+  "description": "Disallow adjacent plain block comments that can be merged."
+ },
+ {
+  "name": "no-anonymous-default-export",
+  "description": "Disallow anonymous functions and classes as the default export."
+ },
+ {
+  "name": "no-array-callback-reference",
+  "description": "Prevent passing a function reference directly to iterator methods."
+ },
+ {
+  "name": "no-array-concat-in-loop",
+  "description": "Disallow array accumulation with `Array#concat()` in loops."
+ },
+ {
+  "name": "no-array-fill-with-reference-type",
+  "description": "Disallow using reference values as `Array#fill()` values."
+ },
+ {
+  "name": "no-array-from-fill",
+  "description": "Disallow `.fill()` after `Array.from({length: …})`."
+ },
+ {
+  "name": "no-array-front-mutation",
+  "description": "Disallow front-of-array mutation."
+ },
+ {
+  "name": "no-array-method-this-argument",
+  "description": "Disallow using the `this` argument in array methods."
+ },
+ {
+  "name": "no-array-reduce",
+  "description": "Disallow `Array#reduce()` and `Array#reduceRight()`."
+ },
+ {
+  "name": "no-array-reverse",
+  "description": "Prefer `Array#toReversed()` over `Array#reverse()`."
+ },
+ {
+  "name": "no-array-sort",
+  "description": "Prefer `Array#toSorted()` over `Array#sort()`."
+ },
+ {
+  "name": "no-array-sort-for-min-max",
+  "description": "Disallow sorting arrays to get the minimum or maximum value."
+ },
+ {
+  "name": "no-array-splice",
+  "description": "Prefer `Array#toSpliced()` over `Array#splice()`."
+ },
+ {
+  "name": "no-asterisk-prefix-in-documentation-comments",
+  "description": "Disallow asterisk prefixes and shared indentation in multiline comments."
+ },
+ {
+  "name": "no-async-iterator-callback",
+  "description": "Disallow asynchronous callbacks in synchronous iterator helpers."
+ },
+ {
+  "name": "no-async-promise-finally",
+  "description": "Disallow async functions as `Promise#finally()` callbacks."
+ },
+ {
+  "name": "no-await-expression-member",
+  "description": "Disallow member access from await expression."
+ },
+ {
+  "name": "no-await-in-promise-methods",
+  "description": "Disallow using `await` in `Promise` method parameters."
+ },
+ {
+  "name": "no-barrel-files",
+  "description": "Disallow barrel files."
+ },
+ {
+  "name": "no-blob-to-file",
+  "description": "Disallow unnecessary `Blob` to `File` conversion."
+ },
+ {
+  "name": "no-boolean-sort-comparator",
+  "description": "Disallow boolean-returning sort comparators."
+ },
+ {
+  "name": "no-break-in-nested-loop",
+  "description": "Disallow `break` and optionally `continue` in nested loops and switches inside loops."
+ },
+ {
+  "name": "no-canvas-to-image",
+  "description": "Prefer drawing canvases directly instead of converting them to images."
+ },
+ {
+  "name": "no-caught-error-message-rewrite",
+  "description": "Disallow rewriting the message of a caught error before rethrowing it."
+ },
+ {
+  "name": "no-chained-comparison",
+  "description": "Disallow chained comparisons such as `a < b < c`."
+ },
+ {
+  "name": "no-collection-bracket-access",
+  "description": "Disallow accessing `Map`, `Set`, `WeakMap`, and `WeakSet` entries with bracket notation."
+ },
+ {
+  "name": "no-computed-property-existence-check",
+  "description": "Disallow dynamic object property existence checks."
+ },
+ {
+  "name": "no-conflicting-constraints",
+  "description": "Disallow conflicting CSS query and HTML form constraints."
+ },
+ {
+  "name": "no-confusing-array-splice",
+  "description": "Disallow confusing uses of `Array#{splice,toSpliced}()`."
+ },
+ {
+  "name": "no-confusing-array-with",
+  "description": "Disallow confusing uses of `Array#with()`."
+ },
+ {
+  "name": "no-console-spaces",
+  "description": "Do not use leading/trailing space between `console.log` parameters."
+ },
+ {
+  "name": "no-constant-zero-expression",
+  "description": "Disallow arithmetic and bitwise operations that always evaluate to `0`."
+ },
+ {
+  "name": "no-declarations-before-early-exit",
+  "description": "Disallow declarations before conditional early exits when they are only used after the exit."
+ },
+ {
+  "name": "no-document-cookie",
+  "description": "Do not use `document.cookie` directly."
+ },
+ {
+  "name": "no-double-comparison",
+  "description": "Disallow two comparisons of the same operands that can be combined into one."
+ },
+ {
+  "name": "no-duplicate-if-branches",
+  "description": "Disallow duplicate adjacent branches in if chains."
+ },
+ {
+  "name": "no-duplicate-logical-operands",
+  "description": "Disallow adjacent duplicate operands in logical expressions."
+ },
+ {
+  "name": "no-duplicate-loops",
+  "description": "Disallow `.map()` and `.filter()` in `for…of` and `for await…of` loop headers."
+ },
+ {
+  "name": "no-duplicate-set-values",
+  "description": "Disallow duplicate values in `Set` constructor array literals."
+ },
+ {
+  "name": "no-empty-file",
+  "description": "Disallow empty files."
+ },
+ {
+  "name": "no-empty-link-text",
+  "description": "Disallow empty link text in Markdown."
+ }
+]

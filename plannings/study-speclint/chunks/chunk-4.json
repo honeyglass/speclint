@@ -1,0 +1,174 @@
+[
+ {
+  "name": "no-negated-array-predicate",
+  "description": "Disallow negated array predicate calls."
+ },
+ {
+  "name": "no-negated-comparison",
+  "description": "Disallow negated comparisons."
+ },
+ {
+  "name": "no-negated-condition",
+  "description": "Disallow negated conditions."
+ },
+ {
+  "name": "no-negation-in-equality-check",
+  "description": "Disallow negated expression in equality check."
+ },
+ {
+  "name": "no-nested-ternary",
+  "description": "Disallow nested ternary expressions."
+ },
+ {
+  "name": "no-new-array",
+  "description": "Disallow `new Array()`."
+ },
+ {
+  "name": "no-new-buffer",
+  "description": "Enforce the use of `Buffer.from()` and `Buffer.alloc()` instead of the deprecated `new Buffer()`."
+ },
+ {
+  "name": "no-non-function-verb-prefix",
+  "description": "Disallow non-function values with function-style verb prefixes."
+ },
+ {
+  "name": "no-nonstandard-builtin-properties",
+  "description": "Disallow non-standard properties on built-in objects."
+ },
+ {
+  "name": "no-null",
+  "description": "Disallow the use of `null`."
+ },
+ {
+  "name": "no-object-as-default-parameter",
+  "description": "Disallow the use of objects as default parameters."
+ },
+ {
+  "name": "no-object-methods-with-collections",
+  "description": "Disallow `Object` methods with `Map` or `Set`."
+ },
+ {
+  "name": "no-optional-chaining-on-undeclared-variable",
+  "description": "Disallow optional chaining on undeclared variables."
+ },
+ {
+  "name": "no-prevent-default-in-passive-listener",
+  "description": "Disallow ineffective `preventDefault()` calls in passive event listeners."
+ },
+ {
+  "name": "no-process-exit",
+  "description": "Disallow `process.exit()`."
+ },
+ {
+  "name": "no-redundant-comparison",
+  "description": "Disallow comparisons made redundant by an equality check in the same logical AND."
+ },
+ {
+  "name": "no-repeated-call-wrappers",
+  "description": "Disallow repeating the same wrapper at every call to a function."
+ },
+ {
+  "name": "no-return-array-push",
+  "description": "Disallow using the return value of `Array#push()` and `Array#unshift()`."
+ },
+ {
+  "name": "no-selector-as-dom-name",
+  "description": "Disallow selector syntax in DOM names."
+ },
+ {
+  "name": "no-shorthand-property-overrides",
+  "description": "Disallow shorthand properties that override related longhand properties."
+ },
+ {
+  "name": "no-single-promise-in-promise-methods",
+  "description": "Disallow passing single-element arrays to `Promise` methods."
+ },
+ {
+  "name": "no-static-only-class",
+  "description": "Disallow classes that only have static members."
+ },
+ {
+  "name": "no-subtraction-comparison",
+  "description": "Prefer comparing values directly over subtracting and comparing to `0`."
+ },
+ {
+  "name": "no-thenable",
+  "description": "Disallow `then` property."
+ },
+ {
+  "name": "no-this-assignment",
+  "description": "Disallow assigning `this` to a variable."
+ },
+ {
+  "name": "no-this-outside-of-class",
+  "description": "Disallow `this` outside of classes."
+ },
+ {
+  "name": "no-top-level-assignment-in-function",
+  "description": "Disallow assigning to top-level variables from inside functions."
+ },
+ {
+  "name": "no-top-level-side-effects",
+  "description": "Disallow top-level side effects in exported modules."
+ },
+ {
+  "name": "no-transition-all",
+  "description": "Disallow `all` as a transition property."
+ },
+ {
+  "name": "no-two-element-array-literal-loop",
+  "description": "Disallow `for…of` loops over two-element array literals with a single expression statement."
+ },
+ {
+  "name": "no-typeof-undefined",
+  "description": "Disallow comparing `undefined` using `typeof`."
+ },
+ {
+  "name": "no-uncalled-method",
+  "description": "Disallow referencing methods without calling them."
+ },
+ {
+  "name": "no-undeclared-class-members",
+  "description": "Require class members to be declared."
+ },
+ {
+  "name": "no-unnecessary-array-flat-depth",
+  "description": "Disallow using `1` as the `depth` argument of `Array#flat()`."
+ },
+ {
+  "name": "no-unnecessary-array-flat-map",
+  "description": "Disallow unnecessary use of `Array#flatMap()`."
+ },
+ {
+  "name": "no-unnecessary-array-splice-count",
+  "description": "Disallow using `.length` or `Infinity` as the `deleteCount` or `skipCount` argument of `Array#{splice,toSpliced}()`."
+ },
+ {
+  "name": "no-unnecessary-await",
+  "description": "Disallow awaiting non-promise values."
+ },
+ {
+  "name": "no-unnecessary-boolean-comparison",
+  "description": "Disallow unnecessary comparisons against boolean literals."
+ },
+ {
+  "name": "no-unnecessary-default-arguments",
+  "description": "Disallow arguments and JSX props that match their defaults."
+ },
+ {
+  "name": "no-unnecessary-fetch-options",
+  "description": "Disallow unnecessary options in `fetch()` and `new Request()`."
+ },
+ {
+  "name": "no-unnecessary-global-this",
+  "description": "Disallow unnecessary `globalThis` references."
+ },
+ {
+  "name": "no-unnecessary-nested-ternary",
+  "description": "Disallow unnecessary nested ternary expressions."
+ },
+ {
+  "name": "no-unnecessary-parameters",
+  "description": "Disallow parameters that receive the same value at every call."
+ }
+]

@@ -1,0 +1,174 @@
+[
+ {
+  "name": "prefer-number-properties",
+  "description": "Prefer `Number` static methods over global functions and optionally static properties over global constants."
+ },
+ {
+  "name": "prefer-object-define-properties",
+  "description": "Prefer `Object.defineProperties()` over multiple `Object.defineProperty()` calls."
+ },
+ {
+  "name": "prefer-object-destructuring-defaults",
+  "description": "Prefer object destructuring defaults over default object literals with spread."
+ },
+ {
+  "name": "prefer-object-from-entries",
+  "description": "Prefer using `Object.fromEntries(…)` to transform a list of key-value pairs into an object."
+ },
+ {
+  "name": "prefer-object-iterable-methods",
+  "description": "Prefer the most specific `Object` iterable method."
+ },
+ {
+  "name": "prefer-observer-apis",
+  "description": "Prefer observer APIs over resize and scroll listeners with layout reads."
+ },
+ {
+  "name": "prefer-optional-catch-binding",
+  "description": "Prefer omitting the `catch` binding parameter."
+ },
+ {
+  "name": "prefer-options-parameter",
+  "description": "Prefer an options object over optional positional parameters."
+ },
+ {
+  "name": "prefer-path2d",
+  "description": "Prefer `Path2D` for repeatedly drawn canvas paths."
+ },
+ {
+  "name": "prefer-private-class-fields",
+  "description": "Prefer private class fields over the underscore-prefix convention."
+ },
+ {
+  "name": "prefer-promise-static-methods",
+  "description": "Prefer `Promise.resolve()` and `Promise.reject()` over trivial `new Promise()` calls."
+ },
+ {
+  "name": "prefer-promise-try",
+  "description": "Prefer `Promise.try()` over promise-wrapping boilerplate."
+ },
+ {
+  "name": "prefer-promise-with-resolvers",
+  "description": "Prefer `Promise.withResolvers()` when extracting resolver functions from `new Promise()`."
+ },
+ {
+  "name": "prefer-prototype-methods",
+  "description": "Prefer borrowing methods from the prototype instead of the instance."
+ },
+ {
+  "name": "prefer-query-selector",
+  "description": "Prefer `.querySelector()` and `.querySelectorAll()` over older DOM query methods."
+ },
+ {
+  "name": "prefer-queue-microtask",
+  "description": "Prefer `queueMicrotask()` over `process.nextTick()`, `setImmediate()`, and `setTimeout(…, 0)`."
+ },
+ {
+  "name": "prefer-reflect-apply",
+  "description": "Prefer `Reflect.apply()` over `Function#apply()`."
+ },
+ {
+  "name": "prefer-regexp-escape",
+  "description": "Prefer `RegExp.escape()` for escaping strings to use in regular expressions."
+ },
+ {
+  "name": "prefer-regexp-exec",
+  "description": "Prefer `RegExp#exec()` over `String#match()` for non-global regular expressions."
+ },
+ {
+  "name": "prefer-regexp-test",
+  "description": "Prefer `RegExp#test()` over `String#match()`, `String#search()`, and `RegExp#exec()`."
+ },
+ {
+  "name": "prefer-response-static-json",
+  "description": "Prefer `Response.json()` over `new Response(JSON.stringify())`."
+ },
+ {
+  "name": "prefer-scoped-selector",
+  "description": "Prefer `:scope` when using element query selector methods."
+ },
+ {
+  "name": "prefer-set-has",
+  "description": "Prefer `Set#has()` over `Array#includes()` when checking for existence or non-existence."
+ },
+ {
+  "name": "prefer-set-methods",
+  "description": "Prefer `Set` methods for Set operations."
+ },
+ {
+  "name": "prefer-set-size",
+  "description": "Prefer using `Set#size` instead of `Array#length`."
+ },
+ {
+  "name": "prefer-short-arrow-method",
+  "description": "Prefer arrow function properties over methods with a single return."
+ },
+ {
+  "name": "prefer-short-escape-sequences",
+  "description": "Prefer shorter alternatives to Unicode escape sequences."
+ },
+ {
+  "name": "prefer-simple-condition-first",
+  "description": "Prefer simple conditions first in logical expressions."
+ },
+ {
+  "name": "prefer-simple-sort-comparator",
+  "description": "Prefer a simple comparison function for `Array#sort()`."
+ },
+ {
+  "name": "prefer-simplified-conditions",
+  "description": "Prefer simplified conditions."
+ },
+ {
+  "name": "prefer-single-array-predicate",
+  "description": "Prefer a single `Array#some()` or `Array#every()` with a combined predicate."
+ },
+ {
+  "name": "prefer-single-call",
+  "description": "Enforce combining multiple `Array#{push,unshift}()`, `Element#classList.{add,remove}()`, and `importScripts()` into one call."
+ },
+ {
+  "name": "prefer-single-object-destructuring",
+  "description": "Prefer a single object destructuring declaration per local const source."
+ },
+ {
+  "name": "prefer-single-replace",
+  "description": "Enforce combining multiple single-character replacements into a single `String#replaceAll()` with a regular expression."
+ },
+ {
+  "name": "prefer-smaller-scope",
+  "description": "Prefer declaring variables and type aliases in the smallest possible scope."
+ },
+ {
+  "name": "prefer-split-limit",
+  "description": "Prefer `String#split()` with a limit."
+ },
+ {
+  "name": "prefer-spread",
+  "description": "Prefer the spread operator over `Array.from(…)`, `Array#concat(…)`, `Array#{slice,toSpliced}()`, and trivial `for…of` copies."
+ },
+ {
+  "name": "prefer-string-coercion",
+  "description": "Prefer `String()` for decimal string conversion of numbers."
+ },
+ {
+  "name": "prefer-string-match-all",
+  "description": "Prefer `String#matchAll()` over `RegExp#exec()` loops."
+ },
+ {
+  "name": "prefer-string-pad-start-end",
+  "description": "Prefer `String#padStart()` and `String#padEnd()` over manual string padding."
+ },
+ {
+  "name": "prefer-string-raw",
+  "description": "Prefer using the `String.raw` tag to avoid escaping `\\`."
+ },
+ {
+  "name": "prefer-string-repeat",
+  "description": "Prefer `String#repeat()` for repeated whitespace."
+ },
+ {
+  "name": "prefer-string-replace-all",
+  "description": "Prefer `String#replaceAll()` over regex searches with the global flag and `String#split().join()`."
+ }
+]

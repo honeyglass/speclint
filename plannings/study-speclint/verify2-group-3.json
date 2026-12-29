@@ -1,0 +1,407 @@
+[
+ {
+  "name": "no-unnecessary-string-trim",
+  "chunk": 5,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 1,
+   "refusedLines": [
+    "const b: boolean = text.startsWith('-');"
+   ]
+  }
+ },
+ {
+  "name": "no-unsafe-buffer-conversion",
+  "chunk": 5,
+  "verdict": "partial",
+  "flags": [],
+  "node": true,
+  "adviceShown": 0,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 2,
+   "refusedLines": [
+    "const c: ArrayBuffer = data.slice();",
+    "const d: SharedArrayBuffer = shared.slice();"
+   ]
+  }
+ },
+ {
+  "name": "no-unsafe-dom-html",
+  "chunk": 5,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 1,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 2,
+   "refusedLines": [
+    "const done: void = element.insertAdjacentHTML.call(element, 'beforeend', html);",
+    "const render = (): void => other.write(html);"
+   ]
+  }
+ },
+ {
+  "name": "no-unsafe-json-serialization",
+  "chunk": 5,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 5,
+  "goodUsed": {
+   "total": 10,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const a: string = JSON.stringify(state);",
+    "const b: string = JSON.stringify(cached);",
+    "const d: string = JSON.stringify({...base, ids: new Set(['a'])});",
+    "const e: string = JSON.stringify(new Registry());"
+   ]
+  }
+ },
+ {
+  "name": "no-unsafe-sqlite-interpolation",
+  "chunk": 5,
+  "verdict": "used",
+  "flags": [],
+  "node": true,
+  "adviceShown": 0,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 1,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 0,
+   "refusedLines": []
+  }
+ },
+ {
+  "name": "no-unsafe-string-replacement",
+  "chunk": 5,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 7,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 2,
+   "refusedLines": [
+    "const b: string = text.replace('a', String.raw`\\n`);",
+    "const c: string = text.replaceAll('\\t', { raw: 'x' } as never);"
+   ]
+  }
+ },
+ {
+  "name": "no-useless-boolean-cast",
+  "chunk": 5,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "let done = Boolean(input); done = false;",
+    "const a: boolean = flags.every(flag => flag);",
+    "const b: boolean = names.some(() => enabled);",
+    "const c: string[] = names.filter(name => Boolean(name));"
+   ]
+  }
+ },
+ {
+  "name": "no-useless-coercion",
+  "chunk": 5,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 8,
+  "ruleReportsBadUsed": 11,
+  "goodUsed": {
+   "total": 16,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 3,
+   "refusedLines": [
+    "const b: string[] = names.map(String);",
+    "const c: number[] = sizes.map(Number);",
+    "take(toFlag(true));"
+   ]
+  }
+ },
+ {
+  "name": "no-useless-collection-argument",
+  "chunk": 5,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 6,
+   "refused": 3,
+   "refusedLines": [
+    "const a: Set<string> = new Set(answer);",
+    "const b: Set<string> = new Set(flag ? '' : 'ab');",
+    "const c: Set<never> = new Set(none);"
+   ]
+  }
+ },
+ {
+  "name": "no-useless-iterator-to-array",
+  "chunk": 5,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 7,
+  "goodUsed": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const a: Set<number> = new Set(items);",
+    "async function load() { const results: number[] = await Promise.all(items); }",
+    "let list = iterator.toArray(); list = [1, 2];"
+   ]
+  }
+ },
+ {
+  "name": "no-useless-set-construction",
+  "chunk": 5,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 6,
+  "ruleReportsBadUsed": 6,
+  "goodUsed": {
+   "total": 7,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const a: Set<number> = selected.union(copy);",
+    "const b: boolean = copy.isSubsetOf(other);",
+    "const c: Set<number> = new Set(merged);",
+    "let current = new Set(other); current = new Set<number>();"
+   ]
+  }
+ },
+ {
+  "name": "prefer-array-find",
+  "chunk": 6,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 6,
+  "caughtLines": 6,
+  "ruleReportsBadUsed": 6,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const first: string | undefined = queue.shift();",
+    "queue[0] = 'a';",
+    "const head: string | undefined = matches[0];"
+   ]
+  }
+ },
+ {
+  "name": "prefer-array-flat",
+  "chunk": 6,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 5,
+  "caughtLines": 5,
+  "ruleReportsBadUsed": 9,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const a: string[] = nested.flatMap(identity);",
+    "const b: never[] = [].concat(input);",
+    "const c: any[] = Array.prototype.concat.call([], input);",
+    "const f: string[] = nested.flatMap(row => row.slice());"
+   ]
+  }
+ },
+ {
+  "name": "prefer-array-flat-map",
+  "chunk": 6,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 5,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const a: string[] = groups.flat();",
+    "let rows = bar.map(item => item.tags); rows = others;",
+    "const b: string[] = bar.filter(item => item.on).flatMap(item => item.tags);",
+    "const c: string[] = active.flatMap(item => item.tags);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-array-from-map",
+  "chunk": 6,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const a: string[] = items.map(item => item.id);",
+    "let list = Array.from(set); list = bar;",
+    "const b: string[] = Array.from(set).map(toId);",
+    "const c: string[] = Array.from(set).map(String);"
+   ]
+  }
+ },
+ {
+  "name": "prefer-array-from-range",
+  "chunk": 6,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 3,
+   "refusedLines": [
+    "const a: number[] = Array.from(keys);",
+    "let cells = new Array(length); cells = [1, 2];",
+    "const d: number[] = Array.from(new Array(length).fill(0).keys());"
+   ]
+  }
+ },
+ {
+  "name": "prefer-array-last-methods",
+  "chunk": 6,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const a: string | undefined = newest.find(item => item === 'a');",
+    "const b: number = newest.indexOf('a');",
+    "let list = array.toReversed(); list = other;"
+   ]
+  }
+ }
+]

@@ -1,0 +1,413 @@
+[
+ {
+  "name": "consistent-date-clone",
+  "chunk": 1,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 2,
+   "refusedLines": [
+    "const copy: Date = new Date(time);",
+    "last = fallback;"
+   ]
+  }
+ },
+ {
+  "name": "dom-node-dataset",
+  "chunk": 1,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 5,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const first: string | null = element.getAttribute(`data-${key}`);",
+    "const second: string | null = element.getAttribute(attribute);",
+    "take(element.getAttribute(`data-${key}`));",
+    "const inherited: boolean = element.hasAttribute('data-constructor');"
+   ]
+  }
+ },
+ {
+  "name": "error-message",
+  "chunk": 1,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 5,
+  "caughtLines": 5,
+  "ruleReportsBadUsed": 5,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 2,
+   "refusedLines": [
+    "const loose: Error = new Error(reason);",
+    "const make = (Kind: ErrorConstructor): Error => new Kind();"
+   ]
+  }
+ },
+ {
+  "name": "explicit-timer-delay",
+  "chunk": 1,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 4,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 1,
+  "goodUsed": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "timer = setTimeout(callback, 10);",
+    "const child: number = popup.setTimeout(callback);",
+    "const spread: number = setTimeout(...rest);",
+    "const optional: number = setTimeout?.(callback);"
+   ]
+  }
+ },
+ {
+  "name": "new-for-builtins",
+  "chunk": 1,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const build = (make: ArrayConstructor): unknown[] => make(size);",
+    "const read = (clock: DateConstructor): string => clock();",
+    "let now: ReturnType<typeof Date> = 'never';"
+   ]
+  }
+ },
+ {
+  "name": "no-array-fill-with-reference-type",
+  "chunk": 2,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const same: Row[] = slots.fill(blank);",
+    "const pad = (cells: Row[], cell: Row): Row[] => cells.fill(cell);",
+    "const loose: number[] = [1, 2].fill(parsed);",
+    "const silent: (() => void)[] = handlers.fill(() => {});"
+   ]
+  }
+ },
+ {
+  "name": "no-array-from-fill",
+  "chunk": 2,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 3,
+   "refusedLines": [
+    "const zeroed: unknown[] = slots.fill(0);",
+    "const nulls: unknown[] = Array.from(sized).fill(null);",
+    "cells = ['a', 'b'];"
+   ]
+  }
+ },
+ {
+  "name": "no-array-front-mutation",
+  "chunk": 2,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const first: string | undefined = queue.shift?.();",
+    "const length: number = stream.unshift(item);",
+    "const second: string | undefined = queue['shift']();",
+    "const third: string | undefined = Array.prototype.shift.call(queue);"
+   ]
+  }
+ },
+ {
+  "name": "no-array-method-this-argument",
+  "chunk": 2,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 5,
+   "refusedLines": [
+    "const optional: string[] = values.map?.(trim, scope);",
+    "const kept: string[] = values.filter(...filterArgs);",
+    "const mapped: string[] = values.map(...mapArgs);",
+    "let some: ReturnType<typeof values.some> = false;"
+   ]
+  }
+ },
+ {
+  "name": "no-array-reverse",
+  "chunk": 2,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 1,
+  "goodUsed": {
+   "total": 1,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const optional: number[] = array.reverse?.();",
+    "const borrowed: number[] = Array.prototype.reverse.call(array);",
+    "let result: ReturnType<typeof array.reverse> = array;"
+   ]
+  }
+ },
+ {
+  "name": "no-array-sort",
+  "chunk": 2,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 3,
+  "caughtLines": 3,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 3,
+   "refusedLines": [
+    "const optional: number[] = array.sort?.((a, b) => a - b);",
+    "const borrowed: number[] = Array.prototype.sort.call(array);",
+    "let result: ReturnType<typeof array.sort> = array;"
+   ]
+  }
+ },
+ {
+  "name": "no-array-sort-for-min-max",
+  "chunk": 2,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 8,
+   "refused": 4,
+   "refusedLines": [
+    "const first: number | undefined = sorted[0];",
+    "const last: number | undefined = sorted.at(-1);",
+    "const named: number | undefined = array.toSorted(compare)[0];",
+    "scores = [1, 2];"
+   ]
+  }
+ },
+ {
+  "name": "no-async-iterator-callback",
+  "chunk": 2,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 4,
+  "caughtLines": 5,
+  "ruleReportsBadUsed": 5,
+  "goodUsed": {
+   "total": 3,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 6,
+   "refused": 1,
+   "refusedLines": [
+    "const found: number | undefined = [1, 2].values().find(value => fail(value));"
+   ]
+  }
+ },
+ {
+  "name": "no-confusing-array-splice",
+  "chunk": 2,
+  "verdict": "used",
+  "flags": [],
+  "node": false,
+  "adviceShown": 0,
+  "caughtLines": 4,
+  "ruleReportsBadUsed": 4,
+  "goodUsed": {
+   "total": 5,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const atAny: string[] = array.splice(position, 0, element);",
+    "const copyAtAny: string[] = array.toSpliced(position, 0, element);",
+    "const countAny: string[] = array.splice(index, position, element);",
+    "const typedOne: string[] = array.toSpliced(index, one, element);"
+   ]
+  }
+ },
+ {
+  "name": "no-confusing-array-with",
+  "chunk": 2,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 1,
+  "ruleReportsBadUsed": 2,
+  "goodUsed": {
+   "total": 2,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 6,
+   "refused": 1,
+   "refusedLines": [
+    "const atBack: string[] = array.with(back, value);"
+   ]
+  }
+ },
+ {
+  "name": "no-duplicate-set-values",
+  "chunk": 2,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 2,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 3,
+  "goodUsed": {
+   "total": 4,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 4,
+   "refusedLines": [
+    "const both: Set<string> = new Set([left, right]);",
+    "const kinds: Set<string> = new Set([admin.kind, guest.kind]);",
+    "const fromPair: Set<string> = new Set(pair);",
+    "const fromTuple: Set<string> = new Set(repeated);"
+   ]
+  }
+ },
+ {
+  "name": "no-incorrect-query-selector",
+  "chunk": 3,
+  "verdict": "partial",
+  "flags": [],
+  "node": false,
+  "adviceShown": 1,
+  "caughtLines": 2,
+  "ruleReportsBadUsed": 7,
+  "goodUsed": {
+   "total": 6,
+   "refused": 0,
+   "refusedLines": []
+  },
+  "near": {
+   "total": 7,
+   "refused": 5,
+   "refusedLines": [
+    "const typed: number = document.querySelectorAll(selector).length;",
+    "const loose: number = document.querySelectorAll(anything).length;",
+    "const built: number = document.querySelectorAll(`#${id}`).length;",
+    "const double: number = document.querySelectorAll('#a#b').length;"
+   ]
+  }
+ }
+]

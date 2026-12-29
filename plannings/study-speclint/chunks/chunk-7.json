@@ -1,0 +1,174 @@
+[
+ {
+  "name": "prefer-error-is-error",
+  "description": "Prefer `Error.isError()` when checking for errors."
+ },
+ {
+  "name": "prefer-escaped-irregular-whitespace",
+  "description": "Prefer escape sequences for irregular whitespace characters."
+ },
+ {
+  "name": "prefer-event-target",
+  "description": "Prefer `EventTarget` over `EventEmitter`."
+ },
+ {
+  "name": "prefer-export-from",
+  "description": "Prefer `export…from` when re-exporting."
+ },
+ {
+  "name": "prefer-flat-math-min-max",
+  "description": "Prefer flat `Math.min()` and `Math.max()` calls over nested calls."
+ },
+ {
+  "name": "prefer-get-or-insert-computed",
+  "description": "Prefer `.getOrInsertComputed()` when the default value has side effects."
+ },
+ {
+  "name": "prefer-global-number-constants",
+  "description": "Prefer global numeric constants over `Number` static properties."
+ },
+ {
+  "name": "prefer-global-this",
+  "description": "Prefer `globalThis` over `window`, `self`, and `global`."
+ },
+ {
+  "name": "prefer-group-by",
+  "description": "Prefer `Object.groupBy()` or `Map.groupBy()` over manual grouping."
+ },
+ {
+  "name": "prefer-has-check",
+  "description": "Prefer `.has()` when checking existence."
+ },
+ {
+  "name": "prefer-hoisting-branch-code",
+  "description": "Prefer moving code shared by all branches of an `if` statement out of the branches."
+ },
+ {
+  "name": "prefer-https",
+  "description": "Prefer HTTPS over HTTP."
+ },
+ {
+  "name": "prefer-identifier-import-export-specifiers",
+  "description": "Prefer identifiers over string literals in import and export specifiers."
+ },
+ {
+  "name": "prefer-import-meta-properties",
+  "description": "Prefer `import.meta.{dirname,filename}` over legacy techniques for getting file paths."
+ },
+ {
+  "name": "prefer-includes",
+  "description": "Prefer `.includes()` over `.indexOf()`, `.lastIndexOf()`, and `Array#some()` when checking for existence or non-existence."
+ },
+ {
+  "name": "prefer-includes-over-repeated-comparisons",
+  "description": "Prefer `.includes()` over repeated equality comparisons."
+ },
+ {
+  "name": "prefer-iterable-in-constructor",
+  "description": "Prefer passing iterables directly to constructors instead of filling empty collections."
+ },
+ {
+  "name": "prefer-iterator-concat",
+  "description": "Prefer `Iterator.concat(…)` over temporary spread arrays."
+ },
+ {
+  "name": "prefer-iterator-helpers",
+  "description": "Prefer iterator helpers over temporary arrays from iterators."
+ },
+ {
+  "name": "prefer-iterator-to-array",
+  "description": "Prefer `Iterator#toArray()` over temporary arrays from iterator spreads."
+ },
+ {
+  "name": "prefer-iterator-to-array-at-end",
+  "description": "Prefer moving `.toArray()` to the end of iterator helper chains."
+ },
+ {
+  "name": "prefer-iterator-zip",
+  "description": "Prefer `Iterator.zip()` over parallel-array indexing."
+ },
+ {
+  "name": "prefer-json-import",
+  "description": "Prefer JSON imports over reading and parsing JSON files."
+ },
+ {
+  "name": "prefer-keyboard-event-key",
+  "description": "Prefer `KeyboardEvent#key` over deprecated keyboard event properties."
+ },
+ {
+  "name": "prefer-literal-ascii",
+  "description": "Prefer literal printable ASCII characters over escape sequences."
+ },
+ {
+  "name": "prefer-location-assign",
+  "description": "Prefer `location.assign()` over assigning to `location.href`."
+ },
+ {
+  "name": "prefer-logical-operator-over-ternary",
+  "description": "Prefer using a logical operator over a ternary."
+ },
+ {
+  "name": "prefer-map-from-entries",
+  "description": "Prefer `new Map()` over `Object.fromEntries()` when using the result as a map."
+ },
+ {
+  "name": "prefer-map-get",
+  "description": "Prefer reusing the result of `Map#get()` when checking and reading an entry."
+ },
+ {
+  "name": "prefer-math-abs",
+  "description": "Prefer `Math.abs()` over manual absolute value expressions and symmetric range checks."
+ },
+ {
+  "name": "prefer-math-constants",
+  "description": "Prefer `Math` constants over their approximate numeric values."
+ },
+ {
+  "name": "prefer-math-min-max",
+  "description": "Prefer `Math.min()` and `Math.max()` over ternaries for simple comparisons."
+ },
+ {
+  "name": "prefer-math-trunc",
+  "description": "Prefer `Math.trunc()` for truncating numbers."
+ },
+ {
+  "name": "prefer-minimal-ternary",
+  "description": "Prefer moving ternaries into the minimal varying part of an expression."
+ },
+ {
+  "name": "prefer-modern-dom-apis",
+  "description": "Prefer modern DOM APIs."
+ },
+ {
+  "name": "prefer-modern-math-apis",
+  "description": "Prefer modern `Math` APIs over legacy patterns."
+ },
+ {
+  "name": "prefer-module",
+  "description": "Prefer JavaScript modules (ESM) over CommonJS."
+ },
+ {
+  "name": "prefer-named-character-references",
+  "description": "Prefer named character references over numeric references."
+ },
+ {
+  "name": "prefer-native-coercion-functions",
+  "description": "Prefer using `String`, `Number`, `BigInt`, `Boolean`, and `Symbol` directly."
+ },
+ {
+  "name": "prefer-negative-index",
+  "description": "Prefer negative index over `.length - index` when possible."
+ },
+ {
+  "name": "prefer-node-protocol",
+  "description": "Prefer using the `node:` protocol when importing Node.js builtin modules."
+ },
+ {
+  "name": "prefer-number-coercion",
+  "description": "Prefer `Number()` over `parseFloat()` and base-10 `parseInt()`."
+ },
+ {
+  "name": "prefer-number-is-safe-integer",
+  "description": "Prefer `Number.isSafeInteger()` over integer checks."
+ }
+]
