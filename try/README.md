@@ -65,15 +65,26 @@ async function* texts(path: string) {
 ```
 
 The `finally` closes the block, and with it the file, when the caller stops early. A synchronous
-generator takes `Iterator` and `trySync$`, without `async` and `await`. A `return` in the block ends the
-block alone: `step.value` holds what it returned once `step.done` is `true`. The block needs `this`
-handed over, since a generator has its own.
+generator takes `Iterator` and `trySync$`, without `async` and `await`.
+
+In a generator of its own, these parts of the block mean something else:
+
+- a `return` ends the block alone: `step.value` holds what it returned once `step.done` is `true`,
+  typed by `AsyncIterator<string, number>`
+- a `break` or `continue` out of the block, or in the code of the `catch`, stands after the check and
+  would hit the new loop: it names its target, `continue each`
+- `const answer = yield question` gets `undefined`, unless the loop hands the value on:
+  `inner.next(sent)` and `sent = yield step.value`, with the type of `sent` as the third of `inner`
+- `this` and `arguments` are its own: hand over what the block reads of them, `block.call(this)`; for
+  `super`, the block becomes a method
+- a variable handed over is a copy: where the block sets it, or it changes while the block runs, write
+  the block inside the function
 
 The loop differs from the native block here:
 
 - when the caller stops early, an error of the closing goes to the caller and not to the code after the
   check; after `.throw(error)` it takes the place of `error`
-- the block gets nothing the caller hands in with `.next(value)`, `.throw(error)` or `.return(value)`
+- the block gets nothing the caller hands in with `.throw(error)` or `.return(value)`
 
 > [!WARNING]
 > A generator whose caller hands it an error with `.throw(error)` gets it at its `yield`. No function
