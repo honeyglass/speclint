@@ -256,9 +256,25 @@ it('names the place to import from: the file of the option, else the package', (
     valid: [],
     invalid: [
       { code, errors: fromPackage },
-      { code, options, errors: [{ message: /Import '\$try' from 'core\/try\.ts'/ }] },
       { code, options, filename: REEXPORT_FILE, errors: fromPackage },
     ],
+  });
+  assert.deepEqual(failures, []);
+});
+
+it('says how to import from the file of the option, since its bare path reads like a package', () => {
+  const advice = /'\$try' from the file 'core\/try\.ts' \(by a relative path or a '#…' import\)/;
+  const codes = [
+    `import { $try } from 'core/try.ts';`,
+    `import { $try } from '@app/core/try';`,
+    `const $try = () => 1;`,
+    `export { $try } from '@honeyglass/utils/ts';`,
+  ];
+  const failures = runSpec('tryimport', {
+    rule: tryimport,
+    keep: NAMES,
+    valid: [],
+    invalid: codes.map(code => ({ code, options, errors: [{ message: advice }] })),
   });
   assert.deepEqual(failures, []);
 });

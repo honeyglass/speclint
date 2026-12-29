@@ -8,9 +8,9 @@ export default {
             url: 'https://github.com/honeyglass/speclint#honeyglassspeclinttryimport',
         },
         messages: {
-            source: "'{{name}}' comes from '{{source}}' here and not from '@honeyglass/utils/ts': a copy misses the fixes of the package, and another function of that name misleads the reader. Import '{{name}}' from '{{from}}' instead.",
-            declared: "This file declares '{{name}}' itself, the name of a helper of '@honeyglass/utils/ts': a copy misses the fixes of the package, and another value of that name misleads the reader. Import '{{name}}' from '{{from}}' instead of writing it, or give a value that is no copy another name.",
-            reexport: "This export hands on '{{name}}', the name of a helper of '@honeyglass/utils/ts'. Only the one file in the option 'reexport' of this rule may do that, so that every other file imports the helper from one place. Remove the export, and import '{{name}}' from '{{from}}' in each file that uses it.",
+            source: "'{{name}}' comes from '{{source}}' here and not from '@honeyglass/utils/ts': a copy misses the fixes of the package, and another function of that name misleads the reader. Import '{{name}}' from {{from}} instead.",
+            declared: "This file declares '{{name}}' itself, the name of a helper of '@honeyglass/utils/ts': a copy misses the fixes of the package, and another value of that name misleads the reader. Import '{{name}}' from {{from}} instead of writing it, or give a value that is no copy another name.",
+            reexport: "This export hands on '{{name}}', the name of a helper of '@honeyglass/utils/ts'. Only the one file in the option 'reexport' of this rule may do that, so that every other file imports the helper from one place. Remove the export, and import '{{name}}' from {{from}} in each file that uses it.",
         },
         schema: [
             {
@@ -31,7 +31,9 @@ export default {
         const option = context.options[0];
         const file = isOption(option) ? option.reexport : undefined;
         const isReexportFile = file !== undefined && endsWithPath(context.filename, file);
-        const from = file === undefined || isReexportFile ? TRY_MODULE : file;
+        const from = file === undefined || isReexportFile
+            ? `'${TRY_MODULE}'`
+            : `the file '${file}' (by a relative path or a '#…' import)`;
         const isAllowed = (source) => source === TRY_MODULE || (file !== undefined && isImportOf(context, source, file));
         const report = ({ node, name, source }) => {
             const messageId = source === undefined ? 'declared' : 'source';
