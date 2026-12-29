@@ -1201,8 +1201,10 @@ const notesOf = (path: string) =>
   $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
 ```
 
-The type decides, so a `.catch` on a value that is no promise passes, such as on a Zod schema or on
-the registration of a hook.
+The type decides. A call is reported when the value before it is the built-in `Promise` or
+`PromiseLike`, or inherits from one. An object of your own with a `then` or a `catch` passes, whatever
+the method takes, such as a Zod schema or the registration of a hook.
+[try/README.md](try/README.md#promisechain) shows each case and lists what else passes.
 
 `@typescript-eslint/no-floating-promises` offers `.catch` as a way to end a promise nobody waits
 for. This rule refuses it: handle the error with `$try` in an async function, and start that function

@@ -129,42 +129,43 @@ It does not follow these, and reports the call although the error may be passed 
 It has no fix: the function around the call changes too.
 
 ```ts
-read().then(say).catch(warn); // reported twice
-schema.catch(''); // let through: a Zod schema is no promise
+fetchUser().then(show); // reported: the type is Promise
+fetchUser().then(show).catch(warn); // reported twice
+
+class Task extends Promise<string> {}
+task.then(show); // reported: Task inherits from Promise
+
+class Steps {
+  then(yes: Run, no: Run) {
+    return [yes, no];
+  }
+}
+steps.then(a, b); // let through: a class of your own
 ```
 
-The type decides, not the name. A promise is every type whose `then` has a callback as its first and
-as its second parameter, whatever the callbacks themselves take:
+The rule asks one thing of the value before the call: is it a promise? The type decides, not the name.
 
-- `Promise`, `PromiseLike`, and any other object with such a `then`, such as the query of a database
-  client
-- an object that branches with `then(yes, no)`: `await` calls that `then` with two callbacks too
-- a class or an interface that extends a promise, also where its own `then` takes one callback
-- a union with such a member, also behind `?.`, an intersection, and a type parameter bound to one
+- It is a promise when its type is the built-in `Promise` or `PromiseLike`, or inherits from one: a
+  class or an interface that extends it, also through a mixin. A union with a promise in it, also
+  behind `?.`, an intersection with one and a type parameter bound to one count too
+- An object of your own with a method `then` is no promise, whatever its `then` takes: two callbacks,
+  a rest list, overloads
 
 It lets these through:
 
 - `.finally(close)`: it takes neither the result nor the error, as in `await read().finally(close)`
 - `super.then(…)`, since `await super` is no code
 - a method that is not called, `const next = work.then`
-- a `then` with a rest list, such as a builder with `then(...steps: Step[])`, also with a list of
-  fixed length, `then(...steps: [Step, Step])`
 
-A `then` with a rest list is reported all the same in two cases:
+The type of these is no promise and inherits from none, so they pass as well:
 
-- its first two parameters are callbacks, in any of its overloads. The type `Function` and a type
-  parameter with `| null` are callbacks here too
-- the type extends the built-in `Promise`, also through a mixin, and not only `PromiseLike`. A static
-  `then` with a rest list on such a class is reported as well
-
-It does not see a chain on the type `any`, so chains in untyped code pass. A type that extends no
-promise also passes where its `then` takes:
-
-- one callback, such as a builder, also where `await` would take it
-- another parameter before the second callback, `then(name, yes, no)`
-- `any` as one of the first two parameters
-- as one of the first two parameters `CallableFunction`, or an interface that extends `Function` and
-  has no call signature of its own; `Function` itself is a callback
+- the type `any`, and with it a chain in untyped code
+- a class that only implements `PromiseLike`, `class Wrap implements PromiseLike<string>`
+- an object, an interface or the type of a library with the members of a promise that does not extend
+  one, such as the query of some database clients
+- a mapped copy of a promise, such as `Readonly<Promise<string>>` or `Pick<Promise<string>, 'then'>`,
+  and an interface that extends only such a copy
+- a class itself: `Job.then(…)` calls the static `then` of `class Job extends Promise<string>`
 
 ## tryimport
 

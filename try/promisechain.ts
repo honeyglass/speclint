@@ -1,5 +1,5 @@
-import type { Rule, TypedRule, Types } from '#core';
-import { declaredOf, isBuiltin, keyOf, ts, typesOf } from '#core';
+import type { Rule, ts, TypedRule, Types } from '#core';
+import { declaredOf, isBuiltin, keyOf, typesOf } from '#core';
 
 export default {
   meta: {
@@ -31,57 +31,10 @@ export default {
   },
 } satisfies TypedRule;
 
-/** Starts from the test `no-floating-promises` makes with `checkThenables`. */
 const isPromise = (types: Types, type: ts.Type): boolean => {
   const known = types.checker.getApparentType(type);
   if (known.isUnionOrIntersection()) return known.types.some(member => isPromise(types, member));
-  const then = known.getProperty('then');
-  if (then === undefined) return false;
-  const calls = callsOf(types, typeOfSymbol(types, then));
-  if (calls.some(call => takesTwoCallbacks(types, call))) return true;
-  // A `then` with a rest list is a builder that takes any number of steps, but for a real promise.
-  if (calls.some(({ parameters }) => parameters.some(isRest))) return extendsPromise(types, known);
+  if (isBuiltin(types, known, 'Promise') || isBuiltin(types, known, 'PromiseLike')) return true;
   const bases = declaredOf(types, known)?.getBaseTypes() ?? [];
   return bases.some(base => isPromise(types, base));
-};
-
-/** As `no-floating-promises` asks it, which takes a class for what its instances are. */
-const extendsPromise = (types: Types, type: ts.Type): boolean => {
-  const known = types.checker.getApparentType(type);
-  // The base of a class on a mixin is an intersection.
-  if (known.isIntersection()) return known.types.some(member => extendsPromise(types, member));
-  if (isBuiltin(types, known, 'Promise')) return true;
-  const symbol = known.getSymbol();
-  if (symbol === undefined) return false;
-  const bases = types.checker.getDeclaredTypeOfSymbol(symbol).getBaseTypes() ?? [];
-  return bases.some(base => extendsPromise(types, base));
-};
-
-const takesTwoCallbacks = (types: Types, { parameters: [done, failed] }: ts.Signature) =>
-  [done, failed].every(
-    parameter => parameter !== undefined && isCallback(types, typeOfSymbol(types, parameter)),
-  );
-
-const isRest = ({ valueDeclaration }: ts.Symbol) =>
-  valueDeclaration !== undefined &&
-  ts.isParameter(valueDeclaration) &&
-  valueDeclaration.dotDotDotToken !== undefined;
-
-const isCallback = (types: Types, type: ts.Type): boolean => {
-  const known = types.checker.getApparentType(type);
-  if (known.isUnionOrIntersection()) return known.types.some(member => isCallback(types, member));
-  return known.getCallSignatures().length > 0 || isBuiltin(types, known, 'Function');
-};
-
-const typeOfSymbol = (types: Types, symbol: ts.Symbol) => {
-  // The place is a file, since a use of the symbol can narrow the type, such as behind a check for
-  // null. The symbol's `valueDeclaration` is no place for each: `then` of a `Readonly<…>` has none.
-  const [file] = types.program.getSourceFiles();
-  return types.checker.getTypeOfSymbolAtLocation(symbol, file);
-};
-
-const callsOf = (types: Types, type: ts.Type): readonly ts.Signature[] => {
-  const known = types.checker.getApparentType(type);
-  if (known.isUnion()) return known.types.flatMap(member => callsOf(types, member));
-  return known.getCallSignatures();
 };

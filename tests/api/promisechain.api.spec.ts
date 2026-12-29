@@ -11,10 +11,8 @@ declare const read: () => Promise<string>;
 declare const say: (text: unknown) => void;
 declare const maybe: Promise<string> | undefined;
 class Task<Value> extends Promise<Value> {}
-interface Query { then(done: (rows: string[]) => unknown, failed?: (error: unknown) => unknown): Query; catch(failed: (error: unknown) => unknown): Query }
 interface Schema<Value> { catch(value: Value): Schema<Value>; parse(input: unknown): Value }
 interface Registration { catch(answer: (error: unknown) => string): Registration }
-interface Plan { then(step: string): Plan; catch(step: string): Plan }
 ${body}`;
 
 const MIXIN = `declare const named: <Base extends new (...run: any[]) => object>(base: Base) => Base & (new (...run: any[]) => { id: string });
@@ -47,34 +45,16 @@ const spec = {
     `class Slow<Value> extends Task<Value> { override then(...run: Parameters<Promise<Value>['then']>): any { return super.then(...run); } }`,
     `class Steps { #then(run: () => void) { run(); } start() { this.#then(() => {}); } }`,
 
-    `declare const plan: Plan;\nplan.then('build').catch('stop');`,
-    `declare const plan: Plan | undefined;\nplan?.then('build');`,
-    `declare const plan: { then(): void };\nplan.then();`,
-    `declare const plan: { then: string; catch(step: string): void };\nplan.catch('stop');`,
-    `declare const steps: { then(step: () => void): void };\nsteps.then(() => {});`,
-    `class Builder { then(done: (rows: string[]) => unknown): this { done([]); return this; } }\nnew Builder().then(say);`,
-    `declare const steps: { then(step: () => void, name: string): void };\nsteps.then(() => {}, 'build');`,
-    `declare const steps: { then(name: string, step: () => void): void };\nsteps.then('build', () => {});`,
-    `declare const steps: { then(name: string, step: (text: string) => void): void };\nsteps.then('build', say);`,
-    `declare const steps: { then(step: () => void): void; catch(step: () => void): void } | undefined;\nsteps?.catch(() => {});`,
+    `class Steps { then(yes: () => string, no: () => string) { return yes() + no(); } catch(no: () => string) { return no(); } }\nconst steps = new Steps();\nsteps.then(() => 'a', () => 'b');\nsteps.catch(() => 'b');`,
+    `class Steps { then(...steps: (() => void)[]) { return steps; } }\nnew Steps().then(() => {}, () => {});`,
+    `class Steps { then(done: () => void): void; then(done: () => void, failed: () => void): void; then() {} }\nnew Steps().then(() => {}, () => {});`,
+    `const steps = { then: (yes: () => string, no: () => string) => yes() + no() };\nsteps.then(() => 'a', () => 'b');`,
+    `declare class Wrap implements PromiseLike<string> { then: PromiseLike<string>['then'] }\ndeclare const wrap: Wrap;\nwrap.then(say, say);`,
+    `declare const query: { then: PromiseLike<string>['then'] } | undefined;\nquery?.then(say, say);`,
+    `namespace Own { export interface Promise { then(yes: () => string, no: () => string): string } }\ndeclare const own: Own.Promise;\nown.then(() => 'a', () => 'b');`,
+    `declare const copy: Readonly<Promise<string>>;\ncopy.then(say);`,
 
-    `declare const steps: { then(name: string, yes: () => string, no: () => string): void };\nsteps.then('build', () => 'a', () => 'b');`,
-    `declare const steps: { then(run: (() => void)[], done: () => void): void };\nsteps.then([], () => {});`,
-    `declare const steps: { then(done: () => void, ...names: string[]): void };\nsteps.then(() => {}, 'build');`,
-    `declare const steps: { then(done: any, failed: any): void };\nsteps.then(() => {}, () => {});`,
-
-    `declare const pipe: { then(...steps: (() => void)[]): void; catch(...steps: (() => void)[]): void };\npipe.then(() => {});\npipe.then(() => {}, () => {});\npipe.then(() => {}, () => {}, () => {});\npipe.catch(() => {});`,
-    `declare const pipe: { then<Steps extends (() => void)[]>(...steps: Steps): void };\npipe.then(() => {}, () => {});`,
-    `declare const pipe: { then(step: () => void, ...steps: (() => void)[]): void };\npipe.then(() => {}, () => {});`,
-    `declare const pipe: { then(...steps: [() => void, () => void]): void };\npipe.then(() => {}, () => {});`,
-    `declare const pipe: { then(...steps: [() => void, () => void] | [string]): void };\npipe.then(() => {}, () => {});`,
-    `declare const pipe: { then(...steps: Parameters<PromiseLike<string>['then']>): void };\npipe.then(say, say);`,
-    `class Branch { then(yes: () => string, no: () => string) { return yes() + no(); } }\nclass Pipe extends Branch { override then(...steps: (() => string)[]) { return steps.join(''); } }\nnew Pipe().then(() => 'a', () => 'b');`,
-
-    `interface Function { id: string }\ndeclare const steps: { then(first: Function, second: Function): void };\ndeclare const step: Function;\nsteps.then(step, step);`,
-    `declare const steps: { then(first: CallableFunction, second: CallableFunction): void };\nsteps.then(say, say);`,
-    `interface Step extends Function { id: string }\ndeclare const steps: { then(first: Step, second: Step): void };\ndeclare const step: Step;\nsteps.then(step, step);`,
-    `class Job extends Task<string> { static then(step: string) { say(step); } }\nJob.then('build');`,
+    `class Job extends Task<string> { static then(...steps: (() => void)[]) { say(steps); } }\nJob.then(() => {});`,
     `class Job<Value> extends Task<Value> { static then(step: string) { say(step); } static catch(step: string) { say(step); } }\ndeclare const kind: typeof Job;\nkind.catch('build');`,
 
     `interface Steps extends Promise<string> {}\nnamespace Steps { export const then = (step: string) => step; }\nSteps.then('build');`,
@@ -105,7 +85,7 @@ const spec = {
       `maybe?.then(say);`,
       `if (maybe !== undefined) maybe.then(say);`,
       `declare const files: { read(): Promise<string> } | undefined;\n(files?.read()).then(say);`,
-      `declare const work: Promise<string> | Query;\nwork.then(say);`,
+      `declare const work: Promise<string> | { then(step: string): void };\nwork.then(say);`,
       `declare const work: Promise<any>;\nwork.then(say);`,
       `declare const work: Promise<string> & { id: string };\nwork.then(say);`,
       `const run = <Work extends Promise<string>>(work: Work) => work.then(say);`,
@@ -113,35 +93,16 @@ const spec = {
       `const run = <Work extends Promise<string>>(work: Work & { id: string }) => work.then(say);`,
       `const run = <Work extends Promise<string> | undefined>(start: () => Work) => start()?.then(say);`,
 
-      `declare const work: Readonly<Promise<string>>;\nwork.then(say);`,
-
       `declare const task: Task<string>;\ntask.then(say);`,
       `class Job extends Task<string> { log() { return this.then(say); } }`,
       `class Slow extends Task<string> { override then(...run: any[]): any { return run; } }\nnew Slow(() => {}).then(say);`,
       `class Short<Value> extends Task<Value> { override then(run?: any): any { return run; } }\ndeclare const short: Short<string> & { id: string };\nshort.then(say);`,
       `interface Steps extends Promise<string> {}\nnamespace Steps { export const then = (step: string) => step; }\ndeclare const steps: Steps;\nsteps.then(say);`,
       `declare const work: PromiseLike<string>;\nwork.then(say);`,
-      `declare const query: Query;\nquery.then(say);`,
-      `declare const work: { then: PromiseLike<string>['then'] };\nwork.then(say);`,
-      `declare const work: { then?: PromiseLike<string>['then'] };\nwork.then?.(say);`,
-      `declare const work: { then<Done extends typeof say | null>(done: Done, failed: Done): void };\nwork.then(say, null);`,
-      `declare const work: { then<Failed extends ((error: Error) => void) | null>(done: () => void, failed?: Failed): void };\nwork.then(() => {});`,
-      `declare const work: { then(done: () => void): void; then(done: () => void, failed: (error: unknown) => void): void };\nwork.then(say);`,
-
-      `declare const branch: { then(yes: () => string, no: () => string): string };\nbranch.then(() => 'a', () => 'b');`,
-      `declare const branch: { then(yes: (() => string) | null, no?: () => string): string };\nbranch.then(null, () => 'b');`,
-      `declare const branch: { then(yes: (() => string) | undefined, no: () => string): string } | undefined;\nbranch?.then(undefined, () => 'b');`,
-      `class Branch { then(yes: () => string, no: () => string) { return yes() + no(); } }\nnew Branch().then(() => 'a', () => 'b');`,
-      `interface Branch { then(yes: () => string, no: () => string): string }\ninterface Named extends Branch { name: string }\ndeclare const branch: Named;\nbranch.then(() => 'a', () => 'b');`,
-      `declare const branch: { then(yes: () => string, no: () => string, ...rest: (() => string)[]): string };\nbranch.then(() => 'a', () => 'b', () => 'c');`,
-      `declare const work: { then(done: Function, failed?: Function | null): void };\nwork.then(say, say);`,
-      `interface Function { (text: string): void }\ndeclare const work: { then(done: Function, failed: Function): void };\nwork.then(say, say);`,
-      `class Branch { then(yes: () => string, no: () => string) { return yes() + no(); } }\nclass Short extends Branch { override then(yes: () => string) { return yes(); } }\nnew Short().then(() => 'a');`,
-      `class Pipe extends Task<string> { override then(...steps: (() => void)[]): any { return steps; } }\nnew Pipe(() => {}).then(() => {});`,
+      `interface Lazy extends PromiseLike<string> { then(...run: any[]): any }\ndeclare const work: Lazy;\nwork.then(say);`,
       `${MIXIN}\ndeclare const job: Job;\njob.then(say);`,
       `${ALIAS}\ndeclare const work: Work;\nwork.then(say);`,
       `const run = <Base extends Promise<string>>(base: new () => Base) => {\n  class Job extends base { override then(...run: any[]): any { return run; } }\n  return new Job().then(say);\n};`,
-      `class Job extends Task<string> { static then(...steps: (() => void)[]) { say(steps); } }\nJob.then(() => {});`,
     ].map(body => ({ code: sample(body), errors: [{ messageId: 'then' }] })),
     ...[
       `read().catch(say);`,
@@ -150,9 +111,7 @@ const spec = {
       `read()['catch'](say);`,
       `maybe?.catch(say);`,
       `declare const task: Task<string>;\ntask.catch(say);`,
-      `declare const query: Query;\nquery.catch(say);`,
       `declare const work: Promise<string> | Registration;\nwork.catch(() => '');`,
-      `declare const branch: { then(yes: () => string, no: () => string): string; catch(no: () => string): string };\nbranch.catch(() => 'b');`,
       `${MIXIN}\ndeclare const job: Job;\njob.catch(say);`,
       `${ALIAS}\ndeclare const work: Work;\nwork.catch(say);`,
     ].map(body => ({ code: sample(body), errors: [{ messageId: 'catch' }] })),
