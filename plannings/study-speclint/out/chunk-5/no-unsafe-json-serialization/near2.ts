@@ -1,0 +1,11 @@
+declare const anything: any;
+declare const mixed: Set<string> | string[];
+declare const lists: string[];
+declare const amount: bigint | number;
+const h: string = JSON.stringify(amount);
+const a: string = JSON.stringify(anything);
+const b: string = JSON.stringify(mixed);
+const e: string[] = lists.map(value => JSON.stringify(value));
+const f: string[] = [lists].map(JSON.stringify as (value: unknown) => string);
+const g = <T,>(value: T): string => JSON.stringify(value);
+export {};

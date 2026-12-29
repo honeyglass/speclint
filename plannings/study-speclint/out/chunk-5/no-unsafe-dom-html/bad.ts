@@ -1,0 +1,16 @@
+declare const element: HTMLElement;
+declare const iframe: HTMLIFrameElement;
+declare const range: Range;
+declare const html: string;
+declare const text: string;
+element.innerHTML = html;
+element.outerHTML = html;
+iframe.srcdoc = html;
+element.insertAdjacentHTML('beforeend', html);
+element.setHTMLUnsafe(html);
+Document.parseHTMLUnsafe(html);
+range.createContextualFragment(html);
+iframe.setAttribute('srcdoc', html);
+document.write(html);
+document.writeln(html);
+export {};

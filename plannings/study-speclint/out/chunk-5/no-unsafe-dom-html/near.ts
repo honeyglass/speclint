@@ -1,0 +1,14 @@
+declare const element: HTMLElement;
+declare const range: Range;
+declare const html: string;
+declare const lines: string[];
+declare const attribute: 'src' | 'srcdoc';
+const other = document.implementation.createHTMLDocument();
+element.setAttribute('title', html);
+element.setAttribute(attribute, html);
+const insert: (position: InsertPosition, value: string) => void = element.insertAdjacentHTML.bind(element);
+const done: void = element.insertAdjacentHTML.call(element, 'beforeend', html);
+lines.forEach(line => other.write(line));
+const render = (): void => other.write(html);
+const text: string = range.toString();
+export {};

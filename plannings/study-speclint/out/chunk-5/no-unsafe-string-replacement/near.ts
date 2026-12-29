@@ -1,0 +1,13 @@
+declare const text: string;
+declare const element: HTMLElement;
+declare const count: number;
+declare function take(value: string): void;
+const indent = ' '.repeat(2);
+let line: string = '-'.repeat(count); line = text;
+take('='.repeat(8));
+const a: boolean = element.classList.replace(text, text);
+const b: string = text.replace('a', String.raw`\n`);
+const c: string = text.replaceAll('\t', { raw: 'x' } as never);
+const d: string = text.replace('a', (match: string) => match.toUpperCase());
+const e: boolean = indent.startsWith(' ');
+export {};

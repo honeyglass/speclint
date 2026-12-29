@@ -1,0 +1,11 @@
+declare const answer: '' | 'yes';
+declare const flag: boolean;
+declare const none: [];
+declare const name: string;
+const a: Set<string> = new Set(answer);
+const b: Set<string> = new Set(flag ? '' : 'ab');
+const c: Set<never> = new Set(none);
+const d: Set<string> = new Set(name);
+const e: Set<string> = new Set([name, '']);
+const f: Set<string> = new Set(flag ? [name] : []);
+export {};

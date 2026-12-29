@@ -1,0 +1,13 @@
+declare const array: string[];
+declare const anyIndex: any;
+declare const count: number;
+declare const zero: 0;
+const a: string[] = array.splice(0);
+const b: string[] = array.splice(anyIndex, anyIndex);
+array.splice(count, anyIndex);
+const c: string[] = array.splice(count, zero);
+const d: string[] = array.splice(zero);
+const e: string[] = array.splice(0, count);
+const f: string[] = array.splice(1, 1);
+const g: (start: number, deleteCount?: number) => string[] = array.splice.bind(array);
+export {};

@@ -1,0 +1,24 @@
+declare const anything: any;
+declare const either: string | number;
+declare const maybe: string | undefined;
+declare const boxed: String;
+declare const names: string[];
+const a: string = String(anything);
+const c: string = String(either);
+const d: string = String(maybe);
+const g: string = boxed.toString();
+const i: string[] = names.map(String);
+const j = <T,>(value: T): string => String(value);
+const k = <T extends string | number>(value: T): number => Number(value);
+const l: (value: unknown) => string = String;
+const m: string = either.toString();
+class Label extends String { toString(): string { return 'label'; } }
+declare const flags: boolean[];
+const o = (flag: boolean) => Boolean(flag);
+const p: boolean = o(true);
+const q: boolean = flags.every(Boolean);
+const r: string[] = names.filter(Boolean);
+const s: boolean = Boolean(anything);
+const t: boolean = Boolean(maybe);
+const u = <T,>(value: T): boolean => Boolean(value);
+export {};

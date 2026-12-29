@@ -1,0 +1,11 @@
+const a: string = JSON.stringify({permissions: Array.from(new Set(['read']))});
+const b: string = JSON.stringify(Object.fromEntries(new Map([['name', 'unicorn']])));
+const c: string = JSON.stringify({count: String(1n)});
+const d: string = JSON.stringify({optional: undefined});
+const e: Response = Response.json({permissions: Array.from(new Set(['read']))});
+const pattern = /unicorn/gi;
+const f: string = JSON.stringify({source: pattern.source, flags: pattern.flags});
+const g: string = JSON.stringify({permissions: new Set(['read'])}, (key, value) => value instanceof Set ? Array.from(value) : value);
+const h: string = JSON.stringify({permissions: new Set(['read']), name: 'unicorn'}, ['name']);
+const i: string = JSON.stringify({permissions: new Set(['read']), toJSON() { return {permissions: Array.from(this.permissions)}; }});
+export {};

@@ -1,0 +1,13 @@
+import {DatabaseSync} from 'node:sqlite';
+import type {StatementSync} from 'node:sqlite';
+declare const query: string;
+declare const column: string;
+declare const fixed: 'SELECT 1' | 'SELECT 2';
+const database = new DatabaseSync(':memory:');
+const a: StatementSync = database.prepare('SELECT * FROM users WHERE id = ?');
+const b: StatementSync = database.prepare(query);
+const c: StatementSync = database.prepare('SELECT ' + column + ' FROM users');
+const d: StatementSync = database.prepare(fixed);
+const statement = database.prepare([query, 'LIMIT 1'].join(' '));
+const e: unknown[] = statement.all();
+const f: RegExpExecArray | null = /a/.exec(query);

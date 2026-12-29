@@ -1,0 +1,12 @@
+declare const names: string[];
+declare const input: string;
+declare function take(value: boolean): void;
+let done = Boolean(input); done = false;
+const flags = names.map(name => Boolean(name));
+const a: boolean = flags.every(flag => flag);
+const enabled = Boolean(input);
+const b: boolean = names.some(() => enabled);
+const c: string[] = names.filter(name => Boolean(name));
+const d: string[] = names.filter(Boolean);
+take(Boolean(input));
+export {};

@@ -1,0 +1,13 @@
+declare const id: string | number;
+declare const names: string[];
+declare const sizes: number[];
+declare function take(value: boolean): void;
+const a: string = id.toString();
+const b: string[] = names.map(String);
+const c: number[] = sizes.map(Number);
+const toFlag = (flag: boolean) => Boolean(flag);
+take(toFlag(true));
+const d: string = String(id);
+const e: string = sizes.toString();
+let f = Number('5'); f = 1;
+export {};

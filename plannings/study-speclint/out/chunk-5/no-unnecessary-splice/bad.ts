@@ -1,0 +1,10 @@
+declare const array: string[];
+declare const index: number;
+declare const item: string;
+array.splice(index, 0);
+array.splice(0, 1);
+array.splice(0, 0, item);
+array.splice(array.length - 1, 1);
+array.splice(array.length, 0, item);
+array.splice(0);
+export {};

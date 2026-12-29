@@ -1,0 +1,16 @@
+import {DatabaseSync} from 'node:sqlite';
+import type {StatementSync} from 'node:sqlite';
+declare const built: `SELECT * FROM ${string}`;
+declare const branded: string & {readonly sql: true};
+declare const loose: string & {};
+declare const anything: any;
+const database = new DatabaseSync(':memory:');
+const a: StatementSync = database.prepare(built);
+const b: void = database.exec(built);
+const c: StatementSync = database.prepare('SELECT 1');
+const d = (query: `SELECT ${number}`): StatementSync => database.prepare(query);
+const e: StatementSync = database.prepare(branded);
+const f: StatementSync = database.prepare(loose);
+const g: StatementSync = database.prepare(anything);
+const h = <T extends string>(query: T): StatementSync => database.prepare(query);
+const i: StatementSync[] = ['SELECT 1'].map(query => database.prepare(query));

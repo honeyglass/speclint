@@ -1,0 +1,13 @@
+declare const value: string;
+declare const other: string;
+declare const prefix: string;
+declare function take(value: string): void;
+const text = value.trim();
+const a: boolean = text.includes('x');
+const b: boolean = text.startsWith('-');
+take(value.trim());
+let line: string = value.trim();
+line = other;
+const c: boolean = value.trim().startsWith(prefix);
+const d: boolean = value.trim().endsWith('-', 3);
+export {};
