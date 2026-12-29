@@ -6,8 +6,8 @@ token. These are the rules this repository follows, and each one also stands as 
 comment at the line where it acts: in a workflow, in `pnpm-workspace.yaml` or in
 `.github/dependabot.yml`.
 The settings of the organization honeyglass act on GitHub, not in a file of this repository:
-the two rulesets, the workflow token's default, the pinning by commit id and pull requests by
-GitHub Actions. The program `organization` of
+the three rulesets, Dependabot alerts and security updates, the workflow token's default, the
+pinning by commit id and pull requests by GitHub Actions. The program `organization` of
 [honeyglass/actions](https://github.com/honeyglass/actions/tree/main/organization) writes them,
 and its README lists them with the steps only the person does in the browser.
 
@@ -63,8 +63,8 @@ check below from them.
 - **`actions/checkout` runs with `persist-credentials: false`.** Otherwise the job's
   token stays in `.git/config`, and every later step, including anything a dependency
   runs, can read it and use it.
-- **No secrets.** No job gets a secret but the merge app's key below; any other exception stands
-  in this repository's README.
+- **No secrets.** No job gets a secret but the merge app's key below, and this repository has no
+  other exception.
   CI needs no Claude token, since it makes no model call: `CLAUDE_CODE_OAUTH_TOKEN` and
   `ANTHROPIC_API_KEY` stay out of GitHub, as each is valid for a year or more.
 - **Only the person changes a default branch or a tag.** Two rulesets of the organization
@@ -75,6 +75,13 @@ check below from them.
   repositories the person installed it on. Otherwise a stolen token with write access, or a
   workflow whose token can write, could put code on the default branch or move a tag to other
   code, and every workflow that pins it would run that code.
+- **Only Dependabot writes its branches.** A third ruleset of the organization,
+  `dependabot: only Dependabot`, refuses creating and pushing a branch under `dependabot/` in every
+  repository, and only Dependabot bypasses it. The merge below takes a pull request of Dependabot
+  without the person, so nobody else may push to its branch.
+- **The default branch takes a commit only after CI passed.** This repository's own ruleset,
+  `main: required checks`, asks for the check `checks (ubuntu-latest)` of `ci.yml`. It holds for the
+  merge app too, and only an organization admin bypasses it.
 - **Dependabot moves the pins forward weekly, within their major version.** A pin nobody
   updates rots, and a rotten pin is an action that no longer gets its fixes. `ignore` in
   `.github/dependabot.yml` keeps the version updates of actions and packages from proposing a
@@ -82,10 +89,10 @@ check below from them.
   raises one by hand when it is needed. A security update comes only for an npm package and is
   not held to this: GitHub raises no alert for an action pinned by commit id.
 - **Dependabot answers an alert with a pull request at once.** With Dependabot alerts and
-  security updates, two settings the person turns on for each repository on GitHub, Dependabot
-  opens a pull request as soon as GitHub reports a known vulnerability in an npm package of
-  `pnpm-lock.yaml` and a fixed version exists, outside the weekly schedule and without the
-  three days a version update waits, so the fix does not wait for the week. CI's frozen
+  security updates, two settings the organization honeyglass turns on and enforces for this
+  repository, Dependabot opens a pull request as soon as GitHub reports a known vulnerability in
+  an npm package of `pnpm-lock.yaml` and a fixed version exists, outside the weekly schedule and
+  without the three days a version update waits, so the fix does not wait for the week. CI's frozen
   install still refuses a version younger than three days, so a fix that young fails CI.
   `dependabot-rerun.yml` looks once a day and runs the failed CI again, once, after the three
   days, and then the merge check.
@@ -110,9 +117,9 @@ check below from them.
     the held versions. Some versions have provenance, the npm registry's record of the repository a
     version was built from. When held versions have it, the new version's provenance must name the
     same repository as the nearest of them. When none has it, the publisher decides alone.
-  - For a new package, a known origin means that all its maintainers also maintain the package that
-    brings it. The provenance of both versions must then name the same repository, or neither
-    version has any.
+  - For a new package, a known origin means that all its maintainers also maintain each package that
+    brings it. The provenance of the new version and of each version that brings it must then name
+    the same repository, or none of them has any.
 
   The `REFERENCE.md` of honeyglass/actions' `dependabot-auto-merge` lists the cases. An update of a
   listed action in an `action.yml` outside `.github/workflows/` passes by a rule of its own.
@@ -149,7 +156,7 @@ check below from them.
   stays empty, and `strictDepBuilds` turns a script that would have been skipped into an
   install that fails. `ignorePnpmfile: true` keeps pnpm from loading a `.pnpmfile.cjs`,
   whose code would run at every install, and the supply check refuses a
-  `pnpm-workspace.yaml` without it. The exceptions stand in this repository's README.
+  `pnpm-workspace.yaml` without it. This repository has no exception.
 - **`dist/` holds the build of the code and nothing else.** A consumer installs speclint from
   GitHub at a full commit id and runs the `dist/` of that commit, with no build step. Code in
   `dist/` that the source does not hold would run there, and a reviewer who reads the source

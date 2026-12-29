@@ -18,10 +18,11 @@ updates:
       timezone: Europe/Berlin
     cooldown:
       default-days: 3
-    # Version updates propose no major version: only minor and patch versions merge, and the
-    # person raises a major version by hand when it is needed.
-    # Dependabot alerts and security updates, two settings the person turns on for each
-    # repository on GitHub, skip this ignore, the schedule and the cooldown: a known
+    # Version updates propose no major version: the person raises one by hand when it is needed.
+    # A package that another package brings along may still make a larger move and merge, as
+    # SECURITY.md says.
+    # Dependabot alerts and security updates, two settings the organization turns on and enforces
+    # for this repository, skip this ignore, the schedule and the cooldown: a known
     # vulnerability in an npm package of pnpm-lock.yaml gets a pull request at once when a
     # fixed version exists. An action pinned by commit id gets no alert.
     ignore:
