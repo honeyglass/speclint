@@ -91,9 +91,16 @@ const branchOf = ({ steps, value }) => {
         return undefined;
     return steps.some(({ type }) => type === 'Identifier') ? 'const' : 'branch';
 };
+// `const a = a!` holds no value, so a check on it shows nothing. A circle of names alone, such as
+// `const a = b, b = a`, is `any` to TypeScript, and a check counts as it does on every `any`.
+const isCircle = (context, types, { steps, value }) => {
+    const next = nextOf(context, types, value);
+    const circle = next ? steps.slice(steps.indexOf(next)) : [];
+    return circle.some(({ type }) => type !== 'Identifier');
+};
 const isAllowed = (context, types, { classes, caught }, path) => {
     const { steps, value } = path;
-    if (isNever(types, types.typeOf(value)))
+    if (isNever(types, types.typeOf(value)) || isCircle(context, types, path))
         return false;
     if (steps.some(step => isFit(types, classes, step)))
         return true;
@@ -113,14 +120,14 @@ const isCaught = (context, types, caught, thrown) => {
         const assigned = assignedBy(context, path);
         // The rule looks into no branch, so a `!` around one says nothing of its sides.
         const isNext = isPresent && branchOf(path) === undefined;
-        for (const value of assigned ?? []) {
+        for (const value of assigned) {
             if (nodes.get(value) === false || nodes.get(value) === isNext)
                 continue;
             // Set anew, the loop meets a node again that it knew only behind a `!`.
             nodes.delete(value);
             nodes.set(value, isNext);
         }
-        if (assigned !== undefined)
+        if (assigned.length > 0)
             continue;
         if (caught.has(path.value))
             isFound = true;
@@ -143,10 +150,10 @@ const assignedBy = (context, path) => {
     if (value.type === 'Identifier' && annotationOf(context, value) === 'unknown')
         return assignedTo(context, value);
     if (branchOf(path) !== 'branch')
-        return undefined;
+        return [];
     if (value.type === 'ConditionalExpression')
         return [value.consequent, value.alternate];
-    return value.type === 'LogicalExpression' ? [value.left, value.right] : undefined;
+    return value.type === 'LogicalExpression' ? [value.left, value.right] : [];
 };
 const isNamed = (context, classes, node) => {
     if (node.type !== 'NewExpression')

@@ -135,6 +135,8 @@ It does not see these:
   it takes a caught error. So `let last = isLate ? error : new Error('late')` passes. With
   `class HttpError extends Error {}`, a function that returns `isLate ? new HttpError() : new Error()`
   can have the type `HttpError`, and a `throw` of its call then passes
+- a part of a caught error, given to a variable by a pattern or a loop: with `let last: unknown`, a
+  `throw last` passes after `[last] = error` and after `for (last of error)`
 - a branch at any other place, such as behind `await`, in an element, in a pattern, behind a comma or in
   an assignment that is thrown: `throw await (isLate ? cached : { ...cached })` passes, by its type
 - a parameter without an annotation that is assigned a caught error: it passes, although its first value

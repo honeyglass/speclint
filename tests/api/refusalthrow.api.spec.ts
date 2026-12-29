@@ -162,6 +162,8 @@ const spec = {
     `let last: unknown;\ntry { await work(); } catch (error) { last = error as Error; }\nthrow last;`,
     `let last: unknown;\ntry { await work(); } catch (error) { last = isLate ? error : 'late'; }\nthrow last;`,
     `const last: unknown = null;\nthrow last!;`,
+    `declare const given: unknown;\nlet last: unknown;\ntry { await work(); } catch (error) { last = given ?? error; }\nthrow last;`,
+    `let nothing: unknown;\nlet last: unknown = nothing;\ntry { await work(); } catch (error) { last = error; }\nthrow last;`,
     `let last: unknown;\ntry { await work(); } catch (error) { last = error ?? null; }\nthrow last!;`,
     `const none = isLate ? null : undefined;\nlet last: unknown = none;\ntry { await work(); } catch (error) { last = error; }\nthrow last!;`,
     `let last: unknown = null;\ntry { await work(); } catch (error) { last = error; }\nconst again: unknown = last;\nlet kept: unknown = last!;\nkept = again;\nthrow kept;`,
@@ -193,6 +195,7 @@ const spec = {
 
     `const a = a;\nthrow a;`,
     `const a = b, b = a;\nthrow a;`,
+    `const a = b, b = a!;\nif (a instanceof RefusalError) throw a;`,
     `let a = b, b;\nb = a;\nthrow a;`,
   ].map(body => ({ code: sample(body), errors })),
 } satisfies Spec;
