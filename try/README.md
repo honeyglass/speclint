@@ -167,6 +167,10 @@ The type of these is no promise and inherits from none, so they pass as well:
   and an interface that extends only such a copy
 - a class itself: `Job.then(…)` calls the static `then` of `class Job extends Promise<string>`
 
+A type that extends a promise and whose own `then` takes `any` is reported too, although TypeScript
+refuses `await` on it. Give that `then` the parameters of the promise's own:
+`then(...run: Parameters<Promise<string>['then']>)`.
+
 ## tryimport
 
 `tryimport` reports the names `$try`, `trySync$` and `anyError` wherever they stand for something
