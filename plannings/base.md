@@ -561,11 +561,12 @@ thrown: `const { data } = await $try(work)`. Changes:
   type is one of the classes or extends one passes. In one repository the rule reported 161 lines
   that throw such a call, `throw refusedWith(…)`. A value with no `new` and no call behind it
   passes too, such as `if (error !== null) throw error` after a library. In a union every member
-  has to fit. `unknown`, `any`, `Error` and everything else stay reported. In `?:`, `??` and `||`
-  each side has to pass by itself. Behind a cast or an annotation that does not fit, no `new C(…)`
-  and no caught error passes; the one exception is a name annotated `unknown` that is assigned
-  nothing but caught errors. `never` never fits, so a call that returns `never` is reported too.
-  The rule believes the type: `throw {} as RefusalError` passes. The README names this limit.
+  has to fit. `unknown`, `any`, `Error` and everything else stay reported. A `?:`, `??`, `||` or
+  `&&` directly behind `throw` is reported, and so is a `const` without an annotation that holds
+  one. Behind a cast or an annotation that does not fit, no `new C(…)` and no caught error passes;
+  the one exception is a name annotated `unknown` that is assigned nothing but caught errors.
+  `never` never fits, so a call that returns `never` is reported too. The rule believes the type:
+  `throw {} as RefusalError` passes. The README names this limit.
 - Its message names `'lpm/utils.ts' in a hooks module` today: write one that names no project.
 - 5 and 6 cases come along.
 - It reports this repository's own `throw new Error(…)` (the resolver's `typesOf`, the rule
