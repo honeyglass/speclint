@@ -93,10 +93,11 @@ throw error; // instead
 ```
 
 The annotation `unknown` is the one exception, for a caught error that is thrown later. A variable with
-it passes when every value it is assigned is a caught error, the one of its declaration included. Where
-such a value is a branch, each side of it has to be a caught error. A parameter with it is reported,
-since its first value comes from the caller. Keep the error in a variable of its own instead, declared
-without a value:
+it passes when every value it is assigned is a caught error, the one of its declaration included. Behind
+a `!`, as in `throw last!`, a value that is only `null` or `undefined` does not count. Where a value is a
+branch, each side of it has to be a caught error, with a `!` too. A parameter with it is reported, since
+its first value comes from the caller. Keep the error in a variable of its own instead, declared without
+a value:
 
 ```ts
 let last: unknown;

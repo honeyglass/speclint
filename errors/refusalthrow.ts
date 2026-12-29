@@ -116,33 +116,49 @@ const isAllowed = (
   context: Rule.RuleContext,
   types: Types,
   { classes, caught }: Allowed,
-  { steps, value }: Path,
+  path: Path,
 ) => {
+  const { steps, value } = path;
   if (isNever(types, types.typeOf(value))) return false;
   if (steps.some(step => isFit(types, classes, step))) return true;
-  return isNamed(context, classes, value) || isCaught(context, types, caught, value);
+  return isNamed(context, classes, value) || isCaught(context, types, caught, path);
 };
 
 /** Whether a value is a caught error, or a name annotated `unknown` that is assigned nothing else. */
-const isCaught = (
-  context: Rule.RuleContext,
-  types: Types,
-  caught: Set<Ancestor>,
-  thrown: Ancestor,
-) => {
-  const nodes = new Set([thrown]);
+const isCaught = (context: Rule.RuleContext, types: Types, caught: Set<Ancestor>, thrown: Path) => {
+  // Each node, and whether a `!` stands before it, which takes `null` and `undefined` out.
+  const nodes = new Map([[thrown.value, isNonNull(thrown)]]);
   // A name that is only assigned itself holds no error.
   let isFound = false;
-  for (const node of nodes) {
+  for (const [node, isBehind] of nodes) {
     const path = pathOf(context, types, node);
+    const isPresent = isBehind || isNonNull(path);
     if (isNever(types, types.typeOf(path.value))) return false;
     const assigned = assignedBy(context, path);
-    for (const value of assigned ?? []) nodes.add(value);
+    // The rule looks into no branch, so a `!` around one says nothing of its sides.
+    const isNext = isPresent && branchOf(path) === undefined;
+    for (const value of assigned ?? []) {
+      if (nodes.get(value) === false || nodes.get(value) === isNext) continue;
+      // Set anew, the loop meets a node again that it knew only behind a `!`.
+      nodes.delete(value);
+      nodes.set(value, isNext);
+    }
     if (assigned !== undefined) continue;
-    if (caught.has(path.value) === false) return false;
-    isFound = true;
+    if (caught.has(path.value)) isFound = true;
+    else if (isPresent === false || isNullish(types, path) === false) return false;
   }
   return isFound;
+};
+
+const isNonNull = ({ steps }: Path) =>
+  steps.map(({ type }): string => type).includes('TSNonNullExpression');
+
+const NULLISH = ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void;
+
+const isNullish = (types: Types, path: Path) => {
+  if (branchOf(path) !== undefined) return false;
+  const members = path.steps.map(step => membersOf(types, types.typeOf(step)));
+  return members.some(some => some.every(({ flags }) => (flags & NULLISH) !== 0));
 };
 
 /** What a name annotated `unknown` can take: each value it is assigned, and each side of one. */
