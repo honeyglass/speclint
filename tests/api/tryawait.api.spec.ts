@@ -60,6 +60,7 @@ const spec = {
 
       `const { data } = ($try(work()));\nreturn data;`,
       `const { data } = $try(work()) as unknown as { data: string };\nreturn data;`,
+      `const { data } = <{ data: string }><unknown>$try(work());\nreturn data;`,
       `const { data } = $try(work())!;\nreturn data;`,
       `const { data } = $try(work()) satisfies unknown;\nreturn data;`,
       `const { data } = isCached ? $try(work()) : await attempt(work());\nreturn data;`,

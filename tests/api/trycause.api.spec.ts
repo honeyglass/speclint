@@ -26,6 +26,7 @@ const spec = {
     `const { data, error: failed } = await $try(work());\nif (data === null) throw failed;`,
     `const { error } = await $try(work());\nconst failed = error;\nif (failed !== null) return refusal({ kind: 'bug', step: 'work', reason: 'it threw', next: 'tell the person', cause: failed });`,
     `const { error: cause } = await $try(work());\nif (cause !== null) throw new RefusalError({ kind: 'bug', step: 'work', reason: 'it threw', next: 'tell the person', cause });`,
+    `const { error } = await $try(work());\nif (error !== null) throw <Error>error;`,
     `return $try(work(), { or: '', expected: isMissing });`,
 
     `const run = await $try(work());\nconst { error } = run;\nif (error !== null) throw error;`,

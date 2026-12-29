@@ -6,6 +6,7 @@ export const PASSING = new Set([
   'TSAsExpression',
   'TSNonNullExpression',
   'TSSatisfiesExpression',
+  'TSTypeAssertion',
 ]);
 
 /** The assignments that hand a value on unchanged; `+=` makes a new one. */
