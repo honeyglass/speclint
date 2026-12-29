@@ -42,6 +42,23 @@ export const read = async (path: string, isLate: boolean) => {
 `,
 };
 
+const OWN_RULE = `import speclint from '@honeyglass/speclint';
+import { originalName } from '@honeyglass/speclint/resolver';
+import { runSpec } from '@honeyglass/speclint/rule-tester';
+
+const rule: Parameters<typeof runSpec>[1]['rule'] = {
+  create: context => ({
+    CallExpression: node => {
+      if (originalName(context, node.callee) !== 'open') return;
+      context.report({ node, message: 'This call opens a file.' });
+    },
+  }),
+};
+
+export const failures = runSpec('noopen', { rule, valid: [{ code: 'read();' }], invalid: [] });
+export const namespace: string = speclint.meta.namespace;
+`;
+
 // This consumer has no package but speclint, so an import package.json does not declare fails, also
 // one of a package most consumers have, such as jiti.
 it('resolves the three entries to the installed package and loads them', async t => {
@@ -61,6 +78,15 @@ it('resolves the three entries to the installed package and loads them', async t
   for (const entry of [plugin, resolver, tester]) {
     await assert.doesNotReject(import(pathToFileURL(entry).href));
   }
+});
+
+it('gives a consumer the types of the three entries', async t => {
+  const folder = await consumerFor(t);
+  await linkPackages(INSTALLED, join(folder, 'node_modules'));
+  await writeFile(join(folder, 'noopen.ts'), OWN_RULE);
+  const args = ['node_modules/typescript/bin/tsc', '-p', '.'];
+  const { status, stdout } = spawnSync(process.execPath, args, { cwd: folder, encoding: 'utf8' });
+  assert.deepEqual({ status, stdout }, { status: 0, stdout: '' });
 });
 
 it('lints the files of a consumer with recommended and a rule the consumer adds by its id', async t => {

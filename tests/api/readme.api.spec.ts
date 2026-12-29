@@ -69,6 +69,18 @@ it('names @honeyglass/utils at the commit of the peer', async () => {
   );
 });
 
+it('names every rule recommended switches on, in a section or in the list of the other rules', async () => {
+  const readme = await readFile(README, 'utf8');
+  const named = new Set(Array.from(readme.matchAll(/^(?:#### |- \[)`(.+?)`/gm), ([, id]) => id));
+  const on = speclint.configs.recommended.flatMap(({ rules = {} }) =>
+    Object.entries(rules).flatMap(([id, entry]) => (entry === 'off' ? [] : [id])),
+  );
+  assert.deepEqual(
+    on.filter(id => named.has(id) === false),
+    [],
+  );
+});
+
 it('has a README section for every own rule and every ready rule', async () => {
   const readme = await readFile(README, 'utf8');
   const sections = new Set(Array.from(readme.matchAll(/^#### `(.+)`$/gm), ([, id]) => id));

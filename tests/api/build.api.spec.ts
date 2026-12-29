@@ -6,6 +6,7 @@ import { join, relative } from 'node:path';
 import type { TestContext } from 'node:test';
 import { it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { inspect } from 'node:util';
 import manifest from '../../package.json' with { type: 'json' };
 import { copyPackage, ROOT } from '../utils/packagecopy.ts';
 
@@ -54,8 +55,9 @@ async function packedBuild(t: TestContext) {
   // pnpm packs no package without a version.
   await writeFile(join(folder, 'package.json'), JSON.stringify({ ...manifest, version: '0.0.0' }));
   const args = ['pack', '--dry-run', '--json', '--ignore-scripts'];
-  const { status, stdout } = spawnSync('pnpm', args, { cwd: folder, encoding: 'utf8' });
-  assert.equal(status, 0, `pnpm pack --dry-run failed:\n${stdout}`);
+  const options = { cwd: folder, encoding: 'utf8' } as const;
+  const { status, stdout, stderr, error } = spawnSync('pnpm', args, options);
+  assert.equal(status, 0, `pnpm pack --dry-run failed: ${inspect({ stdout, stderr, error })}`);
   const files = Array.from(stdout.matchAll(/"path": "dist\/(.+)"/g), ([, file = '']) => file);
   return textsOf(join(folder, 'dist'), files);
 }
@@ -63,8 +65,12 @@ async function packedBuild(t: TestContext) {
 async function freshBuild(t: TestContext) {
   const folder = await temporaryFolder(t);
   const args = [TSC, '-p', join(ROOT, 'tsconfig.build.json'), '--outDir', folder];
-  const { status, stdout } = spawnSync(process.execPath, args, { encoding: 'utf8' });
-  assert.equal(status, 0, `tsc -p tsconfig.build.json failed:\n${stdout}`);
+  const { status, stdout, stderr, error } = spawnSync(process.execPath, args, { encoding: 'utf8' });
+  assert.equal(
+    status,
+    0,
+    `tsc -p tsconfig.build.json failed: ${inspect({ stdout, stderr, error })}`,
+  );
   const entries = await readdir(folder, { recursive: true, withFileTypes: true });
   const files = entries
     .filter(entry => entry.isFile())

@@ -273,7 +273,7 @@ const OPTIONS = [
 
 function chainOf(length: number) {
   const tests = Array.from({ length }, (_, i) => `if (kind === ${i}) open(${i});`);
-  return `/* global open, kind */\n${tests.join(' else ')}`;
+  return tests.join(' else ');
 }
 
 for (const { id, file, reported, passed } of OPTIONS) {
