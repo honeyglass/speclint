@@ -779,8 +779,8 @@ A work order for other repositories. It goes with `plannings/base.md` at the end
 ## Task 23: one place for lint
 
 After this task no other repository holds a plan or an open item about a shared lint rule or a
-shared lint config, lean-code aside: it is deprecated, and no task changes it (the person,
-2026-12-29). Two rules decide every case:
+shared lint config, lean-code aside: it is deprecated, and this task changes there only what names
+the old plan file (the person, 2026-12-29). Two rules decide every case:
 
 - Delete at the old place only once the content stands in speclint or is built.
 - What concerns one repository's own behavior stays there: a rule only that repository can use,
@@ -795,8 +795,9 @@ Before any change:
 - [ ] Work the table of TODO items below.
 - [ ] Delete `~/.claude/lab/docs/speclint/plan.md` without taking a decision from it: it is
       outdated, and this plan replaces it. Fix every reference to it in the same change:
-      lab `TODO.md` (item #106, which goes anyway). The files of lean-code that name it stay as
-      they are.
+      lab `TODO.md` (item #106, which goes anyway), and the 11 files of lean-code in the table of
+      references below. `~/.claude/rules/broken-references.md` holds in lean-code too. This task may
+      touch lean-code for this one step and for nothing else (the person, 2026-12-29).
 - [ ] Work the table of plan files below.
 - [ ] Move the planning files of the Angular test rules from
       `~/.claude/lab/Projects/bisku.io/packages/speclint/docs/plannings/` (28 entries) into
@@ -828,6 +829,26 @@ These stay, by the second rule above:
 - stamina #6, blog #7, oriko #28.
 
 A reference to a deleted item in another item goes in the same change.
+
+### The references to the old plan file
+
+The files of lean-code that name `~/.claude/lab/docs/speclint/plan.md`. What is there only for that
+file goes whole; what also holds something else loses only the place that names it (the person,
+2026-12-29). None of these files goes whole.
+
+| File in lean-code | What goes |
+|---|---|
+| `TODO.md` | in item #474, the line "Related: lab's #106 (…)", which names nothing else; in item #419, "lab's #106 (…)" at the end of the line "Related"; in item #451, "or in the speclint plan" in the line "Origin". The three items stay |
+| `plannings/plans/honeyglass-utils/research.md` | in section 3, the sentence "The speclint plan leaves open where the six lean-code rules go (…)." |
+| `plannings/plans/make-repo-to/plan.md` | in section 2, "and 'docs/speclint/plan.md:13'" in the sentence "Since this table was measured, …" |
+| `plannings/plans/minimal-mode/rebuild.md` | in section 5, in the row "lab 'TODO.md'", the clause "'docs/speclint/plan.md:10-167' takes lean-code's ESLint rules" |
+| `plannings/plans/repo-template/plan.md` | in section 1, the path in the brackets after "the name `@honeyglass/speclint`, one package, the person, 2026-11-01" |
+| `plannings/plans/restructure/plan.md` | in section 4, the brackets with the path and "phase 4" after "measures from now on" |
+| `plannings/plans/supply-chain/plan.md` | in section 12, the sentence "Its own plan lives in lab, outside this repository: …" |
+| `plannings/plans/syntax-manager/research/3-own-research.md` | in section 1.1, the whole row X1; in section 2.8, "(X1 L67-68)", which cites that row |
+| `plannings/probes/syntax-manager-remeasure/results/md-real.jsonl` | the whole record whose `f` is the path of the old plan file |
+| `plannings/probes/syntax-manager-remeasure/results/mdfm-real.jsonl` | the whole record whose `f` is the path of the old plan file |
+| `plannings/probes/syntax-manager-runner/results/realfiles.jsonl` | the whole record whose `f` is the path of the old plan file |
 
 ### The plan files
 
