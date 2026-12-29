@@ -9,6 +9,7 @@ declare const _default: {
         messages: {
             source: string;
             declared: string;
+            alias: string;
             reexport: string;
         };
         schema: {

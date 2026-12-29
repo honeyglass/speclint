@@ -11,6 +11,7 @@ const options = [{ reexport: 'core/try.ts' }];
 const folder = [{ reexport: 'core/index.ts' }];
 const source = [{ messageId: 'source' }];
 const declared = [{ messageId: 'declared' }];
+const alias = [{ messageId: 'alias' }];
 const reexport = [{ messageId: 'reexport' }];
 
 const imports = {
@@ -103,6 +104,18 @@ const declarations = {
       `const $try = require('./attempt.cjs').attempt;`,
       `const { attempt: $try = run } = require('./attempt.cjs');`,
     ].map(code => ({ code, errors: source })),
+    ...[
+      `import { parseJson as $try } from '@honeyglass/utils/ts';`,
+      `import { trySync$ as $try } from '@honeyglass/utils/ts';`,
+      `import { 'parseJson' as $try } from '@honeyglass/utils/ts';`,
+      `import * as $try from '@honeyglass/utils/ts';`,
+      `import $try from '@honeyglass/utils/ts';`,
+      `const { parseJson: $try } = require('@honeyglass/utils/ts');`,
+      `const { parseJson: $try = run } = await import('@honeyglass/utils/ts');`,
+      `const { ...$try } = require('@honeyglass/utils/ts');`,
+      `const $try = require('@honeyglass/utils/ts');`,
+      `const $try = (await import('@honeyglass/utils/ts')).parseJson;`,
+    ].map(code => ({ code, errors: alias })),
     {
       code: `const $try = 1;\nconst read = ($try: string) => $try;`,
       errors: [...declared, ...declared],
@@ -121,6 +134,7 @@ const reexports = {
     { code: `import { $try } from './core/../core//try.ts';`, filename: '/repo/main.ts' },
     { code: `import { $try } from '#core/try.ts';` },
     { code: `import { $try } from '@/core/try';` },
+    { code: `import { attempt as $try } from '../core/try.ts';` },
     { code: `import { $try } from '../index.ts';`, options: [{ reexport: '/repo/index.ts' }] },
     { code: `import { $try } from '$lib/try';`, options: [{ reexport: 'lib/try.ts' }] },
     { code: `import { $try } from '#core';`, options: folder },
@@ -198,6 +212,11 @@ const reexports = {
     { code: `import { $try } from './copy.ts';`, filename: REEXPORT_FILE, errors: source },
     { code: `export { $try } from './copy.ts';`, filename: REEXPORT_FILE, errors: source },
     { code: `export { copy as $try } from './copy.ts';`, filename: REEXPORT_FILE, errors: source },
+    {
+      code: `export { parseJson as $try } from '@honeyglass/utils/ts';`,
+      filename: REEXPORT_FILE,
+      errors: alias,
+    },
     {
       code: `import { $try } from './copy.ts';\nexport { $try };`,
       filename: REEXPORT_FILE,

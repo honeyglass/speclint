@@ -11,8 +11,11 @@ import {
   TRY_NAMES,
 } from './limits.ts';
 
-/** A place that names a helper. Without a `source`, this file declares the name itself. */
-type Helper = { node: Ancestor; name: string; source?: string | undefined };
+/**
+ * A place that names a helper. Without a `source`, this file declares the name itself. `exported` is
+ * the name of the export it takes from there, and missing where the code names none.
+ */
+type Helper = { node: Ancestor; name: string; source?: string | undefined; exported?: unknown };
 type ExportSpecifier = Extract<Ancestor, { type: 'ExportSpecifier' }>;
 
 export default {
@@ -27,6 +30,8 @@ export default {
         "'{{name}}' comes from '{{source}}' here and not from '@honeyglass/utils/ts': a copy misses the fixes of the package, and another function of that name misleads the reader. Import '{{name}}' from {{from}} instead.",
       declared:
         "This file declares '{{name}}' itself, the name of a helper of '@honeyglass/utils/ts': a copy misses the fixes of the package, and another value of that name misleads the reader. Import '{{name}}' from {{from}} instead of writing it, or give a value that is no copy another name.",
+      alias:
+        "'{{name}}' stands for something else here than the export '{{name}}' of '{{source}}', so the name misleads the reader. Give this value a name that no helper of the package has, and import '{{name}}' from {{from}} where you need the helper.",
       reexport:
         "This export hands on '{{name}}', the name of a helper of '@honeyglass/utils/ts'. Only the one file in the option 'reexport' of this rule may do that, so that every other file imports the helper from one place. Remove the export, and import '{{name}}' from {{from}} in each file that uses it.",
     },
@@ -56,9 +61,17 @@ export default {
         : `the file '${file}' (by a relative path or a '#…' import)`;
     const isAllowed = (source: string) =>
       source === TRY_MODULE || (file !== undefined && isImportOf(context, source, file));
-    const report = ({ node, name, source }: Helper) => {
-      const messageId = source === undefined ? 'declared' : 'source';
-      context.report({ node, messageId, data: { name, source: source ?? '', from } });
+    const faultOf = ({ name, source, exported }: Helper) => {
+      if (source === undefined) return 'declared';
+      if (isAllowed(source) === false) return 'source';
+      // The re-export file may hand on `$try` as `attempt`, so there the name proves nothing.
+      return source === TRY_MODULE && exported !== name ? 'alias' : undefined;
+    };
+    const report = (helper: Helper) => {
+      const messageId = faultOf(helper);
+      if (messageId === undefined) return;
+      const { node, name, source = '' } = helper;
+      context.report({ node, messageId, data: { name, source, from } });
     };
     return {
       Program: () => {
@@ -67,7 +80,7 @@ export default {
         const { scopes } = context.sourceCode.scopeManager;
         for (const variable of scopes.flatMap(scope => scope.variables)) {
           const helper = helpersOf(context, variable).find(
-            ({ source }) => source === undefined || isAllowed(source) === false,
+            candidate => faultOf(candidate) !== undefined,
           );
           if (helper === undefined || reported.has(helper.node)) continue;
           reported.add(helper.node);
@@ -84,8 +97,8 @@ export default {
           }
           // Without a source the export hands on an import, which `Program` has judged.
           const path = source == null ? undefined : stringOf(context, source);
-          if (path === undefined || isAllowed(path)) continue;
-          report({ node, name, source: path });
+          if (path === undefined) continue;
+          report({ node, name, source: path, exported: textOf(node.local) });
         }
       },
     };
@@ -101,9 +114,9 @@ const isHelperName = (name: unknown): name is string => TRY_NAMES.has(name);
 const helpersOf = (context: Rule.RuleContext, { name, defs }: Scope.Variable): Helper[] =>
   defs.flatMap(def => {
     const { source, exported } = originOf(context, def);
-    const helper = [exported, name].find(isHelperName);
+    const helper = [name, exported].find(isHelperName);
     if (helper === undefined || NOT_VARIABLES.has(def.type)) return [];
-    return [{ node: def.name, name: helper, source }];
+    return [{ node: def.name, name: helper, source, exported }];
   });
 
 /** The module a definition takes its value from, and the name that module exports it under. */
@@ -112,7 +125,7 @@ const originOf = (context: Rule.RuleContext, def: Scope.Definition) => {
   if (def.type === 'ImportBinding' && def.parent.type === 'ImportDeclaration')
     return {
       source: stringOf(context, def.parent.source),
-      exported: originalName(context, def.name),
+      exported: def.node.type === 'ImportSpecifier' ? originalName(context, def.name) : undefined,
     };
   if (def.type !== 'Variable' || def.node.init == null) return {};
   const source = loadedBy(context, def.node.init);
@@ -142,7 +155,7 @@ const reexportedBy = (
   { local, exported }: ExportSpecifier,
   source: Ancestor | null | undefined,
 ) => {
-  if (source != null) return [textOf(local), textOf(exported)].find(isHelperName);
+  if (source != null) return [textOf(exported), textOf(local)].find(isHelperName);
   const isImported =
     local.type === 'Identifier' && variableOf(context, local)?.defs[0]?.type === 'ImportBinding';
   if (isImported === false) return undefined;

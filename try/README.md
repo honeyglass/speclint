@@ -158,8 +158,10 @@ import to add and a copy to delete are more than one place.
 | Code                                                          | Message id |
 | :------------------------------------------------------------ | :--------- |
 | `import { $try } from './copy.ts'`, also with an alias        | `source`   |
-| `import $try from './copy.ts'`, `import * as $try from …`     | `source`   |
+| `import $try from './copy.ts'`, also with `* as $try`         | `source`   |
 | `const { $try } = require('./copy.cjs')`, or `await import()` | `source`   |
+| `import { parseJson as $try } from '@honeyglass/utils/ts'`    | `alias`    |
+| `import * as $try from '@honeyglass/utils/ts'`                | `alias`    |
 | `function $try() {}`, a variable, a class or a parameter      | `declared` |
 | `const { $try } = helpers`                                    | `declared` |
 | `export { $try } from …`, or the export of an imported one    | `reexport` |
@@ -201,6 +203,8 @@ Two limits remain. The rule does not read where `#…` or another sign points, o
 ### What it does not see
 
 - a copy under another name, `const attempt = …`, also where it is exported as `$try`
+- what the re-export file hands on: in that file `import { copy } from …` with `export { copy as $try }`,
+  and elsewhere `import { copy as $try } from '../core/try.ts'`, where the source alone counts
 - a member: `helpers.$try(work())` on a namespace, and `const attempt = helpers.$try`
 - `export * from …` and `module.exports = { $try }`; a file that imports the name from there is
   reported
