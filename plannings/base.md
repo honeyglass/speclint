@@ -721,7 +721,7 @@ the switch.) Between "The consumer test" and that review, one implementer alone 
 `dist/` equal to its build does not show that a consumer can load it: speclint is a plugin with a
 peer, and its `#core` imports, its dependencies and its peer resolve from the consumer's folder.
 
-- [ ] `tests/e2e/consumer.e2e.spec.ts`, run by `pnpm run test:e2e`. It makes a consumer in a
+- [x] `tests/e2e/consumer.e2e.spec.ts`, run by `pnpm run test:e2e`. It makes a consumer in a
       temporary folder outside the repository, by its real path, and removes it after the run. It
       downloads nothing.
   - The package: the files git tracks or would add (`git ls-files --cached --others
@@ -736,20 +736,20 @@ peer, and its `#core` imports, its dependencies and its peer resolve from the co
     `eslint`, `typescript`, `jiti`, `@types/node` and `@honeyglass/utils`. The test writes
     `eslint.config.ts` and one `.ts` file with code the rules report. The config holds
     `recommended` and one rule of `@typescript-eslint` set by id without registering the plugin.
-- [ ] It asserts:
+- [x] It asserts:
   - `@honeyglass/speclint`, `/resolver` and `/rule-tester` resolve to the copy, not to this
     repository, and load
   - ESLint, run as a program in the folder, reports the expected ids: an own rule without types, a
     typed own rule, a `$try` rule, the rule set by id, and `no-undef` for `process` in the `.mjs`
     file
-- [ ] `ci.yml` runs `pnpm run test:e2e`.
-- [ ] README: the two lines a consumer adds to `package.json`, speclint and `@honeyglass/utils`,
+- [x] `ci.yml` runs `pnpm run test:e2e`.
+- [x] README: the two lines a consumer adds to `package.json`, speclint and `@honeyglass/utils`,
       each at a full commit of `main`, in place of "the package is not on npm yet". The utils
       commit is the one speclint's peer names. A pin is raised by hand: the new sha in
       `package.json`, `pnpm install`, and the utils commit with it where the peer moved.
-- [ ] `plannings/rollout.md`: its item on a check in CI that lints every consumer speaks of the
+- [x] `plannings/rollout.md`: its item on a check in CI that lints every consumer speaks of the
       commit of a change, as in the appendix.
-- [ ] All checks green, commit.
+- [x] All checks green, commit.
 
 **The first install**
 

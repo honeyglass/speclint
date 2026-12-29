@@ -3,7 +3,20 @@
 `@honeyglass/speclint` is one ESLint plugin with one config, `recommended`, that every repository
 switches on instead of keeping a rule list of its own.
 
-In development: the package is not on npm yet, and `recommended` gets its rules one by one.
+## Install it
+
+speclint and `@honeyglass/utils` come from GitHub, not from npm. Add both to your `package.json`,
+each at the full 40-character id of a commit of its branch `main`:
+
+```json
+"@honeyglass/speclint": "github:honeyglass/speclint#<sha>",
+"@honeyglass/utils": "github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf"
+```
+
+The commit of `@honeyglass/utils` is the one `peerDependencies` names in speclint's
+[package.json](package.json). You raise a pin by hand: write the new id into your `package.json`,
+with the commit of `@honeyglass/utils` where speclint now names another one, and run
+`pnpm install`.
 
 ## Switch it on
 
@@ -36,9 +49,6 @@ as the last block, `globals.node` or `globals.browser`:
 | `jiti`              | ESLint loads an `eslint.config.ts` through it                                         |
 | a `tsconfig.json`   | it covers every TypeScript file ESLint reads; a rule that needs types stops on others |
 | `@honeyglass/utils` | `$try` and `RefusalError` come from it; speclint does not load without it; not on npm |
-
-Name `@honeyglass/utils` in your `package.json` by a full commit id, as
-`github:honeyglass/utils#<sha>`.
 
 > [!WARNING]
 > Register none of the plugins `@typescript-eslint`, `unicorn` and `jsdoc` yourself.

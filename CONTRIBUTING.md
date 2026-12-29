@@ -30,6 +30,7 @@ Make sure these pass:
 pnpm run build
 pnpm run typecheck
 pnpm run test
+pnpm run test:e2e
 pnpm run lint
 pnpm run speed
 pnpm run format:check

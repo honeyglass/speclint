@@ -19,9 +19,10 @@ In general:
 - A rule only one project can use stays in that project, as lean-code's three do.
 - The template new repositories are made from brings no ESLint setup yet; it gets
   `recommended`, and lint-staged runs ESLint there.
-- A check in CI of this repository that lints every consumer with the tarball of a change, before
-  a release: list the repositories of the organisation that depend on the package, take a fresh
-  copy of each, install the tarball with `--ignore-scripts`, run its lint.
+- A check in CI of this repository that lints every consumer with the commit of a change, before
+  a consumer raises its pin: list the repositories of the organisation that depend on the package,
+  take a fresh copy of each, install the commit as its git source with `--ignore-scripts`, run its
+  lint.
 
 What the base will report, counted in code without tests where one number stands:
 
