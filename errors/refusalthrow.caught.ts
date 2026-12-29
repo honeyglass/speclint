@@ -1,4 +1,4 @@
-import type { Ancestor, Rule } from '#core';
+import type { Ancestor, Rule, Scope } from '#core';
 import { readsOf, targetOf, usageOf, variableOf } from '#core';
 import { CASTS } from './limits.ts';
 
@@ -41,9 +41,18 @@ export const assignedTo = (
 export const annotationOf = (context: Rule.RuleContext, node: Ancestor) => {
   const def = node.type === 'Identifier' ? variableOf(context, node)?.defs[0] : undefined;
   if (def === undefined || def.type === 'CatchClause') return 'none';
+  if (def.type === 'Parameter') return isAnnotated(context, def) ? 'other' : 'none';
   const annotation = typeIn(typeIn(def.name));
   if (annotation === undefined) return 'none';
   return 'type' in annotation && annotation.type === 'TSUnknownKeyword' ? 'unknown' : 'other';
+};
+
+// The caller gives a parameter its first value, so `unknown` is an annotation like any other here.
+const isAnnotated = (context: Rule.RuleContext, { name, node }: Scope.Definition) => {
+  const ancestors = context.sourceCode.getAncestors(name);
+  // A pattern holds the annotation of the names inside it, as in `({ last }: { last: unknown })`.
+  const patterns = ancestors.slice(ancestors.indexOf(node) + 1);
+  return [name, ...patterns].some(holder => typeIn(holder) !== undefined);
 };
 
 // ESLint's types know no annotation. It holds the type under the same key as the name holds it.

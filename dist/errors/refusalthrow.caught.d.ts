@@ -6,4 +6,4 @@ export declare const assignedTo: (context: Rule.RuleContext, name: Ancestor & {
     name: string;
 }) => Ancestor[];
 /** The annotation of a name. The one of a `catch` can only be `unknown` or `any`, so it counts as none. */
-export declare const annotationOf: (context: Rule.RuleContext, node: Ancestor) => "none" | "unknown" | "other";
+export declare const annotationOf: (context: Rule.RuleContext, node: Ancestor) => "none" | "other" | "unknown";

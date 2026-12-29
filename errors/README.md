@@ -39,7 +39,7 @@ It does not see these:
 ## refusalthrow
 
 `refusalthrow` reports a `throw` of anything but a `RefusalError` or an error the code caught. It asks
-the type at the `throw` first, and a type that fits passes.
+the type of each value the `throw` can take.
 
 ```ts
 throw new Error('late'); // reported
@@ -67,10 +67,18 @@ throw found ? cached : fail('not found'); // reported, where `fail` returns `nev
 throw findRefusal() ?? error; // let through
 ```
 
-A `const` takes the type of its branch, so a check after it can narrow nothing, and the `throw` is
-reported. Annotate the `const`, and the check narrows it:
+Behind a `const`, a check takes a wrong side out where TypeScript shows that side in the type of the
+`const`. The copy above has all members of a `RefusalError`, so TypeScript gives both sides the type
+`RefusalError`. Such a side stays in after every check. Annotate the `const`, and `instanceof` tells the
+two apart:
 
 ```ts
+const found = isLate ? cached : 'late';
+if (typeof found !== 'string') throw found; // let through
+
+const failed = isLate ? cached : { ...cached };
+if (failed instanceof RefusalError) throw failed; // reported
+
 const failure: Error = isLate ? cached : { ...cached };
 if (failure instanceof RefusalError) throw failure; // let through
 ```
@@ -84,8 +92,9 @@ throw error as Error; // reported, in a `catch` too
 throw error; // instead
 ```
 
-The annotation `unknown` is the one exception, for a caught error that is thrown later. A name with it
-passes when every value it is assigned is a caught error, the one of its declaration included:
+The annotation `unknown` is the one exception, for a caught error that is thrown later. A variable with
+it passes when every value it is assigned is a caught error, the one of its declaration included. A
+parameter with it is reported, since its first value comes from the caller:
 
 ```ts
 let last: unknown;
@@ -97,8 +106,9 @@ try {
 throw last; // let through; reported after `let last: unknown = null` or `last = new Error('late')`
 ```
 
-A value typed `never` is reported, also a call that returns `never`. Such a call throws by itself, so
-write it without `throw`, or with `return` where TypeScript would not see the end of the flow otherwise:
+A value typed `never` is reported: a name of which a check leaves nothing, and a call that returns
+`never`. Such a call throws by itself, so write it without `throw`, or with `return` where TypeScript
+would not see the end of the flow otherwise:
 
 ```ts
 throw fail('late'); // reported: `fail` returns `never`
@@ -115,7 +125,8 @@ It reports these, although the value may be right:
 It does not see these:
 
 - a wrong type: the rule believes the type, so `throw {} as RefusalError` passes
-- what stands behind a `let`, a property or a call: only its type counts. With
+- what stands behind a `let`, a property or a call: only its type counts, and of a `let` also whether
+  it takes a caught error. So `let last = isLate ? error : new Error('late')` passes. With
   `class HttpError extends Error {}`, a function that returns `isLate ? new HttpError() : new Error()`
   can have the type `HttpError`, and a `throw` of its call then passes
 - `Promise.reject(…)`, `reject(…)` and `generator.throw(…)`: they are no `throw`

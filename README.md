@@ -1243,8 +1243,9 @@ const settingsOf = async (path: string) => {
 };
 ```
 
-A name that keeps a caught error for later passes with no annotation, or with `unknown`, as in
-`let last: unknown`. A `const` with a branch needs an annotation, so that a check can narrow it:
+A variable that keeps a caught error for later passes with no annotation, or with `unknown`, as in
+`let last: unknown`. A copy has the type of a `RefusalError` but is none. Annotate the `const` that may
+hold one, so that a check can tell the two apart:
 
 ```ts
 const failure: Error = isLate ? cached : { ...cached };
