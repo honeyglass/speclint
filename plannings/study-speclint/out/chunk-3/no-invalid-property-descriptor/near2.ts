@@ -1,0 +1,12 @@
+declare const object: {a: number};
+declare const cache: {get: () => number; set: (next: number) => void; value: number};
+declare const either: {value: number} | {get: () => number};
+const a: typeof object = Object.defineProperty(object, 'property', cache);
+const b: typeof object = Object.defineProperty(object, 'property', either);
+const c: typeof object = Object.defineProperty(object, 'property', {get: () => 1, enumerable: true});
+const d: typeof object = Object.defineProperty(object, 'property', {value: 1, writable: false});
+const e: typeof object[] = ['a', 'b'].map(key => Object.defineProperty(object, key, {value: key}));
+void (<D extends PropertyDescriptor>(descriptor: D) => { const f: typeof object = Object.defineProperty(object, 'p', descriptor); });
+declare const lazy: {get: () => number; value: number};
+const g: typeof object = Object.defineProperty(object, 'property', lazy);
+export {};

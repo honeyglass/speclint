@@ -1,0 +1,12 @@
+declare const foo: unknown;
+declare function is(value: unknown): string;
+const a: boolean = typeof foo === 'string';
+const b: boolean = typeof foo === 'number';
+const c: boolean = typeof foo === 'boolean';
+const d: boolean = typeof foo === 'bigint';
+const e: boolean = typeof foo === 'symbol';
+const f: boolean = Array.isArray(foo);
+const g: boolean = typeof foo === 'function';
+const h: boolean = Object.prototype.toString.call(foo) === '[object Object]';
+const i: boolean = is(foo) === 'Map';
+export {};

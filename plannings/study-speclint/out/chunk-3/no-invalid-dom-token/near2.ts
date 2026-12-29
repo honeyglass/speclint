@@ -1,0 +1,13 @@
+declare const element: Element;
+declare const either: 'a b' | 'c';
+declare const pattern: `item ${number}`;
+const a: boolean = element.classList.toggle(either);
+const b: boolean = element.classList.toggle(pattern);
+const c: boolean[] = ['a', 'b'].map(name => element.classList.toggle(name));
+void (<N extends string>(name: N) => { const d: boolean = element.classList.toggle(name); });
+const e: ReturnType<typeof element.classList.replace> = true;
+const fake: Pick<DOMTokenList, 'toggle' | 'replace'> = { toggle: (token: string) => !token, replace: (token: string, next: string) => token === next };
+declare const spaced: 'a b';
+const f: boolean = element.classList.toggle(spaced);
+void ((blank: '') => { const g: boolean = element.classList.replace('a', blank); });
+export {};

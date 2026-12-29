@@ -1,0 +1,12 @@
+declare const anyInit: any;
+declare const overrides: {headers?: Record<string, string>};
+declare const prepared: {body: string};
+declare const request: Request;
+const a: Promise<Response> = fetch('/', anyInit);
+const b: Promise<Response> = fetch('/', prepared);
+const c: Promise<Response> = fetch('/', {body: 'foo=bar', ...overrides});
+const d: Promise<Response> = fetch(request, {body: 'foo=bar'});
+const e: Promise<Response> = fetch('/', {method: 'GET', body: null});
+const f: Promise<Response> = fetch('/', {method: 'DELETE', body: 'foo=bar'});
+const g: (input: string, init?: RequestInit) => Promise<Response> = fetch;
+export {};

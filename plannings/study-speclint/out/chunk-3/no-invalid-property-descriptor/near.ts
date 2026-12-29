@@ -1,0 +1,11 @@
+declare const object: {a: number};
+declare const anyDescriptor: any;
+declare const signal: {get(): number; set(next: number): void; value: number};
+declare const stored: PropertyDescriptor;
+const a: typeof object = Object.defineProperty(object, 'property', anyDescriptor);
+const b: typeof object = Object.defineProperty(object, 'property', JSON.parse('{}'));
+const c: typeof object = Object.defineProperty(object, 'property', signal);
+const d: typeof object = Object.defineProperty(object, 'property', stored);
+const e: typeof object = Object.defineProperty(object, 'property', {value: 1, enumerable: true});
+const f: typeof object = Object.defineProperty(object, 'property', Object.getOwnPropertyDescriptor(object, 'a')!);
+export {};

@@ -1,0 +1,10 @@
+declare const object: {a: number};
+declare const prototype: object;
+declare const getter: () => unknown;
+const a: typeof object = Object.defineProperty(object, 'property', {get: getter});
+const b: boolean = Reflect.defineProperty(object, 'property', {get: undefined});
+const c: typeof object = Object.defineProperties(object, {property: {value: 1, writable: true}});
+const d: any = Object.create(prototype, {property: {value: 42}});
+const descriptor = {get: getter}; const descriptors = {property: descriptor}; const e: any = Object.create(prototype, descriptors);
+const f: {} = Object.defineProperty({}, 'property', {get: () => 1} satisfies PropertyDescriptor);
+export {};

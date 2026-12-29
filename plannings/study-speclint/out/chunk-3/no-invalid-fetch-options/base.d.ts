@@ -1,0 +1,2 @@
+declare function fetch(input: string | URL, init: RequestInit & {body: BodyInit; method?: undefined}): Refused<'unicorn/no-invalid-fetch-options: a GET or HEAD request takes no body; set method or drop body.'>;
+declare function fetch(input: RequestInfo | URL, init: RequestInit & {body: BodyInit; method: 'GET' | 'HEAD' | 'get' | 'head'}): Refused<'unicorn/no-invalid-fetch-options: a GET or HEAD request takes no body; set method or drop body.'>;

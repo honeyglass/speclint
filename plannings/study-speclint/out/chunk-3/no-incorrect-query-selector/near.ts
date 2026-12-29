@@ -1,0 +1,12 @@
+declare const selector: `#${string}`;
+declare const anything: any;
+declare const id: string;
+declare const root: HTMLElement;
+const typed: number = document.querySelectorAll(selector).length;
+const loose: number = document.querySelectorAll(anything).length;
+const built: number = document.querySelectorAll(`#${id}`).length;
+const double: number = document.querySelectorAll('#a#b').length;
+const digit: number = document.querySelectorAll('#1').length;
+const nested: number = root.querySelectorAll('#main li').length;
+const items: number = document.querySelectorAll('.item').length;
+export {};

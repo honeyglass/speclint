@@ -1,0 +1,12 @@
+declare const anyOptions: any;
+declare const money: Intl.NumberFormatOptions & {style: 'currency'};
+declare const extra: {currency?: string};
+declare const dates: Intl.DateTimeFormatOptions & {dateStyle: 'short'; year: 'numeric'};
+const a: Intl.NumberFormat = new Intl.NumberFormat('en', anyOptions);
+const b: Intl.NumberFormat = new Intl.NumberFormat('en', money);
+const c: Intl.NumberFormat = new Intl.NumberFormat('en', {style: 'currency', ...extra});
+const d: Intl.DateTimeFormat = new Intl.DateTimeFormat('en', dates);
+const e: Intl.DateTimeFormat = new Intl.DateTimeFormat('en', anyOptions);
+const f: Intl.NumberFormat = new Intl.NumberFormat('en');
+const g: Intl.NumberFormat = new Intl.NumberFormat('en', {style: 'percent'});
+export {};

@@ -1,0 +1,12 @@
+declare const foo: unknown;
+typeof foo === 'string';
+typeof foo === 'number';
+typeof foo === 'boolean';
+typeof foo === 'bigint';
+typeof foo === 'symbol';
+Array.isArray(foo);
+typeof foo === 'function';
+Object.prototype.toString.call(foo) === '[object Object]';
+declare function is(value: unknown): string;
+is(foo) === 'Map';
+export {};

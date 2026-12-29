@@ -1,0 +1,13 @@
+declare const element: Element;
+declare const anyName: any;
+declare const pair: `${string} ${string}`;
+declare const suffix: string;
+element.classList.add(suffix, 'active');
+element.classList.add(anyName);
+element.classList.add(pair);
+const done: boolean = element.classList.toggle(anyName);
+const swapped: boolean = element.classList.replace('old', anyName);
+const names = ' primary active '.trim(); element.classList.add(...names.split(' '));
+const toggle: (token: string) => boolean = element.classList.toggle.bind(element.classList);
+new Set<string>().add('two words');
+export {};

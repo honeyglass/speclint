@@ -1,0 +1,17 @@
+declare const anyUrl: any;
+declare const payload: string;
+declare const verb: 'GET' | 'POST';
+const a: Promise<Response> = fetch(anyUrl, {body: 'foo=bar'});
+const b: Promise<Response> = fetch('/', {method: 'PUT', body: payload});
+const c: Promise<Response> = fetch('/', {method: verb, body: 'foo=bar'});
+const d: Promise<Response> = fetch('/', {method: 'POST', body: 'foo=bar'});
+const e: Promise<Response>[] = ['/a', '/b'].map(url => fetch(url));
+let f: ReturnType<typeof fetch> = fetch('/');
+const g: typeof fetch = async () => new Response();
+declare const fixed: {body: 'foo=bar'};
+declare const maybe: string | undefined;
+declare const defaults: RequestInit;
+const h: Promise<Response> = fetch('/', fixed);
+const i: Promise<Response> = fetch('/', {method: 'PATCH', body: maybe});
+const j: Promise<Response> = fetch('/', {...defaults, body: 'foo=bar'});
+export {};
