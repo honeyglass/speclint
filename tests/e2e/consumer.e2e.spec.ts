@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import type { TestContext } from 'node:test';
 import { it } from 'node:test';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import manifest from '../../package.json' with { type: 'json' };
-
-const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+import { copyPackage, ROOT } from '../utils/packagecopy.ts';
 
 // pnpm's layout: the package and what it may import lie side by side, apart from the consumer's.
 const BESIDE = 'node_modules/.pnpm/speclint/node_modules';
@@ -44,6 +42,8 @@ export const read = async (path: string, isLate: boolean) => {
 `,
 };
 
+// This consumer has no package but speclint, so an import package.json does not declare fails, also
+// one of a package most consumers have, such as jiti.
 it('resolves the three entries to the installed package and loads them', async t => {
   const folder = await consumerFor(t);
   const { resolve } = createRequire(join(folder, 'package.json'));
@@ -65,6 +65,7 @@ it('resolves the three entries to the installed package and loads them', async t
 
 it('lints the files of a consumer with recommended and a rule the consumer adds by its id', async t => {
   const folder = await consumerFor(t);
+  await linkPackages(INSTALLED, join(folder, 'node_modules'));
   const args = ['node_modules/eslint/bin/eslint.js', '--no-color', '.'];
   const { status, stdout, stderr } = spawnSync(process.execPath, args, {
     cwd: folder,
@@ -85,20 +86,11 @@ async function consumerFor(t: TestContext) {
   t.after(() => rm(folder, { recursive: true, force: true }));
   await copyPackage(join(folder, PACKAGE));
   await linkPackages(DECLARED, join(folder, BESIDE));
-  await linkPackages(INSTALLED, join(folder, 'node_modules'));
+  await mkdir(join(folder, 'node_modules/@honeyglass'));
   await symlink(join(folder, PACKAGE), join(folder, 'node_modules/@honeyglass/speclint'));
   await cp(join(ROOT, 'tests/fixtures/consumer'), folder, { recursive: true });
   for (const [name, text] of Object.entries(FILES)) await writeFile(join(folder, name), text);
   return folder;
-}
-
-async function copyPackage(target: string) {
-  const args = ['ls-files', '--cached', '--others', '--exclude-standard'];
-  const { status, stdout } = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
-  assert.equal(status, 0, 'git ls-files failed');
-  // Git still lists a file that was deleted and not staged yet.
-  const files = stdout.split('\n').filter(file => file !== '' && existsSync(join(ROOT, file)));
-  await Promise.all(files.map(file => cp(join(ROOT, file), join(target, file))));
 }
 
 async function linkPackages(names: string[], modules: string) {

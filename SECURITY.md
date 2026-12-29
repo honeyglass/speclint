@@ -154,14 +154,14 @@ check below from them.
   GitHub at a full commit id and runs the `dist/` of that commit, with no build step. Code in
   `dist/` that the source does not hold would run there, and a reviewer who reads the source
   would not see it. Before a commit, `pnpm test` builds the code into a temporary folder and
-  compares every file with `dist/`. In CI a step of `ci.yml` checks the `dist/` of the commit: it
-  runs the build and fails when `git status --ignored` then names a file of `dist/`. The build
-  overwrites `dist/`, so the comparison of `pnpm test` after it finds nothing more there.
-- **A consumer gets every file of `dist/`, as the repository holds it.** `pnpm test` holds this, on
-  a checkout and in CI:
-  - `.gitignore` names no file of `dist/`: pnpm leaves such a file out of the package, also when
-    git tracks it.
-  - Git tracks no `.npmignore`, by which pnpm leaves files out as well.
-  - Git tracks no `.gitattributes`. Such a file changes the archive `codeload.github.com` serves
-    for a commit, which is what a consumer's pnpm installs, so the archive could differ from the
-    files a reviewer reads.
+  compares it with the files of `dist/` that a consumer gets. In CI a step of `ci.yml` checks the
+  `dist/` of the commit: it runs the build and fails when `git status --ignored` then names a file
+  of `dist/`. The build overwrites `dist/`, so `pnpm test` after it compares no text of the commit.
+- **A consumer gets every file of the build.** pnpm leaves a file out of a package when a
+  `.gitignore`, an `.npmignore` or `files` in `package.json` says so, also one that git tracks. So
+  `pnpm test` asks pnpm itself: it runs `pnpm pack --dry-run` on a copy of the repository's files
+  and fails when the list differs from the build by one file of `dist/`, before a commit and in CI.
+- **The repository tracks no `.gitattributes`.** Such a file changes the archive
+  `codeload.github.com` serves for a commit, which is what a consumer's pnpm installs, so the
+  archive could differ from the files a reviewer reads. pnpm's list does not show that, so a test
+  of its own fails when git tracks one.

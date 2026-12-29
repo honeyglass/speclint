@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { it } from 'node:test';
 import speclint from '../../index.ts';
+import manifest from '../../package.json' with { type: 'json' };
+
+const README = `${import.meta.dirname}/../../README.md`;
 
 const READY = [
   '@typescript-eslint/no-explicit-any',
@@ -57,8 +60,17 @@ it('links every own rule to its README section', () => {
   );
 });
 
+it('names @honeyglass/utils at the commit of the peer', async () => {
+  const readme = await readFile(README, 'utf8');
+  const lines = readme.matchAll(/"@honeyglass\/utils": "(.+)"/g);
+  assert.deepEqual(
+    Array.from(lines, ([, source]) => source),
+    [manifest.peerDependencies['@honeyglass/utils']],
+  );
+});
+
 it('has a README section for every own rule and every ready rule', async () => {
-  const readme = await readFile(`${import.meta.dirname}/../../README.md`, 'utf8');
+  const readme = await readFile(README, 'utf8');
   const sections = new Set(Array.from(readme.matchAll(/^#### `(.+)`$/gm), ([, id]) => id));
   const own = Object.keys(speclint.rules).map(name => `${speclint.meta.namespace}/${name}`);
   assert.deepEqual(
