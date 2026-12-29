@@ -111,6 +111,12 @@ export const declaredOf = ({ checker }, type) => {
     const isInstance = type === declared || ('target' in type && type.target === declared);
     return isInstance && declared.isClassOrInterface() ? declared : undefined;
 };
+// A project may have a type of its own with the name of a builtin one.
+export const isBuiltin = ({ program }, type, name) => type.getSymbol()?.getName() === name &&
+    type
+        .getSymbol()
+        ?.getDeclarations()
+        ?.some(declaration => program.isSourceFileDefaultLibrary(declaration.getSourceFile())) === true;
 // The services of typescript-eslint, whose program is null when the run has no project.
 const isTyped = (services) => {
     if (typeof services !== 'object' || services === null)

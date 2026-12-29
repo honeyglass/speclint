@@ -1,5 +1,5 @@
 import type { Ancestor, Rule, ts, TypedRule, Types } from '#core';
-import { declaredOf, keyOf, typesOf } from '#core';
+import { declaredOf, isBuiltin, keyOf, typesOf } from '#core';
 
 export default {
   meta: {
@@ -62,14 +62,7 @@ const isError = (types: Types, type: ts.Type): boolean => {
   const declared = declaredOf(types, known);
   if (declared === undefined) return false;
   return (
-    isBuiltinError(types, declared) ||
+    isBuiltin(types, declared, 'Error') ||
     checker.getBaseTypes(declared).some(base => isError(types, base))
   );
 };
-
-// A project may have a class `Error` of its own, which has no stack to lose.
-const isBuiltinError = ({ program }: Types, { symbol }: ts.Type) =>
-  symbol.getName() === 'Error' &&
-  symbol
-    .getDeclarations()
-    ?.some(declaration => program.isSourceFileDefaultLibrary(declaration.getSourceFile())) === true;

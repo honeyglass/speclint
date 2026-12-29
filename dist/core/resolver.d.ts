@@ -34,4 +34,5 @@ export declare const typesOf: (context: Rule.RuleContext, rule: string) => {
 export type Types = ReturnType<typeof typesOf>;
 /** The class or the interface a type is an instance of, whose bases `getBaseTypes` answers. */
 export declare const declaredOf: ({ checker }: Types, type: ts.Type) => ts.InterfaceType | undefined;
+export declare const isBuiltin: ({ program }: Types, type: ts.Type, name: string) => boolean;
 export {};

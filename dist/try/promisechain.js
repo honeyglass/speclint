@@ -1,4 +1,4 @@
-import { declaredOf, keyOf, ts, typesOf } from '#core';
+import { declaredOf, isBuiltin, keyOf, ts, typesOf } from '#core';
 export default {
     meta: {
         type: 'problem',
@@ -71,12 +71,6 @@ const isCallback = (types, type) => {
         return known.types.some(member => isCallback(types, member));
     return known.getCallSignatures().length > 0 || isBuiltin(types, known, 'Function');
 };
-// A project may have a type of its own with the name of a builtin one.
-const isBuiltin = ({ program }, type, name) => type.getSymbol()?.getName() === name &&
-    type
-        .getSymbol()
-        ?.getDeclarations()
-        ?.some(declaration => program.isSourceFileDefaultLibrary(declaration.getSourceFile())) === true;
 const typeOfSymbol = (types, symbol) => {
     // The place is a file, since a use of the symbol can narrow the type, such as behind a check for
     // null. The symbol's `valueDeclaration` is no place for each: `then` of a `Readonly<…>` has none.

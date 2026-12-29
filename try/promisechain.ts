@@ -1,5 +1,5 @@
 import type { Rule, TypedRule, Types } from '#core';
-import { declaredOf, keyOf, ts, typesOf } from '#core';
+import { declaredOf, isBuiltin, keyOf, ts, typesOf } from '#core';
 
 export default {
   meta: {
@@ -72,14 +72,6 @@ const isCallback = (types: Types, type: ts.Type): boolean => {
   if (known.isUnionOrIntersection()) return known.types.some(member => isCallback(types, member));
   return known.getCallSignatures().length > 0 || isBuiltin(types, known, 'Function');
 };
-
-// A project may have a type of its own with the name of a builtin one.
-const isBuiltin = ({ program }: Types, type: ts.Type, name: string) =>
-  type.getSymbol()?.getName() === name &&
-  type
-    .getSymbol()
-    ?.getDeclarations()
-    ?.some(declaration => program.isSourceFileDefaultLibrary(declaration.getSourceFile())) === true;
 
 const typeOfSymbol = (types: Types, symbol: ts.Symbol) => {
   // The place is a file, since a use of the symbol can narrow the type, such as behind a check for

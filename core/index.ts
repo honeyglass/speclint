@@ -14,6 +14,7 @@ export { endsWithPath, partsOf } from './path.ts';
 export {
   declaredOf,
   initOf,
+  isBuiltin,
   isInFunction,
   keyOf,
   originalName,

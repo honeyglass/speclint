@@ -128,6 +128,14 @@ export const declaredOf = ({ checker }: Types, type: ts.Type) => {
   return isInstance && declared.isClassOrInterface() ? declared : undefined;
 };
 
+// A project may have a type of its own with the name of a builtin one.
+export const isBuiltin = ({ program }: Types, type: ts.Type, name: string) =>
+  type.getSymbol()?.getName() === name &&
+  type
+    .getSymbol()
+    ?.getDeclarations()
+    ?.some(declaration => program.isSourceFileDefaultLibrary(declaration.getSourceFile())) === true;
+
 type TypedServices = {
   program: ts.Program;
   esTreeNodeToTSNodeMap: { get(node: Ancestor): ts.Node };
