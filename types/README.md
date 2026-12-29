@@ -38,7 +38,8 @@ class Counter {
 `privatefield` reports the keyword `private` on a field, static or not, and on a parameter that
 declares one, as in `constructor(private name: string)`. The two get a message each, since a name
 with `#` cannot stand in a parameter list: there the class declares the field, with `readonly` if the
-parameter has it, and the constructor assigns it.
+parameter has it, and the constructor assigns it. A field in a `declare class` or in a `.d.ts` file is
+reported too, also where it describes code of someone else.
 
 It lets these through:
 

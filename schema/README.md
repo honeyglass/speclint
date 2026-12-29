@@ -10,9 +10,20 @@ import { z } from 'zod';
 const User = z.object({ name: z.string() });
 ```
 
-`jsonparse` reports every place that takes `parse` from the global `JSON`, also through a `const` or
-as `const { parse } = JSON`. Its option names the one function that may do so. It does not see
-`globalThis.JSON.parse`, `(JSON as Json).parse`, or an assignment such as `({ parse } = JSON)`.
+## jsonparse
+
+`jsonparse` reports `JSON.parse` on the global `JSON`, also through a `const` or as
+`const { parse } = JSON`. Its option names the one function that may do so.
+
+It does not see these:
+
+- `globalThis.JSON.parse`
+- a cast or a `!` on the global: `(JSON as Json).parse`, `JSON!.parse`
+- a variable that is no `const`: `let json = JSON`
+- a pattern outside a declaration: `({ parse } = JSON)`, and the default of a parameter,
+  `({ parse } = JSON) => …`
+
+## schemafile
 
 `schemafile` reports every call on a name imported from `zod`, or from a file of that name such as
 `./core/zod.ts`, also one that builds no schema, such as `z.prettifyError(error)`. It reads the

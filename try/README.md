@@ -72,11 +72,11 @@ In a generator of its own, these parts of the block mean something else:
 - a `return` ends the block alone: `step.value` holds what it returned once `step.done` is `true`,
   typed by `AsyncIterator<string, number>`
 - a `break` or `continue` out of the block, or in the code of the `catch`, stands after the check and
-  would hit the new loop: it names its target, `continue each`
+  would hit the new loop: it names its target, `continue each`, with `each:` before the outer loop
 - `const answer = yield question` gets `undefined`, unless the loop hands the value on:
   `inner.next(sent)` and `sent = yield step.value`, with the type of `sent` as the third of `inner`
-- `this` and `arguments` are its own: hand over what the block reads of them, `block.call(this)`; for
-  `super`, the block becomes a method
+- `this` and `arguments` are its own: hand over `this` itself, `block.call(this)`, and what the block
+  reads of `arguments`; for `super` and a private name, `this.#kinds`, the block becomes a method
 - a variable handed over is a copy: where the block sets it, or it changes while the block runs, write
   the block inside the function
 
@@ -85,6 +85,7 @@ The loop differs from the native block here:
 - when the caller stops early, an error of the closing goes to the caller and not to the code after the
   check; after `.throw(error)` it takes the place of `error`
 - the block gets nothing the caller hands in with `.throw(error)` or `.return(value)`
+- for `yield*`, the value the caller hands in with `.next(value)` is lost
 
 > [!WARNING]
 > A generator whose caller hands it an error with `.throw(error)` gets it at its `yield`. No function

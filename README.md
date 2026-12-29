@@ -201,7 +201,7 @@ const nameOf = (user: User) => user.name;
 #### `@honeyglass/speclint/inlinetype`
 
 A type stands in an `import type` of its own, not marked with `type` between the values of an
-import. The first word of the line then says that the program loads nothing through it.
+import. The words `import type` then say that the program loads nothing through the line.
 `@typescript-eslint/consistent-type-imports` lets the mark through.
 
 ```ts
@@ -1185,14 +1185,15 @@ A promise is awaited. Its result does not go into a `.then` callback, and its er
 
 ```ts
 // reported
-const settingsOf = (path: string) => readFile(path, 'utf8').then(parseJson);
+const settingsOf = (path: string) =>
+  readFile(path, 'utf8').then(text => parseJson(text, Settings));
 
 const notesOf = (path: string) => readFile(path, 'utf8').catch(() => '');
 
 // instead
 const settingsOf = async (path: string) => {
   const text = await readFile(path, 'utf8');
-  return parseJson(text);
+  return parseJson(text, Settings);
 };
 
 const notesOf = (path: string) =>
@@ -1285,7 +1286,7 @@ file when its source is one of these, and ends with the same path:
 
 - a relative path: `../core/try.ts`
 - a `#…` import: `#core/try.ts`, or `#core` for `core/index.ts`
-- an alias with a sign no npm package name can start with: `@/core/try`, `$lib/try`
+- an alias with a sign no npm package name can start with: `@/core/try`, `$lib/core/try`
 
 Every other source is reported. `@app/core/try` reads like a package: write a relative path or a `#…`
 import instead. The rule compares the text of a `#…` import and does not read where it points.

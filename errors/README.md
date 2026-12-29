@@ -77,8 +77,8 @@ return fail('late'); // instead, where TypeScript asks for a `return`
 It reports these, although the value may be right:
 
 - a value typed `any`, `unknown` or `Error`, until a check such as `instanceof RefusalError` narrows it
-- a value that may be `null` or `undefined`, until a check narrows it; also in `findRefusal() ?? error`,
-  where `error` is a caught error
+- a value that may be `null`, `undefined` or `false`, until a check narrows it; also in
+  `findRefusal() ?? error` and `(isLate && refusal) || error`, where `error` is a caught error
 - the `cause` of a caught error, and the parameter of a `.catch` callback
 
 It does not see these:
