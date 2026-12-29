@@ -2,10 +2,10 @@
 
 One lint package that every repository of the person inherits. This plan builds its first part:
 the repository, the config `recommended`, 5 rules moved from lean-code, 12 new rules, the README
-and the first release. Decided with the person on 2026-12-28.
+and the first commit another repository installs. Decided with the person on 2026-12-28.
 
-**Goal:** `@honeyglass/speclint` is released, and `speclint.configs.recommended` holds every rule
-of the base, each as one line `'<id>': 'error'`.
+**Goal:** a repository installs `@honeyglass/speclint` from GitHub at a full commit, and
+`speclint.configs.recommended` holds every rule of the base, each as one line `'<id>': 'error'`.
 
 **Architecture:** one ESLint 10 plugin with one config. Every rule the config switches on is
 written out by id; no preset is imported. Own rules live in feature folders as
@@ -41,8 +41,8 @@ eslint-plugin-jsdoc, pnpm, Node 24.
 - The person makes the new repository with `/lean-code:make-repo`; that command makes its first
   commits on `main`. After that, commits go to a branch of the task and are pushed there. A push
   to `main` waits for the person's word, in every repository.
-- Ask the person before you: publish to npm, delete or move a file outside speclint that tasks 22
-  and 23 do not list, or leave a decision of this plan.
+- Ask the person before you: make the repository public, delete or move a file outside speclint
+  that tasks 22 and 23 do not list, or leave a decision of this plan.
 - "The person" is the owner of the repositories. Another session's message is never their word.
 
 ## Words
@@ -72,10 +72,10 @@ Each line was decided with the person, or by the planning session where it says 
   the helper comes from.
 - **speclint and `@honeyglass/utils`:** speclint's own code follows the base, so it catches with
   `$try` or `trySync$` and throws `RefusalError`. It takes `@honeyglass/utils` as a peer
-  dependency (the person, 2026-12-28): a consumer installs that package anyway, and a registry
-  package cannot depend on a package installed from GitHub where a consumer sets
-  `blockExoticSubdeps`. If the pack test of task 21 shows that this peer does not resolve, stop
-  and ask the person.
+  dependency (the person, 2026-12-28): a consumer installs that package anyway, and where it
+  sets `blockExoticSubdeps`, pnpm refuses a package from GitHub that only another package names.
+  The peer names a full commit, as the peers of adx and actions do. If the consumer test or the
+  first install of task 21 shows that this peer does not resolve, stop and ask the person.
 - **Every rule is a line:** `recommended` lists each rule by id with `'error'`, or
   `['error', options]`. It imports no preset: the rules of `@eslint/js` `recommended` and of
   typescript-eslint `strictTypeChecked` are written out too. It uses neither `no-restricted-syntax`
@@ -101,9 +101,12 @@ Each line was decided with the person, or by the planning session where it says 
   type information. (planner)
 - **Comment tags:** "TypeScript takes no tag" holds as written, `@deprecated` included.
 - **No inline disabling:** `linterOptions.noInlineConfig: true`.
-- **Release:** a public npm package, staged and approved by the person. `dist/` is not committed:
-  CI builds it, and the release job only stages what CI built. (the release path: the person,
-  2026-10-30; the two jobs: planner)
+- **A git source, not on npm:** a consumer names the package as it names utils,
+  `"@honeyglass/speclint": "github:honeyglass/speclint#<sha>"`, and speclint does it as utils,
+  actions and adx do (the person, 2026-12-28; this replaces the release path of 2026-10-30).
+  `dist/` is committed, and a check refuses one that is not the build of the code. The sha is a
+  full commit of `main`. `"private": true` stays in `package.json`; there is no version, no tag
+  and no release workflow.
 - **Layout of this repository:** by hand as `layout.md` says, until the config `layout` exists;
   that config is a later item, and its first target is this repository.
 - **Not part of this plan:** the configs `layout`, tests, `react` and `angular-testing`, the agent
@@ -112,7 +115,7 @@ Each line was decided with the person, or by the planning session where it says 
 
 ## Facts the tasks rely on
 
-Measured or run on 2026-12-28.
+Measured or run on 2026-12-28; the facts on git sources on 2026-12-28 and 2026-12-29.
 
 - ESLint splits a rule id that starts with `@` at its last slash. With ESLint 10.17.0 the id
   `@honeyglass/speclint/leadingnot` resolved to the plugin key `@honeyglass/speclint` and the rule
@@ -143,8 +146,26 @@ Measured or run on 2026-12-28.
   of the consumer's `tsconfig.json`; typescript-eslint then takes the working directory.
 - With `noInlineConfig`, a leftover `eslint-disable` comment becomes a warning and the rule still
   reports.
-- `@honeyglass/utils` is private and installed as `github:honeyglass/utils#<sha>`. It exports
+- `@honeyglass/utils` is not on npm and installed as `github:honeyglass/utils#<sha>`. It exports
   `$try`, `trySync$`, `anyError`, `RefusalError`, `refusal` and `parseJson` from `/ts`.
+- utils, adx and actions are git sources: each commits `dist/`, sets `"private": true`, and has
+  no `files` and no script that runs on install. `pnpm test` builds into a temporary folder and
+  fails when `dist/` differs. The CI of adx also builds and fails when `git status` then names a
+  file of `dist/`.
+- The `pnpm test` of utils and of actions fails when git tracks a `.gitattributes`, since that
+  file changes the archive `codeload.github.com` serves, which is what pnpm installs.
+- pnpm leaves out of a package what its `.gitignore` names, also when git tracks it: with `dist/`
+  in `.gitignore`, `pnpm pack --dry-run` listed no file of `dist/`, without that line all 103.
+- `codeload.github.com` answers 404 for a private repository without a token. speclint is private;
+  utils, adx and actions are public.
+- The supply check of actions passes a git source only when `GIT_SOURCES` names it for the
+  repository that installs it, when GitHub places the commit on `main` of the source, and when all
+  pins of one source name one commit, the one in a package's peer range included. At actions
+  `b28d6d1` no entry lets a repository install speclint; the entry of speclint is for utils.
+- Dependabot has proposed no git source in adx or oriko: a pin is raised by hand.
+- A consumer outside this repository, made of copies and links as task 21 describes, loaded the
+  three entries and reported typed and untyped rules. ESLint stopped with exit 2 when utils, a
+  package speclint imports or a file of `dist/` was missing.
 - In an esquery selector, `:has(> A > B > C)` never matched in the trials. A path such as
   `[declarations.0.init.callee.name="x"]` does.
 - Most repositories of the person test with `node:test`.
@@ -174,9 +195,11 @@ speclint/
   plugin/             the door behind ".": puts the rules and `recommended` together
   resolver/           the door behind "./resolver": the resolver for a rule author outside the package
   tester/             the door behind "./rule-tester": what `forms/` offers
-  tests/api/          <rule>.api.spec.ts, recommended.api.spec.ts, readme.api.spec.ts
-  tests/e2e/          pack.e2e.spec.ts
-  tests/fixtures/     a consumer project for the pack test
+  dist/               the build, committed from task 21 on: what a consumer runs
+  tests/api/          <rule>.api.spec.ts, recommended.api.spec.ts, readme.api.spec.ts,
+                      build.api.spec.ts
+  tests/e2e/          consumer.e2e.spec.ts
+  tests/fixtures/     a consumer project, which the consumer test copies
   plannings/          the notes for later work, and this plan (base.md) until it is built
 ```
 
@@ -193,7 +216,9 @@ speclint/
   `./node`.
 - `tests/api/` names a test after its source file: `leadingnot.ts` gets `leadingnot.api.spec.ts`.
 - `tests/fixtures/` holds a consumer project that a test lints as a consumer would: this
-  repository's `eslint.config.ts` lints it too.
+  repository's `eslint.config.ts` lints it too, as test files (`schemafile` is off). So it holds
+  no code a rule reports and no `eslint.config.ts` of its own: ESLint 10 takes the config nearest
+  to a file. The consumer test writes both into its copy.
 
 ## The config `recommended`
 
@@ -360,7 +385,13 @@ In sum: 12 rules to build, 5 to move.
   `import { $try as attempt }` is still `$try`.
 - `package.json`: the plugins and `globals` are exact-pinned `dependencies`. Peers: `eslint`
   10.4 or newer, `typescript` as typescript-eslint supports it, `@honeyglass/utils`.
-  `engines.node` 22.13 or newer. No `prepack` or `prepublish` script. No `catalog:`.
+  `engines.node` 22.13 or newer. No `catalog:`. No script that runs when a consumer installs the
+  package: no `prepare`, `prepack`, `prepublish`, `preinstall`, `install` or `postinstall`.
+- `package.json` and the lockfile are committed by the person: lean-code's commit tool refuses a
+  commit that holds one of them. An implementer who needs a change there stops and says which.
+  The one exception is speclint's own `package.json` in task 21, with its lockfile.
+- From task 21 on, a commit that changes code carries `dist/` as `pnpm run build` leaves it, and
+  `pnpm test` and CI refuse a stale one. Before task 21, `dist/` is in `.gitignore`.
 - A new rule also lints this repository. Fix what it reports here in the same task.
 - A README example shows the code as it stands after every rule of the base: the fix
   `unicorn/prefer-early-return` writes is `if (!user) { return; }`, which `leadingnot` reports.
@@ -392,7 +423,7 @@ When task 21 is done, the README and the code say what was built.
 **Produces:** a repository that builds, tests and lints itself, with an empty plugin.
 
 - [x] The repository exists when you start: the person made it with `/lean-code:make-repo` at
-      `~/src/github.com/honeyglass/speclint`, private until the first release. It holds this plan
+      `~/src/github.com/honeyglass/speclint`, private until task 21. It holds this plan
       as `plannings/base.md`, a minimal `package.json`, a `.gitignore`, and lean-code's security
       and format template (`.prettierrc`, `.prettierignore`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,
       `.github/dependabot.yml`, `.github/workflows/ci.yml`, `dependabot-auto-merge.yml`). Read
@@ -406,7 +437,7 @@ When task 21 is done, the README and the code say what was built.
       `@honeyglass/utils` for development as lean-code does: `github:honeyglass/utils#<sha>`.
 - [x] `tsconfig.json` as the layout tree says. The build writes `dist/` with a `package.json`
       whose `"imports"` line points at `.js`, as adx's build script does. `dist/` is in
-      `.gitignore`.
+      `.gitignore` until task 21.
 - [x] `index.ts` and `plugin/index.ts`: the plugin object with `meta.name`,
       `meta.namespace: '@honeyglass/speclint'`, `rules: {}` and `configs: { recommended: [] }`.
 - [x] `eslint.config.ts`: the consumer's lines from "The config `recommended`", with `./index.ts`
@@ -482,12 +513,12 @@ every ready rule written out.
 
 Every rule task has these steps; the task below gives what is special.
 
-- [ ] `tests/api/<rule>.api.spec.ts`: the cases it reports and the cases it lets through, from
+- [x] `tests/api/<rule>.api.spec.ts`: the cases it reports and the cases it lets through, from
       the task. Run: the rule is missing, the test is red.
-- [ ] `<folder>/<rule>.ts`, exported through the folder's `index.ts` and listed in `plugin/`.
-- [ ] Run: green in all three forms.
-- [ ] `recommended`: the rule's line. README: its section with the example.
-- [ ] Fix what it reports in this repository. All checks green, `pnpm run speed` green, commit.
+- [x] `<folder>/<rule>.ts`, exported through the folder's `index.ts` and listed in `plugin/`.
+- [x] Run: green in all three forms.
+- [x] `recommended`: the rule's line. README: its section with the example.
+- [x] Fix what it reports in this repository. All checks green, `pnpm run speed` green, commit.
 
 A moved rule adds: copy the rule and its cases from `eslint/` of lean-code, then remove every
 word of lean-code from code, message and cases. lean-code keeps its file until task 22. Words of
@@ -636,29 +667,94 @@ and a `.catch` on what is no promise stays allowed.
   no promise, and `await` in their place.
 - A trial by name alone reported 37 lines in one repository, by type 3: the type decides.
 
-## Task 21: the pack test and the first release
+## Task 21: the git source
 
-- [ ] `tests/e2e/pack.e2e.spec.ts`, run by `pnpm run test:e2e`: build the tarball once, unpack
-      that file into `tests/fixtures/consumer/node_modules/@honeyglass/speclint`, run ESLint in
-      the fixture, assert the reported ids. The fixture holds an `eslint.config.ts` with
-      `recommended`, one `.ts` file, one `.mjs` file, a `tsconfig.json`, and one rule of
-      `@typescript-eslint` set by id without registering the plugin. Everything else the fixture
-      needs (`eslint`, `typescript`, `jiti`, `@honeyglass/utils`, the plugins) resolves from this
-      repository's own `node_modules`, so the test downloads nothing.
-- [ ] `publish.yml`, on tags `v*` only, with two jobs:
-  - build: installs with the frozen lockfile, builds, packs once, runs the pack test on that
-    file, uploads it. No token, no `id-token`.
-  - publish: environment `npm`, permissions `contents: read` and `id-token: write`, no cache, no
-    install, no `pull_request_target`. It checks `npm --version` is at least 11.15.0, downloads
-    the file the build job made and stages exactly that file (`npm stage publish <tgz>`).
-- [ ] SECURITY.md names each of these measures and why, in the same commit.
-- [ ] The person does the first publish: `npm login`, `npm stage publish --access public`, then
-      adds the trusted publisher on npmjs.com with the repository, the workflow `publish.yml` and
-      the environment `npm`, and sets the package to "Require 2FA and disallow tokens".
-- [ ] For every later release the workflow stages, and the person approves on npmjs.com with 2FA
-      within 2 days, after `npm stage download` and a diff against the file CI built.
-- [ ] README: a consumer keeps `minimumReleaseAge` at 3 days for `@honeyglass/*` and
-      `trustPolicy: no-downgrade`, so a new release reaches it 3 days later.
+**Produces:** a commit on `main` that a consumer installs with
+`"@honeyglass/speclint": "github:honeyglass/speclint#<sha>"`, as it installs `@honeyglass/utils`.
+
+It starts when task 17, the last rule task, is closed, and no other implementer runs beside it. The
+review of the whole part 1 comes after "The consumer test" and before "The first install".
+(planner: earlier, every rule task would carry a rebuilt `dist/`; later, that review would not see
+the switch.)
+
+**The committed build**
+
+- [ ] The implementer's first step (the person, 2026-12-29): change `package.json` as below and
+      commit it, with the lockfile if `pnpm install` changes it. Use lean-code's commit tool. If
+      that tool refuses the commit because of `package.json` or the lockfile, commit with git
+      directly: the same message form, no session link, no co-author.
+  - the script `test` no longer runs `pnpm run build` first, which would repair a stale `dist/`
+    before a test reads it
+  - the peer `@honeyglass/utils` names the commit the dev dependency names,
+    `github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf`, in place of `*`
+- [ ] `tests/api/build.api.spec.ts`, which exists, gets two cases. One builds into a temporary
+      folder and compares every file with `dist/`, `dist/package.json` included, as
+      `tests/api/dist.api.spec.ts` of adx does. One fails when git tracks a `.gitattributes`, as
+      the `test` script of utils does. See each one red: with a changed file in `dist/`, and with a
+      `.gitattributes` in the index.
+- [ ] `.gitignore` loses `dist/`, and `dist/` is added as `pnpm run build` leaves it.
+- [ ] `.prettierignore` names `dist/`, as in utils and adx. `eslint.config.ts` gets
+      `globalIgnores(['dist/'])`: `includeIgnoreFile` covered the folder until now.
+      `tests/fixtures/` stays linted.
+- [ ] `ci.yml`: the step of adx takes the place of `pnpm run build`. It builds, and fails when
+      `git status --porcelain -- dist/` names a file.
+- [ ] SECURITY.md names both checks and why: a consumer runs `dist/`, so it holds nothing the code
+      a reviewer reads does not say, and the archive holds what the repository holds.
+      CONTRIBUTING.md says that `dist/` is committed as the build leaves it.
+- [ ] All checks green. These steps, without the first, are one commit.
+
+**The consumer test**
+
+`dist/` equal to its build does not show that a consumer can load it: speclint is a plugin with a
+peer, and its `#core` imports, its dependencies and its peer resolve from the consumer's folder.
+
+- [ ] `tests/e2e/consumer.e2e.spec.ts`, run by `pnpm run test:e2e`. It makes a consumer in a
+      temporary folder outside the repository, by its real path, and removes it after the run. It
+      downloads nothing.
+  - The package: the files git tracks or would add (`git ls-files --cached --others
+    --exclude-standard`), copied to
+    `node_modules/.pnpm/speclint/node_modules/@honeyglass/speclint` and linked from
+    `node_modules/@honeyglass/speclint`, as pnpm lays it out. A `dist/` that `.gitignore` names is
+    missing here, as it is for a consumer.
+  - Beside the package: links to its `dependencies` and `peerDependencies` in this repository's
+    `node_modules`, read from its `package.json`, and to nothing else. So an import that
+    `package.json` does not declare fails.
+  - The consumer: a `package.json`, the files of `tests/fixtures/consumer/`, and links to
+    `eslint`, `typescript`, `jiti`, `@types/node` and `@honeyglass/utils`. The test writes
+    `eslint.config.ts` and one `.ts` file with code the rules report. The config holds
+    `recommended` and one rule of `@typescript-eslint` set by id without registering the plugin.
+- [ ] It asserts:
+  - `@honeyglass/speclint`, `/resolver` and `/rule-tester` resolve to the copy, not to this
+    repository, and load
+  - ESLint, run as a program in the folder, reports the expected ids: an own rule without types, a
+    typed own rule, a `$try` rule, the rule set by id, and `no-undef` for `process` in the `.mjs`
+    file
+- [ ] `ci.yml` runs `pnpm run test:e2e`.
+- [ ] README: the two lines a consumer adds to `package.json`, speclint and `@honeyglass/utils`,
+      each at a full commit of `main`, in place of "the package is not on npm yet". The utils
+      commit is the one speclint's peer names. A pin is raised by hand: the new sha in
+      `package.json`, `pnpm install`, and the utils commit with it where the peer moved.
+- [ ] `plannings/rollout.md`: its item on a check in CI that lints every consumer speaks of the
+      commit of a change, as in the appendix.
+- [ ] All checks green, commit.
+
+**The first install**
+
+- [ ] Stop: before the repository is public, the person decides what happens to the names of
+      private repositories in `plannings/`, in this plan and in the history. Commit `c8f0bf6` of
+      utils says that a public repository names a private one only where code needs the name.
+- [ ] The person makes the repository public. A consumer's pnpm gets a 404 for a private one.
+- [ ] The Dependabot workflows become the public templates of actions, at the commit the workflows
+      pin: `dependabot-rerun.yml` changes, `dependabot-rerun-active.yml` is new,
+      `dependabot-auto-merge.yml` stays. The supply check fails on the private ones once the
+      repository is public. SECURITY.md follows in the same commit.
+- [ ] The person merges `base` into `main`; CI is green there. The sha a consumer names is a commit
+      of `main`.
+- [ ] Install that commit once for real, in an empty folder outside every repository: the
+      `pnpm-workspace.yaml` of this repository, and a `package.json` with speclint, utils, `eslint`,
+      `typescript` and `jiti`. `pnpm install` runs no script, the lockfile names one commit of
+      utils, and ESLint reports a fault in one file. If the peer does not resolve, stop and ask the
+      person.
 
 ---
 
@@ -671,14 +767,23 @@ A work order for other repositories. It goes with `plannings/base.md` at the end
 Only the source of the five rules changes. lean-code does not switch on `recommended` here; that
 is the rollout, a later item.
 
-- [ ] Wait until the first release is approved and 3 days old: lean-code sets
-      `minimumReleaseAge: 4320`. Add no exclusion to that setting.
+- [ ] Task 21 is done, its last step included: the commit lean-code names lies on `main` of the
+      public repository. There is no wait of 3 days: `minimumReleaseAge` counts for versions from
+      the registry, and a git source is held by its commit.
+- [ ] Stop: only the person adds to `GIT_SOURCES` in the supply check of actions. lean-code needs
+      an entry there that lets it install `@honeyglass/speclint` from `honeyglass/speclint`. At
+      `b28d6d1` lean-code has no entry at all, and `@honeyglass/actions`, which it installs too,
+      is no git source any more. lean-code's workflows pin older commits of the check (`1a6544e`,
+      `c3cd39e`), whose list lacks speclint, so those pins move to a commit that holds the entry.
+      Start the next steps once the person says that this is settled.
 - [ ] lean-code has sessions of its own at work. Before you change it, read `git status` there
       and ask the person whether another session works in it.
 - [ ] `pnpm run test:rules` may be red today for a reason outside this plan (a file that no
       `tsconfig.json` covers). Save its output before the first change and compare after the last;
       do not fix that fault here.
-- [ ] Add `@honeyglass/speclint` as an exact-pinned dev dependency.
+- [ ] The person commits `package.json` and the lockfile of lean-code with the dev dependency
+      `"@honeyglass/speclint": "github:honeyglass/speclint#<sha>"`. Its `@honeyglass/utils` names
+      the commit speclint's peer names: the supply check passes one commit per source.
 - [ ] `eslint.config.js` and `eslint/refusal.config.js`: the five rules come from the package
       under their new ids, with the options lean-code sets today (`jsonparse`:
       `{ file: 'lpm/utils.ts', helper: 'parseJson' }`; `refusalthrow` stays off in the three
@@ -782,12 +887,14 @@ goes once its content stands here; the rest of the file stays.
 | File | What goes |
 |---|---|
 | lean-code `plannings/plans/eslint-agentic-rules-plan.md` | the whole file; its leads stand in `held.md`, `layout.md` and `agent.md` |
-| lean-code `plannings/plans/supply-chain/sources/eslint-config-supply-chain.md` | the whole file moves to `plannings/release.md` of speclint: task 21 was written from its summary |
-| lean-code `plannings/plans/supply-chain/plan.md` | in section 12, the lines on publishing a shared ESLint package and testing a rule change |
+| lean-code `plannings/plans/supply-chain/plan.md` | in section 12, what it says about speclint: that it goes out on npm, and how a rule change is tested. What it says about other packages stays |
 | lean-code `plannings/plans/repo-template/plan.md` | the work packages on a shared ESLint config and its rollout |
 | lean-code `plannings/plans/restructure/plan.md` | section 3's list of what code can check, and the package "one check in code" |
 | lean-code `plannings/plans/honeyglass-utils/research.md` and `plan.md` | the answer on where the rules go and the `$try` rule |
 | lean-code-next `plannings/architecture/analysis.md` | the lines that plan the door rule and "one object, no free export" as shared rules |
+
+lean-code `plannings/plans/supply-chain/sources/eslint-config-supply-chain.md` stays where it is: it
+is research on releases over npm, which speclint does not use, and section 12 above cites it.
 
 Read each part before it goes, and add to the matching note what the note lacks.
 
@@ -967,9 +1074,10 @@ In general:
 - A rule only one project can use stays in that project, as lean-code's three do.
 - The template new repositories are made from brings no ESLint setup yet; it gets
   `recommended`, and lint-staged runs ESLint there.
-- A check in CI of this repository that lints every consumer with the tarball of a change, before
-  a release: list the repositories of the organisation that depend on the package, take a fresh
-  copy of each, install the tarball with `--ignore-scripts`, run its lint.
+- A check in CI of this repository that lints every consumer with the commit of a change, before
+  a consumer raises its pin: list the repositories of the organisation that depend on the package,
+  take a fresh copy of each, install the commit as its git source with `--ignore-scripts`, run its
+  lint.
 
 What the base will report, counted in code without tests where one number stands:
 
