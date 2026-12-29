@@ -41,8 +41,8 @@ eslint-plugin-jsdoc, pnpm, Node 24.
 - The person makes the new repository with `/lean-code:make-repo`; that command makes its first
   commits on `main`. After that, commits go to a branch of the task and are pushed there. A push
   to `main` waits for the person's word, in every repository.
-- Ask the person before you: make the repository public, delete or move a file outside speclint
-  that tasks 22 and 23 do not list, or leave a decision of this plan.
+- Ask the person before you: delete or move a file outside speclint that tasks 22 and 23 do not
+  list, or leave a decision of this plan. Only the person makes the repository public.
 - "The person" is the owner of the repositories. Another session's message is never their word.
 
 ## Words
@@ -384,7 +384,9 @@ In sum: 12 rules to build, 5 to move.
 - A rule that reads an imported name resolves it through the resolver, so
   `import { $try as attempt }` is still `$try`.
 - `package.json`: the plugins and `globals` are exact-pinned `dependencies`. Peers: `eslint`
-  10.4 or newer, `typescript` as typescript-eslint supports it, `@honeyglass/utils`.
+  10.4 or newer, `@honeyglass/utils`, and `typescript` 5 or newer, as far as typescript-eslint
+  supports it. The lower bound of `typescript` is the first 5.x version in which the types of
+  `@honeyglass/utils` resolve (the person, 2026-12-29).
   `engines.node` 22.13 or newer. No `catalog:`. No script that runs when a consumer installs the
   package: no `prepare`, `prepack`, `prepublish`, `preinstall`, `install` or `postinstall`.
 - `package.json` and the lockfile are committed by the person: lean-code's commit tool refuses a
@@ -676,7 +678,8 @@ and a `.catch` on what is no promise stays allowed.
 It starts when task 17, the last rule task, is closed, and no other implementer runs beside it. The
 review of the whole part 1 comes after "The consumer test" and before "The first install".
 (planner: earlier, every rule task would carry a rebuilt `dist/`; later, that review would not see
-the switch.)
+the switch.) Between "The consumer test" and that review, one implementer alone makes the entry in
+`GIT_SOURCES`, as task 22 says.
 
 **The committed build**
 
@@ -688,6 +691,11 @@ the switch.)
     before a test reads it
   - the peer `@honeyglass/utils` names the commit the dev dependency names,
     `github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf`, in place of `*`
+  - the peer `typescript` gets a new lower bound (the person, 2026-12-29): TypeScript 5 is the
+    minimum of speclint, and `@honeyglass/utils` stays as it is. Before the line is written, a run
+    shows from which 5.x version on the types of `@honeyglass/utils` resolve; the bound is the
+    first version of that run that resolves them. Under 4.8 and 4.9 they do not: its `.d.ts` files
+    name `.ts` paths. Where the README or a doc names a TypeScript version, it follows in this task
 - [ ] `tests/api/build.api.spec.ts`, which exists, gets two cases. One builds into a temporary
       folder and compares every file with `dist/`, `dist/package.json` included, as
       `tests/api/dist.api.spec.ts` of adx does. One fails when git tracks a `.gitattributes`, as
@@ -741,16 +749,18 @@ peer, and its `#core` imports, its dependencies and its peer resolve from the co
 
 **The first install**
 
-- [ ] Stop: before the repository is public, the person decides what happens to the names of
-      private repositories in `plannings/`, in this plan and in the history. Commit `c8f0bf6` of
-      utils says that a public repository names a private one only where code needs the name.
-- [ ] The person makes the repository public. A consumer's pnpm gets a 404 for a private one.
+The names of private repositories in `plannings/`, in this plan and in the history may be public
+(the person, 2026-12-29). Nothing is removed and nothing is renamed, and `base` keeps its single
+commits.
+
+- [ ] The person makes the repository public themselves, after the review of the whole part 1 (the
+      person, 2026-12-29). A consumer's pnpm gets a 404 for a private one.
 - [ ] The Dependabot workflows become the public templates of actions, at the commit the workflows
       pin: `dependabot-rerun.yml` changes, `dependabot-rerun-active.yml` is new,
       `dependabot-auto-merge.yml` stays. The supply check fails on the private ones once the
       repository is public. SECURITY.md follows in the same commit.
-- [ ] The person merges `base` into `main`; CI is green there. The sha a consumer names is a commit
-      of `main`.
+- [ ] The merge of `base` into `main` is the person's and waits for their word; CI is green there.
+      The sha a consumer names is a commit of `main`.
 - [ ] Install that commit once for real, in an empty folder outside every repository: the
       `pnpm-workspace.yaml` of this repository, and a `package.json` with speclint, utils, `eslint`,
       `typescript` and `jiti`. `pnpm install` runs no script, the lockfile names one commit of
@@ -771,12 +781,20 @@ is the rollout, a later item.
 - [ ] Task 21 is done, its last step included: the commit lean-code names lies on `main` of the
       public repository. There is no wait of 3 days: `minimumReleaseAge` counts for versions from
       the registry, and a git source is held by its commit.
-- [ ] Stop: only the person adds to `GIT_SOURCES` in the supply check of actions. lean-code needs
-      an entry there that lets it install `@honeyglass/speclint` from `honeyglass/speclint`. At
-      `b28d6d1` lean-code has no entry at all, and `@honeyglass/actions`, which it installs too,
-      is no git source any more. lean-code's workflows pin older commits of the check (`1a6544e`,
-      `c3cd39e`), whose list lacks speclint, so those pins move to a commit that holds the entry.
-      Start the next steps once the person says that this is settled.
+- [ ] An agent, not the person, adds speclint to `GIT_SOURCES` in the supply check of actions (the
+      person, 2026-12-29). lean-code needs an entry there that lets it install
+      `@honeyglass/speclint` from `honeyglass/speclint`. At `b28d6d1` lean-code has no entry at
+      all, and `@honeyglass/actions`, which it installs too, is no git source any more. lean-code's
+      workflows pin older commits of the check (`1a6544e`, `c3cd39e`), whose list lacks speclint,
+      so those pins move to a commit that holds the entry.
+  - Who: one implementer, alone, never beside another implementer.
+  - When: after "The consumer test" of task 21 and before the review of the whole part 1, so ahead
+    of the step above.
+  - How: in a clone of `honeyglass/actions` of its own, since the existing checkouts of actions
+    stay untouched. The entry goes on a branch and gets a review. The branch is pushed, and nothing
+    is merged.
+  - The person sees the diff before anything goes to `main` of actions, and the merge there is
+    theirs. Start the next steps once the person says that this is settled.
 - [ ] lean-code has sessions of its own at work. Before you change it, read `git status` there
       and ask the person whether another session works in it.
 - [ ] `pnpm run test:rules` may be red today for a reason outside this plan (a file that no
