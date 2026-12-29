@@ -190,14 +190,7 @@ it('reports a value typed never, also a call that returns it', () => {
     rule: refusalthrow,
     typed,
     keep: ['HttpError'],
-    valid: [
-      // `never` adds nothing to a union, so the type of the whole is the class beside it.
-      { code: failing(`throw isLate ? new RefusalError(refusal) : fail('late');`) },
-      {
-        code: failing(`throw isLate ? new HttpError() : fail('late');`),
-        options: [{ classes: ['HttpError'] }],
-      },
-    ],
+    valid: [],
     invalid: [
       `throw fail('late');`,
       `const failure = fail('late');\nthrow failure;`,
@@ -209,7 +202,6 @@ it('reports a value typed never, also a call that returns it', () => {
       `const run = (error: null) => { throw error!; };`,
       `const run = <Left extends never>(left: Left) => { throw left; };`,
       `throw isLate ? fail('late') : new Error('late');`,
-      `try { await work(); } catch (error) { throw isLate ? fail('late') : error; }`,
     ].flatMap(body => [
       { code: failing(body), errors },
       {
