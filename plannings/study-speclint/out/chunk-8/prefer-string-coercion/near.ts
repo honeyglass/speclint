@@ -1,0 +1,10 @@
+declare const count: number, radix: number | undefined, either: number | string;
+declare const holder: { count: number } | undefined;
+const a: string | undefined = holder?.count.toString();
+const b: string = count.toString(16);
+const c: string = count.toString(radix);
+const d: string = Number.prototype.toString.call(count);
+const e: string = either.toString();
+const f: () => string = count.toString.bind(count);
+const g: string = String(count);
+export {};

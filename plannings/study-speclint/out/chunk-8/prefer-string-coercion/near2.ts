@@ -1,0 +1,11 @@
+declare const count: number, big: bigint, level: 1 | 2 | 3 | undefined, anything: any, boxed: Number;
+declare const holder: { size: number } | undefined;
+const a: string | undefined = level?.toString();
+const b: string | undefined = holder?.size.toString();
+const c: string = anything.toString();
+const d: string = boxed.toString();
+const e: string = (255).toString(16);
+const f: () => string = count.toString.bind(count);
+const g: string = BigInt.prototype.toString.call(big);
+let h: ReturnType<Number['toString']> = '';
+export {};

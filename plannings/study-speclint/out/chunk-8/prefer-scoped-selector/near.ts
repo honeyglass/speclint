@@ -1,0 +1,10 @@
+declare const element: Element, fragment: DocumentFragment;
+const a: Element | null = element.querySelector('[title="a b"]');
+const b: Element | null = element.querySelector(':not(.a > .b)');
+const selector = '.outer .inner';
+const c: Element | null = element.querySelector(selector);
+const d: NodeListOf<Element> = element.querySelectorAll('.outer:is(.a, .b)');
+const e: Element | null = element.querySelector('li:nth-child(2n + 1)');
+const f: NodeListOf<Element> = element.ownerDocument.querySelectorAll('.outer .inner');
+const g: Element | null = window.document.querySelector('.a .b');
+export {};

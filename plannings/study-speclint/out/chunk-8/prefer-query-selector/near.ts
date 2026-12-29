@@ -1,0 +1,10 @@
+declare const ids: string[];
+declare const registry: { getElementById(id: string, version: number): string };
+const a: HTMLElement | null = document?.getElementById('foo');
+const byId = document.getElementById.bind(document);
+const b: HTMLElement | null = byId('foo');
+const c: HTMLElement | null = document.getElementById?.('foo');
+const d: (HTMLElement | null)[] = ids.map(document.getElementById, document);
+const e: (id: string) => HTMLElement | null = document.getElementById;
+const f: string = registry.getElementById('foo', 2);
+export {};

@@ -1,0 +1,14 @@
+declare function compute(): number;
+declare function makeCallback(): () => number;
+declare function recover(): number;
+declare function flush(): void;
+declare function take(value: Promise<void>): void;
+const ready = Promise.resolve();
+const a: Promise<number> = ready.then(compute);
+const b: Promise<number> = Promise.resolve().then(makeCallback());
+const c: Promise<number> = Promise.resolve().then(compute, recover);
+let queue: Promise<void> = Promise.resolve();
+queue = queue.then(flush);
+take(Promise.resolve());
+const d: Promise<number> = Promise.resolve(1).then(compute);
+export {};

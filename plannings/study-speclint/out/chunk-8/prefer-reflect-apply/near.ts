@@ -1,0 +1,11 @@
+declare const numbers: number[], codes: number[];
+declare function foo(value: number): number;
+declare const patch: { apply(target: null, operations: any[]): number };
+const a: number = Math.max.apply(null, numbers);
+const b: number = Function.prototype.apply.call(foo, null, numbers);
+const c: number = Math.max.apply(Math, numbers);
+const d: number = foo.apply(undefined, [1]);
+const e: number = Reflect.apply(Math.max, null, numbers);
+const f: string = String.fromCharCode.apply(null, codes);
+const g: number = patch.apply(null, numbers);
+export {};

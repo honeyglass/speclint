@@ -1,0 +1,13 @@
+declare const root: HTMLElement;
+declare const id: string;
+declare const doc: Document;
+const a: Element | null = document.querySelector('#app');
+const b: NodeListOf<Element> = document.querySelectorAll('.item');
+const c: HTMLElement | null = document.querySelector<HTMLElement>(`#${id}`);
+const d: Element | null = root.querySelector('a');
+const e: HTMLElement = document.createElement('div');
+const f: Element | null = document.body.firstElementChild;
+const g: Element | null = doc.querySelector('main');
+const h: HTMLFormElement | undefined = document.forms[0];
+const i: Element | null = document.activeElement;
+export { a, b, c, d, e, f, g, h, i };

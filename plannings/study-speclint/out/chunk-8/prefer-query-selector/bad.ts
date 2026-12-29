@@ -1,0 +1,14 @@
+declare const someTag: string;
+declare const someName: string;
+const singleClassName = 'foo';
+document.getElementById('foo');
+document.getElementsByClassName('foo');
+document.getElementsByClassName('foo bar');
+document.getElementsByTagName('main');
+document.getElementsByClassName(singleClassName);
+document.getElementsByTagName('form')[0];
+document.getElementById('foo');
+document.getElementsByClassName('foo');
+document.getElementsByTagName(someTag);
+document.getElementsByName(someName);
+export {};

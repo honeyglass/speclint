@@ -1,0 +1,10 @@
+declare const first: number[], second: number[], buffer: number[], array: number[], maybe: number[] | undefined, start: number, set: Set<number>, text: string;
+const a: number[] = Array.from([...first, ...second]);
+const b: number[] = buffer.slice();
+const c: number[] | undefined = maybe?.slice();
+const d: number[] = [1, 2, 3].slice();
+const e: number[] = array.slice(start);
+const f: number[] = Array.from({ length: 3 }, () => 0);
+const g: string = text.concat('a');
+const h: number[] = Array.from(set, value => value * 2);
+export {};

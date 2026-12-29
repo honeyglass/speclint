@@ -1,0 +1,13 @@
+declare const names: string[], maybe: Element | null;
+declare const registry: { getElementsByName(name: string): string };
+const a: NodeListOf<HTMLElement>[] = names.map(document.getElementsByName, document);
+const byName = document.getElementsByName.bind(document);
+const b: NodeListOf<HTMLElement> = byName('foo');
+const c: HTMLCollectionOf<Element> | undefined = maybe?.getElementsByClassName('foo');
+const d: HTMLCollectionOf<Element> | undefined = maybe?.getElementsByTagName('a');
+const e: string = registry['getElementsByName']('foo');
+let f: ReturnType<Document['getElementsByName']> | undefined;
+const g: (name: string) => HTMLCollectionOf<Element> = document.getElementsByTagName;
+const h: HTMLCollectionOf<Element> = document?.getElementsByTagName('a');
+const i: HTMLCollectionOf<Element> = document['getElementsByTagName']('a');
+export {};

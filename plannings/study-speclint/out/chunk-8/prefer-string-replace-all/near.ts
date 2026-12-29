@@ -1,0 +1,11 @@
+declare const text: string, separator: string, glue: string;
+declare function takeList(value: string[]): void;
+const parts = text.split(',');
+const a: number = parts.length;
+const b: string = parts.join(';');
+const c: string = text.split(separator).join('-');
+const d: string = text.split(',').join(glue);
+const e: string = text.split(',').join();
+takeList(text.split(','));
+const f: string = text.split(/(,)/).join(';');
+export {};

@@ -1,0 +1,11 @@
+declare const text: string;
+declare function take(value: string): void;
+const dashed = text.replaceAll('a', '-');
+const a: boolean = dashed.includes('-');
+const b: string = dashed.replaceAll('b', '-');
+take(text.replaceAll('a', '-'));
+let line: string = text.replaceAll('a', '-');
+const c: string = line.replaceAll('b', '-');
+const d: string = text.replaceAll('a', '-').replaceAll('b', '_');
+const e: string = text.replaceAll('a', 'b').replaceAll('b', 'b');
+export {};

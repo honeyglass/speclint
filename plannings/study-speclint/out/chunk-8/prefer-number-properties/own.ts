@@ -1,0 +1,12 @@
+declare const text: string;
+declare const value: number;
+const a: number = Number.parseInt(text, 10);
+const b: number = Number.parseFloat(text);
+const c: boolean = Number.isNaN(value);
+const d: boolean = Number.isFinite(value);
+const e: number = Number(text);
+const f: number[] = [text].map(Number);
+const g: number = Number.parseInt(text, 16);
+const h: number = Math.max(value, 0);
+const i: number = Number.MAX_SAFE_INTEGER;
+export { a, b, c, d, e, f, g, h, i };

@@ -1,0 +1,12 @@
+declare const element: Element;
+const selector = 'ul > li';
+const a: Element | null = element.querySelector(selector);
+const b: Element | null = element.querySelector(':scope > li');
+const c: Element | null = element.querySelector('[alt="a b"]');
+declare const name: string, anything: any;
+const d: Element | null = element.querySelector(`#${name} a`);
+const e: Element | null = element.querySelector(anything);
+const f: HTMLDivElement | null = element.querySelector('div');
+const g: NodeListOf<HTMLAnchorElement> = element.querySelectorAll('a');
+const h: Element | null = element.querySelector('.a,\n  .b');
+export {};

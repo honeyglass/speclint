@@ -1,0 +1,10 @@
+declare const bar: ArrayLike<number>, foo: unknown, numbers: number[];
+declare const listNothing: () => never[], fail: () => never;
+const none: never[] = [];
+const a: never[] = none.slice.apply(bar);
+const b: never[] = listNothing.apply(bar);
+const c: string = fail.apply(bar);
+const d: number[] = numbers.slice.apply(numbers, [1]);
+const e: string = Object.prototype.toString.call(foo);
+const f: number = Math.max.apply(Math, numbers);
+export {};
