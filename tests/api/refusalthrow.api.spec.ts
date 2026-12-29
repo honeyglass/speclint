@@ -202,6 +202,7 @@ it('reports a value typed never, also a call that returns it', () => {
       `const run = (error: null) => { throw error!; };`,
       `const run = <Left extends never>(left: Left) => { throw left; };`,
       `throw isLate ? fail('late') : new Error('late');`,
+      `try { await work(); } catch (error) { throw isLate ? fail('late') : error; }`,
     ].flatMap(body => [
       { code: failing(body), errors },
       {
