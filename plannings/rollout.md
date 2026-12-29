@@ -68,7 +68,14 @@ Per repository:
 
 Last step of the rollout:
 
-- A sentence in `~/.claude/rules/` that a rule of the base enforces goes, so that the rule comes
-  from speclint alone (the person, 2026-12-28). Not before every repository has `recommended` on:
-  until then a repository without it would have neither the sentence nor the rule (planner). The
-  tables of the base name the prose file each rule comes from.
+- A sentence in `~/.claude/rules/` goes once a lint rule replaces it, so that the rule comes from
+  speclint alone (the person, 2026-12-28). Three points decide when, and which (the person,
+  2026-12-29):
+  - No sentence goes before everything in `~/.claude/rules/` that a linter can check is built as a
+    lint rule. The rules of the layout, which come after the base, count too.
+  - Only what a lint rule replaces goes. A sentence no linter can check stays for now, such as "Ask
+    the person before you leave the approach they asked for".
+  - Not before every repository has `recommended` on: until then a repository without it would have
+    neither the sentence nor the rule (planner). lean-code does not count here, and whether
+    anything still holds there afterwards does not matter.
+- The tables of the base name the prose file each rule comes from.
