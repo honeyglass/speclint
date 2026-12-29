@@ -20,18 +20,13 @@ const isOwnFunction = (context, callee) => {
 };
 /** The nodes that stand for the error of a `$try` call, those that only hand it to an alias included. */
 export const errorsOf = (context, call) => {
-    const results = aliasesOf(context, flowOf(context, [call]));
-    const errors = results.map(result => errorsIn(context, result));
-    return aliasesOf(context, {
-        nodes: errors.flatMap(({ nodes }) => nodes),
-        variables: errors.flatMap(({ variables }) => variables),
-    });
+    const sources = errorSourcesOf(context, call);
+    const { nodes, variables } = flowOf(context, sources);
+    const names = sources.flatMap(source => source.type === 'Property' ? variablesOf(context, source.value) : []);
+    return aliasesOf(context, { nodes, variables: [...variables, ...names] });
 };
-/** The nodes that stand for the error a `catch` clause takes whole, an alias included. */
-export const caughtErrorsOf = (context, { param }) => {
-    const variables = param === null ? [] : variablesOf(context, param);
-    return aliasesOf(context, { nodes: [], variables });
-};
+/** Where the error of a `$try` call first stands: `result.error`, or the property of a pattern. */
+export const errorSourcesOf = (context, call) => aliasesOf(context, flowOf(context, [call])).flatMap(result => errorsIn(context, result));
 // Every node of a flow, and every read of a variable it goes to, such as `const failed = error`.
 const aliasesOf = (context, flow) => {
     const aliases = new Set(flow.nodes);
@@ -74,13 +69,10 @@ const flowOf = (context, values) => {
 const errorsIn = (context, result) => {
     const { value, parent } = usageOf(context, result);
     if (parent?.type === 'MemberExpression' && parent.object === value)
-        return flowOf(context, keyOf(context, parent) === 'error' ? [parent] : []);
+        return keyOf(context, parent) === 'error' ? [parent] : [];
     const target = targetOf(context, result);
     const properties = target?.type === 'ObjectPattern' ? target.properties : [];
-    const variables = properties.flatMap(property => property.type === 'Property' && keyOf(context, property) === 'error'
-        ? variablesOf(context, property.value)
-        : []);
-    return { nodes: [], variables };
+    return properties.filter(property => keyOf(context, property) === 'error');
 };
 const variablesOf = (context, node) => {
     const variable = node.type === 'Identifier' ? variableOf(context, node) : undefined;

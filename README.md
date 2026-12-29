@@ -1231,7 +1231,9 @@ const portOf = (port: number) => {
 ```
 
 The type at the `throw` decides: a value typed `RefusalError`, or a class that extends it, passes, such
-as `throw portRefused(port)`. The error of a `catch` or of `$try` is thrown again as it is:
+as `throw portRefused(port)`. In a conditional, `??` and `||` each side has to pass by itself. The
+error of a `catch` or of `$try` is thrown again as it is, with no cast: `throw error as Error` is
+reported.
 
 ```ts
 const settingsOf = async (path: string) => {
@@ -1239,6 +1241,14 @@ const settingsOf = async (path: string) => {
   if (error !== null) throw error;
   return data;
 };
+```
+
+A name that keeps a caught error for later passes with no annotation, or with `unknown`, as in
+`let last: unknown`. A `const` with a branch needs an annotation, so that a check can narrow it:
+
+```ts
+const failure: Error = isLate ? cached : { ...cached };
+if (failure instanceof RefusalError) throw failure;
 ```
 
 A repository with error classes of its own names them in `eslint.config.ts`. They stand in place of

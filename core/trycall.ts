@@ -32,26 +32,22 @@ const isOwnFunction = (context: Rule.RuleContext, callee: Ancestor) => {
   return variableOf(context, callee)?.defs[0]?.type === 'FunctionName';
 };
 
-type CatchClause = Extract<Ancestor, { type: 'CatchClause' }>;
-
 /** The nodes that hold a value, and the variables it goes to. */
 type Flow = { nodes: Ancestor[]; variables: Scope.Variable[] };
 
 /** The nodes that stand for the error of a `$try` call, those that only hand it to an alias included. */
 export const errorsOf = (context: Rule.RuleContext, call: Ancestor): Ancestor[] => {
-  const results = aliasesOf(context, flowOf(context, [call]));
-  const errors = results.map(result => errorsIn(context, result));
-  return aliasesOf(context, {
-    nodes: errors.flatMap(({ nodes }) => nodes),
-    variables: errors.flatMap(({ variables }) => variables),
-  });
+  const sources = errorSourcesOf(context, call);
+  const { nodes, variables } = flowOf(context, sources);
+  const names = sources.flatMap(source =>
+    source.type === 'Property' ? variablesOf(context, source.value) : [],
+  );
+  return aliasesOf(context, { nodes, variables: [...variables, ...names] });
 };
 
-/** The nodes that stand for the error a `catch` clause takes whole, an alias included. */
-export const caughtErrorsOf = (context: Rule.RuleContext, { param }: CatchClause): Ancestor[] => {
-  const variables = param === null ? [] : variablesOf(context, param);
-  return aliasesOf(context, { nodes: [], variables });
-};
+/** Where the error of a `$try` call first stands: `result.error`, or the property of a pattern. */
+export const errorSourcesOf = (context: Rule.RuleContext, call: Ancestor): Ancestor[] =>
+  aliasesOf(context, flowOf(context, [call])).flatMap(result => errorsIn(context, result));
 
 // Every node of a flow, and every read of a variable it goes to, such as `const failed = error`.
 const aliasesOf = (context: Rule.RuleContext, flow: Flow) => {
@@ -91,18 +87,13 @@ const flowOf = (context: Rule.RuleContext, values: Ancestor[]): Flow => {
   return { nodes: [...nodes], variables: [...variables] };
 };
 
-const errorsIn = (context: Rule.RuleContext, result: Ancestor): Flow => {
+const errorsIn = (context: Rule.RuleContext, result: Ancestor): Ancestor[] => {
   const { value, parent } = usageOf(context, result);
   if (parent?.type === 'MemberExpression' && parent.object === value)
-    return flowOf(context, keyOf(context, parent) === 'error' ? [parent] : []);
+    return keyOf(context, parent) === 'error' ? [parent] : [];
   const target = targetOf(context, result);
   const properties = target?.type === 'ObjectPattern' ? target.properties : [];
-  const variables = properties.flatMap(property =>
-    property.type === 'Property' && keyOf(context, property) === 'error'
-      ? variablesOf(context, property.value)
-      : [],
-  );
-  return { nodes: [], variables };
+  return properties.filter(property => keyOf(context, property) === 'error');
 };
 
 const variablesOf = (context: Rule.RuleContext, node: Ancestor) => {

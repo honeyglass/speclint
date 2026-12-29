@@ -25,6 +25,6 @@ export {
   variableOf,
 } from './resolver.ts';
 export type { Ancestor, Types } from './resolver.ts';
-export { caughtErrorsOf, errorsOf, isAsyncTryCall, isTryCall, targetOf } from './trycall.ts';
+export { errorSourcesOf, errorsOf, isAsyncTryCall, isTryCall, targetOf } from './trycall.ts';
 export { ts } from './typescript.ts';
 export { RefusalError, shown } from './utils.ts';

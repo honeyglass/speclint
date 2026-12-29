@@ -53,16 +53,48 @@ It lets these through:
 - any value whose type is one of the classes or extends one, such as a call, a parameter, a property or
   a variable; each member of a union has to, and a type parameter counts by its constraint
 - `new C(…)`, where `C` has the name of one of the classes, also under an import alias, or extends one
-- the error of a `catch`, and of `$try(work)` or `trySync$(work)`, also through a variable and in a
-  nested function
+- the error of a `catch`, and of `$try(work)` or `trySync$(work)`, thrown again with no cast, also
+  through a variable and in a nested function
 
-Where the type does not fit, the rule looks behind it: past a `const`, a cast, and into a conditional,
-`??`, `||` and `&&`, where each side has to pass. A cast or an annotation states the type of the
-`throw`, so behind one that does not fit only a `new C(…)` and a caught error of the list count:
+The rule looks past a `const` without an annotation, and into a conditional, `??`, `||` and `&&`. Each
+side has to pass by itself; of an `&&` whose type fits, only the right side has to. The left side of
+`??` counts without `null` and `undefined`, and the left side of `||` without its falsy values. Here
+`cached` is a `RefusalError`, and `error` is a caught error:
 
 ```ts
-throw new RefusalError(refusal) as Error; // let through, also with a class that extends it
-throw portRefused(port) as Error; // reported: its type is `Error`
+throw isLate ? cached : { ...cached }; // reported: the copy is no `RefusalError`
+throw found ? cached : fail('not found'); // reported, where `fail` returns `never`
+throw findRefusal() ?? error; // let through
+```
+
+A `const` takes the type of its branch, so a check after it can narrow nothing, and the `throw` is
+reported. Annotate the `const`, and the check narrows it:
+
+```ts
+const failure: Error = isLate ? cached : { ...cached };
+if (failure instanceof RefusalError) throw failure; // let through
+```
+
+A cast or an annotation states the type of the `throw`. Behind one that does not fit, no `new C(…)` and
+no caught error passes:
+
+```ts
+throw new RefusalError(refusal) as Error; // reported
+throw error as Error; // reported, in a `catch` too
+throw error; // instead
+```
+
+The annotation `unknown` is the one exception, for a caught error that is thrown later. A name with it
+passes when every value it is assigned is a caught error, the one of its declaration included:
+
+```ts
+let last: unknown;
+try {
+  await work();
+} catch (error) {
+  last = error;
+}
+throw last; // let through; reported after `let last: unknown = null` or `last = new Error('late')`
 ```
 
 A value typed `never` is reported, also a call that returns `never`. Such a call throws by itself, so
@@ -77,16 +109,15 @@ return fail('late'); // instead, where TypeScript asks for a `return`
 It reports these, although the value may be right:
 
 - a value typed `any`, `unknown` or `Error`, until a check such as `instanceof RefusalError` narrows it
-- a value that may be `null`, `undefined` or `false`, until a check narrows it; also in
-  `findRefusal() ?? error` and `(isLate && refusal) || error`, where `error` is a caught error
+- a value that may be `null`, `undefined` or `false`, until a check, `??` or `||` leaves that out
 - the `cause` of a caught error, and the parameter of a `.catch` callback
 
 It does not see these:
 
 - a wrong type: the rule believes the type, so `throw {} as RefusalError` passes
-- an `Error` beside a class that adds no member to it: with `class HttpError extends Error {}`,
-  TypeScript types `isLate ? new HttpError() : new Error()` as `HttpError`. `RefusalError` adds members,
-  so an `Error` beside it is reported
+- what stands behind a `let`, a property or a call: only its type counts. With
+  `class HttpError extends Error {}`, a function that returns `isLate ? new HttpError() : new Error()`
+  can have the type `HttpError`, and a `throw` of its call then passes
 - `Promise.reject(…)`, `reject(…)` and `generator.throw(…)`: they are no `throw`
 - another class under one of the names, such as `class RefusalError extends Error {}` in the project
   itself: names are compared, not the modules they come from
