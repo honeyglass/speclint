@@ -1,0 +1,126 @@
+# prefer-array-index-of
+
+📝 Prefer `Array#{indexOf,lastIndexOf}()` over `Array#{findIndex,findLastIndex}()` when looking for the index of an item.
+
+💼 This rule is enabled in the following [configs](https://github.com/sindresorhus/eslint-plugin-unicorn#recommended-config): ✅ `recommended`, ☑️ `unopinionated`.
+
+🔧💡 This rule is automatically fixable by the [`--fix` CLI option](https://eslint.org/docs/latest/user-guide/command-line-interface#--fix) and manually fixable by [editor suggestions](https://eslint.org/docs/latest/use/core-concepts#rule-suggestions).
+
+<!-- end auto-generated rule header -->
+<!-- Do not manually modify this header. Run: `npm run fix:eslint-docs` -->
+
+Replace simple equality callbacks passed to [`Array#findIndex()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex) and [`Array#findLastIndex()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLastIndex) with [`Array#indexOf()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf) and [`Array#lastIndexOf()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf), respectively.
+
+Search expressions with side effects receive suggestions instead of autofixes.
+
+With [typed linting](https://typescript-eslint.io/getting-started/typed-linting/), the rule skips searches when the receiver is known to lack a replacement method that accepts the search value.
+
+## Examples
+
+```js
+// ❌
+const index = foo.findIndex(x => x === 'foo');
+
+// ❌
+const index = foo.findIndex(x => 'foo' === x);
+
+// ❌
+const index = foo.findIndex(x => {
+	return x === 'foo';
+});
+
+// ✅
+const index = foo.indexOf('foo');
+```
+
+```js
+// ❌
+const index = foo.findLastIndex(x => x === 'foo');
+
+// ❌
+const index = foo.findLastIndex(x => 'foo' === x);
+
+// ❌
+const index = foo.findLastIndex(x => {
+	return x === 'foo';
+});
+
+// ✅
+const index = foo.lastIndexOf('foo');
+```
+
+```js
+// ✅
+const index = foo.findIndex(x => x == undefined);
+```
+
+```js
+// ✅
+const index = foo.findIndex(x => x !== 'foo');
+```
+
+```js
+// ✅
+const index = foo.findIndex((x, index) => x === index);
+```
+
+```js
+// ✅
+const index = foo.findIndex(x => (x === 'foo') && isValid());
+```
+
+```js
+// ✅
+const index = foo.findIndex(x => y === 'foo');
+```
+
+```js
+// ✅
+const index = foo.findIndex(x => y.x === 'foo');
+```
+
+```js
+// ✅
+const index = foo.findIndex(x => {
+	const bar = getBar();
+	return x === bar;
+});
+```
+
+```js
+// ✅
+const index = foo.findLastIndex(x => x == undefined);
+```
+
+```js
+// ✅
+const index = foo.findLastIndex(x => x !== 'foo');
+```
+
+```js
+// ✅
+const index = foo.findLastIndex((x, index) => x === index);
+```
+
+```js
+// ✅
+const index = foo.findLastIndex(x => (x === 'foo') && isValid());
+```
+
+```js
+// ✅
+const index = foo.findLastIndex(x => y === 'foo');
+```
+
+```js
+// ✅
+const index = foo.findLastIndex(x => y.x === 'foo');
+```
+
+```js
+// ✅
+const index = foo.findLastIndex(x => {
+	const bar = getBar();
+	return x === bar;
+});
+```

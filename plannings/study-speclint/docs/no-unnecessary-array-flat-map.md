@@ -1,0 +1,88 @@
+# no-unnecessary-array-flat-map
+
+📝 Disallow unnecessary use of `Array#flatMap()`.
+
+💼🚫 This rule is enabled in the ✅ `recommended` [config](https://github.com/sindresorhus/eslint-plugin-unicorn#recommended-config). This rule is _disabled_ in the ☑️ `unopinionated` [config](https://github.com/sindresorhus/eslint-plugin-unicorn#recommended-config).
+
+🔧💡 This rule is automatically fixable by the [`--fix` CLI option](https://eslint.org/docs/latest/user-guide/command-line-interface#--fix) and manually fixable by [editor suggestions](https://eslint.org/docs/latest/use/core-concepts#rule-suggestions).
+
+<!-- end auto-generated rule header -->
+<!-- Do not manually modify this header. Run: `npm run fix:eslint-docs` -->
+
+[`Array#flatMap()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap) flattens callback results by one level. Replacing `.flatMap(value => [item])` with `.map(value => item)` preserves each item, including arrays. Conditional returns like `condition ? [item] : []` can use `.filter()` or `.filter().map()`.
+
+Method replacements only check simple arrow callbacks.
+
+The rule removes `[item]` wrappers from inline returns, including conditional and block-body returns, when syntax or types show that `item` cannot be an array. It skips async callbacks, generators, explicit return types, and JSDoc-typed return expressions.
+
+Iterator `flatMap()` requires iterable results. The rule skips known iterators, even in conditional or short-circuit branches, plus possible factories like `source[method]()` and unknown receivers in chains ending in `.toArray()`.
+
+The rule skips receivers with a known incompatible type, including one in a union. With TypeScript type information, it uses the narrowed receiver type and skips `flatMap()` signatures declared outside the standard library.
+
+In TypeScript, including Vue and Svelte scripts, the rule keeps conditional `flatMap()` calls to preserve narrowing and offers wrapper removal as a suggestion. The same applies to JavaScript with `@ts-check`, recognized JSDoc types, or a parser that provides a TypeScript program with `checkJs` enabled.
+
+## Examples
+
+```js
+// ❌
+const ids = array.flatMap(value => [value.id]);
+
+// ✅
+const ids = array.map(value => value.id);
+```
+
+```js
+// ❌
+const ids = array.filter(value => value.active).flatMap(value => [value.id]);
+
+// ✅
+const ids = array.filter(value => value.active).map(value => value.id);
+```
+
+```js
+// ❌
+const active = array.flatMap(value => value.active ? [value] : []);
+
+// ✅
+const active = array.filter(value => value.active);
+```
+
+```js
+// ❌
+const ids = array.flatMap(value => value.active ? [value.id] : []);
+
+// ✅
+const ids = array.filter(value => value.active).map(value => value.id);
+```
+
+```js
+// ✅
+const descendants = array.flatMap(value => value.children);
+```
+
+```js
+// ✅
+const values = array.flatMap(value => [value, value * 2]);
+```
+
+```js
+// ❌
+const values = array.flatMap(() => Math.random() ? [1] : [2, 3]);
+
+// ✅
+const values = array.flatMap(() => Math.random() ? 1 : [2, 3]);
+```
+
+```ts
+declare const value: string;
+
+// ❌
+array.flatMap(() => condition ? [value] : []);
+
+// ✅
+array.flatMap(() => condition ? value : []);
+```
+
+## Related rules
+
+- [unicorn/prefer-array-flat-map](./prefer-array-flat-map.md)
