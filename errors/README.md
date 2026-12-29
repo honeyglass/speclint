@@ -53,16 +53,16 @@ It lets these through:
 - any value whose type is one of the classes or extends one, such as a call, a parameter, a property or
   a variable; each member of a union has to, and a type parameter counts by its constraint
 - a call typed `never`, which throws by itself
-- `new C(…)`, where `C` has the name of one of the classes, also under an import alias
+- `new C(…)`, where `C` has the name of one of the classes, also under an import alias, or extends one
 - the error of a `catch`, and of `$try(work)` or `trySync$(work)`, also through a variable and in a
   nested function
 
 Where the type does not fit, the rule looks behind it: past a `const`, a cast, and into a conditional,
 `??`, `||` and `&&`, where each side has to pass. A cast or an annotation states the type of the
-`throw`, so behind one that does not fit only the last two of the list count:
+`throw`, so behind one that does not fit only a `new C(…)` and a caught error of the list count:
 
 ```ts
-throw new RefusalError(refusal) as Error; // let through
+throw new RefusalError(refusal) as Error; // let through, also with a class that extends it
 throw portRefused(port) as Error; // reported: its type is `Error`
 ```
 

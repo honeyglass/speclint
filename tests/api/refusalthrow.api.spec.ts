@@ -75,6 +75,8 @@ const spec = {
     `const fail = (failure: RefusalError) => { const refused = failure;\nthrow refused; };`,
     `const fail = (failure: RefusalError) => { throw failure as RefusalError; };`,
     `const failure: Error = new RefusalError(refusal);\nthrow failure;`,
+    `throw new NotFound(refusal) as Error;`,
+    `const failure: Error = new NotFound(refusal);\nthrow failure;`,
 
     `const fail = (held: object, failure: RefusalError) => { throw held && failure; };`,
     `const fail = (failure: RefusalError) => { throw (isLate && failure) || new RefusalError(refusal); };`,
@@ -150,7 +152,8 @@ const spec = {
     `const fail = (failure: RefusalError) => { const error: any = failure;\nthrow error; };`,
     `const fail = (failure: RefusalError) => { let error: Error = failure;\nthrow error; };`,
     `declare const refusedWith: () => RefusalError;\nthrow refusedWith() as Error;`,
-    `throw new NotFound(refusal) as Error;`,
+    `declare const refusedWith: () => NotFound;\nthrow refusedWith() as Error;`,
+    `throw new TypeError('late') as Error;`,
     `declare const refusedWith: () => RefusalError;\ntry { await work(); } catch (error) { const failure = isLate ? refusedWith() : error;\nthrow isLate ? failure : (failure as Error); }`,
 
     `try { await work(); } catch (error) { const failure = error instanceof Error ? error : new Error('late');\nthrow failure; }`,
@@ -211,6 +214,8 @@ it('compares the name a class is declared with', () => {
     valid: [byDefault, byConst].flatMap(classes => [
       { code: `${classes}\nthrow httpFailed();`, options },
       { code: `${classes}\nthrow new NotFound();`, options },
+      { code: `${classes}\nthrow new NotFound() as Error;`, options },
+      { code: `${classes}\nconst failure: Error = new NotFound();\nthrow failure;`, options },
     ]),
     invalid: [
       `class Base extends Error {}\nexport { Base as HttpError };\ndeclare const httpFailed: () => Base;\nthrow httpFailed();`,

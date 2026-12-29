@@ -57,14 +57,16 @@ export default {
     };
     const isTyped = (node: Ancestor) => isOneOf(types, classes, types.typeOf(node));
     const isKnown = (node: Ancestor) =>
-      caught.has(node) || (node.type === 'NewExpression' && isNamed(node.callee));
+      caught.has(node) ||
+      (node.type === 'NewExpression' && (isNamed(node.callee) || isTyped(node)));
     const isAllowed = (node: Ancestor) =>
       isTyped(node) ||
       isEach(
         valuesOf(context, node, () => false),
         isKnown,
       );
-    // Behind a cast or an annotation no type counts: there the code states the type of the `throw`.
+    // A cast or an annotation states the type of the `throw`. Behind it only a `new` still shows its
+    // class at the place itself.
     const isLast = (node: Ancestor) => isTyped(node) || statesType(context, node);
     return {
       CallExpression: node => {
