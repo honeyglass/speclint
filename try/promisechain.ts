@@ -50,7 +50,8 @@ const takesError = (types: Types, then: ts.Symbol) =>
 
 const signaturesOf = (types: Types, symbol: ts.Symbol | undefined) => {
   if (symbol === undefined) return [];
-  // Any node will do, but not the symbol's own declaration: `then` of a `Readonly<…>` has none.
+  // The place is a file, since a use of the symbol can narrow the type, such as behind a check for
+  // null. The symbol's `valueDeclaration` is no place for each: `then` of a `Readonly<…>` has none.
   const [file] = types.program.getSourceFiles();
   return callsOf(types, types.checker.getTypeOfSymbolAtLocation(symbol, file));
 };

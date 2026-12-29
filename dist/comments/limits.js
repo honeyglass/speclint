@@ -5,7 +5,8 @@ export const IMPORTS = new Set(['ImportDeclaration', 'TSImportEqualsDeclaration'
  */
 export const ALLOWED = [
     /^#!/,
-    // TypeScript reads these from a line comment, and the pragmas for JSX from a block.
+    // TypeScript reads `@ts-check` and `@ts-nocheck` from a line comment only, and the pragmas for JSX
+    // from a block only. It takes `@ts-expect-error` from both; here only the line comment passes.
     /^\/\/\/?\s*@ts-(check|nocheck|expect-error)(?=[\s:]|$)/,
     /^\/\/\/\s*<reference\s/,
     /^\/\*[\s*]*@jsx(Frag|ImportSource|Runtime)?\s/,
