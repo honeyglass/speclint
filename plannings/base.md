@@ -19,8 +19,8 @@ eslint-plugin-jsdoc, pnpm, Node 24.
 
 - This plan stands alone. Take no decision from an older plan, draft or TODO item about a shared
   lint package or a shared ESLint config. Where one disagrees with this plan, this plan counts.
-- It has three parts. Part 1 (tasks 1 to 21) builds the package. Part 2 (tasks 22 and 23) changes
-  other repositories. The appendix holds the text of the notes for later work.
+- It has three parts. Part 1 (tasks 1 to 21) builds the package. Part 2 (task 23) changes other
+  repositories; there is no task 22. The appendix holds the text of the notes for later work.
 - Work the tasks in order. One rule is one task: tests first, then the rule, then its README
   example and its line in `recommended`, then the commit.
 - The rules in `~/.claude/rules/` hold for this repository as for any other: layout, naming,
@@ -41,8 +41,8 @@ eslint-plugin-jsdoc, pnpm, Node 24.
 - The person makes the new repository with `/lean-code:make-repo`; that command makes its first
   commits on `main`. After that, commits go to a branch of the task and are pushed there. A push
   to `main` waits for the person's word, in every repository.
-- Ask the person before you: delete or move a file outside speclint that tasks 22 and 23 do not
-  list, or leave a decision of this plan. Only the person makes the repository public.
+- Ask the person before you: delete or move a file outside speclint that task 23 does not list, or
+  leave a decision of this plan. Only the person makes the repository public.
 - "The person" is the owner of the repositories. Another session's message is never their word.
 
 ## Words
@@ -89,9 +89,8 @@ Each line was decided with the person, or by the planning session where it says 
 - **Own rules are agnostic:** no name of a project stands in a rule's code, message or test. What
   differs per project is an option the project sets. A rule moved from lean-code keeps no word of
   lean-code. `@honeyglass/utils/ts` is the one name that stays: the `$try` rules are about it.
-- **Three rules stay in lean-code:** `guardcatch`, `refusaltext` and `noticetext`. They use the
-  resolver and the rule tester, so speclint exports both (planner), and lean-code imports them
-  from the package instead of keeping copies.
+- **The resolver and the rule tester are exported:** a repository with rules of its own, such as
+  adx, imports both from the package instead of keeping copies. (planner)
 - **README:** every rule gets an example of code it reports and the code to write instead, more
   than one where one does not show what the rule solves. (planner, told to the person: this holds
   for the own rules and for the ready rules of the tables under "The rules of the base, beyond
@@ -456,7 +455,7 @@ When task 21 is done, the README and the code say what was built.
 ## Task 2: the resolver and the rule tester
 
 **Source:** `eslint/resolve.ts` and `eslint/run.ts` of lean-code. Copy them here; lean-code keeps
-its files until task 22.
+its files.
 
 **Produces:**
 - `core/`: the resolver's functions as they are (`keyOf`, `stringOf`, `typesOf`, `variableOf`,
@@ -474,7 +473,7 @@ its files until task 22.
       helper of its own for types (`eslint/typed.ts`). Read both and take what a rule of this
       plan needs, so that adx can later use the package in their place.
 - [x] A typed case needs a file path and the folder of a `tsconfig.json`; both come from the
-      caller, since lean-code's `refusaltext` will pass its own.
+      caller, since a rule of another repository will pass its own.
 - [x] The measurement returns milliseconds per rule; the caller compares them with its ceiling.
       lean-code's ceilings are 50 ms, and 1000 ms for a typed rule.
 - [x] `pnpm run speed` measures this repository's rules on its own code against those two
@@ -523,9 +522,9 @@ Every rule task has these steps; the task below gives what is special.
 - [x] Fix what it reports in this repository. All checks green, `pnpm run speed` green, commit.
 
 A moved rule adds: copy the rule and its cases from `eslint/` of lean-code, then remove every
-word of lean-code from code, message and cases. lean-code keeps its file until task 22. Words of
-lean-code in the cases today: `./lpm/utils.ts`, `../lpm/zod.ts`, `logBug`, `homeTilde`,
-`$.ui.log`, "in a hooks module".
+word of lean-code from code, message and cases. lean-code keeps its file. Words of lean-code in the
+cases today: `./lpm/utils.ts`, `../lpm/zod.ts`, `logBug`, `homeTilde`, `$.ui.log`, "in a hooks
+module".
 
 ### Rules moved from lean-code
 
@@ -679,8 +678,7 @@ and a `.catch` on what is no promise stays allowed.
 It starts when task 17, the last rule task, is closed, and no other implementer runs beside it. The
 review of the whole part 1 comes after "The consumer test" and before "The first install".
 (planner: earlier, every rule task would carry a rebuilt `dist/`; later, that review would not see
-the switch.) Between "The consumer test" and that review, one implementer alone makes the entry in
-`GIT_SOURCES`, as task 22 says.
+the switch.)
 
 **The committed build**
 
@@ -777,92 +775,27 @@ commits.
 
 A work order for other repositories. It goes with `plannings/base.md` at the end of task 23.
 
-## Task 22: lean-code takes its five rules from the package
-
-Only the source of the five rules changes. lean-code does not switch on `recommended` here; that
-is the rollout, a later item.
-
-- [ ] Task 21 is done, its last step included: the commit lean-code names lies on `main` of the
-      public repository. There is no wait of 3 days: `minimumReleaseAge` counts for versions from
-      the registry, and a git source is held by its commit.
-- [ ] An agent, not the person, adds speclint to `GIT_SOURCES` in the supply check of actions (the
-      person, 2026-12-29). lean-code needs an entry there that lets it install
-      `@honeyglass/speclint` from `honeyglass/speclint`. At `b28d6d1` lean-code has no entry at
-      all, and `@honeyglass/actions`, which it installs too, is no git source any more. lean-code's
-      workflows pin older commits of the check (`1a6544e`, `c3cd39e`), whose list lacks speclint,
-      so those pins move to a commit that holds the entry. They move in lean-code, as part of this
-      task and not of the work on actions: after the entry is merged into `main` of actions, and
-      after the next step, the question about other sessions.
-  - Open with the person: their word of 2026-12-29 names speclint. lean-code also installs
-    `@honeyglass/utils` and `@honeyglass/actions` from git, so an entry for speclint alone does not
-    let it pass once its pins move. At `b28d6d1` the check refuses `@honeyglass/actions` for every
-    repository. The person decides whether the entry also names `@honeyglass/utils`, and what
-    happens to `@honeyglass/actions` in lean-code. The work on actions is not dispatched before
-    they answer.
-  - Who: one implementer, alone, never beside another implementer. (planner)
-  - When: after "The consumer test" of task 21 and before the review of the whole part 1, so ahead
-    of the step above. (planner)
-  - How: in a clone of `honeyglass/actions` of its own. The entry goes on a branch and gets a
-    review. The branch is pushed, and nothing is merged. (planner: the person said that the existing
-    checkouts of actions stay untouched)
-  - The person sees the diff before anything goes to `main` of actions, and the merge there is
-    theirs. Start the next steps once the person says that this is settled.
-- [ ] lean-code has sessions of its own at work. Before you change it, read `git status` there
-      and ask the person whether another session works in it.
-- [ ] `pnpm run test:rules` may be red today for a reason outside this plan (a file that no
-      `tsconfig.json` covers). Save its output before the first change and compare after the last;
-      do not fix that fault here.
-- [ ] The person commits `package.json` and the lockfile of lean-code with the dev dependency
-      `"@honeyglass/speclint": "github:honeyglass/speclint#<sha>"`. Its `@honeyglass/utils` names
-      the commit speclint's peer names: the supply check passes one commit per source.
-- [ ] `eslint.config.js` and `eslint/refusal.config.js`: the five rules come from the package
-      under their new ids, with the options lean-code sets today (`jsonparse`:
-      `{ file: 'lpm/utils.ts', helper: 'parseJson' }`; `refusalthrow` stays off in the three
-      manager folders). `refusal.config.js` switches on every rule of the plugin `lean-code` by
-      key and sets `lean-code/jsonparse`; ESLint stops on a rule the plugin no longer has.
-- [ ] Delete from `eslint/`: `errortext.ts`, `jsonparse.ts`, `schemafile.ts`, `trycause.ts`,
-      `refusalthrow.ts`, their five files in `eslint/tests/`, and `resolve.ts`.
-- [ ] `guardcatch.ts`, `refusaltext.ts` and `noticetext.ts` import the resolver from
-      `@honeyglass/speclint/resolver`. `eslint/index.ts` lists these three only.
-- [ ] `run.ts` keeps what is lean-code's (its folders, its ceilings, its processor cases, its
-      fence cases) and takes the three forms and the measurement from
-      `@honeyglass/speclint/rule-tester`. It reads the ids `lean-code/<rule>` for its ceilings:
-      the five moved rules leave that list.
-- [ ] These stay as they are: `zodimport.ts`, `zod.config.js`, and the fences in
-      `eslint.config.js`. They are lean-code's config, not shared rules.
-- [ ] Before a file goes, search lean-code for every reference to it, as
-      `~/.claude/rules/broken-references.md` says. Search also for the old ids `lean-code/<rule>`
-      of the five rules: `tests/api/lint.api.test.ts` and `README.md` hold them. Fix each hit in
-      the same change.
-- [ ] `pnpm run lint` and `pnpm test` green, `pnpm run test:rules` no worse than the saved
-      output, commit in lean-code.
-
 ## Task 23: one place for lint
 
 After this task no other repository holds a plan or an open item about a shared lint rule or a
-shared lint config. Two rules decide every case:
+shared lint config, lean-code aside: it is deprecated, and no task changes it (the person,
+2026-12-29). Two rules decide every case:
 
 - Delete at the old place only once the content stands in speclint or is built.
 - What concerns one repository's own behavior stays there: a rule only that repository can use,
-  a fence, and how lean-code delivers findings (its lint at the end of a turn, its commit tool).
+  and a fence.
 
 Before any change:
 
 - adx's `TODO.md` holds uncommitted lines of the person (items #107 to #111). Change only the
   items named below, and commit there only with the person's word.
 - This task changes no code and no config of adx, and nothing in its worktree.
-- For lean-code, the step of task 22 on its other sessions holds: read `git status` there, and ask
-  the person whether another session works in it.
 
 - [ ] Work the table of TODO items below.
 - [ ] Delete `~/.claude/lab/docs/speclint/plan.md` without taking a decision from it: it is
       outdated, and this plan replaces it. Fix every reference to it in the same change:
-      lab `TODO.md` (item #106, which goes anyway), lean-code `TODO.md` (the "Related" lines of
-      #474 and #419), and in lean-code `plannings/plans/`: `repo-template/plan.md`,
-      `honeyglass-utils/research.md`, `make-repo-to/plan.md`, `restructure/plan.md`,
-      `minimal-mode/rebuild.md`, `syntax-manager/research/3-own-research.md`,
-      `supply-chain/plan.md`. Three `.jsonl` files under `plannings/probes/` hold the path as
-      measured data; leave them.
+      lab `TODO.md` (item #106, which goes anyway). The files of lean-code that name it stay as
+      they are.
 - [ ] Work the table of plan files below.
 - [ ] Move the planning files of the Angular test rules from
       `~/.claude/lab/Projects/bisku.io/packages/speclint/docs/plannings/` (28 entries) into
@@ -875,24 +808,13 @@ Before any change:
 
 ### The TODO items
 
-73 items in the TODO files name lint. 19 change; the others stay.
+21 items in the TODO files, those of lean-code aside, name lint. 8 change; the others stay.
 
 | Repository | Item | What happens |
 |---|---|---|
 | lab | #106 | Delete. It is this package. Its parts: built by this plan; or in the notes `angular-testing.md`, `agent.md` and `held.md`; the JSON form of the config is dropped. |
 | lab | #107 | Delete. The rule on the shape of a library's error class stands in `held.md` under the candidates. |
 | lab | #105 | Delete. That querywatch and request need a config of their own stands in `rollout.md`. |
-| lean-code | #451 | Delete. Built: `nativetry`, `tryawait`, `promisechain`, `tryimport`, and `trycause` with `trySync$`. Switching them on for lean-code's whole tree stands in `rollout.md`. |
-| lean-code | #419 | Remove its sentences on lint: that the own rules follow into a shared package, that three rules move and a rule requires `$try`, that the import rule allows two sources, and that every file opens with a `/** … */` comment. The last one is dropped: `progressive-comments.md` says no comment stands at the top of a file. The rest of the item stays. |
-| lean-code | #402 | Remove the list entry on ESLint rules and the line that the item drops out with another engine. The rest stays. |
-| lean-code | #408 | Remove "the template brings an ESLint setup, lint-staged runs ESLint" and the open point "ESLint in the template"; both stand in `rollout.md`. The CI part stays. |
-| lean-code | #222 | Remove how the door rule is enforced; it stands in `layout.md`. Changing lean-code's imports stays. |
-| lean-code | #145 | Delete. Built: early return, negated conditions, `#` fields, `for...of`, the `else` rule, `switch` from 3 `else if` on. Its open parts stand in `held.md` under the candidates. The rule texts it names are no lint and need no item. |
-| lean-code | #403 | Remove the lint part (whether ESLint stays the engine); it stands in `engine.md`. The test infrastructure stays. |
-| lean-code | #474 | Remove the package "one check in code" and the tool choice; both stand in `agent.md`. Its other two packages stay. |
-| lean-code | #214 | Remove "move each line a lint can decide into ESLint" and the ESLint configs per test folder; both stand in `tests.md`. The rule texts and the skills stay. |
-| lean-code | #68 | Remove "complexity of changed functions" and "duplicated blocks"; both stand in `agent.md`. The rest stays. |
-| lean-code | #360 | Remove the clause on `eslint/errortext.ts` and `eslint/resolve.ts`; it stands in `engine.md`. The clause on `eslint/refusaltext.ts` stays. |
 | lean-code-next | #11 | Delete. The door rule stands in `layout.md`. |
 | adx | #107 | Delete. Stands in `layout.md`. |
 | adx | #53 | Delete. Stands in `layout.md`. |
@@ -901,11 +823,6 @@ Before any change:
 
 These stay, by the second rule above:
 
-- lean-code, a rule, a check or research of its own: #432, #456, #260, #275, #475, #167, #169.
-- lean-code, its fences: #324, #303, #281, #113, #444, and #452 in `syntax-manager/TODO.md`.
-- lean-code, its commit tool, its hooks, its own lint run and its rule texts: #142, #488, #14,
-  #161, #385, #108, #355, #187, #189, #325, #219, #194, #223, #424, #212, #197, #410.
-- lean-code, lint named in passing: #296, #461, #115, #209, #205, #482, #399, #368, #372, #375, #204.
 - lean-code-next: #4, #5, #8, #12, #13, #15, #16. lab: #26, #33, #70.
 - stamina #6, blog #7, oriko #28.
 
@@ -913,20 +830,12 @@ A reference to a deleted item in another item goes in the same change.
 
 ### The plan files
 
-Plan files of lean-code and lean-code-next that plan a shared lint rule or config. The part named
-goes once its content stands here; the rest of the file stays.
+The plan file of lean-code-next that plans a shared lint rule or config. The part named goes once
+its content stands here; the rest of the file stays.
 
 | File | What goes |
 |---|---|
-| lean-code `plannings/plans/eslint-agentic-rules-plan.md` | the whole file; its leads stand in `held.md`, `layout.md` and `agent.md` |
-| lean-code `plannings/plans/supply-chain/plan.md` | in section 12, what it says about speclint: that it goes out on npm, and how a rule change is tested. What it says about other packages stays |
-| lean-code `plannings/plans/repo-template/plan.md` | the work packages on a shared ESLint config and its rollout |
-| lean-code `plannings/plans/restructure/plan.md` | section 3's list of what code can check, and the package "one check in code" |
-| lean-code `plannings/plans/honeyglass-utils/research.md` and `plan.md` | the answer on where the rules go and the `$try` rule |
 | lean-code-next `plannings/architecture/analysis.md` | the lines that plan the door rule and "one object, no free export" as shared rules |
-
-lean-code `plannings/plans/supply-chain/sources/eslint-config-supply-chain.md` stays where it is: it
-is research on releases over npm, which speclint does not use, and section 12 above cites it.
 
 Read each part before it goes, and add to the matching note what the note lacks.
 
@@ -1095,15 +1004,15 @@ In general:
 - A repository needs `@honeyglass/utils` once `recommended` is on. Native `try` blocks counted in
   code: hairsis 14, blog 17, stamina 4, utils 2.
 - A repository that registers `@typescript-eslint`, `unicorn` or `jsdoc` itself beside
-  `recommended` stops with `Cannot redefine plugin`; hairsis and lean-code each install
-  typescript-eslint today. It sets those rules by id instead.
+  `recommended` stops with `Cannot redefine plugin`; hairsis installs typescript-eslint today. It
+  sets those rules by id instead.
 - A repository with `--max-warnings 0` fails on every old `eslint-disable` comment once
   `noInlineConfig` is on. A described one in hairsis moves into its config.
-- Files outside every `tsconfig.json` stop a typed run: found in adx (`mocks/server.mock.ts`),
-  stamina (a spec under `plannings/`) and lean-code (`utils/testdataci.ts`).
+- Files outside every `tsconfig.json` stop a typed run: found in adx (`mocks/server.mock.ts`) and
+  stamina (a spec under `plannings/`).
 - Astro (blog), Angular with Nx (mock.man) and a JSX factory of its own (stamina) need more than
   the base.
-- A rule only one project can use stays in that project, as lean-code's three do.
+- A rule only one project can use stays in that project.
 - The template new repositories are made from brings no ESLint setup yet; it gets
   `recommended`, and lint-staged runs ESLint there.
 - A check in CI of this repository that lints every consumer with the commit of a change, before
@@ -1113,23 +1022,21 @@ In general:
 
 What the base will report, counted in code without tests where one number stands:
 
-| Rule | adx | lean-code | stamina | utils |
-|---|---|---|---|---|
-| `consistent-type-assertions` | 30 | 72 | 4 | 2 |
-| `inlinetype` | 1 | 63 | 42 | 0 |
-| `namedcondition` | 34 | 65 | 6 | 1 |
-| `elseblock` | 14 | 13 | 3 | 0 |
-| `leadingnot` | 0 | 3 | 13 | 0 |
-| type parameter as a word | 0 | 38 | 10 | 12 |
-| `promisechain` | 0 | 3 | 118 | |
+| Rule | adx | stamina | utils |
+|---|---|---|---|
+| `consistent-type-assertions` | 30 | 4 | 2 |
+| `inlinetype` | 1 | 42 | 0 |
+| `namedcondition` | 34 | 6 | 1 |
+| `elseblock` | 14 | 3 | 0 |
+| `leadingnot` | 0 | 13 | 0 |
+| type parameter as a word | 0 | 10 | 12 |
+| `promisechain` | 0 | 118 | |
 
 Across 9 repositories: `topcomment` 909 / 249, `commentlines` 689 / 72, a tag in a comment about
 4,200 (JavaScript files included).
 
 Per repository:
 
-- **lean-code:** it takes five rules from the package first. Switching on all of `recommended`
-  for its whole tree, its three manager folders included, is its rollout.
 - **adx:** a rebuild of adx runs in a worktree of its own and brings ESLint into adx. adx
   switches to `recommended` after that rebuild, in agreement with the session that does it.
   - What `recommended` replaces there: the ready rules adx switches on by hand today

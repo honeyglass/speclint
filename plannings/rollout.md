@@ -8,15 +8,15 @@ In general:
 - A repository needs `@honeyglass/utils` once `recommended` is on. Native `try` blocks counted in
   code: hairsis 14, blog 17, stamina 4, utils 2.
 - A repository that registers `@typescript-eslint`, `unicorn` or `jsdoc` itself beside
-  `recommended` stops with `Cannot redefine plugin`; hairsis and lean-code each install
-  typescript-eslint today. It sets those rules by id instead.
+  `recommended` stops with `Cannot redefine plugin`; hairsis installs typescript-eslint today. It
+  sets those rules by id instead.
 - A repository with `--max-warnings 0` fails on every old `eslint-disable` comment once
   `noInlineConfig` is on. A described one in hairsis moves into its config.
-- Files outside every `tsconfig.json` stop a typed run: found in adx (`mocks/server.mock.ts`),
-  stamina (a spec under `plannings/`) and lean-code (`utils/testdataci.ts`).
+- Files outside every `tsconfig.json` stop a typed run: found in adx (`mocks/server.mock.ts`) and
+  stamina (a spec under `plannings/`).
 - Astro (blog), Angular with Nx (mock.man) and a JSX factory of its own (stamina) need more than
   the base.
-- A rule only one project can use stays in that project, as lean-code's three do.
+- A rule only one project can use stays in that project.
 - The template new repositories are made from brings no ESLint setup yet; it gets
   `recommended`, and lint-staged runs ESLint there.
 - A check in CI of this repository that lints every consumer with the commit of a change, before
@@ -26,23 +26,21 @@ In general:
 
 What the base will report, counted in code without tests where one number stands:
 
-| Rule | adx | lean-code | stamina | utils |
-|---|---|---|---|---|
-| `consistent-type-assertions` | 30 | 72 | 4 | 2 |
-| `inlinetype` | 1 | 63 | 42 | 0 |
-| `namedcondition` | 34 | 65 | 6 | 1 |
-| `elseblock` | 14 | 13 | 3 | 0 |
-| `leadingnot` | 0 | 3 | 13 | 0 |
-| type parameter as a word | 0 | 38 | 10 | 12 |
-| `promisechain` | 0 | 3 | 118 | |
+| Rule | adx | stamina | utils |
+|---|---|---|---|
+| `consistent-type-assertions` | 30 | 4 | 2 |
+| `inlinetype` | 1 | 42 | 0 |
+| `namedcondition` | 34 | 6 | 1 |
+| `elseblock` | 14 | 3 | 0 |
+| `leadingnot` | 0 | 13 | 0 |
+| type parameter as a word | 0 | 10 | 12 |
+| `promisechain` | 0 | 118 | |
 
 Across 9 repositories: `topcomment` 909 / 249, `commentlines` 689 / 72, a tag in a comment about
 4,200 (JavaScript files included).
 
 Per repository:
 
-- **lean-code:** it takes five rules from the package first. Switching on all of `recommended`
-  for its whole tree, its three manager folders included, is its rollout.
 - **adx:** a rebuild of adx runs in a worktree of its own and brings ESLint into adx. adx
   switches to `recommended` after that rebuild, in agreement with the session that does it.
   - What `recommended` replaces there: the ready rules adx switches on by hand today
