@@ -18,10 +18,12 @@ const spec = {
       code: "import { z } from '../core/zod.ts';\nexport const Names = z.array(z.string());",
       filename: SCHEMA,
     },
-    {
-      code: "import { z } from 'zod';\nexport const Config = z.object({ name: z.string() });",
-      filename: 'users/config.schema.mjs',
-    },
+    ...['users/config.schema.tsx', 'users/config.schema.mts', 'users/config.schema.cts'].map(
+      filename => ({
+        code: "import { z } from 'zod';\nexport const Config = z.object({ name: z.string() });",
+        filename,
+      }),
+    ),
     {
       code: "import type { z } from 'zod';\nimport { Config } from './config.schema.ts';\ndeclare const raw: unknown;\nconst parsed = Config.safeParse(raw);\nexport type Value = z.output<typeof Config>;",
       filename: MODULE,
@@ -80,6 +82,15 @@ const spec = {
       code: "import { z } from 'zod';\nexport const Name = z.string();",
       filename: 'users/config.mjs',
     },
+    ...[
+      'users/config.schema.js',
+      'users/config.schema.mjs',
+      'users/config.schema.cjs',
+      'users/config.schema.jsx',
+    ].map(filename => ({
+      code: "import { z } from 'zod';\nexport const Name = z.string();",
+      filename,
+    })),
   ].map(test => ({ ...test, errors: [{ messageId: 'call' }] })),
 } satisfies Spec;
 

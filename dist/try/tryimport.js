@@ -1,5 +1,5 @@
-import { CODE_ENDING, endsWithPath, keyOf, originalName, partsOf, stringOf, UTILS_MODULE, variableOf, } from '#core';
-import { ALIAS_SIGN, NOT_VARIABLES, PLAIN_PATH, REEXPORT_FILE, RELATIVE, TRY_NAMES, } from "./limits.js";
+import { endsWithPath, keyOf, originalName, partsOf, stringOf, UTILS_MODULE, variableOf, } from '#core';
+import { ALIAS_SIGN, CODE_ENDING, NOT_VARIABLES, PLAIN_PATH, REEXPORT_FILE, RELATIVE, TRY_NAMES, } from "./limits.js";
 export default {
     meta: {
         type: 'problem',

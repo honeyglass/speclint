@@ -531,8 +531,9 @@ lean-code in the cases today: `./lpm/utils.ts`, `../lpm/zod.ts`, `logBug`, `home
 
 **Task 4: `schemafile`** (`schema/`). Reports a Zod call outside a schema file:
 `const A = z.object({})` in `a.ts`. `schema.md`: "`<name>.schema.ts` beside the module".
-- It hard-codes `\.schema\.ts$` and a module whose last path segment is `zod`. Let a JavaScript
-  file pass under its own ending too (`a.schema.mjs`), or every schema in JavaScript is reported.
+- It hard-codes `\.schema\.ts$` and a module whose last path segment is `zod`. A schema file is
+  TypeScript: `.schema.ts`, `.schema.tsx`, `.schema.mts` or `.schema.cts`. A schema in JavaScript is
+  reported (`a.schema.mjs`).
 - 6 cases to let through and 6 to report come along.
 - Add the block "tests" to `recommended`.
 

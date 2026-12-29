@@ -26,6 +26,7 @@ It does not see these:
 ## schemafile
 
 `schemafile` reports every call on a name imported from `zod`, or from a file of that name such as
-`./core/zod.ts`, also one that builds no schema, such as `z.prettifyError(error)`. It reads the
-file's name only, not whether a module stands beside it. It does not see `require('zod')`, also not
-in `import z = require('zod')`.
+`./core/zod.ts`, also one that builds no schema, such as `z.prettifyError(error)`. It lets the call
+through in a schema file: one whose name ends in `.schema.ts`, `.schema.tsx`, `.schema.mts` or
+`.schema.cts`. It reads the file's name only, not whether a module stands beside it. It does not see
+`require('zod')`, also not in `import z = require('zod')`.

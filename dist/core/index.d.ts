@@ -1,5 +1,5 @@
 export type { AST, ESLint, InvalidTestCase, Linter, Rule, Scope, SourceCode, TypedRule, ValidTestCase, } from './eslint.ts';
-export { CODE_ENDING, TRY_HELPERS, UTILS_MODULE } from './limits.ts';
+export { TRY_HELPERS, UTILS_MODULE } from './limits.ts';
 export { endsWithPath, partsOf } from './path.ts';
 export { declaredOf, initOf, isInFunction, keyOf, originalName, originalNode, readsOf, stringOf, typesOf, usageOf, variableOf, } from './resolver.ts';
 export type { Ancestor, Types } from './resolver.ts';

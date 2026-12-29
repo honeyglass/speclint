@@ -854,10 +854,10 @@ of the file's path:
 
 #### `@honeyglass/speclint/schemafile`
 
-Every call on Zod stands in a `<name>.schema.ts` beside the module that reads the data, or in a
-`<name>.schema.js` in JavaScript. This covers a call that builds no schema, such as
-`z.prettifyError(error)`: export a function that makes it. The rule is off in test files, `tests/`
-and `mocks/`.
+Every call on Zod stands in a `<name>.schema.ts` beside the module that reads the data. The endings
+`.tsx`, `.mts` and `.cts` count too, and no JavaScript ending does. This covers a call that builds no
+schema, such as `z.prettifyError(error)`: export a function that makes it. The rule is off in test
+files, `tests/` and `mocks/`.
 
 ```ts
 // reported, in user.ts

@@ -1,6 +1,5 @@
 import type { Ancestor, Rule, Scope } from '#core';
 import {
-  CODE_ENDING,
   endsWithPath,
   keyOf,
   originalName,
@@ -11,6 +10,7 @@ import {
 } from '#core';
 import {
   ALIAS_SIGN,
+  CODE_ENDING,
   NOT_VARIABLES,
   PLAIN_PATH,
   REEXPORT_FILE,
