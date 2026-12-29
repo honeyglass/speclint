@@ -9,7 +9,7 @@ export type {
   TypedRule,
   ValidTestCase,
 } from './eslint.ts';
-export { TRY_HELPERS } from './limits.ts';
+export { CODE_ENDING, TRY_HELPERS, UTILS_MODULE } from './limits.ts';
 export { endsWithPath, partsOf } from './path.ts';
 export {
   declaredOf,

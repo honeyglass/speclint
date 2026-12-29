@@ -1,4 +1,4 @@
-const PARAMETER = 'TSParameterProperty[accessibility="private"]';
+import { PARAMETER } from "./limits.js";
 export default {
     meta: {
         type: 'suggestion',

@@ -1,13 +1,20 @@
 import type { Ancestor, Rule, Scope } from '#core';
-import { endsWithPath, keyOf, originalName, partsOf, stringOf, variableOf } from '#core';
+import {
+  CODE_ENDING,
+  endsWithPath,
+  keyOf,
+  originalName,
+  partsOf,
+  stringOf,
+  UTILS_MODULE,
+  variableOf,
+} from '#core';
 import {
   ALIAS_SIGN,
-  CODE_ENDING,
   NOT_VARIABLES,
   PLAIN_PATH,
   REEXPORT_FILE,
   RELATIVE,
-  TRY_MODULE,
   TRY_NAMES,
 } from './limits.ts';
 
@@ -57,15 +64,15 @@ export default {
     const isReexportFile = file !== undefined && endsWithPath(context.filename, file);
     const from =
       file === undefined || isReexportFile
-        ? `'${TRY_MODULE}'`
+        ? `'${UTILS_MODULE}'`
         : `the file '${file}' (by a relative path or a '#…' import)`;
     const isAllowed = (source: string) =>
-      source === TRY_MODULE || (file !== undefined && isImportOf(context, source, file));
+      source === UTILS_MODULE || (file !== undefined && isImportOf(context, source, file));
     const faultOf = ({ name, source, exported }: Helper) => {
       if (source === undefined) return 'declared';
       if (isAllowed(source) === false) return 'source';
       // The re-export file may hand on `$try` as `attempt`, so there the name proves nothing.
-      return source === TRY_MODULE && exported !== name ? 'alias' : undefined;
+      return source === UTILS_MODULE && exported !== name ? 'alias' : undefined;
     };
     const report = (helper: Helper) => {
       const messageId = faultOf(helper);

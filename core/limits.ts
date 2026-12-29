@@ -13,3 +13,7 @@ export const PASSING = new Set([
 export const PASSING_ASSIGNMENTS = new Set(['=', '??=', '||=', '&&=']);
 
 export const TRY_HELPERS = new Set<unknown>(['$try', 'trySync$']);
+
+export const UTILS_MODULE = '@honeyglass/utils/ts';
+
+export const CODE_ENDING = /\.([cm]?[jt]s|[jt]sx)$/;

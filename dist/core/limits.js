@@ -11,3 +11,5 @@ export const PASSING = new Set([
 /** The assignments that hand a value on unchanged; `+=` makes a new one. */
 export const PASSING_ASSIGNMENTS = new Set(['=', '??=', '||=', '&&=']);
 export const TRY_HELPERS = new Set(['$try', 'trySync$']);
+export const UTILS_MODULE = '@honeyglass/utils/ts';
+export const CODE_ENDING = /\.([cm]?[jt]s|[jt]sx)$/;

@@ -1,6 +1,5 @@
 import type { Ancestor, Rule } from '#core';
-
-const PARAMETER = 'TSParameterProperty[accessibility="private"]';
+import { PARAMETER } from './limits.ts';
 
 export default {
   meta: {
