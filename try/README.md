@@ -133,12 +133,13 @@ read().then(say).catch(warn); // reported twice
 schema.catch(''); // let through: a Zod schema is no promise
 ```
 
-The type decides, not the name. A promise is every type whose `then` takes two callbacks as its first
-two arguments, whatever the callbacks themselves take:
+The type decides, not the name. A promise is every type whose `then` has a callback as its first and
+as its second parameter, whatever the callbacks themselves take:
 
-- `Promise`, a class that extends it, `PromiseLike`, and any other object with such a `then`, such as
-  the query of a database client
+- `Promise`, `PromiseLike`, and any other object with such a `then`, such as the query of a database
+  client
 - an object that branches with `then(yes, no)`: `await` calls that `then` with two callbacks too
+- a class or an interface that extends a promise, also where its own `then` takes one callback
 - a union with such a member, also behind `?.`, an intersection, and a type parameter bound to one
 
 It lets these through:
@@ -146,10 +147,18 @@ It lets these through:
 - `.finally(close)`: it takes neither the result nor the error, as in `await read().finally(close)`
 - `super.then(…)`, since `await super` is no code
 - a method that is not called, `const next = work.then`
+- a `then` with a rest list, such as a builder with `then(...steps: Step[])`, unless two callbacks
+  stand before the list. A list of fixed length passes too, `then(...steps: [Step, Step])`. Only a
+  type that extends `Promise` itself is reported with such a `then`
 
-It does not see a chain on the type `any`, so chains in untyped code pass, nor one on a `then` whose
-parameters are `any`. An object whose `then` takes one callback passes too, such as a builder, also
-where `await` would take it.
+It does not see a chain on the type `any`, so chains in untyped code pass. A type that extends no
+promise also passes where its `then` takes:
+
+- one callback, such as a builder, also where `await` would take it
+- another parameter before the second callback, `then(name, yes, no)`
+- `any` as one of the first two parameters
+- as one of the first two parameters `CallableFunction`, or an interface that extends `Function` and
+  has no call signature of its own; `Function` itself is a callback
 
 ## tryimport
 

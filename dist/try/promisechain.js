@@ -30,50 +30,43 @@ export default {
         };
     },
 };
-/**
- * As `no-floating-promises` tests a thenable with `checkThenables`. That rule does not count the
- * callbacks of a rest parameter, the type `Function`, or a class whose base alone is a thenable.
- */
+/** Starts from the test `no-floating-promises` makes with `checkThenables`. */
 const isPromise = (types, type) => {
     const known = types.checker.getApparentType(type);
     if (known.isUnionOrIntersection())
         return known.types.some(member => isPromise(types, member));
+    if (extendsPromise(types, known))
+        return true;
     const then = known.getProperty('then');
     if (then === undefined)
         return false;
-    const bases = declaredOf(types, known)?.getBaseTypes() ?? [];
-    return takesTwoCallbacks(types, then) || bases.some(base => isPromise(types, base));
+    const calls = callsOf(types, typeOfSymbol(types, then));
+    if (calls.some(call => takesTwoCallbacks(types, call)))
+        return true;
+    // A `then` with a rest list is a builder that takes any number of steps, whatever its base takes.
+    if (calls.some(({ parameters }) => parameters.some(isRest)))
+        return false;
+    return basesOf(types, known).some(base => isPromise(types, base));
 };
-const takesTwoCallbacks = (types, then) => callsOf(types, typeOfSymbol(types, then)).some(({ parameters }) => {
-    const [done, failed] = parameters.flatMap(parameter => argumentsOf(types, parameter));
-    return isCallback(types, done) && isCallback(types, failed);
-});
-/** The types of the arguments that go into one parameter: several for a rest parameter. */
-const argumentsOf = (types, parameter) => {
-    const type = typeOfSymbol(types, parameter);
-    const list = types.checker.getApparentType(type);
-    if (isRest(parameter) === false || isReference(list) === false)
-        return [type];
-    const items = types.checker.getTypeArguments(list);
-    if (types.checker.isTupleType(list))
-        return items;
-    // An array takes any number of arguments, so its first type stands for the second one too. For
-    // `Run extends Done[]` TypeScript adds a second type, the one of `this`.
-    const [item] = items;
-    return [item, item];
-};
+const extendsPromise = (types, type) => isBuiltin(types, type, 'Promise') ||
+    basesOf(types, type).some(base => extendsPromise(types, base));
+const basesOf = (types, type) => declaredOf(types, type)?.getBaseTypes() ?? [];
+const takesTwoCallbacks = (types, { parameters: [done, failed] }) => [done, failed].every(parameter => parameter !== undefined && isCallback(types, typeOfSymbol(types, parameter)));
 const isRest = ({ valueDeclaration }) => valueDeclaration !== undefined &&
     ts.isParameter(valueDeclaration) &&
     valueDeclaration.dotDotDotToken !== undefined;
-const isReference = (type) => 'target' in type;
 const isCallback = (types, type) => {
-    if (type === undefined)
-        return false;
     const known = types.checker.getApparentType(type);
     if (known.isUnionOrIntersection())
         return known.types.some(member => isCallback(types, member));
-    return known.getCallSignatures().length > 0 || known.getSymbol()?.getName() === 'Function';
+    return known.getCallSignatures().length > 0 || isBuiltin(types, known, 'Function');
 };
+// A project may have a type of its own with the name of a builtin one.
+const isBuiltin = ({ program }, type, name) => type.getSymbol()?.getName() === name &&
+    type
+        .getSymbol()
+        ?.getDeclarations()
+        ?.some(declaration => program.isSourceFileDefaultLibrary(declaration.getSourceFile())) === true;
 const typeOfSymbol = (types, symbol) => {
     // The place is a file, since a use of the symbol can narrow the type, such as behind a check for
     // null. The symbol's `valueDeclaration` is no place for each: `then` of a `Readonly<…>` has none.
