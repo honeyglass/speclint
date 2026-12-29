@@ -153,9 +153,15 @@ check below from them.
 - **`dist/` holds the build of the code and nothing else.** A consumer installs speclint from
   GitHub at a full commit id and runs the `dist/` of that commit, with no build step. Code in
   `dist/` that the source does not hold would run there, and a reviewer who reads the source
-  would not see it. Two checks refuse such a `dist/`: `pnpm test` builds the code into a
-  temporary folder and compares every file with `dist/`, and CI runs the build and fails when
-  `git status` then names a file of `dist/`.
-- **The repository tracks no `.gitattributes`.** Such a file changes the archive
-  `codeload.github.com` serves for a commit, which is what a consumer's pnpm installs, so the
-  archive could differ from the files a reviewer reads. `pnpm test` fails when git tracks one.
+  would not see it. Before a commit, `pnpm test` builds the code into a temporary folder and
+  compares every file with `dist/`. In CI a step of `ci.yml` checks the `dist/` of the commit: it
+  runs the build and fails when `git status --ignored` then names a file of `dist/`. The build
+  overwrites `dist/`, so the comparison of `pnpm test` after it finds nothing more there.
+- **A consumer gets every file of `dist/`, as the repository holds it.** `pnpm test` holds this, on
+  a checkout and in CI:
+  - `.gitignore` names no file of `dist/`: pnpm leaves such a file out of the package, also when
+    git tracks it.
+  - Git tracks no `.npmignore`, by which pnpm leaves files out as well.
+  - Git tracks no `.gitattributes`. Such a file changes the archive `codeload.github.com` serves
+    for a commit, which is what a consumer's pnpm installs, so the archive could differ from the
+    files a reviewer reads.

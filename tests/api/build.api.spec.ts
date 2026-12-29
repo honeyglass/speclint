@@ -5,9 +5,6 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import speclint from '@honeyglass/speclint';
-import { typesOf } from '@honeyglass/speclint/resolver';
-import { runSpec } from '@honeyglass/speclint/rule-tester';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TSC = fileURLToPath(import.meta.resolve('typescript/bin/tsc'));
@@ -23,11 +20,25 @@ const filesOf = async (directory: string) => {
   return Object.fromEntries(files.map((file, i) => [relative(directory, file), texts[i]]));
 };
 
-it('loads the built plugin under the package name', () => {
+const listedByGit = (...args: string[]) => {
+  const { status, stdout } = spawnSync('git', ['ls-files', ...args], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  });
+  assert.equal(status, 0, 'git ls-files failed');
+  return stdout;
+};
+
+// Each case imports the build itself: with an import at the top, a dist/ that does not load would
+// end the run before the comparison says to run the build.
+it('loads the built plugin under the package name', async () => {
+  const { default: speclint } = await import('@honeyglass/speclint');
   assert.equal(speclint.meta.namespace, '@honeyglass/speclint');
 });
 
-it('runs the built rule tester on a rule that uses the built resolver', () => {
+it('runs the built rule tester on a rule that uses the built resolver', async () => {
+  const { typesOf } = await import('@honeyglass/speclint/resolver');
+  const { runSpec } = await import('@honeyglass/speclint/rule-tester');
   const rule = {
     create: context => {
       typesOf(context, 'sample');
@@ -52,8 +63,11 @@ it('holds the build of the code in dist/, which a consumer installs from GitHub'
   assert.deepEqual(await filesOf(join(ROOT, 'dist')), built, message);
 });
 
-it('tracks no .gitattributes, which changes the archive codeload.github.com serves', () => {
-  const args = ['ls-files', ':(glob)**/.gitattributes'];
-  const { status, stdout } = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
-  assert.deepEqual({ status, stdout }, { status: 0, stdout: '' });
+it('ignores no file of dist/, tracked or not, since pnpm leaves an ignored file out', () => {
+  const ignored = ['--cached', '--others', '--ignored', '--exclude-standard'];
+  assert.equal(listedByGit(...ignored, '--', 'dist/'), '');
+});
+
+it('tracks no .gitattributes and no .npmignore, which change the files a consumer gets', () => {
+  assert.equal(listedByGit(':(glob)**/.gitattributes', ':(glob)**/.npmignore'), '');
 });
