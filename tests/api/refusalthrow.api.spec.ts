@@ -42,7 +42,6 @@ const spec = {
     `throw new MissingRefusal(refusal);`,
     `throw new NotFound(refusal);`,
     `throw new Lost<string>(refusal);`,
-    `throw isLate ? new RefusalError(refusal) : new NotFound(refusal);`,
 
     `const refusedWith = (reason: string) => new RefusalError({ ...refusal, reason });\nthrow refusedWith('late');`,
     `declare const refusedWith: () => NotFound;\nthrow refusedWith();`,
@@ -73,24 +72,7 @@ const spec = {
     `const failure: Error = new NotFound(refusal);\nif (failure instanceof RefusalError) throw failure;`,
     `const fail = (cached: RefusalError) => { const failure: Error = isLate ? cached : { ...cached };\nif (failure instanceof RefusalError) throw failure; };`,
 
-    `const fail = (held: object, failure: RefusalError) => { throw held && failure; };`,
-    `const fail = (failure: RefusalError) => { throw (isLate && failure) || new RefusalError(refusal); };`,
-    `const fail = (text: '' | RefusalError, failure: RefusalError) => { throw text || failure; };`,
-    `declare const find: () => RefusalError | undefined;\nthrow find() ?? find() ?? new RefusalError(refusal);`,
-    `declare const find: () => RefusalError | undefined;\nthrow find() || new RefusalError(refusal);`,
-    `declare const find: () => RefusalError | undefined;\nconst { error } = await $try(work());\nconst found = find();\nthrow found === undefined ? error : found;`,
-    `declare const find: () => RefusalError | undefined;\ntry { await work(); } catch (error) { throw find() ?? error; }`,
-    `declare const find: () => RefusalError | undefined;\ntry { await work(); } catch (error) { throw find() || error; }`,
-    `const fail = (text: RefusalError | '' | 0 | 0n | false | null, failure: RefusalError) => { throw text || failure; };`,
-    `const fail = async (failure: RefusalError) => { try { await work(); } catch (error) { throw (isLate && failure) || error; } };`,
-    `const fail = (failure: RefusalError | null) => { const found = isLate ? failure : null;\nif (found !== null) throw found; };`,
-    `const fail = (failure: RefusalError | null) => { const found = isLate ? failure : null;\nif (found) throw found; };`,
-    `const fail = (failure: RefusalError | null) => { const found = isLate ? failure : null, last = found;\nif (last !== null && 'code' in last) throw last; };`,
-    `const run = (found: RefusalError | null) => { const other = new NotFound(refusal);\nconst failure = isLate ? found : other;\nif (failure !== null) throw failure; };`,
-    `const run = (found: RefusalError | null, refused: RefusalError) => { const failure = isLate ? found : new NotFound(refusal);\nif (failure instanceof NotFound) return;\nthrow failure ?? refused; };`,
-    `class Gone extends Error { code = 1 }\nclass Coded extends Error { code = 2 }\ndeclare const isCoded: (value: unknown) => value is Coded;\nconst run = (found: RefusalError) => { const failure = isLate ? found : null;\nif (failure === null || isCoded(failure)) return;\nthrow failure; };`,
     `class Gone extends Error { code = 1 }\nclass Coded extends Error { code = 2 }\ndeclare const isCoded: (value: unknown) => value is Coded;\nconst run = (find: () => RefusalError | Gone) => { const failure = find();\nif (failure instanceof RefusalError) throw failure; };`,
-    `const run = (found: RefusalError) => { const failure = isLate && found;\nif (failure) throw failure; };`,
     `const fail = (failure: RefusalError) => { const found: RefusalError | 'late' = isLate ? failure : 'late';\nif (typeof found !== 'string') throw found; };`,
     `const fail = (failure: RefusalError | (RefusalError & { tag: 'a' } & { tag: 'b' })) => { throw failure; };`,
 
@@ -105,7 +87,7 @@ const spec = {
     `let last;\ntry { await work(); } catch (error) { last = error; }\nthrow last;`,
     `try { await work(); } catch (error) { if (error instanceof RefusalError) throw error;\nthrow new RefusalError({ ...refusal, cause: error }); }`,
     `const { error } = trySync$(() => 1);\nif (error !== null) throw error;`,
-    `const { error: failed } = await attempt(work());\nthrow failed ?? new RefusalError(refusal);`,
+    `const { error: failed } = await attempt(work());\nif (failed !== null) throw failed;`,
     `let last;\nconst { error } = await $try(work());\nlast = error;\nthrow last;`,
 
     // It reads no order: a throw of a variable counts for each error the variable takes.
@@ -123,8 +105,6 @@ const spec = {
     `const failure = new Error('work failed');\nthrow failure;`,
 
     `throw new RefusalAlias(refusal);`,
-    `throw isLate ? new RefusalError(refusal) : new Error('late');`,
-    `throw isLate && new RefusalError(refusal);`,
     `throw RefusalError;`,
     `throw refusal;`,
     `throw () => new RefusalError(refusal);`,
@@ -154,35 +134,10 @@ const spec = {
     `class Foreign extends Error {}\nconst fail = (failure: Foreign) => { throw failure; };`,
     `const fail = (failure: Error & { path: string }) => { throw failure; };`,
     `const fail = <Failure,>(failure: Failure) => { throw failure; };`,
-    `declare const find: () => RefusalError | undefined;\nthrow find() ?? new Error('late');`,
-    `declare const find: () => RefusalError | undefined;\nthrow isLate ? find() : new RefusalError(refusal);`,
-    `declare const find: () => RefusalError | undefined;\nthrow new RefusalError(refusal) && find();`,
-
-    `declare const found: boolean, fail: (reason: string) => never;\nconst run = (failure: RefusalError) => { throw found ? failure : fail('not found'); };`,
-    `const run = (cached: RefusalError) => { throw isLate ? cached : { ...cached }; };`,
-    `const run = (cached: RefusalError | null) => { throw cached ?? { ...new RefusalError(refusal) }; };`,
-    `const run = (cached: RefusalError | null) => { throw cached || { ...new RefusalError(refusal) }; };`,
-    `const run = (cached: RefusalError) => { const failure = isLate ? cached : { ...cached };\nif (failure instanceof RefusalError) throw failure; };`,
-    `const run = (cached: RefusalError, found: RefusalError | null) => { const failure = isLate ? found : { ...cached };\nif (failure !== null) throw failure; };`,
-    `const run = (cached: RefusalError, found: RefusalError | null) => { const failure = isLate ? found : { ...cached };\nif (failure) throw failure; };`,
-    `const run = (cached: RefusalError) => { const failure = isLate ? cached : { ...cached };\nif ('code' in failure) throw failure; };`,
-    `const run = (cached: RefusalError, found: RefusalError | null) => { const failure = isLate ? found : { ...cached }, last = failure;\nif (last !== null) throw last; };`,
-    `const run = (cached: RefusalError, found: RefusalError | 'late') => { const failure = isLate ? found : { ...cached };\nif (typeof failure !== 'string') throw failure; };`,
-    `const run = (cached: RefusalError, found: RefusalError | null) => { const copy = { ...cached, code: 'E' };\nconst failure = isLate ? found : copy;\nif (failure !== null) throw failure; };`,
-    `const run = (refused: RefusalError, found: RefusalError | null) => { const failure = isLate ? found : { ...refused };\nif (failure instanceof RefusalError) return;\nthrow failure ?? refused; };`,
-    `class Gone extends Error { code = 1 }\nclass Coded extends Error { code = 2 }\ndeclare const isCoded: (value: unknown) => value is Coded;\nconst run = (cached: RefusalError) => { const failure = isLate ? cached : new Gone();\nif (isCoded(failure)) return;\nthrow failure; };`,
-    `const run = (found: RefusalError, stop: () => void) => { const failure = isLate ? found : stop();\nif (failure !== undefined) throw failure; };`,
-    `const run = (refused: RefusalError, stop: () => void) => { const failure = isLate ? refused : stop();\nif (failure instanceof RefusalError) return;\nthrow failure ?? refused; };`,
-    `const fail = (failure: RefusalError) => { const found = isLate ? failure : 'late';\nif (typeof found !== 'string') throw found; };`,
-    `const fail = (failure: RefusalError) => { const found = isLate ? failure : new Error('late');\nif (found instanceof RefusalError) throw found; };`,
-    `class Gone extends Error { code = 1 }\nclass Coded extends Error { code = 2 }\ndeclare const isCoded: (value: unknown) => value is Coded;\nconst run = (refused: RefusalError) => { const failure = isLate ? null : new Gone();\nif (isCoded(failure)) return;\nthrow failure ?? refused; };`,
-    `class Gone extends Error { code = 1 }\nclass Coded extends Error { code = 2 }\ndeclare const isCoded: (value: unknown) => value is Coded;\nconst run = (found: RefusalError | null, refused: RefusalError) => { const failure = found && new Gone();\nif (isCoded(failure)) return;\nthrow failure ?? refused; };`,
     `const run = (found: RefusalError) => { const failure = found;\nif (failure instanceof RefusalError) return;\nthrow failure; };`,
     `const { error } = await $try(work());\nif (error === null || error instanceof Error) return;\nthrow error;`,
     `declare const isOdd: (value: unknown) => value is { tag: 'b' };\nconst run = (found: RefusalError & { tag: 'a' }) => { const failure = found;\nif (isOdd(failure)) throw failure; };`,
     `const fail = (failure: RefusalError & { tag: 'a' } & { tag: 'b' }) => { throw failure; };`,
-    `const fail = (failure: RefusalError) => { throw null! ?? failure; };`,
-    `const fail = (failure: RefusalError | '') => { throw failure ?? new RefusalError(refusal); };`,
 
     `throw new RefusalError(refusal) as Error;`,
     `throw <Error>new RefusalError(refusal);`,
@@ -203,6 +158,7 @@ const spec = {
     `let last: unknown;\ntry { await work(); } catch (error) { last = error; }\nif (isLate) last = new Error('late');\nthrow last;`,
     `let last: unknown;\ntry { await work(); } catch (error) { last = error as Error; }\nthrow last;`,
     `let last: unknown;\ntry { await work(); } catch (error) { last = isLate ? error : 'late'; }\nthrow last;`,
+    `let last: unknown;\ntry { await work(); } catch (error) { const failed = last ?? error;\nlast = failed; }\nthrow last;`,
     `const run = async (last: unknown) => { if (isLate) throw last;\ntry { await work(); } catch (error) { last = error; } };`,
     `const run = async ({ last }: { last: unknown }) => { if (isLate) throw last;\ntry { await work(); } catch (error) { last = error; } };`,
     `const run = async ([last]: unknown[] = []) => { if (isLate) throw last;\ntry { await work(); } catch (error) { last = error; } };`,
@@ -218,13 +174,7 @@ const spec = {
     `declare const refusedWith: () => RefusalError;\nthrow refusedWith() as Error;`,
     `declare const refusedWith: () => NotFound;\nthrow refusedWith() as Error;`,
     `throw new TypeError('late') as Error;`,
-    `declare const refusedWith: () => RefusalError;\ntry { await work(); } catch (error) { const failure = isLate ? refusedWith() : error;\nthrow isLate ? failure : (failure as Error); }`,
 
-    `try { await work(); } catch (error) { const failure = error instanceof Error ? error : new Error('late');\nthrow failure; }`,
-    `try { await work(); } catch (error) { const failure = error ?? new Error('late'), last = failure;\nthrow last; }`,
-    `const { error } = await $try(work());\nconst failure = error ?? new Error('late');\nthrow failure;`,
-    `const { error } = await $try(work());\nconst failure = error && new Error('late');\nthrow failure as Error;`,
-    `const run = trySync$(() => 1);\nconst failure = isLate ? run.error : 'late';\nthrow failure;`,
     `try { await work(); } catch (error) { throw new Error('late', { cause: error }); }`,
     `try { await work(); } catch (error) { const { cause } = input;\nthrow cause; }`,
     `try { await work(); } catch (error) { if (error instanceof Error) throw error.cause; }`,
@@ -236,14 +186,65 @@ const spec = {
 
     `const a = a;\nthrow a;`,
     `const a = b, b = a;\nthrow a;`,
-    `const a = b, b = a;\nthrow a ?? new RefusalError(refusal);`,
     `let a = b, b;\nb = a;\nthrow a;`,
-    `const a = isLate ? a : b, b = a;\nthrow a;`,
   ].map(body => ({ code: sample(body), errors })),
 } satisfies Spec;
 
 it('reports a throw of anything but a RefusalError or an error the code caught', () => {
   assert.deepEqual(runSpec('refusalthrow', spec), []);
+});
+
+const finding = (body: string) =>
+  sample(`declare const findRefusal: () => RefusalError | null;
+declare const cached: RefusalError;
+try { await work(); } catch (error) {
+${body}
+}`);
+
+it('reports a branch behind a throw, and names an if instead', () => {
+  const failures = runSpec('refusalthrow', {
+    rule: refusalthrow,
+    typed,
+    valid: [
+      `const refusal = findRefusal();\nif (refusal !== null) throw refusal;\nthrow error;`,
+      `throw new RefusalError(isLate ? refusal : { ...refusal });`,
+      `declare const build: () => Promise<RefusalError>;\nthrow await (isLate ? build() : cached);`,
+      `throw (isLate ? cached : new Error('late')) as RefusalError;`,
+    ].map(body => ({ code: finding(body) })),
+    invalid: [
+      ...[
+        `isLate ? new RefusalError(refusal) : new NotFound(refusal)`,
+        `findRefusal() ?? error`,
+        `findRefusal() || error`,
+        `cached && error`,
+      ].flatMap(value => [`throw ${value};`, `throw (${value});`]),
+      `throw (findRefusal() ?? cached)!;`,
+      `throw (findRefusal() ?? cached) satisfies Error;`,
+    ].map(body => ({ code: finding(body), errors: [{ messageId: 'branch' }] })),
+  });
+  assert.deepEqual(failures, []);
+});
+
+it('reports a const that holds a branch, until it has an annotation', () => {
+  const failures = runSpec('refusalthrow', {
+    rule: refusalthrow,
+    typed,
+    valid: [
+      `const found: RefusalError | null = isLate ? cached : null;\nif (found !== null) throw found;`,
+      `const failed: unknown = findRefusal() ?? error;\nif (failed instanceof RefusalError) throw failed;`,
+      `let last = isLate ? cached : new NotFound(refusal);\nthrow last;`,
+      `const { failure } = isLate ? { failure: cached } : { failure: new NotFound(refusal) };\nthrow failure;`,
+    ].map(body => ({ code: finding(body) })),
+    invalid: [
+      `const found = isLate ? cached : null;\nif (found !== null) throw found;`,
+      `const found = findRefusal() ?? error;\nthrow found;`,
+      `const found = findRefusal() || cached;\nthrow found;`,
+      `const found = isLate && cached;\nif (found instanceof RefusalError) throw found;`,
+      `const found = (isLate ? cached : null)!;\nthrow found;`,
+      `const found = isLate ? cached : null, last = found;\nif (last !== null) throw last;`,
+    ].map(body => ({ code: finding(body), errors: [{ messageId: 'const' }] })),
+  });
+  assert.deepEqual(failures, []);
 });
 
 const failing = (body: string) =>
@@ -267,8 +268,6 @@ it('reports a value typed never, also a call that returns it', () => {
       `throw null!;`,
       `const run = (error: null) => { throw error!; };`,
       `const run = <Left extends never>(left: Left) => { throw left; };`,
-      `throw isLate ? fail('late') : new Error('late');`,
-      `try { await work(); } catch (error) { throw isLate ? fail('late') : error; }`,
     ].flatMap(body => [
       { code: failing(body), errors },
       {
@@ -347,11 +346,6 @@ it('takes the classes of the option in place of RefusalError, and names them', (
       `declare const isLate: boolean;\nconst failure: Error = isLate ? new ExitError() : new Error('late');\nif (failure instanceof ExitError) throw failure;`,
     ].map(body => ({ code: ownClasses(body), options })),
     invalid: [
-      // `ExitError` adds no member, so TypeScript can type each whole as `ExitError`.
-      `declare const isLate: boolean;\nthrow isLate ? new ExitError() : new Error('late');`,
-      `declare const find: () => ExitError | undefined;\nthrow find() ?? new Error('late');`,
-      `declare const isLate: boolean;\nconst failure = isLate ? new ExitError() : new Error('late');\nthrow failure;`,
-      `declare const isLate: boolean;\nconst failure = isLate ? new ExitError() : new Error('late');\nif (failure instanceof ExitError) throw failure;`,
       `declare const build: () => RefusalError;\nthrow build();`,
       `const fail = (failure: RefusalError) => { throw failure; };`,
     ].map(body => ({
@@ -385,6 +379,10 @@ it('names what to throw instead: RefusalError of @honeyglass/utils/ts', () => {
       {
         code: `let last: unknown = null;\ntry { await work(); } catch (error) { last = error; }\nthrow last;`,
         errors: [{ message: /annotated 'unknown' that takes nothing else, not even null/ }],
+      },
+      {
+        code: `const run = (cached: RefusalError) => { throw isLate ? cached : new NotFound(refusal); };`,
+        errors: [{ message: /Write an 'if', and let each 'throw' throw one value/ }],
       },
       {
         code: `const run = (cached: RefusalError) => { const failure = isLate ? cached : { ...cached };\nif (failure instanceof RefusalError) throw failure; };`,

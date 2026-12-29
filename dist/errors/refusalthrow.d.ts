@@ -10,6 +10,8 @@ declare const _default: {
         messages: {
             refusal: string;
             classes: string;
+            branch: string;
+            const: string;
         };
         schema: {
             type: "object";

@@ -1232,9 +1232,8 @@ const portOf = (port: number) => {
 ```
 
 The type at the `throw` decides: a value typed `RefusalError`, or a class that extends it, passes, such
-as `throw portRefused(port)`. In a conditional, `??` and `||` each side has to pass by itself. The
-error of a `catch` or of `$try` is thrown again as it is, with no cast: `throw error as Error` is
-reported.
+as `throw portRefused(port)`. The error of a `catch` or of `$try` is thrown again as it is, with
+no cast: `throw error as Error` is reported.
 
 ```ts
 const settingsOf = async (path: string) => {
@@ -1247,13 +1246,29 @@ const settingsOf = async (path: string) => {
 A variable that keeps a caught error for later passes with no annotation, or with `unknown`, as in
 `let last: unknown`. A parameter with `unknown` is reported.
 
-A check on a `const` that holds a conditional, `??` or `||` takes out only `null` and `undefined`, since
-TypeScript can give a wrong value, such as a copy, the type `RefusalError`. Annotate such a `const` and
-check it with `instanceof`:
+The rule looks into no conditional, `??`, `||` or `&&`. One directly behind `throw` is reported, so write an
+`if`, and let each `throw` throw one value:
 
 ```ts
-const failure: Error = isLate ? cached : { ...cached };
-if (failure instanceof RefusalError) throw failure;
+// reported
+throw findRefusal() ?? error;
+
+// instead
+const refusal = findRefusal();
+if (refusal !== null) throw refusal;
+throw error;
+```
+
+A `const` that holds one is reported too, also after a check, until it has an annotation:
+
+```ts
+// reported
+const found = isLate ? cached : null;
+if (found !== null) throw found;
+
+// instead
+const found: RefusalError | null = isLate ? cached : null;
+if (found !== null) throw found;
 ```
 
 A repository with error classes of its own names them in `eslint.config.ts`. They stand in place of

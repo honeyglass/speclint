@@ -39,7 +39,7 @@ It does not see these:
 ## refusalthrow
 
 `refusalthrow` reports a `throw` of anything but a `RefusalError` or an error the code caught. It asks
-the type of each value the `throw` can take.
+the type of the value.
 
 ```ts
 throw new Error('late'); // reported
@@ -56,33 +56,32 @@ It lets these through:
 - the error of a `catch`, and of `$try(work)` or `trySync$(work)`, thrown again with no cast, also
   through a variable and in a nested function
 
-The rule looks past a `const` without an annotation, and into a conditional, `??`, `||` and `&&`. Each
-side has to pass by itself; of an `&&` whose type fits, only the right side has to. The left side of
-`??` counts without `null` and `undefined`, and the left side of `||` without its falsy values. Here
-`cached` is a `RefusalError`, and `error` is a caught error:
+The rule looks into no branch: a conditional, `??`, `||` or `&&`. One directly behind `throw` is reported,
+whatever its sides are; parentheses, `!` and `satisfies` around it do not count. Write an `if`, and let
+each `throw` throw one value. Here `error` is a caught error:
 
 ```ts
-throw isLate ? cached : { ...cached }; // reported: the copy is no `RefusalError`
-throw found ? cached : fail('not found'); // reported, where `fail` returns `never`
-throw findRefusal() ?? error; // let through
+throw findRefusal() ?? error; // reported
+
+const refusal = findRefusal(); // instead
+if (refusal !== null) throw refusal;
+throw error;
 ```
 
-The same holds for a branch behind a `const`. A check on a `const` that holds a conditional, `??` or `||`
-takes out only `null` and `undefined`. Any other wrong side of these stays in after every check, since
-TypeScript compares objects by their shape: it gives the copy above the type `RefusalError`, and after a
-type guard for one class it also drops another class with the same members. Annotate the `const` and
-check it with `instanceof`:
+The rule looks past a `const` without an annotation, to the value it holds. Where it finds a branch there,
+the `throw` is reported, also after a check. With an annotation the type counts. Here `cached` is a
+`RefusalError`:
 
 ```ts
 const found = isLate ? cached : null;
-if (found !== null) throw found; // let through
+if (found !== null) throw found; // reported
 
-const failed = isLate ? cached : new Error('late');
-if (failed instanceof RefusalError) throw failed; // reported
-
-const failure: Error = isLate ? cached : new Error('late');
-if (failure instanceof RefusalError) throw failure; // let through
+const found: RefusalError | null = isLate ? cached : null; // instead
+if (found !== null) throw found;
 ```
+
+TypeScript compares objects by their shape, so a copy such as `{ ...cached }` fits this annotation too.
+Behind `const failure: Error`, a check with `instanceof RefusalError` stops the copy.
 
 A cast or an annotation states the type of the `throw`. Behind one that does not fit, no `new C(…)` and
 no caught error passes:
@@ -94,9 +93,10 @@ throw error; // instead
 ```
 
 The annotation `unknown` is the one exception, for a caught error that is thrown later. A variable with
-it passes when every value it is assigned is a caught error, the one of its declaration included. A
-parameter with it is reported, since its first value comes from the caller. Keep the error in a
-variable of its own instead, declared without a value:
+it passes when every value it is assigned is a caught error, the one of its declaration included. Where
+such a value is a branch, each side of it has to be a caught error. A parameter with it is reported,
+since its first value comes from the caller. Keep the error in a variable of its own instead, declared
+without a value:
 
 ```ts
 let last: unknown;
@@ -121,19 +121,23 @@ return fail('late'); // instead, where TypeScript asks for a `return`
 It reports these, although the value may be right:
 
 - a value typed `any`, `unknown` or `Error`, until a check such as `instanceof RefusalError` narrows it
-- a value that may be `null`, `undefined` or `false`, until a check, `??` or `||` leaves that out
-- a `const` with a branch, after a check that does take the wrong side out, such as `typeof` for a text,
-  until the `const` has an annotation
+- a value that may be `null`, `undefined` or `false`, until a check leaves that out
+- a caught error in a variable annotated `unknown | null`: only `unknown` alone is the exception
+- a caught error beside a side that is never thrown, as in `last = null ?? error` with `let last: unknown`
 - the `cause` of a caught error, and the parameter of a `.catch` callback
 
 It does not see these:
 
-- a wrong type: the rule believes the type, so `throw {} as RefusalError` passes. Without a branch it
-  also believes the type a check leaves
+- a wrong type: the rule believes the type, so `throw {} as RefusalError` passes. It also believes the
+  type that a check or a `!` leaves, so `throw found!` passes where `found` can be `null`
 - what stands behind a `let`, a property or a call: only its type counts, and of a `let` also whether
   it takes a caught error. So `let last = isLate ? error : new Error('late')` passes. With
   `class HttpError extends Error {}`, a function that returns `isLate ? new HttpError() : new Error()`
   can have the type `HttpError`, and a `throw` of its call then passes
+- a branch at any other place, such as behind `await`, in an element, in a pattern, behind a comma or in
+  an assignment that is thrown: `throw await (isLate ? cached : { ...cached })` passes, by its type
+- a parameter without an annotation that is assigned a caught error: it passes, although its first value
+  comes from the caller
 - `Promise.reject(…)`, `reject(…)` and `generator.throw(…)`: they are no `throw`
 - another class under one of the names, such as `class RefusalError extends Error {}` in the project
   itself: names are compared, not the modules they come from

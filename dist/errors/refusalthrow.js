@@ -1,5 +1,5 @@
-import { declaredOf, errorSourcesOf, initOf, isTryCall, originalName, originalNode, readsOf, ts, typesOf, variableOf, } from '#core';
-import { CASTS, CLASSES } from "./limits.js";
+import { declaredOf, errorSourcesOf, initOf, isTryCall, originalName, readsOf, ts, typesOf, } from '#core';
+import { BRANCHES, CASTS, CLASSES } from "./limits.js";
 import { annotationOf, assignedTo, rethrownOf } from "./refusalthrow.caught.js";
 export default {
     meta: {
@@ -10,8 +10,10 @@ export default {
             requiresTypeChecking: true,
         },
         messages: {
-            refusal: "Nothing shows that this 'throw' takes only a RefusalError or an error the code caught, so it does not say what kind of failure this is and who acts next. Write throw new RefusalError({ kind, step, reason, next }) with RefusalError from '@honeyglass/utils/ts'. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass. Annotate a 'const' that can hold one of several values, as in const failure: Error, and check it with instanceof before the 'throw'.",
-            classes: "Nothing shows that this 'throw' takes only an error of a class the option 'classes' of this rule names or an error the code caught, so its reader cannot tell what kind of failure this is. Throw a new error of one of these classes instead: {{classes}}. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass. Annotate a 'const' that can hold one of several values, as in const failure: Error, and check it with instanceof before the 'throw'.",
+            refusal: "Nothing shows that this 'throw' takes only a RefusalError or an error the code caught, so it does not say what kind of failure this is and who acts next. Write throw new RefusalError({ kind, step, reason, next }) with RefusalError from '@honeyglass/utils/ts'. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass.",
+            classes: "Nothing shows that this 'throw' takes only an error of a class the option 'classes' of this rule names or an error the code caught, so its reader cannot tell what kind of failure this is. Throw a new error of one of these classes instead: {{classes}}. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass.",
+            branch: "This 'throw' takes one of several values, and the rule looks into no conditional, '??', '||' or '&&'. Write an 'if', and let each 'throw' throw one value, as in if (refusal !== null) throw refusal; throw error;",
+            const: "This 'throw' takes a 'const' that holds one of several values, and the rule looks into no conditional, '??', '||' or '&&'. Annotate the 'const' with the type it can hold, as in const failure: Error, and check it with instanceof before the 'throw'.",
         },
         schema: [
             {
@@ -32,8 +34,8 @@ export default {
     create: (context) => {
         const types = typesOf(context, 'refusalthrow');
         const option = context.options[0];
-        const messageId = isOption(option) ? 'classes' : 'refusal';
         const classes = isOption(option) ? option.classes : CLASSES;
+        const refused = isOption(option) ? 'classes' : 'refusal';
         const errors = [];
         const thrown = [];
         return {
@@ -50,19 +52,13 @@ export default {
             },
             // A `throw` can stand above the `$try` call whose error it takes, such as in a function.
             'Program:exit': () => {
-                const caught = rethrownOf(context, errors);
-                const isAllowed = (value) => {
-                    if (isNever(types, types.typeOf(value.node)))
-                        return false;
-                    return caught.has(value.node) || isNamed(context, value) || isFit(types, value);
-                };
-                const known = new Map();
+                const allowed = { classes, caught: rethrownOf(context, errors) };
                 for (const node of thrown) {
-                    const value = { node, part: 'whole', classes, check: 'none' };
-                    const values = valuesOf(context, types, known, value);
-                    // A name annotated `unknown` that is only assigned itself has no value.
-                    if (values.length > 0 && values.every(isAllowed))
+                    const path = pathOf(context, types, node);
+                    const branch = branchOf(path);
+                    if (branch === undefined && isAllowed(context, types, allowed, path))
                         continue;
+                    const messageId = branch ?? refused;
                     context.report({ node, messageId, data: { classes: classes.join(', ') } });
                 }
             },
@@ -71,112 +67,78 @@ export default {
 };
 // The key is enough here: ESLint has checked the option against `schema` before.
 const isOption = (option) => typeof option === 'object' && option !== null && 'classes' in option;
-/** The values a `throw` can take, past each branch and each name that shows what it holds. */
-const valuesOf = (context, types, known, thrown) => {
-    const queue = [thrown];
-    const seen = new Map();
-    const values = [];
-    for (const value of queue) {
-        const { node } = value;
-        const asked = seen.get(node) ?? new Set();
-        if (asked.has(questionOf(value)))
-            continue;
-        seen.set(node, asked.add(questionOf(value)));
-        const isAsThrown = questionOf(value) === questionOf(thrown);
-        const passed = (isAsThrown && known.get(node)) || passedBy(context, types, value);
-        if (passed.length === 0)
-            values.push(value);
-        queue.push(...passed);
+const pathOf = (context, types, node) => {
+    const steps = new Set([node]);
+    let value = node;
+    for (const step of steps) {
+        value = step;
+        const next = nextOf(context, types, step);
+        if (next)
+            steps.add(next);
     }
-    // The next `throw` of a name in a chain such as `const last = failure` then walks one step.
-    if (thrown.node.type !== 'Identifier')
-        return values;
-    const [, behind] = queue;
-    const isWalked = behind !== undefined && values.includes(behind) === false;
-    if (isWalked && questionOf(behind) === questionOf(thrown))
-        known.set(behind.node, values);
-    return values;
+    return { steps: [...steps], value };
 };
-const questionOf = ({ part, classes, check }) => `${part} ${classes.length} ${check}`;
-const passedBy = (context, types, value) => {
-    const { node, part } = value;
-    if (CASTS.has(node.type))
-        return [];
+const nextOf = (context, types, node) => {
+    if (CASTS.has(node.type) || isNever(types, types.typeOf(node)))
+        return undefined;
     if (node.type === 'Identifier')
-        return passedByName(context, types, { ...value, node });
-    if (node.type === 'LogicalExpression')
-        return passedByLogical(types, value, node);
-    if (node.type === 'ConditionalExpression')
-        return [node.consequent, node.alternate].map(side => ({ ...sideOf(value), node: side }));
-    // `!`, `satisfies` and `?.`. The `expression` of an arrow function is a boolean.
-    if ('expression' in node === false || typeof node.expression !== 'object')
-        return [];
-    const kind = node.type;
-    if (kind !== 'TSNonNullExpression')
-        return [{ ...value, node: node.expression }];
-    // `null!` hands on nothing, and its type `never` fits no class.
-    if (isNever(types, types.typeOf(node)))
-        return [];
-    return [{ ...value, node: node.expression, part: withoutNull(part) }];
+        return annotationOf(context, node) === 'none' ? initOf(context, node) : undefined;
+    // The `expression` of an arrow function is a boolean.
+    return 'expression' in node && typeof node.expression === 'object' ? node.expression : undefined;
 };
-const sideOf = (value) => value.check === 'whole' ? { ...value, check: 'side' } : value;
-const withoutNull = (part) => (part === 'truthy' ? 'truthy' : 'present');
-const passedByLogical = (types, value, { operator, left, right }) => {
-    const side = sideOf(value);
-    const last = { ...side, node: right };
-    if (operator === '??')
-        return [{ ...side, node: left, part: withoutNull(value.part) }, last];
-    if (operator === '||')
-        return [{ ...side, node: left, part: 'truthy' }, last];
-    // The left side hands on what is falsy, and a left side that is always truthy leaves no trace in
-    // the type of an `&&`.
-    const isRightAlone = value.check !== 'none' || isFit(types, value);
-    return isRightAlone ? [last] : [{ ...value, node: left }, last];
+const branchOf = ({ steps, value }) => {
+    if (BRANCHES.has(value.type) === false)
+        return undefined;
+    return steps.some(({ type }) => type === 'Identifier') ? 'const' : 'branch';
 };
-const passedByName = (context, types, value) => {
-    const annotation = annotationOf(context, value.node);
-    const after = types.typeOf(value.node);
-    if (annotation === 'other' || isNever(types, after))
-        return [];
-    if (annotation === 'unknown') {
-        if (isFit(types, value))
-            return [];
-        const demand = { part: value.part, classes: [], check: 'none' };
-        return assignedTo(context, value.node).map(node => ({ ...demand, node }));
+const isAllowed = (context, types, { classes, caught }, { steps, value }) => {
+    if (isNever(types, types.typeOf(value)))
+        return false;
+    if (steps.some(step => isFit(types, classes, step)))
+        return true;
+    return isNamed(context, classes, value) || isCaught(context, types, caught, value);
+};
+/** Whether a value is a caught error, or a name annotated `unknown` that is assigned nothing else. */
+const isCaught = (context, types, caught, thrown) => {
+    const nodes = new Set([thrown]);
+    // A name that is only assigned itself holds no error.
+    let isFound = false;
+    for (const node of nodes) {
+        const path = pathOf(context, types, node);
+        if (isNever(types, types.typeOf(path.value)))
+            return false;
+        const assigned = assignedBy(context, path);
+        for (const value of assigned ?? [])
+            nodes.add(value);
+        if (assigned !== undefined)
+            continue;
+        if (caught.has(path.value) === false)
+            return false;
+        isFound = true;
     }
-    const init = initOf(context, value.node);
-    if (init === null || init === undefined)
-        return [];
-    if (isCircle(context, value.node, init))
-        return [];
-    const isChecked = types.typeOf(init) !== after && isFit(types, value);
-    return [{ ...value, node: init, check: isChecked ? 'whole' : value.check }];
+    return isFound;
 };
-// Such as `const a = b, b = a`. Each circle holds a name that is read before its declaration ends,
-// so only such a name costs a walk along the whole chain.
-const isCircle = (context, name, init) => {
-    if (init.type !== 'Identifier')
-        return false;
-    const declaration = variableOf(context, init)?.defs[0]?.node;
-    if (declaration === undefined)
-        return false;
-    const { sourceCode } = context;
-    const isDeclared = sourceCode.getRange(declaration)[1] <= sourceCode.getRange(init)[0];
-    return isDeclared === false && originalNode(context, name) === name;
+/** What a name annotated `unknown` can take: each value it is assigned, and each side of one. */
+const assignedBy = (context, path) => {
+    const { value } = path;
+    if (value.type === 'Identifier' && annotationOf(context, value) === 'unknown')
+        return assignedTo(context, value);
+    if (branchOf(path) !== 'branch')
+        return undefined;
+    if (value.type === 'ConditionalExpression')
+        return [value.consequent, value.alternate];
+    return value.type === 'LogicalExpression' ? [value.left, value.right] : undefined;
 };
-const isNamed = (context, { node, classes }) => {
+const isNamed = (context, classes, node) => {
     if (node.type !== 'NewExpression')
         return false;
     const name = originalName(context, node.callee);
     return classes.some(allowed => allowed === name);
 };
-const isFit = (types, value) => isOneOf(types, types.typeOf(value.node), value);
-const isOneOf = (types, type, demand) => {
+const isFit = (types, classes, node) => isOneOf(types, classes, types.typeOf(node));
+const isOneOf = (types, classes, type) => {
     const members = membersOf(types, type).filter(member => isNever(types, member) === false);
-    if (demand.check === 'whole')
-        return members.length > 0;
-    const isRight = (member) => isLeftOut(types, member, demand) || isInstance(types, demand.classes, member);
-    return members.length > 0 && members.every(isRight);
+    return members.length > 0 && members.every(member => isInstance(types, classes, member));
 };
 const membersOf = (types, type) => {
     const known = types.checker.getBaseConstraintOfType(type) ?? type;
@@ -184,7 +146,7 @@ const membersOf = (types, type) => {
 };
 const isInstance = (types, classes, type) => {
     if (type.isIntersection())
-        return type.types.some(member => isOneOf(types, member, { part: 'whole', classes, check: 'none' }));
+        return type.types.some(member => isOneOf(types, classes, member));
     const declared = declaredOf(types, type);
     if (declared === undefined)
         return false;
@@ -192,19 +154,6 @@ const isInstance = (types, classes, type) => {
     // `getName` answers `default` for the class of an `export default`.
     classes.includes(types.checker.symbolToString(declared.symbol)) ||
         types.checker.getBaseTypes(declared).some(base => isInstance(types, classes, base)));
-};
-const NULLISH = ts.TypeFlags.Null | ts.TypeFlags.Undefined;
-const isLeftOut = (types, type, { part, check }) => {
-    // A side typed `void` can hold any value: `() => void` takes a function that returns one.
-    const nullish = check === 'side' ? NULLISH : NULLISH | ts.TypeFlags.Void;
-    if ((type.flags & nullish) !== 0)
-        return check === 'side' || part !== 'whole';
-    return part === 'truthy' && isFalsy(types, type);
-};
-const isFalsy = ({ checker }, type) => {
-    if (type.isLiteral() === false)
-        return checker.typeToString(type) === 'false';
-    return typeof type.value === 'object' ? type.value.base10Value === '0' : !type.value;
 };
 // `RefusalError & { tag: 'a' } & { tag: 'b' }` keeps the flag of an intersection, and only its text
 // says that TypeScript reduces it to `never`.

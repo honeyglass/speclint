@@ -244,6 +244,8 @@ declare const speclint: {
                 messages: {
                     refusal: string;
                     classes: string;
+                    branch: string;
+                    const: string;
                 };
                 schema: {
                     type: "object";
