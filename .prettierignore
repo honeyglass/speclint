@@ -6,3 +6,6 @@ pnpm-lock.yaml
 
 # written by nix
 flake.lock
+
+# the study's probe files and results: the measure counts their statements by line
+plannings/study-speclint/

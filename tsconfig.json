@@ -14,5 +14,5 @@
     "noEmit": true
   },
   "include": ["**/*.ts"],
-  "exclude": ["dist", "tests/fixtures"]
+  "exclude": ["dist", "tests/fixtures", "plannings/study-speclint"]
 }
