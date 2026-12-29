@@ -58,6 +58,26 @@ const spec = {
     `const build = async () => new RefusalError(refusal);\nconst failure = await build();\nthrow failure;`,
     `declare const fail: () => never;\nthrow fail();`,
 
+    `declare const library: { run(): Promise<{ data: string; error: null } | { data: null; error: RefusalError }> };\nconst { error } = await library.run();\nif (error !== null) throw error;`,
+    `declare const check: () => RefusalError | undefined;\nconst found: RefusalError | undefined = check();\nif (found !== undefined) throw found;`,
+    `const fail = (failure: RefusalError) => { throw failure; };`,
+    `const fail = (failure: Lost<string>) => { throw failure; };`,
+    `const fail = (failure: RefusalError | NotFound) => { throw failure; };`,
+    `const fail = (result: { error: RefusalError }) => { throw result.error; };`,
+    `const fail = (failure: RefusalError & { path: string }) => { throw failure; };`,
+    `const fail = <Failure extends NotFound>(failure: Failure) => { throw failure; };`,
+    `const fail = (left: never) => { throw left; };`,
+    `const fail = (error: unknown) => { if (error instanceof RefusalError) throw error; };`,
+    `let last;\nlast = new RefusalError(refusal);\nthrow last;`,
+    `throw {} as RefusalError;`,
+    `throw new Error('work failed') as RefusalError;`,
+    `throw await (input as Promise<RefusalError>);`,
+    `const fail = (failure: RefusalError) => { throw failure as Error; };`,
+
+    `declare const find: () => RefusalError | undefined;\nthrow find() ?? find() ?? new RefusalError(refusal);`,
+    `declare const find: () => RefusalError | undefined;\nthrow find() || new RefusalError(refusal);`,
+    `declare const find: () => RefusalError | undefined;\nconst { error } = await $try(work());\nconst found = find();\nthrow found === undefined ? error : found;`,
+
     `try { await work(); } catch (error) { const rethrow = () => { throw error; }; rethrow(); }`,
     `try { await work(); } catch (error) { const failed = error;\nthrow failed as Error; }`,
     `let last;\ntry { await work(); } catch (error) { last = error; }\nthrow last;`,
@@ -81,7 +101,6 @@ const spec = {
     `const failure = new Error('work failed');\nthrow failure;`,
 
     `throw new RefusalAlias(refusal);`,
-    `throw new Error('work failed') as RefusalError;`,
     `throw isLate ? new RefusalError(refusal) : new Error('late');`,
     `throw isLate && new RefusalError(refusal);`,
     `throw RefusalError;`,
@@ -102,10 +121,20 @@ const spec = {
     `const build = async () => new RefusalError(refusal);\nthrow build();`,
     `declare const issues: { closed(): RefusalError } | undefined;\nthrow issues?.closed();`,
     `const build = async () => new Error('late');\nthrow await build();`,
-    `throw await (input as Promise<RefusalError>);`,
 
-    `const fail = (failure: RefusalError) => { throw failure; };`,
+    `const fail = (failure: RefusalError | undefined) => { throw failure; };`,
+    `const fail = (result: { error: RefusalError | null }) => { throw result.error; };`,
+    `const fail = (failure: RefusalError | Error) => { throw failure; };`,
     `const fail = (error: unknown) => { throw error; };`,
+    `const fail = (error: any) => { throw error; };`,
+    `const fail = (error: Error) => { throw error; };`,
+    `const fail = (result: { error: Error }) => { throw result.error; };`,
+    `class Foreign extends Error {}\nconst fail = (failure: Foreign) => { throw failure; };`,
+    `const fail = (failure: Error & { path: string }) => { throw failure; };`,
+    `const fail = <Failure,>(failure: Failure) => { throw failure; };`,
+    `declare const find: () => RefusalError | undefined;\nthrow find() ?? new Error('late');`,
+    `declare const find: () => RefusalError | undefined;\nthrow isLate ? find() : new RefusalError(refusal);`,
+    `declare const find: () => RefusalError | undefined;\nthrow new RefusalError(refusal) && find();`,
     `try { await work(); } catch (error) { throw new Error('late', { cause: error }); }`,
     `try { await work(); } catch (error) { const { cause } = input;\nthrow cause; }`,
     `try { await work(); } catch (error) { if (error instanceof Error) throw error.cause; }`,
@@ -180,17 +209,24 @@ it('takes the classes of the option in place of RefusalError, and names them', (
     rule: refusalthrow,
     typed,
     keep: ['ExitError'],
-    valid: [`throw new Failed();`, `throw new ExitError();`, `throw new Stopped();`].map(body => ({
+    valid: [
+      `throw new Failed();`,
+      `throw new ExitError();`,
+      `throw new Stopped();`,
+      `const fail = (failure: Stopped | null) => { if (failure !== null) throw failure; };`,
+    ].map(body => ({ code: ownClasses(body), options })),
+    invalid: [
+      `declare const build: () => RefusalError;\nthrow build();`,
+      `const fail = (failure: RefusalError) => { throw failure; };`,
+      // TypeScript types each of these as an `ExitError` alone, since the class adds no member.
+      `declare const isLate: boolean;\nthrow isLate ? new ExitError() : new Error('late');`,
+      `declare const find: () => ExitError | undefined;\nthrow find() ?? new Error('late');`,
+      `declare const isLate: boolean;\nconst failure = isLate ? new ExitError() : new Error('late');\nthrow failure;`,
+    ].map(body => ({
       code: ownClasses(body),
       options,
+      errors: [{ message: /HttpError, ExitError/ }],
     })),
-    invalid: [
-      {
-        code: ownClasses(`declare const build: () => RefusalError;\nthrow build();`),
-        options,
-        errors: [{ message: /HttpError, ExitError/ }],
-      },
-    ],
   });
   assert.deepEqual(failures, []);
 });

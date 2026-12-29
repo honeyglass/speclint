@@ -1198,7 +1198,7 @@ with `void`.
 
 #### `@honeyglass/speclint/refusalthrow`
 
-A `throw` takes a new `RefusalError`, whose `kind` says who acts next, or an error the code caught.
+A `throw` takes a `RefusalError`, whose `kind` says who acts next, or an error the code caught.
 
 ```ts
 // reported
@@ -1219,8 +1219,8 @@ const portOf = (port: number) => {
 };
 ```
 
-A call passes where its return type is `RefusalError` or a class that extends it, such as
-`throw portRefused(port)`. The error of a `catch` or of `$try` is thrown again as it is:
+The type at the `throw` decides: a value typed `RefusalError`, or a class that extends it, passes, such
+as `throw portRefused(port)`. The error of a `catch` or of `$try` is thrown again as it is:
 
 ```ts
 const settingsOf = async (path: string) => {

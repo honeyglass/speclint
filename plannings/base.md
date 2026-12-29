@@ -524,10 +524,13 @@ thrown: `const { data } = await $try(work)`. Changes:
 - Option `classes`, default `['RefusalError']`.
 - It passes, as today: `new C(…)` with `C` one of the classes; a rethrown caught error; a thrown
   error of `$try`.
-- New: a thrown call passes when the call's return type is one of the classes or extends one,
-  such as `throw refusedWith(…)`. In one repository the rule reported 161 such lines. Any other
-  thrown value is reported, one of type `unknown` included, unless it is the caught error or the
-  error of `$try`.
+- New, decided by the person on 2026-12-29: the type at the `throw` decides. A thrown value whose
+  type is one of the classes or extends one passes, such as `throw refusedWith(…)`, also when no
+  `new` and no call stands behind it, such as `if (error !== null) throw error` after a library.
+  In one repository the rule reported 161 such lines. In a union every member has to fit.
+  `unknown`, `any`, `Error` and everything else stay reported, unless it is the caught error or
+  the error of `$try`. The rule believes the type: `throw {} as RefusalError` passes, and the
+  README names this limit.
 - Its message names `'lpm/utils.ts' in a hooks module` today: write one that names no project.
 - 5 and 6 cases come along.
 - It reports this repository's own `throw new Error(…)` (the resolver's `typesOf`, the rule

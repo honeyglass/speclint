@@ -38,36 +38,39 @@ It does not see these:
 
 ## refusalthrow
 
-`refusalthrow` reports a `throw` of anything but a new `RefusalError` or an error the code caught.
+`refusalthrow` reports a `throw` of anything but a `RefusalError` or an error the code caught. The type
+at the `throw` decides.
 
 ```ts
 throw new Error('late'); // reported
 throw new RefusalError(refusal); // let through
 throw portRefused(port); // let through where it returns a RefusalError
+if (error !== null) throw error; // let through where `error` is a `RefusalError | null`
 ```
 
 It lets these through:
 
 - `new C(…)`, where `C` has the name of one of the classes, also under an import alias, or extends one
-- a call, also behind `await`, whose return type is one of the classes or extends one; each member of
-  a union has to
-- a call that returns `never`: it throws by itself, and this `throw` takes no value
+- any value whose type is one of the classes or extends one, such as a call, a parameter, a property or
+  a variable; each member of a union has to, and a type parameter counts by its constraint
+- a value of the type `never`, such as a call that throws by itself: this `throw` takes no value
 - the error of a `catch`, and of `$try(work)` or `trySync$(work)`, also through a variable and in a
   nested function
 
-It looks through a cast, a conditional, `??`, `||` and `&&`, where each side has to pass, and through a
-`const`. So `throw new Error('late') as RefusalError` is reported.
+In a conditional, `??`, `||` and `&&` each side has to pass, also where a `const` takes the value first.
+A cast to another type does not hide a value that passes: `throw new RefusalError(refusal) as Error`
+is let through.
 
 It reports these, although the value may be right:
 
-- a parameter, a property, or a `let` that holds a new `RefusalError`: the type decides for a call
-  alone. Throw where the error is made, or return it and throw the call
-- a call typed `any` or `unknown`
-- a call that may answer `undefined`, also in `findRefusal() ?? new RefusalError(refusal)`
+- a value typed `any`, `unknown` or `Error`, until a check such as `instanceof RefusalError` narrows it
+- a value that may be `null` or `undefined`, until a check narrows it or `??` takes another one
+- a side that may be `false`, as in `(isLate && refusal) || other`
 - the `cause` of a caught error, and the parameter of a `.catch` callback
 
 It does not see these:
 
+- a wrong type: the rule believes the type, so `throw {} as RefusalError` passes
 - `Promise.reject(…)`, `reject(…)` and `generator.throw(…)`: they are no `throw`
 - another class under one of the names, such as `class RefusalError extends Error {}` in the project
   itself: names are compared, not the modules they come from
@@ -86,7 +89,7 @@ The name that counts is the one the class is declared with, however a file expor
 | `export default class HttpError extends Error {}`      | `HttpError`                              |
 | `const HttpError = class extends Error {}`             | `HttpError`, from the `const`            |
 | `class Base extends Error {}`, exported as `HttpError` | `Base`                                   |
-| `export default class extends Error {}`                | none: a call that returns it is reported |
+| `export default class extends Error {}`                | none: a value of its type is reported    |
 
 A `new C(…)` also passes by the name `C` it is written with, or the one its module exports for an
 import alias.
