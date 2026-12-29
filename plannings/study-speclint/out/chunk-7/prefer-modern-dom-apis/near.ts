@@ -1,0 +1,11 @@
+declare const parentNode: HTMLElement, referenceNode: HTMLElement, newNode: HTMLElement, oldNode: HTMLElement;
+declare const position: InsertPosition;
+declare const nodes: [HTMLElement, HTMLElement];
+declare const list: { insertBefore(value: string, reference: string): number };
+const a: HTMLElement = parentNode.insertBefore(newNode, referenceNode.nextSibling);
+const b: HTMLElement = document.body.replaceChild(newNode, oldNode);
+const c: HTMLElement = parentNode.replaceChild(nodes[0], nodes[1]);
+const d: Element | null = referenceNode.insertAdjacentElement(position, newNode);
+const e: Element | null = document.body.insertAdjacentElement('beforeend', newNode);
+const f: number = list.insertBefore('a', 'b');
+export {};

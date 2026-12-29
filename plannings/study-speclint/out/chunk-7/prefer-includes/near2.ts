@@ -1,0 +1,11 @@
+declare const values: string[];
+declare function isSmall(value: unknown): value is 'small';
+export {};
+const small: boolean = values.some(isSmall);
+const text: boolean = values.some(value => typeof value === 'string');
+const index: number = values.indexOf('small');
+declare const states: ('on' | 'off')[];
+declare const sizes: number[];
+const active: boolean = states.some(state => state !== 'on');
+const missing: boolean = values.some(value => value == null);
+const positive: boolean = sizes.some(size => size > 0);

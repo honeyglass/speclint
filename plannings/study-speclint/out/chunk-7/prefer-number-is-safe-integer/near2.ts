@@ -1,0 +1,10 @@
+declare const value: unknown, values: unknown[];
+const a: boolean = Number.isSafeInteger(value);
+const b: boolean[] = values.map(Number.isInteger);
+const check = Number.isInteger;
+const c: boolean = check(value);
+declare const response: Promise<number>;
+const d: Promise<boolean> = response.then(Number.isInteger);
+let e: ReturnType<typeof Number.isInteger> = true;
+const f: boolean[] = Array.from(values, Number.isInteger);
+export {};

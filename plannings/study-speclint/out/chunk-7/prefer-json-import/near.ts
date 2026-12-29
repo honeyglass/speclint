@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const require = createRequire(import.meta.url);
+declare function take(value: string): void;
+const load = (): {name: string} => JSON.parse(fs.readFileSync('./data.json', 'utf8'));
+const text = fs.readFileSync('./data.json', 'utf8'); const parsed: {name: string} = JSON.parse(text);
+take(fs.readFileSync('./data.json', 'utf8'));
+let current: string = fs.readFileSync('./data.json', 'utf8'); current = 'next';
+let raw = fs.readFileSync('./data.json', 'utf8'); raw = 'next';
+const loadRequired = (): {name: string} => require('./data.json');
+let later: {name: string}; later = JSON.parse(fs.readFileSync('./data.json', 'utf8'));
+export { load, parsed, current, raw, loadRequired };

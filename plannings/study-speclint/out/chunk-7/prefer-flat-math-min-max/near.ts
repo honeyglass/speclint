@@ -1,0 +1,11 @@
+declare const a: number, b: number, c: number;
+declare const rows: number[][];
+declare function take(value: number): void;
+export {};
+const low = Math.min(a, b); const lowest: number = Math.min(low, c);
+const high = Math.max(a, b); const highest: number = Math.max(high, c);
+take(Math.min(a, b));
+let floor = Math.min(a, b); floor = c;
+const lows = rows.map(row => Math.min(...row)); const bottom: number = Math.min(...lows);
+const peaks = [Math.max(a, b)]; peaks.push(c);
+const shifted: number = Math.min(Math.min(a, b) + 1, c);

@@ -1,0 +1,11 @@
+declare const foo: number & { bar: number };
+console.log(foo | 0);
+console.log(~~foo);
+console.log(foo << 0);
+console.log(foo >> 0);
+console.log(foo.bar ^ 0);
+console.log(parseInt(String(foo), 10));
+console.log(Number.parseInt(String(foo), 10));
+let other = 37.4;
+other |= 0;
+export {};

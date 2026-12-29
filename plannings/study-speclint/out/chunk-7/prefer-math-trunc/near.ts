@@ -1,0 +1,11 @@
+declare const count: number, other: string;
+declare function take(value: string): void;
+const text = String(count);
+const a: boolean = text.includes('1');
+const b: number = parseInt(text, 10);
+take(String(count));
+let line: string = String(count);
+line = other;
+const c: number = parseInt(line, 10);
+const d: number = Number.parseInt(String(count), 16);
+export {};

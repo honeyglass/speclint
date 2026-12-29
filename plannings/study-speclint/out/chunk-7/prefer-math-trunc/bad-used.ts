@@ -1,0 +1,11 @@
+declare const foo: number & { bar: number };
+const a: number = foo | 0;
+const b: number = ~~foo;
+const c: number = foo << 0;
+const d: number = foo >> 0;
+const e: number = foo.bar ^ 0;
+const f: number = parseInt(String(foo), 10);
+const g: number = Number.parseInt(String(foo), 10);
+let other = 37.4;
+const h: number = (other |= 0);
+export { a, b, c, d, e, f, g, h };

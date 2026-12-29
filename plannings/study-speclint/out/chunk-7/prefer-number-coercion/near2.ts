@@ -1,0 +1,17 @@
+declare const value: string, values: string[];
+const parse = Number.parseFloat;
+const a: number[] = values.flatMap(parseFloat);
+const b: number[] = values.map(parseFloat);
+const c: number[] = values.map(Number.parseFloat);
+let d: ReturnType<typeof parseFloat> = 1;
+let e: ReturnType<typeof Number.parseFloat> = 1;
+const f: (text: string) => number = Number.parseFloat;
+const g: number[] = Array.from(values, parseFloat);
+const h: number = Number['parseFloat'](value);
+declare const response: Promise<string>, anything: any;
+const i: Promise<number> = response.then(parseFloat);
+const j: Promise<number> = response.then(Number.parseFloat);
+const k = (radix: 10): number => parseInt(value, radix);
+const l: number = parseInt(value, anything);
+const m: number[] = values.map(parseInt);
+export {};

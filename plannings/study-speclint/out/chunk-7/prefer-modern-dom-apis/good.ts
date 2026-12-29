@@ -1,0 +1,16 @@
+declare const parentNode: HTMLElement, referenceNode: HTMLElement, node: HTMLElement;
+declare const newNode: HTMLElement, oldNode: HTMLElement;
+oldNode.replaceWith(newNode);
+oldNode.before(newNode);
+parentNode.prepend(newNode);
+parentNode.append(newNode);
+referenceNode.before('text');
+referenceNode.prepend('text');
+referenceNode.append('text');
+referenceNode.after('text');
+referenceNode.before(newNode);
+referenceNode.prepend(newNode);
+referenceNode.append(newNode);
+referenceNode.after(newNode);
+node.replaceChildren();
+export {};

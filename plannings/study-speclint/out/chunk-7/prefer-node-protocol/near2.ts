@@ -1,0 +1,10 @@
+import { createRequire } from 'node:module';
+const load = createRequire(import.meta.url);
+const a: typeof import('node:fs') = load('fs');
+const b: typeof import('node:fs') = require('node:fs');
+const name = 'assert';
+const c: unknown = process.getBuiltinModule(name);
+const d = (id: 'path'): unknown => require(id);
+declare const anything: any;
+const e: unknown = require(anything);
+const f: unknown = process.getBuiltinModule(anything);

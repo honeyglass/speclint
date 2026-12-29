@@ -1,0 +1,10 @@
+declare const value: string, values: string[], radix: number, fixed: 10;
+declare const reader: { parseFloat(text: string): number };
+const a: number[] = values.map(Number.parseFloat);
+const b: (text: string) => number = parseFloat;
+const c: number = parseInt(value, radix);
+const d: number = parseInt(value);
+const e: number = Number.parseInt(value, fixed);
+const f: number[] = values.map(parseFloat);
+const g: number = reader.parseFloat(value);
+export {};

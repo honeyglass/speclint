@@ -1,0 +1,12 @@
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+declare const moduleUrl: string;
+declare function take(value: string): void;
+const data: string = fileURLToPath(new URL('./data.json', import.meta.url));
+const resolved: string = fileURLToPath(moduleUrl);
+take(fileURLToPath('file:///tmp/data.txt'));
+const parent: string = path.dirname(fileURLToPath(new URL('./data.json', import.meta.url)));
+const paths: string[] = [moduleUrl].map(value => fileURLToPath(value));
+const windows: string = fileURLToPath(moduleUrl, {windows: true});
+const convert: (value: string | URL) => string = fileURLToPath;
+export { data, resolved, parent, paths, windows, convert };

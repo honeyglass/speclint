@@ -1,0 +1,12 @@
+declare const values: (string | number)[];
+declare const names: (string | undefined)[];
+declare const sizes: ('small' | 'medium' | 'large')[];
+declare function isText(value: unknown): value is string;
+export {};
+const hasText: boolean = values.some(isText);
+const hasString: boolean = values.some(value => typeof value === 'string');
+const hasName: boolean = names.some(name => name !== undefined);
+const hasEdge: boolean = sizes.some(size => size === 'small' || size === 'large');
+const hasOther: boolean = sizes.some(size => size !== 'small');
+const tuple = [1, 'a'] as const; const hasNumber: boolean = tuple.some(value => typeof value === 'number');
+const found: number = sizes.indexOf('small');
