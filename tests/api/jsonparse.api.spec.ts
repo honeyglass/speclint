@@ -97,6 +97,11 @@ const withoutHelper = {
         'declare const JSON: { parse(text: string): string };\nconst value = JSON.parse(text);',
       ),
     },
+    {
+      code: sample(
+        'type JSON = string;\nconst JSON = { parse: (text: string): JSON => text };\nconst value = JSON.parse(text);',
+      ),
+    },
     { code: sample('const { stringify, ...rest } = JSON;') },
     {
       code: sample(
@@ -114,6 +119,9 @@ const withoutHelper = {
       filename: HELPER_FILE,
     },
     { code: 'export const read = text => JSON.parse(text);', filename: 'core/read.mjs' },
+    { code: sample('type JSON = string | JSON[];\nconst value: JSON = JSON.parse(text);') },
+    { code: sample('interface JSON { name: string }\nconst value: JSON = JSON.parse(text);') },
+    { code: sample('const read = <JSON,>(text: string): JSON => JSON.parse(text);') },
   ].map(test => ({ ...test, errors })),
 } satisfies Spec;
 

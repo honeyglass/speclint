@@ -55,6 +55,7 @@ const isJson = (context, node) => {
     const original = originalNode(context, node);
     if (original.type !== 'Identifier' || original.name !== 'JSON')
         return false;
-    const variable = variableOf(context, original);
-    return variable === undefined || variable.defs.length === 0;
+    // ESLint's types do not know the definition of a type, which leaves the value `JSON` the global.
+    const kinds = variableOf(context, original)?.defs.map(def => def.type) ?? [];
+    return kinds.every(kind => kind === 'Type');
 };
