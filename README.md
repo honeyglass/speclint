@@ -32,7 +32,7 @@ as the last block, `globals.node` or `globals.browser`:
 | Package             | Why                                                                                   |
 | :------------------ | :------------------------------------------------------------------------------------ |
 | `eslint`            | 10.4 or newer; it runs the rules                                                      |
-| `typescript`        | below 6.1.0, as typescript-eslint supports it                                         |
+| `typescript`        | 5.0.2 or newer, for the types of utils; below 6.1.0, as typescript-eslint supports it |
 | `jiti`              | ESLint loads an `eslint.config.ts` through it                                         |
 | a `tsconfig.json`   | it covers every TypeScript file ESLint reads; a rule that needs types stops on others |
 | `@honeyglass/utils` | `$try` and `RefusalError` come from it; speclint does not load without it; not on npm |

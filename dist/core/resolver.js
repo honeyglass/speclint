@@ -1,0 +1,120 @@
+import { typesMissing } from "./issues.js";
+import { PASSING } from "./limits.js";
+export const variableOf = (context, node) => {
+    for (let scope = context.sourceCode.getScope(node); scope !== null; scope = scope.upper) {
+        const found = scope.set.get(node.name);
+        if (found !== undefined)
+            return found;
+    }
+    return undefined;
+};
+/** The name a module exports, so a rule reads `$try` for `import { $try as attempt }`. */
+export const originalName = (context, node) => {
+    if (node.type !== 'Identifier')
+        return undefined;
+    const def = variableOf(context, node)?.defs[0];
+    if (def?.type !== 'ImportBinding' || def.node.type !== 'ImportSpecifier')
+        return node.name;
+    const { imported } = def.node;
+    return imported.type === 'Identifier' ? imported.name : imported.value;
+};
+export const stringOf = (context, node) => {
+    const original = originalNode(context, node);
+    if (original.type === 'Literal')
+        return typeof original.value === 'string' ? original.value : undefined;
+    if (original.type !== 'TemplateLiteral' || original.expressions.length > 0)
+        return undefined;
+    return original.quasis[0]?.value.cooked ?? undefined;
+};
+export const originalNode = (context, node) => {
+    const visited = new Set();
+    let original = node;
+    while (visited.has(original) === false) {
+        visited.add(original);
+        original = initOf(context, original) ?? original;
+    }
+    return original;
+};
+export const initOf = (context, node) => {
+    if (node.type !== 'Identifier')
+        return undefined;
+    const def = variableOf(context, node)?.defs[0];
+    if (def?.type !== 'Variable' || def.parent.kind !== 'const')
+        return undefined;
+    return def.node.id.type === 'Identifier' ? def.node.init : undefined;
+};
+export const keyOf = (context, node) => {
+    if (node.type !== 'Property' && node.type !== 'MemberExpression')
+        return undefined;
+    const key = node.type === 'Property' ? node.key : node.property;
+    if (node.computed)
+        return stringOf(context, key);
+    return key.type === 'Identifier' ? key.name : stringOf(context, key);
+};
+/** The node that uses a value, past those that pass it through, and the value as that node holds it. */
+export const usageOf = (context, node) => {
+    const ancestors = context.sourceCode.getAncestors(node);
+    let value = node;
+    for (const parent of ancestors.reverse()) {
+        const isPassing = PASSING.has(parent.type) ||
+            (parent.type === 'ConditionalExpression' && parent.test !== value);
+        if (isPassing === false)
+            return { value, parent };
+        value = parent;
+    }
+    return { value, parent: undefined };
+};
+export const readsOf = (context, node) => {
+    if (node.type !== 'Identifier')
+        return [];
+    const variable = variableOf(context, node);
+    return variable === undefined ? [] : readsOfVariable(variable);
+};
+export const readsOfVariable = (variable) => variable.references
+    .filter(reference => reference.isRead())
+    .map(reference => reference.identifier)
+    .filter(read => read.type === 'Identifier');
+export const isInFunction = (context, node, name) => {
+    const ancestors = context.sourceCode.getAncestors(node);
+    return ancestors.some((ancestor, i) => {
+        if (ancestor.type === 'FunctionDeclaration')
+            return ancestor.id?.name === name;
+        const holder = ancestors[i - 1];
+        const isFunction = ancestor.type === 'ArrowFunctionExpression' || ancestor.type === 'FunctionExpression';
+        return (isFunction &&
+            holder?.type === 'VariableDeclarator' &&
+            holder.id.type === 'Identifier' &&
+            holder.id.name === name);
+    });
+};
+/**
+ * Ask for the type of a value itself, never for the contextual type of a callback: on one file
+ * that took over 40 seconds, where the type of a value takes milliseconds.
+ */
+export const typesOf = (context, rule) => {
+    const services = context.sourceCode.parserServices;
+    if (isTyped(services) === false)
+        throw typesMissing(rule);
+    const { program, esTreeNodeToTSNodeMap: nodes } = services;
+    const checker = program.getTypeChecker();
+    const typeOf = (node) => checker.getTypeAtLocation(nodes.get(node));
+    return { program, checker, typeOf };
+};
+/** The class or the interface a type is an instance of, whose bases `getBaseTypes` answers. */
+export const declaredOf = ({ checker }, type) => {
+    const symbol = type.getSymbol();
+    if (symbol === undefined)
+        return undefined;
+    const declared = checker.getDeclaredTypeOfSymbol(symbol);
+    // A use such as `Task<string>` only refers to the declaration. The class itself, `typeof Task`,
+    // has the same symbol and is no instance.
+    const isInstance = type === declared || ('target' in type && type.target === declared);
+    return isInstance && declared.isClassOrInterface() ? declared : undefined;
+};
+// The services of typescript-eslint, whose program is null when the run has no project.
+const isTyped = (services) => {
+    if (typeof services !== 'object' || services === null)
+        return false;
+    const program = 'program' in services ? services.program : null;
+    return program !== null && program !== undefined && 'esTreeNodeToTSNodeMap' in services;
+};

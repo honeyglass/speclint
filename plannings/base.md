@@ -683,7 +683,7 @@ the switch.) Between "The consumer test" and that review, one implementer alone 
 
 **The committed build**
 
-- [ ] The implementer's first step (the person, 2026-12-29): change `package.json` as below and
+- [x] The implementer's first step (the person, 2026-12-29): change `package.json` as below and
       commit it, with the lockfile if `pnpm install` changes it. Use lean-code's commit tool. If
       that tool refuses the commit because of `package.json` or the lockfile, commit with git
       directly: the same message form, no session link, no co-author.
@@ -700,21 +700,21 @@ the switch.) Between "The consumer test" and that review, one implementer alone 
     passes. Under 4.8 and 4.9 they do not: its `.d.ts` files name `.ts` paths. The line goes into
     the commit of this step. A sentence of the README or a doc that names a TypeScript version goes
     into the shared commit of "The committed build"
-- [ ] `tests/api/build.api.spec.ts`, which exists, gets two cases. One builds into a temporary
+- [x] `tests/api/build.api.spec.ts`, which exists, gets two cases. One builds into a temporary
       folder and compares every file with `dist/`, `dist/package.json` included, as
       `tests/api/dist.api.spec.ts` of adx does. One fails when git tracks a `.gitattributes`, as
       the `test` script of utils does. See each one red: with a changed file in `dist/`, and with a
       `.gitattributes` in the index.
-- [ ] `.gitignore` loses `dist/`, and `dist/` is added as `pnpm run build` leaves it.
-- [ ] `.prettierignore` names `dist/`, as in utils and adx. `eslint.config.ts` gets
+- [x] `.gitignore` loses `dist/`, and `dist/` is added as `pnpm run build` leaves it.
+- [x] `.prettierignore` names `dist/`, as in utils and adx. `eslint.config.ts` gets
       `globalIgnores(['dist/'])`: `includeIgnoreFile` covered the folder until now.
       `tests/fixtures/` stays linted.
-- [ ] `ci.yml`: the step of adx takes the place of `pnpm run build`. It builds, and fails when
+- [x] `ci.yml`: the step of adx takes the place of `pnpm run build`. It builds, and fails when
       `git status --porcelain -- dist/` names a file.
-- [ ] SECURITY.md names both checks and why: a consumer runs `dist/`, so it holds nothing the code
+- [x] SECURITY.md names both checks and why: a consumer runs `dist/`, so it holds nothing the code
       a reviewer reads does not say, and the archive holds what the repository holds.
       CONTRIBUTING.md says that `dist/` is committed as the build leaves it.
-- [ ] All checks green. These steps, without the first, are one commit.
+- [x] All checks green. These steps, without the first, are one commit.
 
 **The consumer test**
 

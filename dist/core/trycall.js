@@ -1,0 +1,97 @@
+import { PASSING_ASSIGNMENTS, TRY_HELPERS } from "./limits.js";
+import { keyOf, originalName, originalNode, readsOfVariable, usageOf, variableOf, } from "./resolver.js";
+/** With a second argument, `{ or, expected }`, `$try` answers no error: it throws each one nobody expects. */
+export const isTryCall = (context, node) => node.type === 'CallExpression' &&
+    node.arguments.length === 1 &&
+    helperOf(context, node.callee) !== undefined;
+/** A second argument changes what the promise holds, so this takes any number of them. */
+export const isAsyncTryCall = (context, node) => node.type === 'CallExpression' && helperOf(context, node.callee) === '$try';
+const helperOf = (context, callee) => {
+    const name = originalName(context, callee);
+    return TRY_HELPERS.has(name) && isOwnFunction(context, callee) === false ? name : undefined;
+};
+const isOwnFunction = (context, callee) => {
+    const { type } = originalNode(context, callee);
+    if (type === 'ArrowFunctionExpression' || type === 'FunctionExpression')
+        return true;
+    if (callee.type !== 'Identifier')
+        return false;
+    return variableOf(context, callee)?.defs[0]?.type === 'FunctionName';
+};
+/** The nodes that stand for the error of a `$try` call, those that only hand it to an alias included. */
+export const errorsOf = (context, call) => {
+    const results = aliasesOf(context, flowOf(context, [call]));
+    const errors = results.map(result => errorsIn(context, result));
+    return aliasesOf(context, {
+        nodes: errors.flatMap(({ nodes }) => nodes),
+        variables: errors.flatMap(({ variables }) => variables),
+    });
+};
+/** The nodes that stand for the error a `catch` clause takes whole, an alias included. */
+export const caughtErrorsOf = (context, { param }) => {
+    const variables = param === null ? [] : variablesOf(context, param);
+    return aliasesOf(context, { nodes: [], variables });
+};
+// Every node of a flow, and every read of a variable it goes to, such as `const failed = error`.
+const aliasesOf = (context, flow) => {
+    const aliases = new Set(flow.nodes);
+    const variables = new Set(flow.variables);
+    for (const variable of variables) {
+        const next = flowOfReads(context, variable);
+        for (const node of next.nodes)
+            aliases.add(node);
+        for (const target of next.variables)
+            variables.add(target);
+    }
+    return [...aliases];
+};
+// ESLint makes one context per rule and run. A variable outlives the run, and the next run on the
+// same parsed file can add globals.
+const flowsByContext = new WeakMap();
+const flowOfReads = (context, variable) => {
+    const flows = flowsByContext.get(context) ?? new Map();
+    flowsByContext.set(context, flows);
+    const flow = flows.get(variable) ?? flowOf(context, readsOfVariable(variable));
+    flows.set(variable, flow);
+    return flow;
+};
+const flowOf = (context, values) => {
+    const nodes = new Set(values);
+    const variables = new Set();
+    for (const node of nodes) {
+        const target = targetOf(context, node);
+        if (target === undefined)
+            continue;
+        for (const variable of variablesOf(context, target))
+            variables.add(variable);
+        const { parent } = usageOf(context, node);
+        // An assignment is a value itself, as in `first = last = error`.
+        if (parent?.type === 'AssignmentExpression')
+            nodes.add(parent);
+    }
+    return { nodes: [...nodes], variables: [...variables] };
+};
+const errorsIn = (context, result) => {
+    const { value, parent } = usageOf(context, result);
+    if (parent?.type === 'MemberExpression' && parent.object === value)
+        return flowOf(context, keyOf(context, parent) === 'error' ? [parent] : []);
+    const target = targetOf(context, result);
+    const properties = target?.type === 'ObjectPattern' ? target.properties : [];
+    const variables = properties.flatMap(property => property.type === 'Property' && keyOf(context, property) === 'error'
+        ? variablesOf(context, property.value)
+        : []);
+    return { nodes: [], variables };
+};
+const variablesOf = (context, node) => {
+    const variable = node.type === 'Identifier' ? variableOf(context, node) : undefined;
+    return variable === undefined ? [] : [variable];
+};
+/** What a declaration or an assignment gives a value to: a name, a pattern or a member. */
+export const targetOf = (context, node) => {
+    const { value, parent } = usageOf(context, node);
+    if (parent?.type === 'VariableDeclarator' && parent.init === value)
+        return parent.id;
+    if (parent?.type !== 'AssignmentExpression' || parent.right !== value)
+        return undefined;
+    return PASSING_ASSIGNMENTS.has(parent.operator) ? parent.left : undefined;
+};

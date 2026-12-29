@@ -3,6 +3,3 @@ node_modules/
 .DS_Store
 .env*
 .direnv/
-
-# written by `pnpm run build`
-dist/

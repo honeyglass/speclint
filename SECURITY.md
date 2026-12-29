@@ -150,3 +150,12 @@ check below from them.
   install that fails. `ignorePnpmfile: true` keeps pnpm from loading a `.pnpmfile.cjs`,
   whose code would run at every install, and the supply check refuses a
   `pnpm-workspace.yaml` without it. The exceptions stand in this repository's README.
+- **`dist/` holds the build of the code and nothing else.** A consumer installs speclint from
+  GitHub at a full commit id and runs the `dist/` of that commit, with no build step. Code in
+  `dist/` that the source does not hold would run there, and a reviewer who reads the source
+  would not see it. Two checks refuse such a `dist/`: `pnpm test` builds the code into a
+  temporary folder and compares every file with `dist/`, and CI runs the build and fails when
+  `git status` then names a file of `dist/`.
+- **The repository tracks no `.gitattributes`.** Such a file changes the archive
+  `codeload.github.com` serves for a commit, which is what a consumer's pnpm installs, so the
+  archive could differ from the files a reviewer reads. `pnpm test` fails when git tracks one.

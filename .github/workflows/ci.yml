@@ -50,7 +50,14 @@ jobs:
         with:
           mode: links
       - run: pnpm run format:check
-      - run: pnpm run build
+      # speclint's own step, not the template's. dist/ is checked in, and a consumer installs
+      # speclint from GitHub by a commit sha with no build step, so the build must give the dist/
+      # of the commit. git status shows a changed, deleted or new untracked file and a changed
+      # file mode.
+      - run: |
+          pnpm run build
+          git status --porcelain -- dist/
+          test -z "$(git status --porcelain -- dist/)"
       # Every repository names its scripts lint, typecheck and test, so this file stays the
       # same everywhere. --if-present skips the step in a repository without that script.
       - run: pnpm run --if-present lint

@@ -35,6 +35,9 @@ pnpm run speed
 pnpm run format:check
 ```
 
+Commit `dist/` as `pnpm run build` leaves it: a consumer installs it from GitHub without a build
+step, and `pnpm run test` and CI fail when it differs from the build of the code.
+
 Write each commit message as a [Conventional Commit](https://www.conventionalcommits.org), such as
 `fix(core): refuse an empty name`. The description of a pull request is its commit message, so it
 says what changes and why.
