@@ -42,7 +42,7 @@
   "peerDependencies": {
     "@honeyglass/utils": "github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf",
     "eslint": ">=10.4",
-    "typescript": ">=5.0.2 <6.1.0"
+    "typescript": ">=5.9.3 <6.1.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

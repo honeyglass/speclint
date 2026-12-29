@@ -384,9 +384,9 @@ In sum: 12 rules to build, 5 to move.
 - A rule that reads an imported name resolves it through the resolver, so
   `import { $try as attempt }` is still `$try`.
 - `package.json`: the plugins and `globals` are exact-pinned `dependencies`. Peers: `eslint`
-  10.4 or newer, `@honeyglass/utils`, and `typescript` 5 or newer, as far as typescript-eslint
-  supports it. The lower bound of `typescript` is the first 5.x version in which the types of
-  `@honeyglass/utils` resolve (the person, 2026-12-29).
+  10.4 or newer, `@honeyglass/utils`, and `typescript` 5.9.3 or newer, as far as
+  typescript-eslint supports it. The lower bound of `typescript` is the last 5.x version (the
+  person, 2026-12-29).
   `engines.node` 22.13 or newer. No `catalog:`. No script that runs when a consumer installs the
   package: no `prepare`, `prepack`, `prepublish`, `preinstall`, `install` or `postinstall`.
 - `package.json` and the lockfile are committed by the person: lean-code's commit tool refuses a
@@ -691,15 +691,14 @@ the switch.) Between "The consumer test" and that review, one implementer alone 
     before a test reads it
   - the peer `@honeyglass/utils` names the commit the dev dependency names,
     `github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf`, in place of `*`
-  - the peer `typescript` gets a new lower bound (the person, 2026-12-29): TypeScript 5 is the
-    minimum of speclint, and `@honeyglass/utils` stays as it is. The bound is the first 5.x version
-    in which the types of `@honeyglass/utils` resolve; a run shows it before the line is written.
-    They resolve when a file that imports from `@honeyglass/utils/ts` type-checks under that
-    version without an error from the package's declaration files, and a typed rule of speclint sees
-    the declared type: a `refusalthrow` case that throws a value typed with a class of the package
-    passes. Under 4.8 and 4.9 they do not: its `.d.ts` files name `.ts` paths. The line goes into
-    the commit of this step. A sentence of the README or a doc that names a TypeScript version goes
-    into the shared commit of "The committed build"
+  - the peer `typescript` gets a new lower bound (the person, 2026-12-29): TypeScript 5.9.3,
+    the last 5.x version, is the minimum of speclint, and `@honeyglass/utils` stays as it is. An
+    older version is not supported. A run shows that the types of `@honeyglass/utils` resolve under
+    the bound. They resolve when a file that imports from `@honeyglass/utils/ts` type-checks under
+    that version without an error from the package's declaration files, and a typed rule of speclint
+    sees the declared type: a `refusalthrow` case that throws a value typed with a class of the
+    package passes. The line goes into the commit of this step. A sentence of the README or a doc
+    that names a TypeScript version goes into the shared commit of "The committed build"
 - [x] `tests/api/build.api.spec.ts`, which exists, gets two cases. One builds into a temporary
       folder and compares every file with `dist/`, `dist/package.json` included, as
       `tests/api/dist.api.spec.ts` of adx does. One fails when git tracks a `.gitattributes`, as

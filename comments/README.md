@@ -36,9 +36,6 @@ The number is fixed. It has no fix: what to drop and where a reason belongs is a
 | a `//` line that starts with `@`, such as `// @ts-check`        | yes    |
 | a licence, and a comment for ESLint                             | yes    |
 
-TypeScript reads the braces of an `@import {` over several lines from version 5.5 on. With an older
-one, the lines below that tag count.
-
 A blank line below `// @ts-check` parts it from the comment that follows. For a licence, one line
 that names it is enough, with its text in the file `LICENSE`.
 

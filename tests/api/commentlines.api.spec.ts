@@ -49,6 +49,7 @@ const spec = {
     `/**\n * @param {string} a\n * @param {string} b\n * @param {string} c\n * @param {string} d\n * @param {string} e\n * @returns {string}\n */\n${CODE}`,
     `/*\n${bare(5)}\n@license MIT\n*/\n${CODE}`,
     `/** @typedef {{\n *   a: string,\n *   b: { c: string },\n *   d: string,\n *   e: string,\n *   f: string,\n *   g: string,\n * }} Item */\n${CODE}`,
+    `/**@typedef {{\n *   a: string,\n *   b: string,\n *   c: string,\n *   d: string,\n *   e: string,\n *   f: string,\n * }} Item */\n${CODE}`,
     `/**\n${starred(5)}\n * @type {{\n *   a: string,\n *   b: string,\n * }}\n */\n${CODE}`,
     `/**\n * @param {string} close such as "}"\n * @import {\n *   A,\n *   B,\n *   C,\n *   D,\n *   E,\n *   F,\n * } from './a.ts'\n */\n${CODE}`,
     `/**\n * @param {{\n *   open: '{',\n *   close: '}',\n *   both: '}}',\n *   d: string,\n *   e: string,\n *   f: string,\n * }=} a\n */\n${CODE}`,
