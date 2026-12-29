@@ -143,6 +143,15 @@ it('names what to write instead: await, and $try of @honeyglass/utils/ts for the
           { message: /await \$try\(read\(\)\) with \$try from '@honeyglass\/utils\/ts'/ },
         ],
       },
+      {
+        code: sample(
+          `interface Lazy extends PromiseLike<string> { catch(failed: () => string): Lazy }\ndeclare const work: Lazy;\nwork.then(say);\nwork.catch(() => '');`,
+        ),
+        errors: [
+          { message: /such as a PromiseLike, goes in as \$try\(async \(\) => read\(\)\)/ },
+          { message: /such as a PromiseLike, goes in as \$try\(async \(\) => read\(\)\)/ },
+        ],
+      },
     ],
   });
   assert.deepEqual(failures, []);
