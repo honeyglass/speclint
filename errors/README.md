@@ -52,7 +52,6 @@ It lets these through:
 
 - any value whose type is one of the classes or extends one, such as a call, a parameter, a property or
   a variable; each member of a union has to, and a type parameter counts by its constraint
-- a call typed `never`, which throws by itself
 - `new C(…)`, where `C` has the name of one of the classes, also under an import alias, or extends one
 - the error of a `catch`, and of `$try(work)` or `trySync$(work)`, also through a variable and in a
   nested function
@@ -66,6 +65,15 @@ throw new RefusalError(refusal) as Error; // let through, also with a class that
 throw portRefused(port) as Error; // reported: its type is `Error`
 ```
 
+A value typed `never` is reported, also a call that returns `never`. Such a call throws by itself, so
+write it without `throw`, or with `return` where TypeScript would not see the end of the flow otherwise:
+
+```ts
+throw fail('late'); // reported: `fail` returns `never`
+fail('late'); // instead
+return fail('late'); // instead, where TypeScript asks for a `return`
+```
+
 It reports these, although the value may be right:
 
 - a value typed `any`, `unknown` or `Error`, until a check such as `instanceof RefusalError` narrows it
@@ -75,8 +83,7 @@ It reports these, although the value may be right:
 
 It does not see these:
 
-- a wrong type, since the rule believes the type: `throw {} as RefusalError` passes, and so does
-  `throw null!`, whose type is `never`
+- a wrong type: the rule believes the type, so `throw {} as RefusalError` passes
 - an `Error` beside a class that adds no member to it: with `class HttpError extends Error {}`,
   TypeScript types `isLate ? new HttpError() : new Error()` as `HttpError`. `RefusalError` adds members,
   so an `Error` beside it is reported

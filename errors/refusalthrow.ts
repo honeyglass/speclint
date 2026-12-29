@@ -1,4 +1,4 @@
-import type { Ancestor, Rule, TypedRule, Types } from '#core';
+import type { Ancestor, Rule, ts, TypedRule, Types } from '#core';
 import {
   caughtErrorsOf,
   declaredOf,
@@ -7,7 +7,6 @@ import {
   isTryCall,
   originalName,
   originalNode,
-  ts,
   typesOf,
   variableOf,
 } from '#core';
@@ -136,8 +135,6 @@ const statesType = (context: Rule.RuleContext, node: Ancestor) => {
 
 const isOneOf = (types: Types, classes: string[], type: ts.Type): boolean => {
   const known = types.checker.getBaseConstraintOfType(type) ?? type;
-  // A function that answers `never` throws by itself. `null!` has that type too, and is believed.
-  if ((known.flags & ts.TypeFlags.Never) !== 0) return true;
   if (known.isUnion()) return known.types.every(member => isOneOf(types, classes, member));
   if (known.isIntersection()) return known.types.some(member => isOneOf(types, classes, member));
   const declared = declaredOf(types, known);

@@ -56,7 +56,6 @@ const spec = {
     `interface Closed extends RefusalError { path: string }\ndeclare const issues: { closed(): Closed };\nthrow issues.closed();`,
     `const build = async () => new RefusalError(refusal);\nthrow await build();`,
     `const build = async () => new RefusalError(refusal);\nconst failure = await build();\nthrow failure;`,
-    `declare const fail: () => never;\nthrow fail();`,
 
     `declare const library: { run(): Promise<{ data: string; error: null } | { data: null; error: RefusalError }> };\nconst { error } = await library.run();\nif (error !== null) throw error;`,
     `declare const check: () => RefusalError | undefined;\nconst found: RefusalError | undefined = check();\nif (found !== undefined) throw found;`,
@@ -66,7 +65,6 @@ const spec = {
     `const fail = (result: { error: RefusalError }) => { throw result.error; };`,
     `const fail = (failure: RefusalError & { path: string }) => { throw failure; };`,
     `const fail = <Failure extends NotFound>(failure: Failure) => { throw failure; };`,
-    `const fail = (left: never) => { throw left; };`,
     `const fail = (error: unknown) => { if (error instanceof RefusalError) throw error; };`,
     `let last;\nlast = new RefusalError(refusal);\nthrow last;`,
     `throw {} as RefusalError;`,
@@ -180,6 +178,48 @@ const spec = {
 
 it('reports a throw of anything but a RefusalError or an error the code caught', () => {
   assert.deepEqual(runSpec('refusalthrow', spec), []);
+});
+
+const failing = (body: string) =>
+  sample(
+    `class HttpError extends Error {}\ndeclare const fail: (reason: string) => never;\n${body}`,
+  );
+
+it('reports a value typed never, also a call that returns it', () => {
+  const failures = runSpec('refusalthrow', {
+    rule: refusalthrow,
+    typed,
+    keep: ['HttpError'],
+    valid: [
+      // `never` adds nothing to a union, so the type of the whole is the class beside it.
+      { code: failing(`throw isLate ? new RefusalError(refusal) : fail('late');`) },
+      {
+        code: failing(`throw isLate ? new HttpError() : fail('late');`),
+        options: [{ classes: ['HttpError'] }],
+      },
+    ],
+    invalid: [
+      `throw fail('late');`,
+      `const failure = fail('late');\nthrow failure;`,
+      `declare const failLater: () => Promise<never>;\nthrow await failLater();`,
+      `const run = (left: never) => { throw left; };`,
+      `const areaOf = (shape: { kind: 'circle' } | { kind: 'square' }) => { switch (shape.kind) { case 'circle': return 1; case 'square': return 2; default: throw shape; } };`,
+      `const textOf = (value: string | number) => { if (typeof value === 'string') return value;\nif (typeof value === 'number') return 'number';\nthrow value; };`,
+      `throw null!;`,
+      `const run = (error: null) => { throw error!; };`,
+      `const run = <Left extends never>(left: Left) => { throw left; };`,
+      `throw isLate ? fail('late') : new Error('late');`,
+      `try { await work(); } catch (error) { throw isLate ? fail('late') : error; }`,
+    ].flatMap(body => [
+      { code: failing(body), errors },
+      {
+        code: failing(body),
+        options: [{ classes: ['HttpError'] }],
+        errors: [{ messageId: 'classes' }],
+      },
+    ]),
+  });
+  assert.deepEqual(failures, []);
 });
 
 it('compares the name of a class, not the module it comes from', () => {
