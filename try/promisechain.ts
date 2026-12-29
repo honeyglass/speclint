@@ -35,21 +35,27 @@ export default {
 const isPromise = (types: Types, type: ts.Type): boolean => {
   const known = types.checker.getApparentType(type);
   if (known.isUnionOrIntersection()) return known.types.some(member => isPromise(types, member));
-  if (extendsPromise(types, known)) return true;
   const then = known.getProperty('then');
   if (then === undefined) return false;
   const calls = callsOf(types, typeOfSymbol(types, then));
   if (calls.some(call => takesTwoCallbacks(types, call))) return true;
-  // A `then` with a rest list is a builder that takes any number of steps, whatever its base takes.
-  if (calls.some(({ parameters }) => parameters.some(isRest))) return false;
-  return basesOf(types, known).some(base => isPromise(types, base));
+  // A `then` with a rest list is a builder that takes any number of steps, but for a real promise.
+  if (calls.some(({ parameters }) => parameters.some(isRest))) return extendsPromise(types, known);
+  const bases = declaredOf(types, known)?.getBaseTypes() ?? [];
+  return bases.some(base => isPromise(types, base));
 };
 
-const extendsPromise = (types: Types, type: ts.Type): boolean =>
-  isBuiltin(types, type, 'Promise') ||
-  basesOf(types, type).some(base => extendsPromise(types, base));
-
-const basesOf = (types: Types, type: ts.Type) => declaredOf(types, type)?.getBaseTypes() ?? [];
+/** As `no-floating-promises` asks it, which takes a class for what its instances are. */
+const extendsPromise = (types: Types, type: ts.Type): boolean => {
+  const known = types.checker.getApparentType(type);
+  // The base of a class on a mixin is an intersection.
+  if (known.isIntersection()) return known.types.some(member => extendsPromise(types, member));
+  if (isBuiltin(types, known, 'Promise')) return true;
+  const symbol = known.getSymbol();
+  if (symbol === undefined) return false;
+  const bases = types.checker.getDeclaredTypeOfSymbol(symbol).getBaseTypes() ?? [];
+  return bases.some(base => extendsPromise(types, base));
+};
 
 const takesTwoCallbacks = (types: Types, { parameters: [done, failed] }: ts.Signature) =>
   [done, failed].every(

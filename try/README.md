@@ -147,9 +147,15 @@ It lets these through:
 - `.finally(close)`: it takes neither the result nor the error, as in `await read().finally(close)`
 - `super.then(…)`, since `await super` is no code
 - a method that is not called, `const next = work.then`
-- a `then` with a rest list, such as a builder with `then(...steps: Step[])`, unless two callbacks
-  stand before the list. A list of fixed length passes too, `then(...steps: [Step, Step])`. Only a
-  type that extends `Promise` itself is reported with such a `then`
+- a `then` with a rest list, such as a builder with `then(...steps: Step[])`, also with a list of
+  fixed length, `then(...steps: [Step, Step])`
+
+A `then` with a rest list is reported all the same in two cases:
+
+- its first two parameters are callbacks, in any of its overloads. The type `Function` and a type
+  parameter with `| null` are callbacks here too
+- the type extends the built-in `Promise`, also through a mixin, and not only `PromiseLike`. A static
+  `then` with a rest list on such a class is reported as well
 
 It does not see a chain on the type `any`, so chains in untyped code pass. A type that extends no
 promise also passes where its `then` takes:

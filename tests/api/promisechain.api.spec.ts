@@ -17,6 +17,13 @@ interface Registration { catch(answer: (error: unknown) => string): Registration
 interface Plan { then(step: string): Plan; catch(step: string): Plan }
 ${body}`;
 
+const MIXIN = `declare const named: <Base extends new (...run: any[]) => object>(base: Base) => Base & (new (...run: any[]) => { id: string });
+class Plain extends Task<string> {}
+class Job extends named(Plain) { override then(...run: any[]): any { return run; } }`;
+
+const ALIAS = `type Base = Promise<string> & { id: string };
+interface Work extends Base { then(...run: any[]): any }`;
+
 const spec = {
   rule: promisechain,
   typed: {
@@ -131,6 +138,10 @@ const spec = {
       `interface Function { (text: string): void }\ndeclare const work: { then(done: Function, failed: Function): void };\nwork.then(say, say);`,
       `class Branch { then(yes: () => string, no: () => string) { return yes() + no(); } }\nclass Short extends Branch { override then(yes: () => string) { return yes(); } }\nnew Short().then(() => 'a');`,
       `class Pipe extends Task<string> { override then(...steps: (() => void)[]): any { return steps; } }\nnew Pipe(() => {}).then(() => {});`,
+      `${MIXIN}\ndeclare const job: Job;\njob.then(say);`,
+      `${ALIAS}\ndeclare const work: Work;\nwork.then(say);`,
+      `const run = <Base extends Promise<string>>(base: new () => Base) => {\n  class Job extends base { override then(...run: any[]): any { return run; } }\n  return new Job().then(say);\n};`,
+      `class Job extends Task<string> { static then(...steps: (() => void)[]) { say(steps); } }\nJob.then(() => {});`,
     ].map(body => ({ code: sample(body), errors: [{ messageId: 'then' }] })),
     ...[
       `read().catch(say);`,
@@ -142,6 +153,8 @@ const spec = {
       `declare const query: Query;\nquery.catch(say);`,
       `declare const work: Promise<string> | Registration;\nwork.catch(() => '');`,
       `declare const branch: { then(yes: () => string, no: () => string): string; catch(no: () => string): string };\nbranch.catch(() => 'b');`,
+      `${MIXIN}\ndeclare const job: Job;\njob.catch(say);`,
+      `${ALIAS}\ndeclare const work: Work;\nwork.catch(say);`,
     ].map(body => ({ code: sample(body), errors: [{ messageId: 'catch' }] })),
     {
       code: sample(`read().then(say).catch(say);`),
