@@ -6,12 +6,16 @@ export declare const CODE_ENDING: RegExp;
 /** A folder and a file. A file name alone, such as `index.ts`, fits a file in every folder. */
 export declare const REEXPORT_FILE = "[^/]/[^/]+$";
 export declare const RELATIVE: RegExp;
-/**
- * The sign a source starts with when it can be no package, such as `#core` and `$lib/try`: not `/`
- * or `\`, and no character of a package name. That is a URL-safe one, with `@` before a scope:
- * https://docs.npmjs.com/cli/configuring-npm/package-json#name. npm's own check,
- * validate-npm-package-name, takes for URL-safe what `encodeURIComponent` leaves as it is.
- */
-export declare const ALIAS_SIGN: RegExp;
 /** Without `?`, `#`, `%`, `:`, `\` and `!`: behind those a URL or a bundler reads another path. */
 export declare const PLAIN_PATH: RegExp;
+/** Node resolves no `#` alone and none with `/` at its end. */
+export declare const SUBPATH_IMPORT: RegExp;
+/**
+ * A definition: the steps Node refuses in a target of `imports` and in what `*` stands for, by
+ * PACKAGE_TARGET_RESOLVE of https://nodejs.org/api/esm.html#resolution-algorithm-specification.
+ */
+export declare const REFUSED_STEPS: Set<string>;
+/** The strings, numbers and words of RFC 8259. */
+export declare const JSON_VALUE: RegExp;
+/** What RFC 8259 allows around the values, each of them written as `0`. */
+export declare const JSON_FRAME: RegExp;

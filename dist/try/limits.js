@@ -7,12 +7,16 @@ export const CODE_ENDING = /\.([cm]?[jt]s|[jt]sx)$/;
 /** A folder and a file. A file name alone, such as `index.ts`, fits a file in every folder. */
 export const REEXPORT_FILE = '[^/]/[^/]+$';
 export const RELATIVE = /^\.\.?(\/|$)/;
-/**
- * The sign a source starts with when it can be no package, such as `#core` and `$lib/try`: not `/`
- * or `\`, and no character of a package name. That is a URL-safe one, with `@` before a scope:
- * https://docs.npmjs.com/cli/configuring-npm/package-json#name. npm's own check,
- * validate-npm-package-name, takes for URL-safe what `encodeURIComponent` leaves as it is.
- */
-export const ALIAS_SIGN = /^(?![/\\]|@?[\w.!~*'()-])[\p{P}\p{S}]/u;
 /** Without `?`, `#`, `%`, `:`, `\` and `!`: behind those a URL or a bundler reads another path. */
 export const PLAIN_PATH = /^[\p{L}\p{M}\p{N} ._~@$()[\]+/-]*$/u;
+/** Node resolves no `#` alone and none with `/` at its end. */
+export const SUBPATH_IMPORT = /^#.*[^/]$/;
+/**
+ * A definition: the steps Node refuses in a target of `imports` and in what `*` stands for, by
+ * PACKAGE_TARGET_RESOLVE of https://nodejs.org/api/esm.html#resolution-algorithm-specification.
+ */
+export const REFUSED_STEPS = new Set(['', '.', '..', 'node_modules']);
+/** The strings, numbers and words of RFC 8259. */
+export const JSON_VALUE = /"(?:[^"\\\p{Cc}]|\\(?:["\\/bfnrt]|u[\dA-Fa-f]{4}))*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?|true|false|null/gu;
+/** What RFC 8259 allows around the values, each of them written as `0`. */
+export const JSON_FRAME = /^\uFEFF?(?:[0:{}[\] \n\r\t]|,(?![ \n\r\t]*[\]}]))*$/;

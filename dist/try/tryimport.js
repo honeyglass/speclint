@@ -1,5 +1,6 @@
 import { endsWithPath, keyOf, originalName, partsOf, stringOf, UTILS_MODULE, variableOf, } from '#core';
-import { ALIAS_SIGN, CODE_ENDING, NOT_VARIABLES, PLAIN_PATH, REEXPORT_FILE, RELATIVE, TRY_NAMES, } from "./limits.js";
+import { CODE_ENDING, NOT_VARIABLES, PLAIN_PATH, REEXPORT_FILE, RELATIVE, SUBPATH_IMPORT, TRY_NAMES, } from "./limits.js";
+import { importedFile } from "./tryimport.imports.js";
 export default {
     meta: {
         type: 'problem',
@@ -34,7 +35,7 @@ export default {
         const isReexportFile = file !== undefined && endsWithPath(context.filename, file);
         const from = file === undefined || isReexportFile
             ? `'${UTILS_MODULE}'`
-            : `the file '${file}' (by a relative path or a '#…' import)`;
+            : `the file '${file}' (by a relative path, or by a '#…' import whose entry in package.json is one string that leads to it)`;
         const isAllowed = (source) => source === UTILS_MODULE || (file !== undefined && isImportOf(context, source, file));
         const faultOf = ({ name, source, exported }) => {
             if (source === undefined)
@@ -51,6 +52,17 @@ export default {
             const { node, name, source = '' } = helper;
             context.report({ node, messageId, data: { name, source, from } });
         };
+        const reportExport = (helper) => {
+            if (isReexportFile) {
+                report(helper);
+                return;
+            }
+            const { node, name } = helper;
+            context.report({ node, messageId: 'reexport', data: { name, from } });
+        };
+        // An `alias` at the import covers its export where the value is no helper of the package.
+        const isJudged = (local) => isReexportFile ||
+            importedBy(context, local).some(helper => faultOf(helper) === 'alias' && isHelperName(helper.exported) === false);
         return {
             Program: () => {
                 // A class and an enum define their name in two scopes, with one node.
@@ -69,16 +81,18 @@ export default {
                     const name = reexportedBy(context, node, source);
                     if (name === undefined)
                         continue;
-                    if (isReexportFile === false) {
-                        context.report({ node, messageId: 'reexport', data: { name, from } });
-                        continue;
-                    }
                     // Without a source the export hands on an import, which `Program` has judged.
-                    const path = source == null ? undefined : stringOf(context, source);
-                    if (path === undefined)
+                    if (source == null && isJudged(node.local))
                         continue;
-                    report({ node, name, source: path, exported: textOf(node.local) });
+                    const path = source == null ? undefined : stringOf(context, source);
+                    reportExport({ node, name, source: path, exported: textOf(node.local) });
                 }
+            },
+            ExportAllDeclaration: node => {
+                const name = node.exported == null ? undefined : textOf(node.exported);
+                const source = stringOf(context, node.source);
+                if (isHelperName(name) && source === UTILS_MODULE)
+                    reportExport({ node, name, source });
             },
         };
     },
@@ -135,10 +149,21 @@ const reexportedBy = (context, { local, exported }, source) => {
         return undefined;
     return [originalName(context, local), textOf(exported)].find(isHelperName);
 };
+/** The helpers behind the local name an `export { … }` hands on. */
+const importedBy = (context, local) => {
+    const variable = local.type === 'Identifier' ? variableOf(context, local) : undefined;
+    return variable === undefined ? [] : helpersOf(context, variable);
+};
 const textOf = (node) => node.type === 'Identifier' ? node.name : node.value;
 const isImportOf = (context, source, file) => {
-    const path = pathOf(context, source);
-    return path !== undefined && spellingsOf(file).some(spelling => endsWithPath(path, spelling));
+    if (SUBPATH_IMPORT.test(source)) {
+        const path = importedFile(context, source);
+        return path !== undefined && endsWithPath(path, file);
+    }
+    if (RELATIVE.test(source) === false || PLAIN_PATH.test(source) === false)
+        return false;
+    const path = resolvedFrom(context.filename, source);
+    return spellingsOf(file).some(spelling => endsWithPath(path, spelling));
 };
 /** Every way an import may write the file: `core/index.ts` is also `core/index`, `core/index.js` and `core`. */
 const spellingsOf = (file) => {
@@ -146,15 +171,6 @@ const spellingsOf = (file) => {
     // TypeScript lets an import name the JavaScript file that it writes for a TypeScript file.
     const emitted = file.replace(/\.([cm]?)tsx?$/, '.$1js');
     return [file, bare, emitted, bare.replace(/\/index$/, '')];
-};
-/** The path a source names, or nothing where the source may be a package, a URL or an absolute path. */
-const pathOf = (context, source) => {
-    const rest = source.replace(ALIAS_SIGN, '');
-    if (PLAIN_PATH.test(rest) === false)
-        return undefined;
-    if (RELATIVE.test(source))
-        return resolvedFrom(context.filename, source);
-    return rest === source ? undefined : rest;
 };
 const resolvedFrom = (filename, source) => {
     const parts = partsOf(filename).slice(0, -1);

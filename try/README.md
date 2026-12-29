@@ -164,9 +164,13 @@ import to add and a copy to delete are more than one place.
 | `const { $try } = require('./copy.cjs')`, or `await import()` | `source`   |
 | `import { parseJson as $try } from '@honeyglass/utils/ts'`    | `alias`    |
 | `import * as $try from '@honeyglass/utils/ts'`                | `alias`    |
+| `export * as $try from '@honeyglass/utils/ts'`                | `reexport` |
 | `function $try() {}`, a variable, a class or a parameter      | `declared` |
 | `const { $try } = helpers`                                    | `declared` |
 | `export { $try } from …`, or the export of an imported one    | `reexport` |
+
+An import reported as `alias` is not reported again where it is exported, unless it is a helper under
+the name of another, as in `import { trySync$ as $try }`.
 
 A type or an interface of such a name passes: it is no function and no variable.
 
@@ -175,32 +179,45 @@ A type or an interface of such a name passes: it is no function and no variable.
 It names the one file that may re-export the helpers, such as `core/try.ts`: the end of its path, in
 whole parts, written with `/` and with at least one folder. The schema refuses a file name alone,
 since `index.ts` fits a file in every folder. A file in the root folder is named by its whole path,
-`${import.meta.dirname}/index.ts`, and then only a relative import passes. Under Windows that value
-holds `\`, which the option has to write as `/`.
+`${import.meta.dirname}/index.ts`. Under Windows that value holds `\`, which the option has to write
+as `/`.
 
-An import counts as one from that file only when its source is one of these:
+An import counts as one from that file only when its source is a relative path or a `#…` import that
+leads there. Every other source is reported: an alias such as `$lib/try`, `@/core/try` or
+`~/core/try`, one that reads like a package, a URL, an absolute path, and one with a character that
+ends or changes a path, such as `./copy.ts?/core/try.ts`.
 
-- a relative path: it is resolved from the linted file's folder, and the result is compared
-- a source that starts with `#`: its text behind the `#` is compared
-- a source that starts with another sign no npm package name can start with, such as `$lib/try` or
-  `@/core/try`: its text behind the sign is compared
+A relative path is resolved from the linted file's folder. It may leave out the code ending, or have
+the `.js` ending TypeScript allows for the file. For an index file, its folder is enough:
 
-What is compared ends with the file as the option writes it, without its code ending, or with the
-`.js` ending TypeScript allows for it. For an index file, its folder is enough:
+| Option          | Passes                                            | Reported          |
+| :-------------- | :------------------------------------------------ | :---------------- |
+| `core/try.ts`   | `../core/try.ts`, `../core/try.js`, `../core/try` | `../core/try.mts` |
+| `core/index.ts` | `../core/index.ts`, `../core`                     | `../core.ts`      |
 
-| Option          | Passes                                                             | Reported                         |
-| :-------------- | :----------------------------------------------------------------- | :------------------------------- |
-| `core/try.ts`   | `../core/try.ts`, `../core/try.js`, `../core/try`, `#core/try.ts` | `../core/try.mts`, `@app/core/try` |
-| `core/index.ts` | `../core/index.ts`, `../core`, `#core`                             | `../core.ts`, `@foo/core`, `core` |
-
-Every other source is reported: one that reads like a package, a URL, a `node:` or `data:` source, an
-absolute path, and one with a character that ends or changes a path, such as `./copy.ts?/core/try.ts`.
-`@app/core/try`, `@core` and `~/core/try` are reported too: a package name may start that way, `~`
-only in an old one. A project with such an alias writes a relative path, or a `#…` import from the
-`imports` of its `package.json`.
-
-Two limits remain. The rule does not read where `#…` or another sign points, only its text. And
 `../core` passes for `core/index.ts` also where a file `core.ts` stands beside the folder.
+
+A `#…` import is looked up in the `imports` of the nearest `package.json` above the linted file, as
+Node does it. To make one pass, give its entry one string, the path of the file itself:
+
+```json
+{ "imports": { "#try": "./core/try.ts", "#*": "./*/index.ts" } }
+```
+
+With this `package.json`, `#try` passes for the option `core/try.ts`, and `#core` for `core/index.ts`.
+A key may hold one `*`. Every `#…` import the rule cannot follow to the file is reported:
+
+| Entry or `package.json`                                                  | Why it is reported                              |
+| :----------------------------------------------------------------------- | :---------------------------------------------- |
+| `"#try": { "types": "./core/try.ts", "default": "./dist/try.js" }`       | which condition holds depends on who loads it   |
+| `"#try": ["./core/try.ts"]`                                              | a list may lead to more than one file           |
+| `"#try": "./dist/core/try.js"`, or `"./core/try"`                        | it is another path than the file of the option  |
+| `"#try": "core/try.ts"`, `"../core/try.ts"` or `null`                    | it leads to a package, or nowhere               |
+| `"#try": "./core//try.ts"`, or a path with a sign such as `%` or `?`     | the path is not written out plainly             |
+| no entry for the import, no `imports`, no `package.json`, or a broken one | it leads nowhere                                |
+
+The rule reads a `package.json` once per run. It does not read `paths` of `tsconfig.json` or the
+aliases of a bundler, which may send a `#…` import elsewhere.
 
 ### What it does not see
 
@@ -208,6 +225,6 @@ Two limits remain. The rule does not read where `#…` or another sign points, o
 - what the re-export file hands on: in that file `import { copy } from …` with `export { copy as $try }`,
   and elsewhere `import { copy as $try } from '../core/try.ts'`, where the source alone counts
 - a member: `helpers.$try(work())` on a namespace, and `const attempt = helpers.$try`
-- `export * from …` and `module.exports = { $try }`; a file that imports the name from there is
-  reported
+- `export * from …`, `module.exports = { $try }`, and `export * as $try from './copy.ts'`, from any
+  source but the package; a file that imports the name from there is reported
 - `export default $try`, and its import under another name

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import type { TestContext } from 'node:test';
 import { it } from 'node:test';
-import { Linter } from 'eslint';
+import { ESLint, Linter } from 'eslint';
+import { ts } from '#core';
 import type { Spec } from '#tester';
 import { runSpec } from '#tester';
 import { tryimport } from '#try';
@@ -31,6 +36,7 @@ const imports = {
     `const attempt = (await import('@honeyglass/utils/ts')).$try;`,
     `const { readFile } = require('node:fs');\nconst text = await import(path);\nlet size;`,
     `export * from '@honeyglass/utils/ts';`,
+    `export * as helpers from '@honeyglass/utils/ts';`,
     `export { parseJson } from '@honeyglass/utils/ts';\nexport const size = 1;\nexport {};`,
   ].map(code => ({ code })),
   invalid: [
@@ -115,7 +121,13 @@ const declarations = {
       `const { ...$try } = require('@honeyglass/utils/ts');`,
       `const $try = require('@honeyglass/utils/ts');`,
       `const $try = (await import('@honeyglass/utils/ts')).parseJson;`,
+      `import { parseJson as $try } from '@honeyglass/utils/ts';\nexport { $try };`,
+      `import * as $try from '@honeyglass/utils/ts';\nexport { $try as attempt };`,
     ].map(code => ({ code, errors: alias })),
+    {
+      code: `import { trySync$ as $try } from '@honeyglass/utils/ts';\nexport { $try };`,
+      errors: [...alias, ...reexport],
+    },
     {
       code: `const $try = 1;\nconst read = ($try: string) => $try;`,
       errors: [...declared, ...declared],
@@ -132,12 +144,8 @@ const reexports = {
     { code: `import { $try } from './try.ts';`, filename: '/repo/core/files.ts' },
     { code: `import { $try } from './try.ts';`, filename: 'C:\\repo\\core\\files.ts' },
     { code: `import { $try } from './core/../core//try.ts';`, filename: '/repo/main.ts' },
-    { code: `import { $try } from '#core/try.ts';` },
-    { code: `import { $try } from '@/core/try';` },
     { code: `import { attempt as $try } from '../core/try.ts';` },
     { code: `import { $try } from '../index.ts';`, options: [{ reexport: '/repo/index.ts' }] },
-    { code: `import { $try } from '$lib/try';`, options: [{ reexport: 'lib/try.ts' }] },
-    { code: `import { $try } from '#core';`, options: folder },
     { code: `import { $try } from '../core';`, options: folder },
     { code: `import { $try } from '../core/index.ts';`, options: folder },
     { code: `import { $try } from '.';`, filename: '/repo/core/files.ts', options: folder },
@@ -198,6 +206,12 @@ const reexports = {
       `./copy.ts#/core/try.ts`,
       `#copy?/core/try.ts`,
       `./loader!foo/core/try`,
+      `@/core/try`,
+      `$lib/core/try`,
+      `$lib/core/try.ts`,
+      `%/core/try.ts`,
+      `+core/try.ts`,
+      `#core/try.ts`,
     ].map(path => ({ code: `import { $try } from '${path}';`, errors: source })),
     ...[`./index`, `./index.ts`, `./copy.ts`, `./copy`, `lodash`].map(path => ({
       code: `import { $try } from '${path}';`,
@@ -221,6 +235,17 @@ const reexports = {
       code: `import { $try } from './copy.ts';\nexport { $try };`,
       filename: REEXPORT_FILE,
       errors: source,
+    },
+    {
+      code: `export * as $try from '@honeyglass/utils/ts';`,
+      filename: REEXPORT_FILE,
+      errors: alias,
+    },
+    { code: `export * as $try from '@honeyglass/utils/ts';`, errors: reexport },
+    { code: `export * as '$try' from '@honeyglass/utils/ts';`, errors: reexport },
+    {
+      code: `import { $try } from './copy.ts';\nexport { $try };`,
+      errors: [...source, ...reexport],
     },
     { code: `export { $try } from '@honeyglass/utils/ts';`, errors: reexport },
     { code: `export { $try } from '../core/try.ts';`, errors: reexport },
@@ -281,8 +306,164 @@ it('names the place to import from: the file of the option, else the package', (
   assert.deepEqual(failures, []);
 });
 
+const IMPORTS = {
+  exact: '{ "#try": "./core/try.ts" }',
+  star: '{ "#*": "./*.ts" }',
+  folder: '{ "#*": "./*/index.ts" }',
+  slash: '{ "#/*": "./core/*.ts" }',
+  twice: '{ "#*": "./*/*.ts" }',
+  order: '{ "#*": "./core/copy.ts", "#try": "./core/try.ts", "#run/*": "./core/*.ts" }',
+  longer: '{ "#c*": "./core/copy.ts", "#c*y": "./core/try.ts" }',
+  other: '{ "#*": "./core/try.ts", "#try": "./core/copy.ts", "#core/*": "./lib/*" }',
+  closed: '{ "#*": "./core/try.ts", "#try": null, "#core/*": null }',
+  conditions: '{ "#try": { "types": "./core/try.ts", "default": "./core/try.ts" } }',
+  onecondition: '{ "#try": { "default": "./core/try.ts" } }',
+  array: '{ "#try": ["./core/try.ts"] }',
+  built: '{ "#try": "./dist/core/try.js", "#core/*": "./core/*.js" }',
+  noending: '{ "#try": "./core/try" }',
+  npm: '{ "#try": "core/try.ts" }',
+  above: '{ "#try": "../above/core/try.ts" }',
+  steps: '{ "#try": "./lib/../core/try.ts", "#core/*": "./core/./*" }',
+  modules: '{ "#try": "./node_modules/core/try.ts", "#core/*": "./Node_Modules/core/*" }',
+  signs: '{ "#try": "./copy.ts?/core/try.ts", "#core/*": "./core/%74ry.ts" }',
+  twostars: '{ "#*/*": "./core/try.ts" }',
+  oldfolder: '{ "#core/": "./core/" }',
+  ending: '{ "#": "./core/try.ts", "#core/": "./core/try.ts" }',
+  list: '["./core/try.ts"]',
+  nomatch: '{ "#read": "./core/try.ts", "#core/*.js": "./core/try.ts" }',
+};
+
+const EXACT = '{ "imports": { "#try": "./core/try.ts" } }';
+
+const PACKAGES = {
+  ...Object.fromEntries(
+    Object.entries(IMPORTS).map(([name, imports]) => [name, `{ "imports": ${imports} }`]),
+  ),
+  escaped:
+    '\uFEFF{ "name": "a\\u003e\\"/b", "size": -1.5e+3, "imports": { "#try": "./core/try.ts" } }',
+  none: '{ "name": "none" }',
+  empty: '',
+  text: '"imports"',
+  cut: '{ "imports": { "#try": "./core/try.ts" }',
+  comment: '{ /* the helpers */ "imports": { "#try": "./core/try.ts" } }',
+  comma: '{ "imports": { "#try": "./core/try.ts", } }',
+  quotes: `{ "imports": { '#try': "./core/try.ts" } }`,
+  tab: '{ "name": "a\tb", "imports": { "#try": "./core/try.ts" } }',
+  escape: '{ "name": "\\x41", "imports": { "#try": "./core/try.ts" } }',
+  number: '{ "size": 0x10, "imports": { "#try": "./core/try.ts" } }',
+};
+
+const LEADING = new Set(['exact', 'order', 'escaped']);
+
+it('lets a #… import pass only where package.json leads it to the file of the option', async t => {
+  const root = await packagesFor(t, PACKAGES);
+  await writeFiles(root, {
+    'exact/files/none/package.json': PACKAGES.none,
+    'exact/files/named/package.json/index.js': '',
+    'exact/node_modules/dep/read.js': '',
+  });
+  const at = (name: string, path: string, file = 'files/read.ts') => ({
+    code: `import { $try } from '${path}';`,
+    filename: join(root, name, file),
+    options,
+  });
+  const failures = runSpec('tryimport', {
+    rule: tryimport,
+    valid: [
+      at('exact', '#try'),
+      at('exact', '#try', 'read.ts'),
+      at('exact', '#try', 'files/deep/read.ts'),
+      at('exact', '#try', 'files/named/read.ts'),
+      at('star', '#core/try'),
+      at('slash', '#/try'),
+      at('order', '#try'),
+      at('order', '#run/try'),
+      at('longer', '#cry'),
+      at('escaped', '#try'),
+      { ...at('folder', '#core'), options: folder },
+      { ...at('twice', '#core'), options: [{ reexport: 'core/core.ts' }] },
+      { ...at('exact', '#try'), options: [{ reexport: `${root}/exact/core/try.ts` }] },
+      { ...at('exact', '#try'), code: `const { $try } = await import('#try');` },
+      { ...at('exact', '#try'), code: `import { attempt as $try } from '#try';` },
+    ],
+    invalid: [
+      at('exact', '#try/x'),
+      at('exact', '#core/try.ts'),
+      at('exact', '#try', 'files/none/read.ts'),
+      at('exact', '#try', 'node_modules/dep/read.ts'),
+      at('star', '#core/copy'),
+      at('star', '#core/try.ts'),
+      at('star', '#core/../core/try'),
+      at('star', '#./core/try'),
+      at('star', '#core//try'),
+      at('star', '#core/%74ry'),
+      at('star', '#*'),
+      at('ending', '#'),
+      at('ending', '#core/'),
+      at('slash', '#/copy'),
+      at('longer', '#cx'),
+      at('longer', '#cy'),
+      at('order', '#run'),
+      ...Object.keys(PACKAGES)
+        .filter(name => LEADING.has(name) === false)
+        .flatMap(name => [at(name, '#try'), at(name, '#core/try.ts')]),
+      { ...at('folder', '#core'), options },
+      { ...at('exact', '#try'), options: [] },
+      { ...at('exact', '#try'), filename: join(root, 'files/read.ts') },
+    ].map(test => ({ ...test, errors: source })),
+  });
+  assert.deepEqual(failures, []);
+});
+
+it('reports a #… import where package.json cannot be read', async t => {
+  const root = await packagesFor(t, { app: '{ "imports": { "#core/*": "./core/*" } }' });
+  await writeFiles(root, { 'app/read.js': `import { $try } from '#core/try.ts';` });
+  assert.equal(await countedIn(root), 0);
+  t.mock.method(ts.sys, 'readFile', () => undefined);
+  assert.equal(await countedIn(root), 1);
+});
+
+it('reads a package.json once per run, and anew in the next run', async t => {
+  const root = await packagesFor(t, { app: EXACT });
+  const lines = NAMES.map(name => `import { ${name} } from '#try';`).join('\n');
+  await writeFiles(root, { 'app/a.js': lines, 'app/files/b.js': lines, 'app/files/c.js': lines });
+  const read = t.mock.method(ts.sys, 'readFile');
+  assert.equal(await countedIn(root), 0);
+  assert.equal(read.mock.callCount(), 1);
+  await writeFiles(root, { 'app/package.json': PACKAGES.none });
+  assert.equal(await countedIn(root), 9);
+  assert.equal(read.mock.callCount(), 2);
+});
+
+/** How many findings a run of ESLint over the folder has. */
+async function countedIn(cwd: string) {
+  const config = {
+    plugins: { try: { rules: { tryimport } } },
+    rules: { 'try/tryimport': ['error', ...options] },
+  } satisfies Linter.Config;
+  const eslint = new ESLint({ cwd, overrideConfigFile: true, overrideConfig: config });
+  const results = await eslint.lintFiles(['.']);
+  return results.flatMap(({ messages }) => messages).length;
+}
+
+async function packagesFor(t: TestContext, packages: Record<string, string>) {
+  const root = await mkdtemp(join(tmpdir(), 'speclint-imports-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const [name, text] of Object.entries(packages))
+    await writeFiles(root, { [`${name}/package.json`]: text });
+  return root;
+}
+
+async function writeFiles(root: string, files: Record<string, string>) {
+  for (const [path, text] of Object.entries(files)) {
+    await mkdir(dirname(join(root, path)), { recursive: true });
+    await writeFile(join(root, path), text);
+  }
+}
+
 it('says how to import from the file of the option, since its bare path reads like a package', () => {
-  const advice = /'\$try' from the file 'core\/try\.ts' \(by a relative path or a '#…' import\)/;
+  const advice =
+    /'\$try' from the file 'core\/try\.ts' \(by a relative path, or by a '#…' import whose entry in package\.json is one string that leads to it\)/;
   const codes = [
     `import { $try } from 'core/try.ts';`,
     `import { $try } from '@app/core/try';`,
