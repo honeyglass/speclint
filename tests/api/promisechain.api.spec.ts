@@ -51,7 +51,11 @@ const spec = {
     `declare const steps: { then(name: string, step: (text: string) => void): void };\nsteps.then('build', say);`,
     `declare const steps: { then(step: () => void): void; catch(step: () => void): void } | undefined;\nsteps?.catch(() => {});`,
 
-    `declare const branch: { then(yes: () => string, no: () => string): string };\nbranch.then(() => 'a', () => 'b');`,
+    `declare const steps: { then(name: string, yes: () => string, no: () => string): void };\nsteps.then('build', () => 'a', () => 'b');`,
+    `declare const steps: { then(run: (() => void)[], done: () => void): void };\nsteps.then([], () => {});`,
+    `declare const steps: { then(done: () => void, ...names: string[]): void };\nsteps.then(() => {}, 'build');`,
+    `declare const steps: { then(...run: [() => void]): void };\nsteps.then(() => {});`,
+    `declare const steps: { then(done: any, failed: any): void };\nsteps.then(() => {}, () => {});`,
     `class Job extends Task<string> { static then(step: string) { say(step); } }\nJob.then('build');`,
     `class Job<Value> extends Task<Value> { static then(step: string) { say(step); } static catch(step: string) { say(step); } }\ndeclare const kind: typeof Job;\nkind.catch('build');`,
 
@@ -105,6 +109,17 @@ const spec = {
       `declare const work: { then<Done extends typeof say | null>(done: Done, failed: Done): void };\nwork.then(say, null);`,
       `declare const work: { then<Failed extends ((error: Error) => void) | null>(done: () => void, failed?: Failed): void };\nwork.then(() => {});`,
       `declare const work: { then(done: () => void): void; then(done: () => void, failed: (error: unknown) => void): void };\nwork.then(say);`,
+
+      `declare const branch: { then(yes: () => string, no: () => string): string };\nbranch.then(() => 'a', () => 'b');`,
+      `declare const branch: { then(yes: (() => string) | null, no?: () => string): string };\nbranch.then(null, () => 'b');`,
+      `declare const branch: { then(yes: (() => string) | undefined, no: () => string): string } | undefined;\nbranch?.then(undefined, () => 'b');`,
+      `class Branch { then(yes: () => string, no: () => string) { return yes() + no(); } }\nnew Branch().then(() => 'a', () => 'b');`,
+      `interface Branch { then(yes: () => string, no: () => string): string }\ninterface Named extends Branch { name: string }\ndeclare const branch: Named;\nbranch.then(() => 'a', () => 'b');`,
+      `declare const work: { then(...run: Parameters<PromiseLike<string>['then']>): void };\nwork.then(say, say);`,
+      `declare const work: { then(...run: (() => void)[]): void };\nwork.then(() => {}, () => {});`,
+      `declare const work: { then<Run extends (() => void)[]>(...run: Run): void };\nwork.then(() => {}, () => {});`,
+      `declare const work: { then(done: () => void, ...run: (() => void)[]): void };\nwork.then(() => {}, () => {});`,
+      `declare const work: { then(done: Function, failed?: Function | null): void };\nwork.then(say, say);`,
     ].map(body => ({ code: sample(body), errors: [{ messageId: 'then' }] })),
     ...[
       `read().catch(say);`,
@@ -115,6 +130,7 @@ const spec = {
       `declare const task: Task<string>;\ntask.catch(say);`,
       `declare const query: Query;\nquery.catch(say);`,
       `declare const work: Promise<string> | Registration;\nwork.catch(() => '');`,
+      `declare const branch: { then(yes: () => string, no: () => string): string; catch(no: () => string): string };\nbranch.catch(() => 'b');`,
     ].map(body => ({ code: sample(body), errors: [{ messageId: 'catch' }] })),
     {
       code: sample(`read().then(say).catch(say);`),

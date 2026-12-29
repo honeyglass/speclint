@@ -133,11 +133,12 @@ read().then(say).catch(warn); // reported twice
 schema.catch(''); // let through: a Zod schema is no promise
 ```
 
-The type decides, not the name. A promise is every type whose `then` takes two callbacks, the first
-for the result and the second with a parameter for the error:
+The type decides, not the name. A promise is every type whose `then` takes two callbacks as its first
+two arguments, whatever the callbacks themselves take:
 
 - `Promise`, a class that extends it, `PromiseLike`, and any other object with such a `then`, such as
   the query of a database client
+- an object that branches with `then(yes, no)`: `await` calls that `then` with two callbacks too
 - a union with such a member, also behind `?.`, an intersection, and a type parameter bound to one
 
 It lets these through:
@@ -146,9 +147,9 @@ It lets these through:
 - `super.then(…)`, since `await super` is no code
 - a method that is not called, `const next = work.then`
 
-It does not see a chain on the type `any`, so chains in untyped code pass. An object whose `then`
-takes one callback passes too, such as a builder, also where `await` would take it. An object that
-branches with `then(yes, no)` is no promise and is still reported where `no` takes a parameter.
+It does not see a chain on the type `any`, so chains in untyped code pass, nor one on a `then` whose
+parameters are `any`. An object whose `then` takes one callback passes too, such as a builder, also
+where `await` would take it.
 
 ## tryimport
 
