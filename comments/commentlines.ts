@@ -72,11 +72,12 @@ const filledLines = (text: string) =>
 // A tag's type may take several lines. TypeScript's parser says where it ends: a brace also stands
 // in a string and in text, so counting braces takes text for a type.
 const withoutTypes = (value: string) => {
-  // The space keeps a value that starts with '/' from closing the comment.
-  const text = `/** ${value}*/`;
+  // The line break keeps a value that starts with '/' from closing the comment. TypeScript 5.0
+  // reads the star of a JSDoc value as text behind a space, and then no tag on that line.
+  const text = `/**\n${value}*/`;
   const source = ts.createSourceFile('sample.js', `${text}\nlet a;`, ts.ScriptTarget.Latest, true);
   const [host] = source.statements;
-  const types = ts.getJSDocCommentsAndTags(host).flatMap(node => typesIn(node, text));
+  const types = ts.getJSDocTags(host).flatMap(tag => typesIn(tag, text));
   return types.reduceRight((rest, { pos, end }) => rest.slice(0, pos) + rest.slice(end), text);
 };
 
