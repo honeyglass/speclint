@@ -58,9 +58,19 @@ const isLineAlone = (source: SourceCode, comment: Comment) => {
   return comment.type === 'Line' && source.lines[line - 1]?.slice(0, column).trim() === '';
 };
 
-const textLinesIn = ({ type, value }: Comment) => {
-  if (type === 'Line') return filledLines(value).length;
-  return filledLines(withoutTypes(value)).filter(line => line.startsWith('@') === false).length;
+const textLinesIn = (comment: Comment) => {
+  const jsDoc = jsDocOf(comment);
+  if (jsDoc === null) return filledLines(comment.value).length;
+  return filledLines(withoutTypes(jsDoc)).filter(line => line.startsWith('@') === false).length;
+};
+
+/** The text TypeScript reads the tags of a comment from. */
+export const jsDocOf = ({ type, value }: Comment) => {
+  // Only a block comment has tags. ESLint gives a '#!' line the type 'Shebang'.
+  if (type !== 'Block') return null;
+  // The line break keeps a value that starts with '/' from closing the comment. Behind a
+  // space, TypeScript reads the star of a value such as '*@type' as text, and then no tag there.
+  return `/**\n${value} */`;
 };
 
 const filledLines = (text: string) =>
@@ -71,10 +81,7 @@ const filledLines = (text: string) =>
 
 // A tag's type may take several lines. TypeScript's parser says where it ends: a brace also stands
 // in a string and in text, so counting braces takes text for a type.
-const withoutTypes = (value: string) => {
-  // The line break keeps a value that starts with '/' from closing the comment. Behind a
-  // space, TypeScript reads the star of a value such as '*@type' as text, and then no tag there.
-  const text = `/**\n${value}*/`;
+const withoutTypes = (text: string) => {
   const source = ts.createSourceFile('sample.js', `${text}\nlet a;`, ts.ScriptTarget.Latest, true);
   const [host] = source.statements;
   const types = ts.getJSDocTags(host).flatMap(tag => typesIn(tag, text));

@@ -4,6 +4,7 @@ import { Linter } from 'eslint';
 import { commentlines } from '#comments';
 import type { Spec } from '#tester';
 import { runSpec } from '#tester';
+import { jsDocOf } from '../../comments/commentlines.ts';
 
 const TEXT = ['It counts bytes.', 'One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.', 'Seven.'];
 const CODE = 'const a = 1;';
@@ -132,6 +133,28 @@ const spec = {
 
 it('reports a comment with more than five lines of text', () => {
   assert.deepEqual(runSpec('commentlines', spec), []);
+});
+
+const commentsIn = (code: string) => {
+  const linter = new Linter();
+  linter.verify(code, {});
+  return linter.getSourceCode().getAllComments();
+};
+
+it('hands no text to TypeScript for a line comment and for a "#!" line', () => {
+  const comments = commentsIn(`#!/usr/bin/env node\n// One.\n${CODE}`);
+  assert.deepEqual(
+    comments.map(comment => jsDocOf(comment)),
+    [null, null],
+  );
+});
+
+it('ends the text of a block comment with a space and the closing mark', () => {
+  const comments = commentsIn(`/* One. */\n${CODE}`);
+  assert.deepEqual(
+    comments.map(comment => jsDocOf(comment)),
+    ['/**\n One.  */'],
+  );
 });
 
 it('reports from the first to the last line of the comment, also with the parser for JavaScript', () => {
