@@ -67,11 +67,11 @@ throw found ? cached : fail('not found'); // reported, where `fail` returns `nev
 throw findRefusal() ?? error; // let through
 ```
 
-The same holds for a branch behind a `const`. A check before the `throw` takes only `null` and
-`undefined` out of it. Any other wrong side stays in after every check, since TypeScript compares
-objects by their shape: it gives the copy above the type `RefusalError`, and after a type guard for one
-class it also drops another class with the same members. Annotate the `const` and check it with
-`instanceof`:
+The same holds for a branch behind a `const`. A check on a `const` that holds a conditional, `??` or `||`
+takes out only `null` and `undefined`. Any other wrong side of these stays in after every check, since
+TypeScript compares objects by their shape: it gives the copy above the type `RefusalError`, and after a
+type guard for one class it also drops another class with the same members. Annotate the `const` and
+check it with `instanceof`:
 
 ```ts
 const found = isLate ? cached : null;
