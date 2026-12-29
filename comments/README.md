@@ -70,14 +70,15 @@ character of the comment, except `@license`:
 | Comment                                                                                 | Matched as                                   |
 | :-------------------------------------------------------------------------------------- | :------------------------------------------- |
 | `#!/usr/bin/env node`                                                                   | the shebang                                  |
-| `// @ts-check`, `// @ts-nocheck`, `// @ts-expect-error`                                 | a line comment that starts with it           |
+| `// @ts-check`, `// @ts-expect-error`                                                   | a line comment that starts with it           |
 | `/// <reference … />`                                                                   | a line comment with three slashes            |
 | `/* @jsx h */`, `@jsxFrag`, `@jsxImportSource`, `@jsxRuntime`                           | a block, also with two stars, that starts so |
 | `/*! … */`                                                                              | a block that starts with `!`                 |
 | `@license`                                                                              | any comment that holds it                    |
-| `/* eslint … */`, `/* eslint-disable … */`, `/* global … */`, `/* globals … */`, `/* exported … */` | a block that starts with it                  |
-| `eslint-disable-next-line`                                                              | a block or a line comment that starts so     |
 
-Not on it: `@ts-ignore`, since `@ts-expect-error` does the same and reports itself once it is no
-longer needed, and `eslint-env`, which ESLint 10 no longer takes. Under `recommended` the comments
-for ESLint have no effect, and ESLint reports each one itself.
+Not on it:
+
+- `@ts-ignore`, since `@ts-expect-error` does the same and reports itself once it is no longer needed
+- `@ts-nocheck`, which `recommended` also reports in TypeScript through `ban-ts-comment`
+- every comment for ESLint, such as `/* eslint-disable … */` and `/* global … */`: under
+  `recommended` they have no effect, and ESLint reports each one itself

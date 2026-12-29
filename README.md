@@ -1043,8 +1043,9 @@ const TIMEOUT_MS = 2000;
 #### `@honeyglass/speclint/topcomment`
 
 No comment stands above the imports, or apart from the code at the top of a file: its reason moves
-to the declaration that carries it. A shebang, a licence and a comment a tool reads there, such as
-`// @ts-check` or `/* @jsx h */`, [always pass](comments/README.md#what-always-passes).
+to the declaration that carries it. A shebang, a licence and a few comments a tool reads there, such
+as `// @ts-check` and `/* @jsx h */`, [always pass](comments/README.md#what-always-passes). A comment
+for ESLint and `// @ts-nocheck` do not.
 
 ```ts
 // reported
