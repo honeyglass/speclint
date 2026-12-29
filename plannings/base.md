@@ -692,10 +692,14 @@ the switch.) Between "The consumer test" and that review, one implementer alone 
   - the peer `@honeyglass/utils` names the commit the dev dependency names,
     `github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf`, in place of `*`
   - the peer `typescript` gets a new lower bound (the person, 2026-12-29): TypeScript 5 is the
-    minimum of speclint, and `@honeyglass/utils` stays as it is. Before the line is written, a run
-    shows from which 5.x version on the types of `@honeyglass/utils` resolve; the bound is the
-    first version of that run that resolves them. Under 4.8 and 4.9 they do not: its `.d.ts` files
-    name `.ts` paths. Where the README or a doc names a TypeScript version, it follows in this task
+    minimum of speclint, and `@honeyglass/utils` stays as it is. The bound is the first 5.x version
+    in which the types of `@honeyglass/utils` resolve; a run shows it before the line is written.
+    They resolve when a file that imports from `@honeyglass/utils/ts` type-checks under that
+    version without an error from the package's declaration files, and a typed rule of speclint sees
+    the declared type: a `refusalthrow` case that throws a value typed with a class of the package
+    passes. Under 4.8 and 4.9 they do not: its `.d.ts` files name `.ts` paths. The line goes into
+    the commit of this step. A sentence of the README or a doc that names a TypeScript version goes
+    into the shared commit of "The committed build"
 - [ ] `tests/api/build.api.spec.ts`, which exists, gets two cases. One builds into a temporary
       folder and compares every file with `dist/`, `dist/package.json` included, as
       `tests/api/dist.api.spec.ts` of adx does. One fails when git tracks a `.gitattributes`, as
@@ -786,13 +790,21 @@ is the rollout, a later item.
       `@honeyglass/speclint` from `honeyglass/speclint`. At `b28d6d1` lean-code has no entry at
       all, and `@honeyglass/actions`, which it installs too, is no git source any more. lean-code's
       workflows pin older commits of the check (`1a6544e`, `c3cd39e`), whose list lacks speclint,
-      so those pins move to a commit that holds the entry.
-  - Who: one implementer, alone, never beside another implementer.
+      so those pins move to a commit that holds the entry. They move in lean-code, as part of this
+      task and not of the work on actions: after the entry is merged into `main` of actions, and
+      after the next step, the question about other sessions.
+  - Open with the person: their word of 2026-12-29 names speclint. lean-code also installs
+    `@honeyglass/utils` and `@honeyglass/actions` from git, so an entry for speclint alone does not
+    let it pass once its pins move. At `b28d6d1` the check refuses `@honeyglass/actions` for every
+    repository. The person decides whether the entry also names `@honeyglass/utils`, and what
+    happens to `@honeyglass/actions` in lean-code. The work on actions is not dispatched before
+    they answer.
+  - Who: one implementer, alone, never beside another implementer. (planner)
   - When: after "The consumer test" of task 21 and before the review of the whole part 1, so ahead
-    of the step above.
-  - How: in a clone of `honeyglass/actions` of its own, since the existing checkouts of actions
-    stay untouched. The entry goes on a branch and gets a review. The branch is pushed, and nothing
-    is merged.
+    of the step above. (planner)
+  - How: in a clone of `honeyglass/actions` of its own. The entry goes on a branch and gets a
+    review. The branch is pushed, and nothing is merged. (planner: the person said that the existing
+    checkouts of actions stay untouched)
   - The person sees the diff before anything goes to `main` of actions, and the merge there is
     theirs. Start the next steps once the person says that this is settled.
 - [ ] lean-code has sessions of its own at work. Before you change it, read `git status` there
@@ -839,7 +851,8 @@ Before any change:
 - adx's `TODO.md` holds uncommitted lines of the person (items #107 to #111). Change only the
   items named below, and commit there only with the person's word.
 - This task changes no code and no config of adx, and nothing in its worktree.
-- For lean-code, the second step of task 22 holds.
+- For lean-code, the step of task 22 on its other sessions holds: read `git status` there, and ask
+  the person whether another session works in it.
 
 - [ ] Work the table of TODO items below.
 - [ ] Delete `~/.claude/lab/docs/speclint/plan.md` without taking a decision from it: it is
