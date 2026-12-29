@@ -1,0 +1,11 @@
+declare const text: string;
+declare const codes: number[];
+declare const strings: StringConstructor | undefined;
+export {};
+const first: number | undefined = text.charCodeAt?.(0);
+const called: number = String.prototype.charCodeAt.call(text, 0);
+const { fromCharCode } = String; const made: string = fromCharCode(65);
+const spread: string = fromCharCode(...codes);
+const passed: (...values: number[]) => string = fromCharCode;
+const reflected: string = Reflect.apply(fromCharCode, null, codes);
+const other: string | undefined = strings?.fromCodePoint(65);

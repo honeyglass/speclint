@@ -1,0 +1,14 @@
+declare const parent: HTMLElement;
+declare const child: HTMLElement;
+declare const maybe: HTMLElement | null;
+parent.append(child);
+const a: void = parent.append(child, 'text');
+parent.prepend(child);
+const b: HTMLElement = parent.insertBefore(child, null);
+const c: Node = parent.cloneNode(true);
+maybe?.append(child);
+const d: boolean = parent.contains(child);
+const e: HTMLElement = parent.replaceChild(child, child);
+const f: DocumentFragment = document.createDocumentFragment();
+f.append(child);
+export { a, b, c, d, e };

@@ -1,0 +1,12 @@
+declare const nested: string[][];
+declare const input: any;
+declare const maximum: number[];
+const identity = <V>(item: V) => item;
+const a: string[] = nested.flatMap(identity);
+const b: never[] = [].concat(input);
+const c: any[] = Array.prototype.concat.call([], input);
+const d: number = Math.max.apply(null, maximum);
+const e: string[] = nested[0].concat('a');
+const f: string[] = nested.flatMap(row => row.slice());
+const g: number = nested.reduce((sum, row) => sum + row.length, 0);
+export {};

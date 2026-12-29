@@ -1,0 +1,13 @@
+declare const array: string[];
+declare const start: number;
+export {};
+const tail: string[] = array.slice(start);
+declare const anything: any;
+declare const offset: -1;
+declare const side: -1 | -2;
+const loose: string | undefined = array.slice(anything)[0];
+const either: string | undefined = array.slice(side)[0];
+const shifted: string | undefined = array.slice(offset)[0];
+let last = array.slice(-1); last = array;
+const end = array.slice(-1);
+const text: string | undefined = end[0];

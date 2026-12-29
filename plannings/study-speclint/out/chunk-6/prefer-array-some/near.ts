@@ -1,0 +1,11 @@
+declare const array: number[];
+declare const groups: number[][];
+declare function take(value: number | undefined): void;
+export {};
+const match = array.find(item => item > 2); const copy: number | undefined = match; const exists: boolean = Boolean(match);
+take(array.find(item => item > 2));
+let pick = array.find(item => item > 1); pick = 5;
+let current: number | undefined = array.find(item => item > 1); current = 5; const has: boolean = Boolean(current);
+const typed: number | undefined = array.find(item => item > 3); const typedExists: boolean = Boolean(typed);
+const hits: (number | undefined)[] = groups.map(group => group.find(item => item > 1)).filter(Boolean);
+const results = [array.find(item => item > 1)]; results.push(7);

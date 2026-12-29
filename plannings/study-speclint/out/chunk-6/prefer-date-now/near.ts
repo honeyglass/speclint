@@ -1,0 +1,11 @@
+declare const saved: Date;
+declare function take(value: Date): void;
+export {};
+const now = new Date(); const time: number = now.getTime();
+const today = new Date(); const amount: number = Number(today);
+take(new Date());
+let start: Date = new Date(); start = saved;
+let cursor = new Date(); cursor = saved;
+const dates = [new Date()]; dates.push(saved);
+const year: number = new Date().getFullYear();
+const then: number = new Date(0).getTime();

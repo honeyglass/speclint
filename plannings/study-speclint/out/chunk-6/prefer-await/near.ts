@@ -1,0 +1,12 @@
+declare const promise: Promise<string>;
+declare function take(value: string): void;
+declare function handleError(error: unknown): void;
+declare function cleanup(): void;
+export {};
+void promise.then(value => take(value));
+void promise.finally(cleanup);
+void promise.then(value => take(value)).catch(handleError);
+void promise.catch(handleError).finally(cleanup);
+const thenable: PromiseLike<string> = promise;
+const run = async (): Promise<void> => { const value: string = await promise; take(value); };
+const both: Promise<[string, number]> = Promise.all([promise, Promise.resolve(1)]);

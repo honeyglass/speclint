@@ -1,0 +1,12 @@
+declare const array: string[];
+declare const index: number;
+declare function take(value: string[]): void;
+export {};
+const removed = array.splice(index);
+const first: string | undefined = removed[0];
+const last: string | undefined = removed.at(-1);
+take(array.splice(index));
+let rest: string[] = array.splice(index); rest = array;
+let tail = array.splice(index); tail = array;
+const [head] = array.splice(index); const copy: string | undefined = head;
+const shifted: string | undefined = array.splice(index).shift();

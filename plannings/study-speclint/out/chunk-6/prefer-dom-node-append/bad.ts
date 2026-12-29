@@ -1,0 +1,14 @@
+declare const element: HTMLElement;
+declare const child: HTMLElement;
+declare const parent: HTMLElement;
+declare const child1: HTMLElement;
+declare const child2: HTMLElement;
+declare const child3: HTMLElement;
+declare const container: HTMLElement;
+declare const divElement: HTMLDivElement;
+export {};
+element.appendChild(child);
+parent.appendChild(child1);
+parent.appendChild(child2);
+parent.appendChild(child3);
+container.appendChild(divElement);

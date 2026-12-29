@@ -1,0 +1,11 @@
+declare const array: string[];
+declare function isUnicorn(x: string): boolean;
+declare function take(value: string[]): void;
+const queue = array.filter(x => isUnicorn(x)); const size: number = queue.length;
+const first: string | undefined = queue.shift();
+queue[0] = 'a';
+const matches = array.filter(isUnicorn); take(matches);
+const head: string | undefined = matches[0];
+const a: string | undefined = array.filter(isUnicorn)[1];
+const b: string[] = array.filter(isUnicorn).slice(-2);
+export {};

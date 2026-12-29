@@ -1,0 +1,12 @@
+declare const array: string[];
+declare const other: string[];
+declare function take(value: string[]): void;
+export {};
+const tail = array.slice(-1); const first: string | undefined = tail[0];
+const rest = array.slice(-1); const popped: string | undefined = rest.pop();
+take(array.slice(-1));
+let line: string[] = array.slice(-1); line = other;
+let last = array.slice(-1); last = other;
+const [only] = array.slice(-1); const text: string | undefined = only;
+const upper: string[] = array.slice(-1).map(value => value.toUpperCase());
+const pair: string | undefined = array.slice(-2)[0];

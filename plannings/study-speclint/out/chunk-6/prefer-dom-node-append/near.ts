@@ -1,0 +1,12 @@
+declare const element: HTMLElement;
+declare const child: HTMLElement;
+declare const nodes: Node[];
+declare function mount(target: { appendChild(node: Node): Node }): void;
+export {};
+const added: HTMLElement | undefined = element.appendChild?.(child);
+mount(element);
+const target: { appendChild(node: Node): unknown } = element;
+const append: (node: Node) => Node = element.appendChild.bind(element);
+const results: Node[] = nodes.map(element.appendChild, element);
+const moved: Node = element.appendChild.call(element, child);
+const other: { appendChild(node: Node): Node } = document.body;

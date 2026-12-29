@@ -1,0 +1,12 @@
+declare const level: 1 | 2 | 3;
+declare const id: `0x${string}`;
+declare const input: string | number;
+declare function take(value: bigint): void;
+export {};
+const size = 1024; const big: bigint = BigInt(size);
+const fromLevel: bigint = BigInt(level);
+take(BigInt(id));
+const fromInput: bigint = BigInt(input);
+enum Flag { Read = 1 } const flag: bigint = BigInt(Flag.Read);
+const fromFlag: bigint = BigInt(true);
+const limit: bigint = BigInt(Number.MAX_SAFE_INTEGER);

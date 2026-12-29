@@ -1,0 +1,12 @@
+declare const list: HTMLElement;
+declare const item: HTMLElement;
+declare const items: Node[];
+declare function detach(target: { removeChild(node: Node): Node }): void;
+export {};
+const removed: HTMLElement | undefined = list.removeChild?.(item);
+detach(list);
+const target: { removeChild(node: Node): unknown } = list;
+const remove: (node: Node) => Node = list.removeChild.bind(list);
+const results: Node[] = items.map(list.removeChild, list);
+const gone: Node = list.removeChild.call(list, item);
+const other: { removeChild(node: Node): Node } = document.body;

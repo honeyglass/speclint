@@ -1,0 +1,12 @@
+declare const text: string;
+declare const codes: number[];
+declare function hash(input: { readonly length: number; charCodeAt(index: number): number }): number;
+declare function take(value: { charCodeAt(index: number): number }): void;
+export {};
+const digest: number = hash(text);
+take('abc');
+const source: { charCodeAt(index: number): number } = text;
+const chars: string = String.fromCodePoint(...codes);
+const reader: (index: number) => number = text.charCodeAt;
+const bound: (index: number) => number = text.charCodeAt.bind(text);
+const point: number | undefined = text.codePointAt(0);

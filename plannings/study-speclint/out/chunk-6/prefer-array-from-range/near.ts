@@ -1,0 +1,11 @@
+declare const length: number;
+declare function take(value: number[]): void;
+const slots = Array(length); const keys = slots.keys();
+const a: number[] = Array.from(keys);
+let cells = new Array(length); cells = [1, 2];
+take(Array(length));
+const b: number[] = Array(length).fill(0);
+const c: number[] = Array.from(Array(length).keys(), index => index * 2);
+for (const index of Array(length).keys()) take([index]);
+const d: number[] = Array.from(new Array(length).fill(0).keys());
+export {};
