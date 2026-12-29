@@ -1244,8 +1244,11 @@ const settingsOf = async (path: string) => {
 ```
 
 A variable that keeps a caught error for later passes with no annotation, or with `unknown`, as in
-`let last: unknown`. A copy has the type of a `RefusalError` but is none. Annotate the `const` that may
-hold one, so that a check can tell the two apart:
+`let last: unknown`. A parameter with `unknown` is reported.
+
+A check on a `const` that holds a conditional, `??` or `||` takes out only `null` and `undefined`, since
+TypeScript can give a wrong value, such as a copy, the type `RefusalError`. Annotate such a `const` and
+check it with `instanceof`:
 
 ```ts
 const failure: Error = isLate ? cached : { ...cached };

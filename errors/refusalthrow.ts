@@ -24,9 +24,9 @@ export default {
     },
     messages: {
       refusal:
-        "This 'throw' takes no value typed as a RefusalError and no error the code caught, so it does not say what kind of failure this is and who acts next. Write throw new RefusalError({ kind, step, reason, next }) with RefusalError from '@honeyglass/utils/ts', or throw the caught error again as it is, with no cast on it and no annotation but 'unknown' on its name.",
+        "Nothing shows that this 'throw' takes only a RefusalError or an error the code caught, so it does not say what kind of failure this is and who acts next. Write throw new RefusalError({ kind, step, reason, next }) with RefusalError from '@honeyglass/utils/ts'. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass. Annotate a 'const' that can hold one of several values, as in const failure: Error, and check it with instanceof before the 'throw'.",
       classes:
-        "This 'throw' takes no value typed as a class the option 'classes' of this rule names, and no error the code caught, so its reader cannot tell what kind of failure this is. Throw a new error of one of these classes instead: {{classes}}. Or throw the caught error again as it is, with no cast on it and no annotation but 'unknown' on its name.",
+        "Nothing shows that this 'throw' takes only an error of a class the option 'classes' of this rule names or an error the code caught, so its reader cannot tell what kind of failure this is. Throw a new error of one of these classes instead: {{classes}}. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass. Annotate a 'const' that can hold one of several values, as in const failure: Error, and check it with instanceof before the 'throw'.",
     },
     schema: [
       {
@@ -71,7 +71,7 @@ export default {
         };
         const known = new Map<Ancestor, Value[]>();
         for (const node of thrown) {
-          const value: Value = { node, part: 'whole', classes, checks: new Map() };
+          const value: Value = { node, part: 'whole', classes, check: 'none' };
           const values = valuesOf(context, types, known, value);
           // A name annotated `unknown` that is only assigned itself has no value.
           if (values.length > 0 && values.every(isAllowed)) continue;
@@ -89,11 +89,16 @@ const isOption = (option: unknown): option is { classes: string[] } =>
 /** What an operator hands on of its left side: `??` no `null` and `undefined`, `||` nothing falsy. */
 type Part = 'whole' | 'present' | 'truthy';
 
-/** The type a `const` takes from its value, and the one a check such as `if (failure !== null)` leaves. */
-type Check = { before: ts.Type; after: ts.Type };
+/**
+ * What a check such as `if (failure !== null)` says of a value behind a `const`.
+ * - `whole`: the value is all the `const` can hold, so its type at the `throw` is the one that counts.
+ * - `side`: the value is one side of a branch. TypeScript compares objects by their shape, so it can
+ *   type a wrong object as the class, or take it for removed. Only `null` and `undefined` are gone.
+ */
+type Check = 'none' | 'whole' | 'side';
 
 /** What a value of a `throw` has to be: `classes` is empty where only a caught error may stand. */
-type Demand = { part: Part; classes: string[]; checks: Map<Ancestor, Check> };
+type Demand = { part: Part; classes: string[]; check: Check };
 
 type Value = Demand & { node: Ancestor };
 
@@ -125,8 +130,7 @@ const valuesOf = (
   return values;
 };
 
-const questionOf = ({ part, classes, checks }: Demand) =>
-  [part, classes.length, ...[...checks.keys()].map(({ range }) => range?.[0])].join(' ');
+const questionOf = ({ part, classes, check }: Demand) => `${part} ${classes.length} ${check}`;
 
 const passedBy = (context: Rule.RuleContext, types: Types, value: Value): Value[] => {
   const { node, part } = value;
@@ -134,7 +138,7 @@ const passedBy = (context: Rule.RuleContext, types: Types, value: Value): Value[
   if (node.type === 'Identifier') return passedByName(context, types, { ...value, node });
   if (node.type === 'LogicalExpression') return passedByLogical(types, value, node);
   if (node.type === 'ConditionalExpression')
-    return [node.consequent, node.alternate].map(side => ({ ...value, node: side }));
+    return [node.consequent, node.alternate].map(side => ({ ...sideOf(value), node: side }));
   // `!`, `satisfies` and `?.`. The `expression` of an arrow function is a boolean.
   if ('expression' in node === false || typeof node.expression !== 'object') return [];
   const kind: string = node.type;
@@ -143,6 +147,9 @@ const passedBy = (context: Rule.RuleContext, types: Types, value: Value): Value[
   if (isNever(types, types.typeOf(node))) return [];
   return [{ ...value, node: node.expression, part: withoutNull(part) }];
 };
+
+const sideOf = (value: Value): Value =>
+  value.check === 'whole' ? { ...value, check: 'side' } : value;
 
 const withoutNull = (part: Part) => (part === 'truthy' ? 'truthy' : 'present');
 
@@ -153,11 +160,14 @@ const passedByLogical = (
   value: Value,
   { operator, left, right }: Logical,
 ): Value[] => {
-  const last = { ...value, node: right };
-  if (operator === '??') return [{ ...value, node: left, part: withoutNull(value.part) }, last];
-  if (operator === '||') return [{ ...value, node: left, part: 'truthy' }, last];
-  // A left side that is always truthy leaves no trace in the type of an `&&`.
-  return isFit(types, value) ? [last] : [{ ...value, node: left }, last];
+  const side = sideOf(value);
+  const last = { ...side, node: right };
+  if (operator === '??') return [{ ...side, node: left, part: withoutNull(value.part) }, last];
+  if (operator === '||') return [{ ...side, node: left, part: 'truthy' }, last];
+  // The left side hands on what is falsy, and a left side that is always truthy leaves no trace in
+  // the type of an `&&`.
+  const isRightAlone = value.check !== 'none' || isFit(types, value);
+  return isRightAlone ? [last] : [{ ...value, node: left }, last];
 };
 
 type Name = Extract<Ancestor, { type: 'Identifier' }>;
@@ -172,17 +182,14 @@ const passedByName = (
   if (annotation === 'other' || isNever(types, after)) return [];
   if (annotation === 'unknown') {
     if (isFit(types, value)) return [];
-    const demand = { part: value.part, classes: [], checks: new Map<Ancestor, Check>() };
+    const demand = { part: value.part, classes: [], check: 'none' as const };
     return assignedTo(context, value.node).map(node => ({ ...demand, node }));
   }
   const init = initOf(context, value.node);
   if (init === null || init === undefined) return [];
   if (isCircle(context, value.node, init)) return [];
-  const before = types.typeOf(init);
-  const isChecked = before !== after && isOneOf(types, after, { ...value, checks: new Map() });
-  const checks = new Map(value.checks);
-  if (isChecked) checks.set(value.node, { before, after });
-  return [{ ...value, node: init, checks }];
+  const isChecked = types.typeOf(init) !== after && isFit(types, value);
+  return [{ ...value, node: init, check: isChecked ? 'whole' : value.check }];
 };
 
 // Such as `const a = b, b = a`. Each circle holds a name that is read before its declaration ends,
@@ -204,30 +211,12 @@ const isNamed = (context: Rule.RuleContext, { node, classes }: Value) => {
 
 const isFit = (types: Types, value: Value) => isOneOf(types, types.typeOf(value.node), value);
 
-const isOneOf = (types: Types, type: ts.Type, { part, classes, checks }: Demand): boolean => {
+const isOneOf = (types: Types, type: ts.Type, demand: Demand): boolean => {
   const members = membersOf(types, type).filter(member => isNever(types, member) === false);
+  if (demand.check === 'whole') return members.length > 0;
   const isRight = (member: ts.Type) =>
-    isLeftOut(types, member, part) ||
-    isInstance(types, classes, member) ||
-    [...checks.values()].some(check => isStopped(types, classes, member, check));
+    isLeftOut(types, member, demand) || isInstance(types, demand.classes, member);
   return members.length > 0 && members.every(isRight);
-};
-
-// TypeScript types `isLate ? cached : { ...cached }` as the class alone: the copy has all its members.
-// A check then cannot tell the two apart. A type that still shows beside the class, or that no class
-// hides, is one the check has removed.
-const isStopped = (types: Types, classes: string[], wrong: ts.Type, { before, after }: Check) => {
-  const { checker } = types;
-  const shown = membersOf(types, before);
-  if (shown.includes(wrong)) return true;
-  const left = membersOf(types, after);
-  const isHidden = shown.some(
-    member =>
-      isInstance(types, classes, member) &&
-      checker.isTypeAssignableTo(wrong, member) &&
-      left.some(rest => checker.isTypeAssignableTo(rest, member)),
-  );
-  return isHidden === false;
 };
 
 const membersOf = (types: Types, type: ts.Type): ts.Type[] => {
@@ -238,7 +227,7 @@ const membersOf = (types: Types, type: ts.Type): ts.Type[] => {
 const isInstance = (types: Types, classes: string[], type: ts.Type): boolean => {
   if (type.isIntersection())
     return type.types.some(member =>
-      isOneOf(types, member, { part: 'whole', classes, checks: new Map() }),
+      isOneOf(types, member, { part: 'whole', classes, check: 'none' }),
     );
   const declared = declaredOf(types, type);
   if (declared === undefined) return false;
@@ -249,11 +238,12 @@ const isInstance = (types: Types, classes: string[], type: ts.Type): boolean => 
   );
 };
 
-const NULLISH = ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void;
+const NULLISH = ts.TypeFlags.Null | ts.TypeFlags.Undefined;
 
-const isLeftOut = (types: Types, type: ts.Type, part: Part) => {
-  if (part === 'whole') return false;
-  if ((type.flags & NULLISH) !== 0) return true;
+const isLeftOut = (types: Types, type: ts.Type, { part, check }: Demand) => {
+  // A side typed `void` can hold any value: `() => void` takes a function that returns one.
+  const nullish = check === 'side' ? NULLISH : NULLISH | ts.TypeFlags.Void;
+  if ((type.flags & nullish) !== 0) return check === 'side' || part !== 'whole';
   return part === 'truthy' && isFalsy(types, type);
 };
 

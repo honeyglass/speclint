@@ -67,19 +67,20 @@ throw found ? cached : fail('not found'); // reported, where `fail` returns `nev
 throw findRefusal() ?? error; // let through
 ```
 
-Behind a `const`, a check takes a wrong side out where TypeScript shows that side in the type of the
-`const`. The copy above has all members of a `RefusalError`, so TypeScript gives both sides the type
-`RefusalError`. Such a side stays in after every check. Annotate the `const`, and `instanceof` tells the
-two apart:
+The same holds for a branch behind a `const`. A check before the `throw` takes only `null` and
+`undefined` out of it. Any other wrong side stays in after every check, since TypeScript compares
+objects by their shape: it gives the copy above the type `RefusalError`, and after a type guard for one
+class it also drops another class with the same members. Annotate the `const` and check it with
+`instanceof`:
 
 ```ts
-const found = isLate ? cached : 'late';
-if (typeof found !== 'string') throw found; // let through
+const found = isLate ? cached : null;
+if (found !== null) throw found; // let through
 
-const failed = isLate ? cached : { ...cached };
+const failed = isLate ? cached : new Error('late');
 if (failed instanceof RefusalError) throw failed; // reported
 
-const failure: Error = isLate ? cached : { ...cached };
+const failure: Error = isLate ? cached : new Error('late');
 if (failure instanceof RefusalError) throw failure; // let through
 ```
 
@@ -94,7 +95,8 @@ throw error; // instead
 
 The annotation `unknown` is the one exception, for a caught error that is thrown later. A variable with
 it passes when every value it is assigned is a caught error, the one of its declaration included. A
-parameter with it is reported, since its first value comes from the caller:
+parameter with it is reported, since its first value comes from the caller. Keep the error in a
+variable of its own instead, declared without a value:
 
 ```ts
 let last: unknown;
@@ -120,11 +122,14 @@ It reports these, although the value may be right:
 
 - a value typed `any`, `unknown` or `Error`, until a check such as `instanceof RefusalError` narrows it
 - a value that may be `null`, `undefined` or `false`, until a check, `??` or `||` leaves that out
+- a `const` with a branch, after a check that does take the wrong side out, such as `typeof` for a text,
+  until the `const` has an annotation
 - the `cause` of a caught error, and the parameter of a `.catch` callback
 
 It does not see these:
 
-- a wrong type: the rule believes the type, so `throw {} as RefusalError` passes
+- a wrong type: the rule believes the type, so `throw {} as RefusalError` passes. Without a branch it
+  also believes the type a check leaves
 - what stands behind a `let`, a property or a call: only its type counts, and of a `let` also whether
   it takes a caught error. So `let last = isLate ? error : new Error('late')` passes. With
   `class HttpError extends Error {}`, a function that returns `isLate ? new HttpError() : new Error()`
