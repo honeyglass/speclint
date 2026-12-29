@@ -1,0 +1,13 @@
+type Row = { id: number };
+declare const slots: Row[];
+declare const blank: Row;
+declare const parsed: any;
+declare const handlers: (() => void)[];
+const same: Row[] = slots.fill(blank);
+const pad = (cells: Row[], cell: Row): Row[] => cells.fill(cell);
+const loose: number[] = [1, 2].fill(parsed);
+const silent: (() => void)[] = handlers.fill(() => {});
+const zeros: number[] = new Array<number>(3).fill(0);
+const bytes: Uint8Array = new Uint8Array(3).fill(0);
+const empty: (Row | null)[] = new Array<Row | null>(3).fill(null);
+export {};

@@ -1,0 +1,14 @@
+const shared = (cells: unknown[], value: Map<string, string>): unknown[] => cells.fill(value);
+const literal = (cells: {}[], value: {}): {}[] => cells.fill(value);
+const generic = <T extends object>(cells: T[], value: T): T[] => cells.fill(value);
+const EMPTY = Object.freeze({ mark: '' });
+const board: { readonly mark: string }[] = new Array<{ readonly mark: string }>(9).fill(EMPTY);
+declare const owner: string & { readonly brand: 'owner' };
+const owners: string[] = new Array<string>(2).fill(owner);
+const ready: Promise<void>[] = new Array<Promise<void>>(2).fill(Promise.resolve());
+declare const parsed: any;
+const filled: { id: number }[] = new Array<{ id: number }>(2).fill(parsed);
+const unknowns: unknown[] = new Array<unknown>(2).fill(parsed);
+const later = (cells: unknown[], value: unknown): unknown[] => cells.fill(value);
+const wider: unknown[] = new Array<{ id: number }>(2);
+export {};

@@ -1,0 +1,13 @@
+declare const left: 'a';
+declare const right: 'a';
+declare const admin: { kind: 'user' };
+declare const guest: { kind: 'user' };
+declare const repeated: ['x', 'x'];
+const both: Set<string> = new Set([left, right]);
+const kinds: Set<string> = new Set([admin.kind, guest.kind]);
+const pair = ['x', 'x'] as const;
+const fromPair: Set<string> = new Set(pair);
+const fromTuple: Set<string> = new Set(repeated);
+const distinct: Set<number> = new Set([1, 2]);
+const letters: Set<string> = new Set('aa');
+export {};

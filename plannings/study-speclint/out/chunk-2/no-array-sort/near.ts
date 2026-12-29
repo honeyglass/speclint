@@ -1,0 +1,10 @@
+declare const array: number[];
+declare const bytes: Uint8Array;
+array.sort();
+const optional: number[] = array.sort?.((a, b) => a - b);
+const borrowed: number[] = Array.prototype.sort.call(array);
+const order: (compare?: (a: number, b: number) => number) => number[] = array.sort;
+let result: ReturnType<typeof array.sort> = array;
+const view: { sort(): number[] } = array;
+bytes.sort();
+export {};

@@ -1,0 +1,12 @@
+declare const queue: string[];
+declare const stream: string[];
+declare const item: string;
+declare const buffer: { shift(): number };
+const first: string | undefined = queue.shift?.();
+const length: number = stream.unshift(item);
+const second: string | undefined = queue['shift']();
+const third: string | undefined = Array.prototype.shift.call(queue);
+const taker: () => string | undefined = queue.shift;
+const view: { shift(): string | undefined } = queue;
+const own: number = buffer.shift();
+export {};

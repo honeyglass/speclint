@@ -1,0 +1,10 @@
+declare const array: number[];
+declare const bytes: Uint8Array;
+array.reverse();
+const optional: number[] = array.reverse?.();
+const borrowed: number[] = Array.prototype.reverse.call(array);
+const flip: () => number[] = array.reverse;
+let result: ReturnType<typeof array.reverse> = array;
+const view: { reverse(): number[] } = array;
+bytes.reverse();
+export {};

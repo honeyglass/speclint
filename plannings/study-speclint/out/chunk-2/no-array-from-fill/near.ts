@@ -1,0 +1,10 @@
+declare const sized: { length: number };
+const slots = Array.from({ length: 3 });
+const zeroed: unknown[] = slots.fill(0);
+const ranged: unknown[] = Array.from({ length: 3 }).fill(0, 1, 2);
+const nulls: unknown[] = Array.from(sized).fill(null);
+let cells = Array.from({ length: 3 });
+cells = ['a', 'b'];
+let list: unknown[] = Array.from({ length: 3 });
+const reset: unknown[] = list.fill(0);
+export {};

@@ -1,0 +1,13 @@
+declare const values: string[];
+declare const scope: object;
+declare function trim(value: string): string;
+declare function isLong(value: string): boolean;
+const optional: string[] = values.map?.(trim, scope);
+const filterArgs: [typeof isLong, object] = [isLong, scope];
+const kept: string[] = values.filter(...filterArgs);
+const mapArgs: [typeof trim, object] = [trim, scope];
+const mapped: string[] = values.map(...mapArgs);
+let some: ReturnType<typeof values.some> = false;
+const parameters: Parameters<typeof values.map> = [trim];
+const joined: string = values.reduce((sum, value) => sum + value, '');
+export {};
