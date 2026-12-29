@@ -1,0 +1,12 @@
+declare const headers: Headers;
+declare const weak: WeakMap<object, number>;
+declare const either: Set<string> | string[];
+const a: string[] = Object.keys(headers);
+const b: string[] = Object.keys(weak);
+const c: string[] = Object.keys(either);
+const d: number[] = Object.values({a: 1});
+const e: [string, number][] = Object.entries({a: 1});
+void (<O extends object>(value: O) => { const f: string[] = Object.keys(value); });
+const g: string[][] = [{a: 1}].map(Object.keys);
+let h: ReturnType<typeof Object.keys> = [];
+export {};

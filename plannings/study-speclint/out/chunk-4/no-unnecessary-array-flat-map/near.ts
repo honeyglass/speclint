@@ -1,0 +1,11 @@
+declare const ids: number[];
+declare const anyValues: any[];
+declare function single(id: number): [number];
+const a: number[] = ids.flatMap(single);
+const b: number[] = ids.flatMap((id, index) => single(id + index));
+const c: number[] = ids.flatMap(id => { return [id]; });
+const d: number[] = ids.flatMap((id): [number] => [id]);
+const e: any[] = anyValues.flatMap(item => item);
+const f: number[] = ids.flatMap(id => single(id));
+const g: number[] = ids.flatMap(id => id > 1 ? [id, id] : []);
+export {};

@@ -1,0 +1,10 @@
+declare const object: object;
+declare const array: number[];
+declare function callback(value: number): void;
+Object.entires(object);
+Math.NON_EXISTS_PROPERTY;
+Promise.nonExistsMethod();
+Array.prototype.customMethod = function () {};
+'text'.length();
+new Math.PI();
+export {};

@@ -1,0 +1,15 @@
+declare const element: HTMLElement;
+declare const hash: `#${string}`;
+declare const either: '#a' | 'b';
+const list = element.classList; const a: boolean = list.contains('.selected');
+const b: HTMLElement | null = document.getElementById(hash);
+const c: HTMLElement | null = document.getElementById(either);
+const d: (HTMLElement | null)[] = ['a', 'b'].map(id => document.getElementById(id));
+const e: (HTMLElement | null)[] = ['a'].map(document.getElementById, document);
+const fake: Pick<Document, 'getElementById'> = { getElementById: (id: string) => null };
+void (<N extends string>(name: N) => { const f: HTMLElement | null = document.getElementById(name); });
+let g: ReturnType<typeof document.getElementById> = null;
+declare const appId: '#app';
+const h: HTMLElement | null = document.getElementById(appId);
+const fakeList: Pick<DOMTokenList, 'contains'> = { contains: (token: string) => token === 'a' };
+export {};

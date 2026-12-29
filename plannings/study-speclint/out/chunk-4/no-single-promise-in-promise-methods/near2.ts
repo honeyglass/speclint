@@ -1,0 +1,12 @@
+declare const promise: Promise<string>;
+declare const pair: readonly [Promise<string>];
+const a: Promise<[string]> = Promise.all(pair);
+const b: Promise<string> = Promise.any(pair);
+const c: Promise<string[]> = Promise.all([promise, promise]);
+declare const anyList: any;
+declare const list: Promise<string>[];
+const d: Promise<number> = Promise.all(anyList).then(values => values.length);
+const e: Promise<string> = Promise.race(list);
+void (async () => { const [first] = await Promise.all(anyList); first.run(); })();
+void (<A extends unknown[]>(...args: A) => { const f: Promise<unknown> = Promise.all(args); });
+export {};

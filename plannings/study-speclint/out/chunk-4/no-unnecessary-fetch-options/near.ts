@@ -1,0 +1,13 @@
+declare const anyInit: any;
+declare const empty: {};
+declare const prepared: RequestInit & {method: 'GET'};
+declare const controller: {signal?: AbortSignal};
+declare const overrides: {headers?: Record<string, string>};
+const a: Promise<Response> = fetch('/', anyInit);
+const b: Promise<Response> = fetch('/', empty);
+const c: Promise<Response> = fetch('/', prepared);
+const d: Promise<Response> = fetch('/', {method: 'GET', ...overrides});
+const e: Promise<Response> = fetch('/', {signal: controller.signal});
+const f: Promise<Response> = fetch('/', {credentials: 'include'});
+const g: (input: string, init?: RequestInit) => Promise<Response> = fetch;
+export {};

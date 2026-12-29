@@ -1,0 +1,10 @@
+declare const promise: Promise<string>;
+declare const anotherPromise: Promise<string>;
+declare const promises: Promise<string>[];
+declare const nonPromise: number;
+void (async () => { const a: string = await promise; })();
+const b: Promise<number> = Promise.resolve(nonPromise);
+const c: Promise<string[]> = Promise.all(promises);
+const d: Promise<string> = Promise.any([promise, anotherPromise]);
+void (async () => { const e: any = await Promise.allSettled([promise]) as any; })();
+export {};

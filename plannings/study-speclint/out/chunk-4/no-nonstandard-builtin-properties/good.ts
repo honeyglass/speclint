@@ -1,0 +1,11 @@
+declare const object: object;
+declare const array: number[];
+declare function callback(value: number): void;
+declare const promises: Promise<number>[];
+Object.entries(object);
+Math.PI;
+Promise.race(promises);
+Array.prototype.map.call(array, callback);
+'text'.length;
+Math.PI;
+export {};

@@ -1,0 +1,11 @@
+declare const anyList: any;
+declare const promise: Promise<string>;
+declare const single: [Promise<string>];
+const a: Promise<[string]> = Promise.all(single);
+const b: Promise<string> = Promise.race(single);
+void (async () => { const c: unknown = await Promise.all(anyList); })();
+const list = [promise] as const; const d: Promise<string> = Promise.any(list);
+const e: Promise<[string]> = Promise.all([promise] as const);
+const f: Promise<string[]> = Promise.all([...[promise]]);
+const g: Promise<string> = Promise.race([promise, promise]);
+export {};

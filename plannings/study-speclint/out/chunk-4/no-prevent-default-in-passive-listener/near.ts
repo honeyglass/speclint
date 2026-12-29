@@ -1,0 +1,12 @@
+declare const element: HTMLElement;
+declare const flag: boolean;
+declare const other: Event;
+declare function take(event: WheelEvent): void;
+element.addEventListener('wheel', event => { take(event); }, {passive: true});
+element.addEventListener('wheel', event => { const kept: WheelEvent = event; take(kept); }, {passive: true});
+element.addEventListener('wheel', event => { other.preventDefault(); }, {passive: true});
+element.addEventListener('wheel', event => { event.preventDefault(); }, {passive: flag});
+element.addEventListener('wheel', async event => { await Promise.resolve(); event.preventDefault(); }, {passive: true});
+element.addEventListener('wheel', event => { console.log(event.target, event.deltaY); }, {passive: true});
+const options = {passive: true}; element.addEventListener('wheel', event => { event.preventDefault(); }, options);
+export {};

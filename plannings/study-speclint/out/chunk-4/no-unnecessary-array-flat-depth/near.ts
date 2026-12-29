@@ -1,0 +1,11 @@
+declare const rows: number[][];
+declare const frozen: readonly number[][];
+declare const anyDepth: any;
+declare const one: 1;
+const a: unknown[] = rows.flat(anyDepth);
+const b: number[] = rows.flat(one);
+const depth = 1; const c: number[] = rows.flat(depth);
+const d: unknown[] = frozen.flat(1 as number);
+const e: number[] = rows.flat(2);
+const f: unknown[] = [rows].flat(Number('1'));
+export {};

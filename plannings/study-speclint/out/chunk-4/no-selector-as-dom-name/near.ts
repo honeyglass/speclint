@@ -1,0 +1,13 @@
+declare const element: HTMLElement;
+declare const anyName: any;
+declare const extension: `.${string}`;
+const list = element.classList; list.add('.ts');
+const a: boolean = element.classList.contains(anyName);
+const b: boolean = element.classList.contains(extension);
+const c: HTMLElement | null = document.getElementById(anyName);
+const d: HTMLCollectionOf<Element> = document.getElementsByClassName(anyName);
+declare const frame: HTMLIFrameElement;
+frame.sandbox.add('.x');
+const e: HTMLElement | null = document.getElementById('#app'.slice(1));
+const f: boolean = element.classList.toggle('a.b');
+export {};

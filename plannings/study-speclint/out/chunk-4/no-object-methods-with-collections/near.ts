@@ -1,0 +1,13 @@
+declare const anyValue: any;
+declare const params: URLSearchParams;
+declare const either: Map<string, number> | Record<string, number>;
+declare const registry: Map<string, number> & {label: string};
+const a: string[] = Object.keys(anyValue);
+const b: string[] = Object.keys(params);
+const c: string[] = Object.keys(either);
+const d: string[] = Object.keys({a: 1});
+const e: string[] = Object.keys(registry);
+declare const opaque: object;
+const f: string[] = Object.keys(opaque);
+const g: string[][] = [{a: 1}].map(Object.keys);
+export {};
