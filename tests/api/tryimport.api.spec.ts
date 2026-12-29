@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { TestContext } from 'node:test';
@@ -236,13 +236,21 @@ const reexports = {
       filename: REEXPORT_FILE,
       errors: source,
     },
-    {
-      code: `export * as $try from '@honeyglass/utils/ts';`,
+    ...[
+      { path: '@honeyglass/utils/ts', errors: alias },
+      { path: './try.ts', errors: alias },
+      { path: './copy.ts', errors: source },
+      { path: 'other-utils', errors: source },
+    ].map(({ path, errors }) => ({
+      code: `export * as $try from '${path}';`,
       filename: REEXPORT_FILE,
-      errors: alias,
-    },
-    { code: `export * as $try from '@honeyglass/utils/ts';`, errors: reexport },
-    { code: `export * as '$try' from '@honeyglass/utils/ts';`, errors: reexport },
+      errors,
+    })),
+    ...[`@honeyglass/utils/ts`, `../core/try.ts`, `./copy.ts`, `other-utils`].flatMap(path => [
+      { code: `export * as $try from '${path}';`, errors: reexport },
+      { code: `export * as '$try' from '${path}';`, errors: reexport },
+    ]),
+    { code: `export * as $try from './copy.ts';`, options: [], errors: reexport },
     {
       code: `import { $try } from './copy.ts';\nexport { $try };`,
       errors: [...source, ...reexport],
@@ -314,6 +322,7 @@ const IMPORTS = {
   twice: '{ "#*": "./*/*.ts" }',
   order: '{ "#*": "./core/copy.ts", "#try": "./core/try.ts", "#run/*": "./core/*.ts" }',
   longer: '{ "#c*": "./core/copy.ts", "#c*y": "./core/try.ts" }',
+  start: '{ "#*ore/try": "./core/try.ts", "#c*": "./core/copy.ts" }',
   other: '{ "#*": "./core/try.ts", "#try": "./core/copy.ts", "#core/*": "./lib/*" }',
   closed: '{ "#*": "./core/try.ts", "#try": null, "#core/*": null }',
   conditions: '{ "#try": { "types": "./core/try.ts", "default": "./core/try.ts" } }',
@@ -322,11 +331,12 @@ const IMPORTS = {
   built: '{ "#try": "./dist/core/try.js", "#core/*": "./core/*.js" }',
   noending: '{ "#try": "./core/try" }',
   npm: '{ "#try": "core/try.ts" }',
+  npmfolder: '{ "#try": "x/core/try.ts" }',
   above: '{ "#try": "../above/core/try.ts" }',
   steps: '{ "#try": "./lib/../core/try.ts", "#core/*": "./core/./*" }',
   modules: '{ "#try": "./node_modules/core/try.ts", "#core/*": "./Node_Modules/core/*" }',
   signs: '{ "#try": "./copy.ts?/core/try.ts", "#core/*": "./core/%74ry.ts" }',
-  twostars: '{ "#*/*": "./core/try.ts" }',
+  twostars: '{ "#*y*": "./core/try.ts" }',
   oldfolder: '{ "#core/": "./core/" }',
   ending: '{ "#": "./core/try.ts", "#core/": "./core/try.ts" }',
   list: '["./core/try.ts"]',
@@ -351,6 +361,9 @@ const PACKAGES = {
   tab: '{ "name": "a\tb", "imports": { "#try": "./core/try.ts" } }',
   escape: '{ "name": "\\x41", "imports": { "#try": "./core/try.ts" } }',
   number: '{ "size": 0x10, "imports": { "#try": "./core/try.ts" } }',
+  twomarks: '\uFEFF\uFEFF{ "imports": { "#try": "./core/try.ts" } }',
+  inherited: '{ "__proto__": { "imports": { "#try": "./core/try.ts" } } }',
+  nested: `{ "lists": ${'['.repeat(9000)}${']'.repeat(9000)}, "imports": { "#try": "./core/try.ts" } }`,
 };
 
 const LEADING = new Set(['exact', 'order', 'escaped']);
@@ -403,6 +416,7 @@ it('lets a #… import pass only where package.json leads it to the file of the 
       at('slash', '#/copy'),
       at('longer', '#cx'),
       at('longer', '#cy'),
+      at('start', '#core/try'),
       at('order', '#run'),
       ...Object.keys(PACKAGES)
         .filter(name => LEADING.has(name) === false)
@@ -415,15 +429,42 @@ it('lets a #… import pass only where package.json leads it to the file of the 
   assert.deepEqual(failures, []);
 });
 
+it('follows a #… import from the place a link leads to', async t => {
+  const root = await packagesFor(t, { app: EXACT, copy: `{ "imports": ${IMPORTS.other} }` });
+  await writeFiles(root, { 'app/files/read.ts': '', 'copy/files/read.ts': '' });
+  await symlink(join(root, 'copy/files'), join(root, 'app/linked'));
+  await symlink(join(root, 'app/files'), join(root, 'copy/linked'));
+  await symlink(join(root, 'copy/files/read.ts'), join(root, 'app/single.ts'));
+  const at = (path: string) => ({
+    code: `import { $try } from '#try';`,
+    filename: join(root, path),
+    options,
+  });
+  const failures = runSpec('tryimport', {
+    rule: tryimport,
+    valid: ['app/files/read.ts', 'copy/linked/read.ts', 'copy/linked/unsaved.ts'].map(at),
+    invalid: [
+      'app/linked/read.ts',
+      'app/linked/unsaved.ts',
+      'app/linked/new/unsaved.ts',
+      'app/single.ts',
+    ].map(path => ({ ...at(path), errors: source })),
+  });
+  assert.deepEqual(failures, []);
+});
+
 it('reports a #… import where package.json cannot be read', async t => {
   const root = await packagesFor(t, { app: '{ "imports": { "#core/*": "./core/*" } }' });
   await writeFiles(root, { 'app/read.js': `import { $try } from '#core/try.ts';` });
   assert.equal(await countedIn(root), 0);
-  t.mock.method(ts.sys, 'readFile', () => undefined);
+  const read = t.mock.method(ts.sys, 'readFile', () => undefined);
+  assert.equal(await countedIn(root), 1);
+  // Longer than a string can be, so it throws, as reading a file of that size does.
+  read.mock.mockImplementation(() => 'x'.repeat(2 ** 30));
   assert.equal(await countedIn(root), 1);
 });
 
-it('reads a package.json once per run, and anew in the next run', async t => {
+it('reads a package.json once per configuration, and anew in a new ESLint instance', async t => {
   const root = await packagesFor(t, { app: EXACT });
   const lines = NAMES.map(name => `import { ${name} } from '#try';`).join('\n');
   await writeFiles(root, { 'app/a.js': lines, 'app/files/b.js': lines, 'app/files/c.js': lines });
@@ -447,7 +488,7 @@ async function countedIn(cwd: string) {
 }
 
 async function packagesFor(t: TestContext, packages: Record<string, string>) {
-  const root = await mkdtemp(join(tmpdir(), 'speclint-imports-'));
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'speclint-imports-')));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const [name, text] of Object.entries(packages))
     await writeFiles(root, { [`${name}/package.json`]: text });

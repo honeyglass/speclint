@@ -30,4 +30,4 @@ export const JSON_VALUE =
   /"(?:[^"\\\p{Cc}]|\\(?:["\\/bfnrt]|u[\dA-Fa-f]{4}))*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?|true|false|null/gu;
 
 /** What RFC 8259 allows around the values, each of them written as `0`. */
-export const JSON_FRAME = /^\uFEFF?(?:[0:{}[\] \n\r\t]|,(?![ \n\r\t]*[\]}]))*$/;
+export const JSON_FRAME = /^(?:[0:{}[\] \n\r\t]|,(?![ \n\r\t]*[\]}]))*$/;

@@ -164,13 +164,16 @@ import to add and a copy to delete are more than one place.
 | `const { $try } = require('./copy.cjs')`, or `await import()` | `source`   |
 | `import { parseJson as $try } from '@honeyglass/utils/ts'`    | `alias`    |
 | `import * as $try from '@honeyglass/utils/ts'`                | `alias`    |
-| `export * as $try from '@honeyglass/utils/ts'`                | `reexport` |
+| `export * as $try from …`, whatever the source                | `reexport` |
 | `function $try() {}`, a variable, a class or a parameter      | `declared` |
 | `const { $try } = helpers`                                    | `declared` |
 | `export { $try } from …`, or the export of an imported one    | `reexport` |
 
 An import reported as `alias` is not reported again where it is exported, unless it is a helper under
 the name of another, as in `import { trySync$ as $try }`.
+
+`export * as $try` hands on a whole module and never the helper, so the re-export file may not hold it
+either: there it is `alias` from the package and `source` from another module.
 
 A type or an interface of such a name passes: it is no function and no variable.
 
@@ -198,7 +201,8 @@ the `.js` ending TypeScript allows for the file. For an index file, its folder i
 `../core` passes for `core/index.ts` also where a file `core.ts` stands beside the folder.
 
 A `#…` import is looked up in the `imports` of the nearest `package.json` above the linted file, as
-Node does it. To make one pass, give its entry one string, the path of the file itself:
+Node does it. A file behind a link is looked up from the place the link leads to. To make an import
+pass, give its entry one string, the path of the file itself:
 
 ```json
 { "imports": { "#try": "./core/try.ts", "#*": "./*/index.ts" } }
@@ -216,8 +220,18 @@ A key may hold one `*`. Every `#…` import the rule cannot follow to the file i
 | `"#try": "./core//try.ts"`, or a path with a sign such as `%` or `?`     | the path is not written out plainly             |
 | no entry for the import, no `imports`, no `package.json`, or a broken one | it leads nowhere                                |
 
-The rule reads a `package.json` once per run. It does not read `paths` of `tsconfig.json` or the
-aliases of a bundler, which may send a `#…` import elsewhere.
+A `package.json` that is too long or nested too deep to be read counts as a broken one: the import is
+reported, and the lint run goes on. A few files that Node refuses are read all the same, such as one
+in UTF-16 or one whose `name` is no string; a program with such a file does not start.
+
+The rule reads a `package.json` once per configuration that ESLint puts together for a file.
+
+> [!WARNING]
+> The answer stays as long as the `ESLint` instance lives. An editor that lints again with the same
+> instance shows the old answer after a change to `package.json`: restart its ESLint server.
+
+The rule does not read `paths` of `tsconfig.json` or the aliases of a bundler, which may send a `#…`
+import elsewhere.
 
 ### What it does not see
 
@@ -225,6 +239,6 @@ aliases of a bundler, which may send a `#…` import elsewhere.
 - what the re-export file hands on: in that file `import { copy } from …` with `export { copy as $try }`,
   and elsewhere `import { copy as $try } from '../core/try.ts'`, where the source alone counts
 - a member: `helpers.$try(work())` on a namespace, and `const attempt = helpers.$try`
-- `export * from …`, `module.exports = { $try }`, and `export * as $try from './copy.ts'`, from any
-  source but the package; a file that imports the name from there is reported
+- `export * from …` and `module.exports = { $try }`. A file that imports the name from there
+  is reported, but not where the line stands in the re-export file: that source is allowed
 - `export default $try`, and its import under another name

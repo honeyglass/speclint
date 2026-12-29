@@ -1,3 +1,4 @@
+import { anyError, trySync$ } from '@honeyglass/utils/ts';
 import { partsOf, ts } from '#core';
 import { JSON_FRAME, JSON_VALUE, PLAIN_PATH, REFUSED_STEPS } from "./limits.js";
 /**
@@ -7,15 +8,27 @@ import { JSON_FRAME, JSON_VALUE, PLAIN_PATH, REFUSED_STEPS } from "./limits.js";
 export const importedFile = (context, source) => {
     if (PLAIN_PATH.test(source.slice(1)) === false)
         return undefined;
-    const { folder, imports } = manifestOf(partsOf(context.filename).slice(0, -1), manifestsOf(context));
+    const { folder, imports } = manifestOf(realPartsOf(partsOf(context.filename)).slice(0, -1), manifestsOf(context));
     const target = resolvedTarget(source, imports);
     return target === undefined ? undefined : `${folder}/${target}`;
 };
-// ESLint makes one `languageOptions` per configuration and run, so the next run reads anew.
-const manifestsByRun = new WeakMap();
+/** The path without links. Of a file that is not saved yet, the folders that exist are resolved. */
+const realPartsOf = (parts) => {
+    // Windows takes a drive alone, `C:`, for the folder the program runs in.
+    if (parts.length < 2)
+        return parts;
+    const path = parts.join('/');
+    const real = ts.sys.realpath?.(path) ?? path;
+    // `realpath` answers a path that does not exist as it is, also behind a link.
+    if (real !== path || ts.sys.fileExists(path))
+        return partsOf(real);
+    return [...realPartsOf(parts.slice(0, -1)), ...parts.slice(-1)];
+};
+// An ESLint instance keeps one `languageOptions` per configuration, also when it lints again.
+const manifestsByConfig = new WeakMap();
 const manifestsOf = ({ languageOptions }) => {
-    const manifests = manifestsByRun.get(languageOptions) ?? new Map();
-    manifestsByRun.set(languageOptions, manifests);
+    const manifests = manifestsByConfig.get(languageOptions) ?? new Map();
+    manifestsByConfig.set(languageOptions, manifests);
     return manifests;
 };
 const manifestOf = (parts, manifests) => {
@@ -30,7 +43,13 @@ const manifestIn = (folder) => {
     const path = `${folder}/package.json`;
     if (ts.sys.fileExists(path) === false)
         return undefined;
-    return { folder, imports: importsIn(ts.sys.readFile(path) ?? '') };
+    const { data, error } = trySync$(() => importsIn(ts.sys.readFile(path) ?? ''));
+    if (error === null)
+        return { folder, imports: data };
+    // A file that is too long or nested too deep: the import is reported, and the run goes on.
+    if (anyError(error))
+        return { folder, imports: {} };
+    throw error;
 };
 const importsIn = (text) => {
     // TypeScript also takes comments and other text that is no JSON, and Node then loads nothing.
@@ -39,6 +58,9 @@ const importsIn = (text) => {
     // `parseJson` answers a promise, and a rule has to answer at once.
     const answer = ts.parseConfigFileTextToJson('', text);
     if (answer.error !== undefined || isObject(answer.config) === false)
+        return {};
+    // TypeScript makes the value of a key `__proto__` the prototype.
+    if (Object.hasOwn(answer.config, 'imports') === false)
         return {};
     const { imports } = answer.config;
     return isObject(imports) ? imports : {};

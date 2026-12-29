@@ -21,7 +21,8 @@ import { importedFile } from './tryimport.imports.ts';
 
 /**
  * A place that names a helper. Without a `source`, this file declares the name itself. `exported` is
- * the name of the export it takes from there, and missing where the code names none.
+ * the name of the export it takes from there, `*` in `export * as`, and missing where the code names
+ * none.
  */
 type Helper = { node: Ancestor; name: string; source?: string | undefined; exported?: unknown };
 type ExportSpecifier = Extract<Ancestor, { type: 'ExportSpecifier' }>;
@@ -73,7 +74,8 @@ export default {
       if (source === undefined) return 'declared';
       if (isAllowed(source) === false) return 'source';
       // The re-export file may hand on `$try` as `attempt`, so there the name proves nothing.
-      return source === UTILS_MODULE && exported !== name ? 'alias' : undefined;
+      const isOther = source === UTILS_MODULE ? exported !== name : exported === '*';
+      return isOther ? 'alias' : undefined;
     };
     const report = (helper: Helper) => {
       const messageId = faultOf(helper);
@@ -121,8 +123,8 @@ export default {
       },
       ExportAllDeclaration: node => {
         const name = node.exported == null ? undefined : textOf(node.exported);
-        const source = stringOf(context, node.source);
-        if (isHelperName(name) && source === UTILS_MODULE) reportExport({ node, name, source });
+        if (isHelperName(name) === false) return;
+        reportExport({ node, name, source: stringOf(context, node.source), exported: '*' });
       },
     };
   },
