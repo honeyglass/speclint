@@ -46,7 +46,7 @@ export const originalNode = (context: Rule.RuleContext, node: Ancestor): Ancesto
   return original;
 };
 
-const initOf = (context: Rule.RuleContext, node: Ancestor) => {
+export const initOf = (context: Rule.RuleContext, node: Ancestor): Ancestor | null | undefined => {
   if (node.type !== 'Identifier') return undefined;
   const def = variableOf(context, node)?.defs[0];
   if (def?.type !== 'Variable' || def.parent.kind !== 'const') return undefined;

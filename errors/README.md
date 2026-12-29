@@ -38,8 +38,8 @@ It does not see these:
 
 ## refusalthrow
 
-`refusalthrow` reports a `throw` of anything but a `RefusalError` or an error the code caught. The type
-at the `throw` decides.
+`refusalthrow` reports a `throw` of anything but a `RefusalError` or an error the code caught. It asks
+the type at the `throw` first, and a type that fits passes.
 
 ```ts
 throw new Error('late'); // reported
@@ -50,27 +50,36 @@ if (error !== null) throw error; // let through where `error` is a `RefusalError
 
 It lets these through:
 
-- `new C(…)`, where `C` has the name of one of the classes, also under an import alias, or extends one
 - any value whose type is one of the classes or extends one, such as a call, a parameter, a property or
   a variable; each member of a union has to, and a type parameter counts by its constraint
-- a value of the type `never`, such as a call that throws by itself: this `throw` takes no value
+- a call typed `never`, which throws by itself
+- `new C(…)`, where `C` has the name of one of the classes, also under an import alias
 - the error of a `catch`, and of `$try(work)` or `trySync$(work)`, also through a variable and in a
   nested function
 
-In a conditional, `??`, `||` and `&&` each side has to pass, also where a `const` takes the value first.
-A cast to another type does not hide a value that passes: `throw new RefusalError(refusal) as Error`
-is let through.
+Where the type does not fit, the rule looks behind it: past a `const`, a cast, and into a conditional,
+`??`, `||` and `&&`, where each side has to pass. A cast or an annotation states the type of the
+`throw`, so behind one that does not fit only the last two of the list count:
+
+```ts
+throw new RefusalError(refusal) as Error; // let through
+throw portRefused(port) as Error; // reported: its type is `Error`
+```
 
 It reports these, although the value may be right:
 
 - a value typed `any`, `unknown` or `Error`, until a check such as `instanceof RefusalError` narrows it
-- a value that may be `null` or `undefined`, until a check narrows it or `??` takes another one
-- a side that may be `false`, as in `(isLate && refusal) || other`
+- a value that may be `null` or `undefined`, until a check narrows it; also in `findRefusal() ?? error`,
+  where `error` is a caught error
 - the `cause` of a caught error, and the parameter of a `.catch` callback
 
 It does not see these:
 
-- a wrong type: the rule believes the type, so `throw {} as RefusalError` passes
+- a wrong type, since the rule believes the type: `throw {} as RefusalError` passes, and so does
+  `throw null!`, whose type is `never`
+- an `Error` beside a class that adds no member to it: with `class HttpError extends Error {}`,
+  TypeScript types `isLate ? new HttpError() : new Error()` as `HttpError`. `RefusalError` adds members,
+  so an `Error` beside it is reported
 - `Promise.reject(…)`, `reject(…)` and `generator.throw(…)`: they are no `throw`
 - another class under one of the names, such as `class RefusalError extends Error {}` in the project
   itself: names are compared, not the modules they come from

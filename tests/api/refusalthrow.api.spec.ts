@@ -72,8 +72,13 @@ const spec = {
     `throw {} as RefusalError;`,
     `throw new Error('work failed') as RefusalError;`,
     `throw await (input as Promise<RefusalError>);`,
-    `const fail = (failure: RefusalError) => { throw failure as Error; };`,
+    `const fail = (failure: RefusalError) => { const refused = failure;\nthrow refused; };`,
+    `const fail = (failure: RefusalError) => { throw failure as RefusalError; };`,
+    `const failure: Error = new RefusalError(refusal);\nthrow failure;`,
 
+    `const fail = (held: object, failure: RefusalError) => { throw held && failure; };`,
+    `const fail = (failure: RefusalError) => { throw (isLate && failure) || new RefusalError(refusal); };`,
+    `const fail = (text: '' | RefusalError, failure: RefusalError) => { throw text || failure; };`,
     `declare const find: () => RefusalError | undefined;\nthrow find() ?? find() ?? new RefusalError(refusal);`,
     `declare const find: () => RefusalError | undefined;\nthrow find() || new RefusalError(refusal);`,
     `declare const find: () => RefusalError | undefined;\nconst { error } = await $try(work());\nconst found = find();\nthrow found === undefined ? error : found;`,
@@ -135,6 +140,24 @@ const spec = {
     `declare const find: () => RefusalError | undefined;\nthrow find() ?? new Error('late');`,
     `declare const find: () => RefusalError | undefined;\nthrow isLate ? find() : new RefusalError(refusal);`,
     `declare const find: () => RefusalError | undefined;\nthrow new RefusalError(refusal) && find();`,
+
+    `const fail = (failure: RefusalError) => { throw failure as Error; };`,
+    `const fail = (failure: RefusalError) => { throw <unknown>failure; };`,
+    `const fail = (failure: RefusalError) => { throw failure as any; };`,
+    `const fail = (failure: RefusalError) => { throw failure as RefusalError | null; };`,
+    `const fail = (failure: RefusalError) => { const error: Error = failure;\nthrow error; };`,
+    `const fail = (failure: RefusalError) => { const error: unknown = failure, last = error;\nthrow last; };`,
+    `const fail = (failure: RefusalError) => { const error: any = failure;\nthrow error; };`,
+    `const fail = (failure: RefusalError) => { let error: Error = failure;\nthrow error; };`,
+    `declare const refusedWith: () => RefusalError;\nthrow refusedWith() as Error;`,
+    `throw new NotFound(refusal) as Error;`,
+    `declare const refusedWith: () => RefusalError;\ntry { await work(); } catch (error) { const failure = isLate ? refusedWith() : error;\nthrow isLate ? failure : (failure as Error); }`,
+
+    `try { await work(); } catch (error) { const failure = error instanceof Error ? error : new Error('late');\nthrow failure; }`,
+    `try { await work(); } catch (error) { const failure = error ?? new Error('late'), last = failure;\nthrow last; }`,
+    `const { error } = await $try(work());\nconst failure = error ?? new Error('late');\nthrow failure;`,
+    `const { error } = await $try(work());\nconst failure = error && new Error('late');\nthrow failure as Error;`,
+    `const run = trySync$(() => 1);\nconst failure = isLate ? run.error : 'late';\nthrow failure;`,
     `try { await work(); } catch (error) { throw new Error('late', { cause: error }); }`,
     `try { await work(); } catch (error) { const { cause } = input;\nthrow cause; }`,
     `try { await work(); } catch (error) { if (error instanceof Error) throw error.cause; }`,
@@ -146,6 +169,7 @@ const spec = {
 
     `const a = a;\nthrow a;`,
     `const a = b, b = a;\nthrow a;`,
+    `const a = b, b = a;\nthrow a ?? new RefusalError(refusal);`,
     `let a = b, b;\nb = a;\nthrow a;`,
     `const a = isLate ? a : b, b = a;\nthrow a;`,
   ].map(body => ({ code: sample(body), errors })),
@@ -214,14 +238,17 @@ it('takes the classes of the option in place of RefusalError, and names them', (
       `throw new ExitError();`,
       `throw new Stopped();`,
       `const fail = (failure: Stopped | null) => { if (failure !== null) throw failure; };`,
+      // `ExitError` adds no member, so TypeScript drops `Error` from the union: the type is `ExitError`.
+      `declare const isLate: boolean;\nthrow isLate ? new ExitError() : new Error('late');`,
+      // The type is `ExitError` here too, for the same reason.
+      `declare const find: () => ExitError | undefined;\nthrow find() ?? new Error('late');`,
+      // The `const` takes over the type `ExitError` of the conditional.
+      `declare const isLate: boolean;\nconst failure = isLate ? new ExitError() : new Error('late');\nthrow failure;`,
+      `declare const isLate: boolean;\nconst failure = isLate ? new ExitError() : new Error('late');\nif (failure instanceof ExitError) throw failure;`,
     ].map(body => ({ code: ownClasses(body), options })),
     invalid: [
       `declare const build: () => RefusalError;\nthrow build();`,
       `const fail = (failure: RefusalError) => { throw failure; };`,
-      // TypeScript types each of these as an `ExitError` alone, since the class adds no member.
-      `declare const isLate: boolean;\nthrow isLate ? new ExitError() : new Error('late');`,
-      `declare const find: () => ExitError | undefined;\nthrow find() ?? new Error('late');`,
-      `declare const isLate: boolean;\nconst failure = isLate ? new ExitError() : new Error('late');\nthrow failure;`,
     ].map(body => ({
       code: ownClasses(body),
       options,

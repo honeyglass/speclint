@@ -13,6 +13,7 @@ export { TRY_HELPERS } from './limits.ts';
 export { endsWithPath, partsOf } from './path.ts';
 export {
   declaredOf,
+  initOf,
   isInFunction,
   keyOf,
   originalName,

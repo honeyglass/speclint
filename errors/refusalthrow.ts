@@ -3,13 +3,15 @@ import {
   caughtErrorsOf,
   declaredOf,
   errorsOf,
+  initOf,
   isTryCall,
   originalName,
   originalNode,
   ts,
   typesOf,
+  variableOf,
 } from '#core';
-import { CLASSES } from './limits.ts';
+import { CASTS, CLASSES } from './limits.ts';
 
 export default {
   meta: {
@@ -53,13 +55,17 @@ export default {
       const name = originalName(context, callee);
       return classes.some(allowed => allowed === name);
     };
-    const isAllowed = ({ node, hasFallback }: Thrown, passed: Thrown[]) => {
-      if (caught.has(node)) return true;
-      if (node.type === 'NewExpression' && isNamed(node.callee)) return true;
-      const own = types.typeOf(node);
-      const type = hasFallback ? types.checker.getNonNullableType(own) : own;
-      return hasOwnType(types, type, passed) && isOneOf(types, classes, type);
-    };
+    const isTyped = (node: Ancestor) => isOneOf(types, classes, types.typeOf(node));
+    const isKnown = (node: Ancestor) =>
+      caught.has(node) || (node.type === 'NewExpression' && isNamed(node.callee));
+    const isAllowed = (node: Ancestor) =>
+      isTyped(node) ||
+      isEach(
+        valuesOf(context, node, () => false),
+        isKnown,
+      );
+    // Behind a cast or an annotation no type counts: there the code states the type of the `throw`.
+    const isLast = (node: Ancestor) => isTyped(node) || statesType(context, node);
     return {
       CallExpression: node => {
         if (isTryCall(context, node) === false) return;
@@ -74,7 +80,7 @@ export default {
       // A `throw` can stand above the `$try` call whose error it takes, such as in a function.
       'Program:exit': () => {
         for (const node of thrown) {
-          if (isEachAllowed(context, node, isAllowed)) continue;
+          if (isEach(valuesOf(context, node, isLast), isAllowed)) continue;
           context.report({ node, messageId, data: { classes: classes.join(', ') } });
         }
       },
@@ -86,56 +92,49 @@ export default {
 const isOption = (option: unknown): option is { classes: string[] } =>
   typeof option === 'object' && option !== null && 'classes' in option;
 
-/** A node whose value a `throw` can take, and whether `??` or `||` takes another one for its `null`. */
-type Thrown = { node: Ancestor; hasFallback: boolean };
-
-/** Whether a `throw` takes allowed values alone, each looked for past a branch, a cast and a `const`. */
-const isEachAllowed = (
+/** The nodes whose value a `throw` can take, past a cast, a branch and a `const`, up to each `isLast`. */
+const valuesOf = (
   context: Rule.RuleContext,
   thrown: Ancestor,
-  isAllowed: (value: Thrown, passed: Thrown[]) => boolean,
+  isLast: (node: Ancestor) => boolean,
 ) => {
-  const values = new Map([[thrown, false]]);
-  let hasAllowed = false;
-  for (const [node, hasFallback] of values) {
-    const passed = passedBy(context, { node, hasFallback });
-    if (isAllowed({ node, hasFallback }, passed)) {
-      hasAllowed = true;
-      continue;
-    }
-    if (passed.length === 0) return false;
-    for (const value of passed) values.set(value.node, value.hasFallback);
+  const nodes = new Set([thrown]);
+  const values: Ancestor[] = [];
+  for (const node of nodes) {
+    const passed = isLast(node) ? [] : passedBy(context, node);
+    if (passed.length === 0) values.push(node);
+    for (const value of passed) nodes.add(value);
   }
-  // A `const` that only leads back to itself has no value.
-  return hasAllowed;
+  return values;
 };
 
-// The type of a branch can hide a side, and a `const` takes that type over: where `HttpError` adds
-// no member to `Error`, TypeScript types `isLate ? new HttpError() : new Error()` as an `HttpError`.
-const hasOwnType = (types: Types, type: ts.Type, passed: Thrown[]) =>
-  passed.length === 0 ||
-  (passed.length === 1 && passed.every(({ node }) => types.typeOf(node) !== type));
+// A `const` that only leads back to itself has no value.
+const isEach = (values: Ancestor[], isAllowed: (node: Ancestor) => boolean) =>
+  values.length > 0 && values.every(isAllowed);
 
-const passedBy = (context: Rule.RuleContext, { node, hasFallback }: Thrown): Thrown[] => {
-  if (node.type === 'ConditionalExpression')
-    return [node.consequent, node.alternate].map(side => ({ node: side, hasFallback }));
-  if (node.type === 'LogicalExpression')
-    return [
-      { node: node.left, hasFallback: hasFallback || node.operator !== '&&' },
-      { node: node.right, hasFallback },
-    ];
+const passedBy = (context: Rule.RuleContext, node: Ancestor): Ancestor[] => {
+  if (node.type === 'ConditionalExpression') return [node.consequent, node.alternate];
+  if (node.type === 'LogicalExpression') return [node.left, node.right];
   if (node.type === 'Identifier') {
-    const original = originalNode(context, node);
-    return original === node ? [] : [{ node: original, hasFallback: false }];
+    // Without a value, or in a circle such as `const a = b, b = a`, a name is its own original.
+    const init = originalNode(context, node) === node ? undefined : initOf(context, node);
+    return init === null || init === undefined ? [] : [init];
   }
   // Every kind of cast, and `?.`. The `expression` of an arrow function is a boolean.
-  if ('expression' in node === false || typeof node.expression !== 'object') return [];
-  return [{ node: node.expression, hasFallback }];
+  return 'expression' in node && typeof node.expression === 'object' ? [node.expression] : [];
+};
+
+const statesType = (context: Rule.RuleContext, node: Ancestor) => {
+  if (CASTS.has(node.type)) return true;
+  if (node.type !== 'Identifier') return false;
+  const name: unknown = variableOf(context, node)?.defs[0]?.name;
+  if (typeof name !== 'object' || name === null) return false;
+  return 'typeAnnotation' in name && name.typeAnnotation !== undefined;
 };
 
 const isOneOf = (types: Types, classes: string[], type: ts.Type): boolean => {
   const known = types.checker.getBaseConstraintOfType(type) ?? type;
-  // No value has the type `never`: a function that answers it throws by itself.
+  // A function that answers `never` throws by itself. `null!` has that type too, and is believed.
   if ((known.flags & ts.TypeFlags.Never) !== 0) return true;
   if (known.isUnion()) return known.types.every(member => isOneOf(types, classes, member));
   if (known.isIntersection()) return known.types.some(member => isOneOf(types, classes, member));
