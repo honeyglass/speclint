@@ -1,0 +1,11 @@
+declare const str: string;
+declare const index: number;
+declare const words: readonly string[];
+declare function use(value: { substring(start: number, end?: number): string }): void;
+const one: string = str.substring(index, index + 1);
+const initials: string[] = words.map(word => word.substring(0, 1));
+const cut: (start: number, end?: number) => string = str.substring.bind(str);
+const called: string = String.prototype.substring.call(str, 1);
+use(str);
+const sliced: string = str.slice(index);
+export {};

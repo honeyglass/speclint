@@ -1,0 +1,12 @@
+declare const build: ErrorConstructor;
+declare const messages: string[];
+const Failure = TypeError;
+const aliased: TypeError = Failure('a');
+const chained: Error = Error?.('b');
+const made: Error[] = ['c'].map(Error);
+const given: Error = build('d');
+const ranged: RangeError[] = messages.map(RangeError);
+const Custom = class extends TypeError { code = 1; };
+const fresh: Error = new Custom('e');
+const typed: (message?: string) => SyntaxError = SyntaxError;
+export {};

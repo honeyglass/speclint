@@ -1,0 +1,13 @@
+declare const url: URL;
+declare const urls: URL[];
+declare const data: any;
+declare const raw: string;
+declare const target: URL | string;
+const plain: string = String(data);
+const parsed: string = String(JSON.parse(raw));
+const links: string[] = urls.map(String);
+const Link = class extends URL { override toString(): string { return this.href; } };
+const either: string = String(target);
+const bound: () => string = url.toString.bind(url);
+const template: string = `${url}`;
+export {};

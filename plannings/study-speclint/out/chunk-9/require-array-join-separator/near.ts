@@ -1,0 +1,11 @@
+declare const array: readonly string[];
+declare const context: object;
+declare const load: () => any;
+declare const factory: () => any;
+const value: string = load.call(context);
+const made: number = factory.call(null);
+const glue: (separator?: string) => string = array.join.bind(array);
+const tag: string = Object.prototype.toString.call(array);
+const typed: (separator?: string) => string = new Uint8Array(2).join;
+const text: string = array.join('');
+export {};

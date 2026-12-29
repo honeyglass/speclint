@@ -1,0 +1,11 @@
+declare const frozen: readonly string[];
+declare const separator: string | undefined;
+declare const anything: any;
+const Segments = class extends Array<string> { override join(glue: string = '/'): string { return super.join(glue); } };
+const wide: string = frozen.join(separator);
+const spread: string = frozen.join(...[', ']);
+const loose: string = anything.join(',');
+const taken: (glue?: string) => string = frozen.join.bind(frozen);
+const nested: string[] = [['a']].map(part => part.join('-'));
+const borrowed: string = Array.prototype.join.call(frozen, ',');
+export {};

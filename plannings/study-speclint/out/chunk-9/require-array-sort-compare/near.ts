@@ -1,0 +1,10 @@
+declare const numbers: number[];
+declare const compare: ((a: number, b: number) => number) | undefined;
+declare const collection: { sort(): string[] };
+const Ranked = class extends Array<number> { override sort(by = (a: number, b: number) => a - b): this { return super.sort(by); } };
+const sorted: number[] = numbers.sort(compare);
+const typed: Uint8Array = new Uint8Array(3).sort();
+const bound: (by?: (a: number, b: number) => number) => number[] = numbers.sort.bind(numbers);
+const sortable: { sort(): number[] } = numbers;
+const tagged: string[] = collection.sort();
+export {};

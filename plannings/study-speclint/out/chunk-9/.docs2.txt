@@ -1,0 +1,829 @@
+=================== prefer-uint8array-hex
+# prefer-uint8array-hex
+
+📝 Prefer `Uint8Array#toHex()` and `Uint8Array.fromHex()` over manual and Buffer hex conversions.
+
+
+
+
+Prefer [`Uint8Array#toHex()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/toHex) and [`Uint8Array.fromHex()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/fromHex) over manual byte-to-hex conversion and Node.js `Buffer` hex conversions.
+
+> [!NOTE]
+> Enable this rule only when your target runtimes support these methods, or you provide a polyfill. They are not available in Node.js 22, so this rule is disabled in the recommended configs.
+
+## Examples
+
+### Encoding
+
+The rule recognizes spread followed by `map()`, `Array.from()` followed by `map()`, `Array.from()` with a mapping callback, and borrowed map calls through `Array.prototype.map.call()` or `[].map.call()`, each followed by `join('')`. Callbacks must be synchronous, non-generator functions with exactly one identifier parameter and an expression body or a body containing only a single `return` statement. The callback must return one of these expressions:
+
+- `byte.toString(16).padStart(2, '0')`
+- `('0' + byte.toString(16)).slice(-2)` or the `'00'` prefix variant
+- `` `0${byte.toString(16)}`.slice(-2) `` or the `00` prefix variant
+
+```js
+const bytes = new Uint8Array([0, 15, 255]);
+
+// ❌
+const hex = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
+
+// ❌
+const hex = Array.from(bytes).map(byte => byte.toString(16).padStart(2, '0')).join('');
+
+// ❌
+const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+
+// ❌
+const hex = Array.from(bytes, byte => ('0' + byte.toString(16)).slice(-2)).join('');
+
+// ❌
+const hex = Array.prototype.map.call(bytes, byte => `0${byte.toString(16)}`.slice(-2)).join('');
+
+// ❌
+const hex = [].map.call(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+
+// ✅
+const hex = bytes.toHex();
+```
+
+These conversions are automatically fixed when the input is known to be a `Uint8Array` or `Buffer`, using syntax, constant initializers, TypeScript annotations, or TypeScript type information. Unknown inputs receive a suggestion instead. Known incompatible inputs, including ordinary arrays and other typed arrays, are ignored.
+
+The rule also recognizes `buffer.toString('hex')`, including case variations of `'hex'`. Known Buffer receivers are automatically fixed; unknown receivers receive a suggestion.
+
+```js
+const bytes = new Uint8Array([0, 15, 255]);
+
+// ❌
+const hex = Buffer.from(bytes).toString('hex');
+
+// ✅
+const hex = bytes.toHex();
+```
+
+```js
+const buffer = Buffer.alloc(16);
+
+// ❌
+const hex = buffer.toString('hex');
+
+// ✅
+const hex = buffer.toHex();
+```
+
+`Buffer.from()` is removed only when its sole argument is known to be a `Uint8Array` or `Buffer`. Otherwise it is retained, preserving input encoding, numeric conversion, and view bounds:
+
+```js
+// ❌
+const hex = Buffer.from(buffer, offset, length).toString('hex');
+
+// ✅
+const hex = Buffer.from(buffer, offset, length).toHex();
+```
+
+### Decoding
+
+The rule suggests `Uint8Array.fromHex()` for `Buffer.from(text, 'hex')` and regex-based byte parsing wrapped in `new Uint8Array()` or `Uint8Array.from()`.
+
+```js
+// ❌
+const bytes = Buffer.from(text, 'hex');
+
+// ❌
+const bytes = new Uint8Array(text.match(/.{2}/g).map(pair => Number.parseInt(pair, 16)));
+
+// ❌
+const bytes = Uint8Array.from(text.match(/.{2}/g), pair => parseInt(pair, 16));
+
+// ✅
+const bytes = Uint8Array.fromHex(text);
+```
+
+Supported regex patterns are `/../g`, `/.{2}/g`, `/.{1,2}/g`, `/[0-9a-f]{2}/g`, and `/[\da-f]{2}/g`. Additional `i`, `s`, and `u` or `v` flags are supported. The result of `match()` may have a `?? []` or `|| []` fallback. Both `parseInt(pair, 16)` and `Number.parseInt(pair, 16)` callbacks are supported.
+
+> [!IMPORTANT]
+> Replacing `Buffer.from()` or manual decoding produces suggestions because malformed-input handling differs. `Uint8Array.fromHex()` rejects odd lengths, invalid hex characters, whitespace, and `0x` prefixes. Existing Buffer and manual decoders may truncate, skip characters, or produce different values. Empty-input handling may also differ. Replacing `Buffer.from()` decoding additionally changes the result from `Buffer` to `Uint8Array`.
+
+`Buffer.from()` decoding is reported without a suggestion when the result is immediately accessed through a member, such as `Buffer.from(text, 'hex').toString()`, since the remaining operation may require a Buffer.
+
+`Buffer.from()` calls with inputs known to be non-string are ignored because replacing them with `Uint8Array.fromHex()` may be invalid.
+
+`Buffer.fromHex()` is inherited from `Uint8Array` and returns a `Uint8Array`. The rule autofixes it:
+
+```js
+// ❌
+const bytes = Buffer.fromHex(text);
+
+// ✅
+const bytes = Uint8Array.fromHex(text);
+```
+
+## Options
+
+### checkBufferDecoding
+
+Type: `boolean`\
+Default: `true`
+
+Whether to check `Buffer.from()` decoding calls. Other checks, including `Buffer.fromHex()`, remain enabled.
+
+## Limitations
+
+The rule does not recognize pipelines split across statements, imperative loops, reducers, lookup tables, other padding idioms, arbitrary regex patterns, optional operations, computed method names, `super` method calls, or `toString('hex', start, end)` ranges. Direct typed-array `map()` encoders are ignored because typed-array mapping coerces the callback's strings back into numbers. Legacy `.substr()` callbacks can be normalized to `.slice()` by [`prefer-string-slice`](./prefer-string-slice.md) before this rule recognizes them.
+
+Replacements that would remove or move comments are reported without a fix or suggestion. Compatibility fallbacks are not detected automatically; disable this rule where an older-runtime implementation is intentional.
+
+The [`prefer-uint8array-base64`](./prefer-uint8array-base64.md) rule covers base64 conversions separately.
+=================== prefer-unary-minus
+# prefer-unary-minus
+
+📝 Prefer the unary minus operator over multiplying or dividing by `-1`.
+
+
+
+
+Multiplying or dividing a value by `-1` is a roundabout way to negate it. The unary minus operator (`-x`) is shorter and states the intent directly.
+
+This rule flags:
+
+- `x * -1` and `-1 * x`
+- `x / -1`
+
+Division is not commutative, so `-1 / x` is left alone (it is `-1 / x`, not `-x`).
+
+## Examples
+
+```js
+// ❌
+const inverted = value * -1;
+
+// ✅
+const inverted = -value;
+```
+
+```js
+// ❌
+const flipped = -1 * someNumber;
+
+// ✅
+const flipped = -someNumber;
+```
+
+```js
+// ❌
+const divided = value / -1;
+
+// ✅
+const divided = -value;
+```
+=================== prefer-unicode-code-point-escapes
+# prefer-unicode-code-point-escapes
+
+📝 Prefer Unicode code point escapes over legacy escape sequences.
+
+
+
+
+[Unicode code point escapes](https://mathiasbynens.be/notes/javascript-escapes#unicode-code-point) are more consistent than older escape forms. They use the actual code point value, which makes astral symbols easier to read than surrogate pairs.
+
+Tagged templates are ignored because tags can observe their raw text. JSX attributes are ignored because backslashes are literal text there.
+
+In strings and untagged template literals, non-printable four-digit `\uXXXX` escapes with shorter equivalents are left to [`prefer-short-escape-sequences`](prefer-short-escape-sequences.md). Regex literals continue to use code point escapes.
+
+Regex literals without the `u` or `v` flag are reported with a suggestion instead of an autofix because adding Unicode mode can change how the rest of the regex is interpreted. The suggestion is only provided when the converted regex is still valid with the `u` flag. [`require-unicode-regexp`](https://eslint.org/docs/latest/rules/require-unicode-regexp) can enforce Unicode regex mode more broadly.
+
+`RegExp` constructor string patterns are intentionally ignored. Safely fixing those patterns requires handling both string escaping and regex escaping.
+
+Printable ASCII hexadecimal and Unicode escapes in strings and untagged template literals are handled by [`prefer-literal-ascii`](prefer-literal-ascii.md). This rule continues to handle them in regular expressions.
+
+## Examples
+
+```js
+// ❌
+const foo = '\xA9';
+const bar = '\u2661';
+const baz = '\uD83D\uDCA9';
+
+// ✅
+const foo = '\u{A9}';
+const bar = '\u{2661}';
+const baz = '\u{1F4A9}';
+```
+
+```js
+// ❌
+const foo = `\xA9${bar}\u2661`;
+
+// ✅
+const foo = `\u{A9}${bar}\u{2661}`;
+```
+
+```js
+// ❌
+const foo = /\u0061/u;
+
+// ✅
+const foo = /\u{61}/u;
+```
+
+```js
+// ❌
+const foo = /\u0061/;
+
+// ✅
+const foo = /\u{61}/u;
+```
+=================== prefer-url-can-parse
+# prefer-url-can-parse
+
+📝 Prefer `URL.canParse()` over constructing a `URL` in a try/catch for validation.
+
+
+
+
+Prefer `URL.canParse()` over constructing a `URL` in a `try`/`catch` block for validation.
+
+`URL.canParse()` returns whether a string or stringifiable input can be parsed as a URL without constructing a `URL` object.
+
+This rule intentionally only reports simple boolean validation patterns. It assumes the URL input is a normal string or stringifiable value and does not rewrite arbitrary `try`/`catch` control flow. It skips obviously unsafe argument expressions, such as expressions with side effects or inline values whose stringification/conversion could throw.
+
+The rule skips array arguments held in `const` bindings because coercing an element can throw.
+
+## Examples
+
+```js
+// ❌
+function canParseUrl(value) {
+	try {
+		new URL(value);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+// ✅
+function canParseUrl(value) {
+	return URL.canParse(value);
+}
+```
+
+```js
+// ❌
+let valid;
+try {
+	new URL(value, base);
+	valid = true;
+} catch {
+	valid = false;
+}
+
+// ✅
+let valid;
+valid = URL.canParse(value, base);
+```
+=================== prefer-url-href
+# prefer-url-href
+
+📝 Prefer `URL#href` over stringifying a `URL`.
+
+
+
+
+Prefer `URL#href` over explicit URL stringification.
+
+The `href` property is the native way to get the serialized URL string.
+
+This rule detects direct `new URL()` expressions, references to `const` variables initialized from `new URL()`, TypeScript `URL` annotations, and TypeScript type information when available. It intentionally does not follow assignments or arbitrary aliases without annotations or type information.
+
+## Examples
+
+```js
+// ❌
+new URL('https://example.com').toString();
+
+// ✅
+new URL('https://example.com').href;
+```
+
+```js
+// ❌
+const url = new URL('https://example.com');
+String(url);
+
+// ✅
+const url = new URL('https://example.com');
+url.href;
+```
+
+```ts
+// ❌
+function stringify(url: URL) {
+	return url.toString();
+}
+
+// ✅
+function stringify(url: URL) {
+	return url.href;
+}
+```
+=================== prefer-url-search-parameters
+# prefer-url-search-parameters
+
+📝 Prefer `URLSearchParams` over manually splitting query strings.
+
+
+
+
+`URLSearchParams` handles query string parsing, decoding, duplicate names, and empty values. Manually splitting query strings with `.split('&')` and `.split('=')` is easy to get subtly wrong.
+
+This rule reports the common pair-list pipeline shape:
+
+```js
+query.split('&').map(part => part.split('='));
+```
+
+It also reports the same pipeline when it is passed to `Object.fromEntries()`, `new Map()`, or `new URLSearchParams()`.
+
+The rule intentionally only provides suggestions because replacing manual splitting can change behavior. `URLSearchParams` decodes percent-encoded values, treats `+` as a space when parsing strings, preserves duplicate names, and treats `foo` and `foo=` the same.
+
+## Examples
+
+```js
+// ❌
+const parameters = Object.fromEntries(query.split('&').map(part => part.split('=')));
+
+// ✅
+const parameters = Object.fromEntries(new URLSearchParams(query));
+```
+
+```js
+// ❌
+const parameters = new Map(query.split('&').map(part => part.split('=')));
+
+// ✅
+const parameters = new Map(new URLSearchParams(query));
+```
+
+```js
+// ❌
+const parameters = new URLSearchParams(query.split('&').map(part => part.split('=')));
+
+// ✅
+const parameters = new URLSearchParams(query);
+```
+=================== prefer-while-loop-condition
+# prefer-while-loop-condition
+
+📝 Prefer putting the condition in the while statement.
+
+
+
+
+When a constant infinite loop immediately checks a condition and breaks, the loop condition is split across two places. Put the condition in the `while` statement so the loop's continuation condition is visible where readers expect it.
+
+The rule only reports simple top-of-loop guards in `while (true)`, `for (;;)`, `for (; true;)`, and `do ... while (true)` loops. Loops with labels or additional `break` statements targeting the same loop are ignored. Comments around the guard or loop syntax prevent fixes.
+
+## Examples
+
+```js
+// ❌
+while (true) {
+	if (!hasMore()) {
+		break;
+	}
+
+	processNext();
+}
+```
+
+```js
+// ✅
+while (hasMore()) {
+	processNext();
+}
+```
+
+```js
+// ❌
+do {
+	if (!hasMore()) {
+		break;
+	}
+
+	processNext();
+} while (true);
+```
+
+```js
+// ✅
+while (hasMore()) {
+	processNext();
+}
+```
+
+```js
+// ❌
+while (true) {
+	if (done) {
+		break;
+	}
+
+	processNext();
+}
+```
+
+```js
+// ✅
+while (!done) {
+	processNext();
+}
+```
+
+```js
+// ❌
+for (;;) {
+	if (!hasMore()) {
+		break;
+	}
+
+	processNext();
+}
+```
+
+```js
+// ✅
+while (hasMore()) {
+	processNext();
+}
+```
+=================== relative-url-style
+# relative-url-style
+
+📝 Enforce consistent relative URL style.
+
+
+
+
+Enforce whether relative URLs use a `./` prefix in:
+
+- JavaScript: `new URL()`, `URL.canParse()`, and `URL.parse()` with two arguments.
+- CSS: `url()`, `image-set()`, and `@import` targets.
+- HTML and native JSX/TSX elements: `href`, `src`, `poster`, `srcset`, `imagesrcset`, `action`, `formaction`, and `cite` attributes. JSX uses `srcSet`, `imageSrcSet`, and `formAction`.
+- Markdown: Links, images, reference definitions, and embedded HTML.
+
+Autofixes preserve URL resolution. Under `'never'`, interpolated JavaScript templates starting with `./` receive suggestions that may change resolution.
+
+JavaScript supports string literals and templates without substitutions. JSX also supports these literals inside braces, except for `srcSet`/`imageSrcSet`. Other expressions and custom components are skipped.
+
+Escaped `./` prefixes, templated HTML/CSS URLs, and some complex Markdown or `srcset` syntax are left unchanged.
+
+Markdown images containing more than one `](` in their source are skipped.
+
+## Examples
+
+```js
+// ❌
+const url = new URL('./foo', base);
+
+// ✅
+const url = new URL('foo', base);
+```
+
+```markdown
+- [`prefer-nesting`](./prefer-nesting.md)
+
+- [`prefer-nesting`](prefer-nesting.md)
+```
+
+## Options
+
+Type: `string`\
+Default: `'never'`
+
+- `'never'` (default): Remove a `./` prefix.
+- `'always'`: Add a `./` prefix.
+
+`'always'` includes hidden paths such as `.env`. Current-directory and parent-directory references are unchanged.
+
+```js
+/* eslint unicorn/relative-url-style: ["error", "always"] */
+
+// ❌
+const url = new URL('foo', base);
+
+// ✅
+const url = new URL('./foo', base);
+```
+=================== require-array-join-separator
+# require-array-join-separator
+
+📝 Enforce using the separator argument with `Array#join()`.
+
+
+
+
+It's better to make it clear what the separator is when calling [Array#join()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join), instead of relying on the default comma (`','`) separator.
+
+## Examples
+
+```js
+// ❌
+const string = array.join();
+
+// ✅
+const string = array.join(',');
+```
+
+```js
+// ✅
+const string = array.join('|');
+```
+
+```js
+// ❌
+const string = Array.prototype.join.call(arrayLike);
+
+// ✅
+const string = Array.prototype.join.call(arrayLike, ',');
+```
+
+```js
+// ❌
+const string = [].join.call(arrayLike);
+
+// ✅
+const string = [].join.call(arrayLike, ',');
+```
+=================== require-array-sort-compare
+# require-array-sort-compare
+
+📝 Require a compare function when calling `Array#sort()` or `Array#toSorted()`.
+
+
+
+
+Without an explicit compare function, [`Array#sort()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) and [`Array#toSorted()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted) sort elements by converting them to strings, which produces unexpected results for numbers and other non-string values.
+
+A typed array is never reported, because [`TypedArray#sort()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/sort) already sorts numerically. Most array rules do report a typed array receiver, since it shares `Array`'s method surface.
+
+The rule offers numeric and string comparators as editor suggestions. Choose the comparator that matches the array's elements.
+
+## Examples
+
+```js
+// ❌ - Sorts as strings: [1, 10, 2, 20, 3]
+const numbers = [3, 1, 10, 2, 20];
+numbers.toSorted();
+
+// ✅ - Properly numeric sort: [1, 2, 3, 10, 20]
+const numbers = [3, 1, 10, 2, 20];
+numbers.toSorted((a, b) => a - b);
+```
+
+```js
+// ❌ - String sorting on numbers is wrong
+[5, 10, 15, 2, 25].sort();
+// → [10, 15, 2, 25, 5] (unexpected!)
+
+// ✅
+[5, 10, 15, 2, 25].sort((a, b) => a - b);
+// → [2, 5, 10, 15, 25]
+```
+
+```js
+// ❌ - Sorting strings without explicit compare
+const names = ['Alice', 'bob', 'Charlie'];
+names.sort();
+// → ['Alice', 'Charlie', 'bob'] (case-sensitive)
+
+// ✅ - Case-insensitive sorting
+const names = ['Alice', 'bob', 'Charlie'];
+names.sort((a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'}));
+// → ['Alice', 'bob', 'Charlie']
+```
+
+```js
+// ✅ - Descending order
+const numbers = [3, 1, 4, 1, 5, 9];
+numbers.sort((a, b) => b - a); // [9, 5, 4, 3, 1, 1]
+```
+
+> [!TIP]
+> If you use [typed linting](https://typescript-eslint.io/getting-started/typed-linting), the [`@typescript-eslint/require-array-sort-compare`](https://typescript-eslint.io/rules/require-array-sort-compare/) rule is type-aware and can be more accurate.
+=================== require-css-escape
+# require-css-escape
+
+📝 Require `CSS.escape()` for interpolated values in CSS selectors.
+
+
+
+
+When interpolating arbitrary values into CSS selectors, use [`CSS.escape()`](https://developer.mozilla.org/en-US/docs/Web/API/CSS/escape_static) to make sure the resulting selector remains valid.
+
+By default, this rule only checks interpolations inside attribute selectors to avoid noisy reports for common class and ID selector patterns.
+
+## Examples
+
+```js
+// ❌
+document.querySelector(`[data-id="${id}"]`);
+
+// ✅
+document.querySelector(`[data-id="${CSS.escape(id)}"]`);
+```
+
+```js
+// ❌
+element.querySelectorAll(`a[href^="#${hash}"]`);
+
+// ✅
+element.querySelectorAll(`a[href^="#${CSS.escape(hash)}"]`);
+```
+
+```js
+// ✅
+document.querySelector(cssEscape`#${id}`);
+```
+
+## Options
+
+### `checkAllSelectors`
+
+Type: `boolean`\
+Default: `false`
+
+When set to `true`, checks all selector interpolations instead of only interpolations inside attribute selectors.
+
+```js
+/* eslint unicorn/require-css-escape: ["error", {"checkAllSelectors": true}] */
+
+// ❌
+document.querySelector(`#${id}`);
+
+// ✅
+document.querySelector(`#${CSS.escape(id)}`);
+```
+=================== require-frontmatter-fields
+# require-frontmatter-fields
+
+📝 Require configured YAML frontmatter fields.
+
+
+
+Require specified keys in a top-level YAML mapping. This is useful for Markdown collections such as blog posts or documentation pages that require consistent metadata.
+
+The rule only checks YAML frontmatter that [`@eslint/markdown`](https://github.com/eslint/markdown#enabling-front-matter-in-both-commonmark-and-gfm) has parsed. Configure the Markdown language and enable YAML frontmatter:
+
+```js
+import markdown from '@eslint/markdown';
+import unicorn from 'eslint-plugin-unicorn';
+import {defineConfig} from 'eslint/config';
+
+export default defineConfig([
+	{
+		files: ['**/*.md'],
+		plugins: {
+			markdown,
+			unicorn,
+		},
+		language: 'markdown/gfm',
+		languageOptions: {
+			frontmatter: 'yaml',
+		},
+		rules: {
+			'unicorn/require-frontmatter-fields': [
+				'error',
+				{
+					fields: [
+						'title',
+						'description',
+						'date',
+					],
+				},
+			],
+		},
+	},
+]);
+```
+
+## Examples
+
+YAML frontmatter contents:
+
+```yaml
+# ❌
+title: Hello
+```
+
+```yaml
+# ✅
+title: Hello
+description: A description
+date: 2026-07-10
+```
+
+## Options
+
+### fields
+
+Type: `string[]`\
+Default: `[]`
+
+The required keys in a top-level YAML mapping. The rule does not require frontmatter itself, so Markdown files without YAML frontmatter are ignored.
+
+Malformed YAML frontmatter is ignored. This rule checks only field presence. It does not validate field values, nested fields, field order, TOML frontmatter, or JSON frontmatter.
+=================== require-module-attributes
+# require-module-attributes
+
+📝 Require non-empty module attributes for imports and exports.
+
+
+
+
+Enforce non-empty attribute list in `import`/`export` statements and `import()` expressions.
+
+Empty import or export attributes and empty dynamic-import options carry no metadata and can make a module reference look configured when it is not.
+
+## Examples
+
+```js
+// ❌
+import foo from 'foo' with {};
+
+// ✅
+import foo from 'foo';
+```
+
+```js
+// ❌
+export {foo} from 'foo' with {};
+
+// ✅
+export {foo} from 'foo';
+```
+
+```js
+// ❌
+const foo = await import('foo', {});
+
+// ✅
+const foo = await import('foo');
+```
+
+```js
+// ❌
+const foo = await import('foo', {with: {}});
+
+// ✅
+const foo = await import('foo');
+```
+=================== require-module-specifiers
+# require-module-specifiers
+
+📝 Require non-empty specifier list in import and export statements.
+
+
+
+
+Enforce non-empty specifier list in `import` and `export` statements. Use a [side-effect import](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import#import_a_module_for_its_side_effects_only) if needed, or remove the statement.
+
+A file with no runtime imports or exports may keep one `export {}` as a module marker. If removing an empty type-only declaration would drop the marker, the fix replaces it with `export {}`.
+
+The rule withholds fixes that could change a later directive such as `'use client'`.
+
+In a declaration file (`.d.ts`), a bare `export {}` is always allowed, because it stops TypeScript from exporting the declarations without `export`.
+
+## Examples
+
+```js
+// ❌
+import {} from 'foo';
+
+// ✅
+import 'foo';
+```
+
+```js
+// ❌
+import foo, {} from 'foo';
+
+// ✅
+import foo from 'foo';
+```
+
+```js
+// ❌
+export {} from 'foo';
+
+// ✅
+import 'foo';
+```
+
+```js
+// ❌
+import 'foo';
+export {};
+
+// ✅
+import 'foo';
+```

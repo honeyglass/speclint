@@ -1,0 +1,11 @@
+declare const price: number;
+declare const anything: any;
+declare const boxed: Number;
+declare const amounts: readonly number[];
+const rounded: string = (19.99).toFixed(1);
+const loose: string = anything.toFixed(2);
+const wide: string | undefined = boxed.toFixed?.();
+const each: string[] = amounts.map(amount => amount.toFixed(2));
+const taken: (digits?: number) => string = (1.5).toFixed.bind(1.5);
+const lent: string = Number.prototype.toFixed.call(1.5);
+export {};

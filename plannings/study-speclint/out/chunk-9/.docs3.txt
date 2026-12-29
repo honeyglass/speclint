@@ -1,0 +1,1050 @@
+=================== require-number-to-fixed-digits-argument
+# require-number-to-fixed-digits-argument
+
+📝 Enforce using the digits argument with `Number#toFixed()`.
+
+
+
+
+When calling [`Number#toFixed()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed), always explicitly specify the `digits` argument. While the default is `0`, explicitly stating it makes the code clearer and less ambiguous about the intended behavior.
+
+## Examples
+
+```js
+// ❌
+const string = number.toFixed();
+
+// ✅
+const string = number.toFixed(0);
+```
+
+```js
+// ❌
+const price = 19.99;
+const displayPrice = price.toFixed(); // Unclear intent
+
+// ✅
+const price = 19.99;
+const displayPrice = price.toFixed(2); // Currency, 2 decimal places
+```
+
+```js
+// ❌
+const average = 95.667;
+const rounded = average.toFixed();
+
+// ✅
+const average = 95.667;
+const rounded = average.toFixed(0); // Round to integer, intention is clear
+```
+
+```js
+// ✅
+const percentage = 87.567;
+const display = percentage.toFixed(1); // Display with 1 decimal place
+```
+=================== require-passive-events
+# require-passive-events
+
+📝 Require passive event listeners for high-frequency events.
+
+
+
+
+Require passive event listeners for high-frequency events.
+
+Passive listeners let the browser handle scrolling without waiting to see whether the handler calls `preventDefault()`, improving responsiveness.
+
+## Examples
+
+```js
+// ❌
+window.addEventListener('wheel', () => {});
+
+// ✅
+window.addEventListener('wheel', () => {}, {passive: true});
+```
+
+```js
+// ✅
+window.addEventListener('wheel', event => {
+	event.preventDefault();
+});
+```
+
+```js
+// ✅
+window.addEventListener('click', () => {});
+```
+
+## Limitations
+
+Only inline listener functions are checked. Named listeners, dynamic options, options with spreads, and opaque event parameter usage are ignored to avoid false positives.
+
+Use [`no-prevent-default-in-passive-listener`](no-prevent-default-in-passive-listener.md) to detect callbacks that call `preventDefault()` despite explicitly being registered with `{passive: true}`.
+=================== require-post-message-target-origin
+# require-post-message-target-origin
+
+📝 Enforce using the `targetOrigin` argument with `window.postMessage()`.
+
+
+
+
+Require an explicit target origin for [`Window#postMessage()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage). The rule checks calls in dot notation with just a message or with inline options that lack `targetOrigin`. It skips options variables and objects with spreads, unresolved keys, or `__proto__`.
+
+Use `'/'` to make the browser's same-origin default explicit. For cross-origin delivery, specify the expected origin.
+
+## Examples
+
+```js
+// ❌
+window.postMessage(data);
+
+// ✅
+window.postMessage(data, '/');
+```
+
+```js
+const iframe = document.querySelector('iframe');
+
+// ❌
+iframe.contentWindow.postMessage(data, {transfer: [port]});
+
+// ✅
+iframe.contentWindow.postMessage(data, {targetOrigin: 'https://example.com', transfer: [port]});
+```
+
+## Type information
+
+Without call signatures, the rule checks the global `window`, its `parent`, `top`, and `opener` properties, `document.defaultView`, and `.contentWindow`.
+
+With signatures, the rule looks for a second parameter named `targetOrigin`. The inline options check and the editor suggestion require known signatures from TypeScript's standard library for every possible method type. For the suggestion, every type must also have a `targetOrigin` signature.
+
+The editor can add `'/'` as the second argument or as `targetOrigin` in a plain object literal. Options wrapped in TypeScript syntax such as `satisfies` get a diagnostic without an edit.
+=================== require-proxy-trap-boolean-return
+# require-proxy-trap-boolean-return
+
+📝 Require boolean-returning Proxy traps to return booleans.
+
+
+
+
+Some Proxy traps are specified to return a boolean result. Returning `undefined` by forgetting to return can throw in common operations, and returning another truthy or falsy value relies on implicit coercion.
+
+A trap that always throws, loops forever, or calls the global `process.exit()` function does not need to return a boolean.
+
+This rule checks inline object-literal handlers passed to `new Proxy()` and `Proxy.revocable()`.
+
+## Examples
+
+```js
+// ❌
+new Proxy(target, {
+	set(target, property, value) {
+		target[property] = value;
+	}
+});
+
+// ✅
+new Proxy(target, {
+	set(target, property, value) {
+		target[property] = value;
+		return true;
+	}
+});
+```
+
+```js
+// ❌
+new Proxy(target, {
+	deleteProperty() {
+		return 1;
+	}
+});
+
+// ✅
+new Proxy(target, {
+	deleteProperty() {
+		return true;
+	}
+});
+```
+
+```js
+// ✅
+new Proxy(target, {
+	set(target, property, value) {
+		return Reflect.set(target, property, value);
+	}
+});
+```
+=================== require-spread-parentheses
+# require-spread-parentheses
+
+📝 Require parentheses around complex spread arguments.
+
+
+
+
+Parentheses make it easier to see which expression a spread applies to. For example, `...enabled && overrides` spreads the result of the entire `enabled && overrides` expression.
+
+## Examples
+
+```js
+// ❌
+const options = {...enabled && overrides};
+
+// ✅
+const options = {...(enabled && overrides)};
+```
+
+The rule checks the outermost expression in a spread, including JSX spread attributes and spreads in Vue templates (`vue-eslint-parser`). It covers binary, logical, conditional, assignment, and comma expressions, plus TypeScript type assertions and `satisfies`.
+
+It also checks `await` and `yield`, except in JSX spread attributes, where Prettier and Oxfmt omit parentheses.
+
+Autofix skips spreads with `@ts-expect-error` or `@ts-ignore` comments between `...` and the argument.
+
+## Compatibility
+
+Use `ignoredNodes` to allow parentheses around spread arguments with [`@stylistic/no-extra-parens`](https://eslint.style/rules/no-extra-parens).
+
+```js
+const rules = {
+	'@stylistic/no-extra-parens': ['error', 'all', {ignoredNodes: ['SpreadElement']}],
+};
+```
+
+Use the same option with [`vue/no-extra-parens`](https://eslint.vuejs.org/rules/no-extra-parens.html) when it uses Stylistic.
+=================== require-text-decoder-streaming
+# require-text-decoder-streaming
+
+📝 Require streaming decoding of fetch-body chunks with `TextDecoder`.
+
+
+
+
+
+Fetch-body chunks can split a multibyte character. Decoding each chunk independently can turn `€` into `���`.
+
+The [Encoding Standard](https://encoding.spec.whatwg.org/#interface-textdecoder) describes incremental decoding with the same `TextDecoder` instance: pass `{stream: true}` for each chunk, then consume the result of a final `decoder.decode()` call. The final call flushes any buffered bytes and handles incomplete final characters according to the decoder's `fatal` option.
+
+This rule reports missing streaming options or statically falsy `stream` values when decoding native fetch-body chunks, including incremental processing. It does not independently verify decoder reuse or final flushing.
+
+## Examples
+
+```js
+// ❌
+const response = await fetch(url);
+const decoder = new TextDecoder();
+let text = '';
+
+for await (const chunk of response.body) {
+	text += decoder.decode(chunk);
+}
+```
+
+```js
+// ✅
+const response = await fetch(url);
+const decoder = new TextDecoder();
+let text = '';
+
+for await (const chunk of response.body) {
+	text += decoder.decode(chunk, {stream: true});
+}
+
+text += decoder.decode();
+```
+
+The same requirement applies when iterating with `response.body.values()` (including `.values({preventCancel: true})`) or reading with `getReader()`:
+
+```js
+// ✅
+const response = await fetch(url);
+const decoder = new TextDecoder();
+const reader = response.body.getReader();
+let text = '';
+
+while (true) {
+	const {value, done} = await reader.read();
+	if (done) {
+		break;
+	}
+
+	text += decoder.decode(value, {stream: true});
+}
+
+text += decoder.decode();
+```
+
+Alternatively, use [`TextDecoderStream`](https://developer.mozilla.org/en-US/docs/Web/API/TextDecoderStream), which preserves decoder state and flushes when the input stream ends:
+
+```js
+// ✅
+const response = await fetch(url);
+let text = '';
+
+for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+	text += chunk;
+}
+```
+
+Preserve the original encoding and decoder options when switching to `TextDecoderStream`.
+
+Decoding a complete buffer or an independently framed record does not need streaming:
+
+```js
+// ✅
+const response = await fetch(url);
+const text = new TextDecoder().decode(await response.arrayBuffer());
+```
+
+```js
+// ✅ Independent records from a framing layer
+const decoder = new TextDecoder();
+for await (const record of records) {
+	processRecord(decoder.decode(record));
+}
+```
+
+## Suggestions
+
+Suggestions enable streaming and consume the final flush for the simple accumulation loops shown above. More complex code or comments may prevent suggestions. No autofix is provided.
+
+## Limitations
+
+Detection requires native fetch-body provenance within the same function and nearest loop, following only local `const` bindings and aliases. Arbitrary or transformed streams and unknown option objects or `stream` values are unchecked. Names and types alone do not establish provenance.
+=================== single-line-block-comment-style
+# single-line-block-comment-style
+
+📝 Enforce a consistent style for single-line block comments.
+
+
+
+
+This rule enforces a consistent layout for standalone block comments whose content occupies one line. It supports both ordinary block comments and documentation comments in JavaScript, JSONC, JSON5, CSS, and SOML.
+
+Comments with multiple content lines, block comments placed beside code, and common tooling directive comments are ignored by default. This includes ESLint, Stylelint, TypeScript, formatter, coverage, minifier, and source-map directives. Documentation comments with asterisk prefixes are also ignored. License comments beginning with `/*!` are ignored as well.
+
+## Examples
+
+The default option is `'multiline'`:
+
+```js
+// ❌
+/** Get the value. */
+/* Get the value. */
+
+// ✅
+/**
+Get the value.
+*/
+/*
+Get the value.
+*/
+```
+
+## Options
+
+Type: `'multiline' | 'single-line'`\
+Default: `'multiline'`
+
+Available options:
+
+- `'multiline'` - Require the comment delimiters to be on separate lines.
+- `'single-line'` - Require the comment to fit on one line.
+
+With the `'single-line'` option:
+
+```js
+/* eslint unicorn/single-line-block-comment-style: ['error', 'single-line'] */
+
+// ❌
+/**
+Get the value.
+*/
+
+// ✅
+/** Get the value. */
+```
+
+### `ignore`
+
+Type: `Array<string | RegExp>`\
+Default: `[]`
+
+Matches comment text after removing delimiters, trimming the start of each line, and normalizing line breaks to `\n`. Strings are interpreted as regular expressions.
+
+```js
+'unicorn/single-line-block-comment-style': [
+	'error',
+	'multiline',
+	{
+		ignore: [
+			'^Generated',
+			/^License:/u,
+		],
+	},
+]
+```
+
+With `ignore: ['^Generated']`:
+
+```js
+// ✅
+/* Generated comment. */
+
+// ❌
+/* This comment is not ignored. */
+```
+
+Documentation comment asterisk prefixes are left unchanged to avoid changing their meaning.
+=================== string-content
+# string-content
+
+📝 Enforce better string content.
+
+
+
+
+Enforce certain things about the contents of strings. For example, you can enforce using `’` instead of `'` to avoid escaping. Or you could block some words. The possibilities are endless.
+
+_It only reports one pattern per AST node at the time._
+
+This rule ignores the following tagged template literals as they're known to contain code:
+
+- ``gql`…` ``
+- ``html`…` ``
+- ``sql`…` ``
+- ``svg`…` ``
+- ``styled`…` ``
+
+A property access or call on one of these tags is ignored too, like ``styled.div`…` ``, ``styled(Button)`…` ``, and ``styled.div.attrs({})`…` ``.
+
+Templates match raw text outside escapes. Empty literals can match `^$`, but empty segments next to interpolations are skipped.
+
+Changes that could add or remove a `use strict` directive are report-only.
+
+**This rule has no effect by default. You need to set [`patterns`](#patterns) to check string content.**
+
+SOML string values, including literal and block strings, are supported; keys are left unchanged. Replacements use escaped strings. Fixes and suggestions are omitted when a replacement contains a carriage return or lone surrogate, which SOML cannot represent.
+
+## Examples
+
+```js
+/* eslint unicorn/string-content: ["error", { "patterns": { "'": "’" } }] */
+
+// ❌
+const foo = 'Someone\'s coming!';
+
+// ✅
+const foo = 'Someone’s coming!';
+```
+
+## TOML
+
+This rule also supports string values in TOML files when linting with [`eslint-plugin-toml`](https://github.com/ota-meshi/eslint-plugin-toml). Patterns match decoded content in basic, literal, and multiline strings. Keys and comments are not checked.
+
+Fixes and suggestions write double-quoted basic strings with TOML-compatible escaping, including when the original is a literal or multiline string. Replacements containing unpaired Unicode surrogates are reported without a fix or suggestion because TOML cannot represent them.
+
+```js
+'unicorn/string-content': ['error', {patterns: {unicorn: '🦄'}}]
+```
+
+```toml
+# ❌
+name = 'unicorn'
+
+# ✅
+name = "🦄"
+```
+
+## Other languages
+
+In JSON, JSONC, and JSON5, patterns match decoded string values and quoted keys, but not unquoted JSON5 keys. Fixes use JSON-compatible double quotes.
+
+In CSS, patterns match decoded strings and `url()` values, including quoted selectors and font families. Unquoted identifiers, comments, and custom property values are skipped. Fixes use CSS-compatible double quotes; URLs containing comments and replacements with null characters or unpaired surrogates are reported without a fix or suggestion.
+
+In YAML, patterns match decoded string values and keys in plain or quoted scalars, including anchored scalars. Block scalars, tagged scalars, and aliases are skipped. Fixes use YAML-compatible double quotes; unpaired surrogates are reported without a fix. Use `YAMLScalar` selectors to limit checks.
+
+## Options
+
+Type: `object`
+
+### patterns
+
+Type: `object`
+
+The example below:
+
+- Adds a custom `unicorn` → `🦄` replacement.
+- Adds a custom `awesome` → `😎` replacement and a custom message.
+- Adds a custom `cool` → `😎` replacement, but disables auto fix.
+
+```js
+'unicorn/string-content': [
+	'error',
+	{
+		patterns: {
+			unicorn: '🦄',
+			awesome: {
+				suggest: '😎',
+				message: 'Please use `😎` instead of `awesome`.',
+			},
+			cool: {
+				suggest: '😎',
+				fix: false,
+			},
+		},
+	},
+]
+```
+
+Set `caseSensitive` to `false` to match regardless of case:
+
+```js
+'unicorn/string-content': [
+	'error',
+	{
+		patterns: {
+			'end of day': {
+				suggest: 'EOD',
+				caseSensitive: false,
+			},
+		},
+	},
+]
+```
+
+The key of `patterns` is treated as a regex, so you must escape special characters.
+
+A custom `message` can report an unchanged match without offering an edit.
+
+For example, if you want to enforce `...` → `…`:
+
+```js
+{
+	patterns: {
+		'\\.\\.\\.': '…',
+	},
+}
+```
+
+### selectors
+
+Type: `string[]`
+Default: `[]`
+
+Only check string nodes matching one of these [ESLint selectors](https://eslint.org/docs/latest/extend/selectors). When empty, all supported string nodes are checked.
+
+The selector must match the string node itself: `Literal` for JavaScript string literals, `TemplateElement` for template literal content, `TOMLValue[kind="string"]` for TOML string values, `YAMLScalar` for YAML scalars, `String` for JSON, SOML, or CSS strings, or `Url` for CSS URLs.
+
+```js
+'unicorn/string-content': [
+	'error',
+	{
+		patterns: {
+			'\\.\\.\\.': '…',
+		},
+		selectors: [
+			'VariableDeclarator[id.name="description"] > Literal',
+			'Property[key.name="description"] > Literal',
+		],
+	},
+]
+```
+
+## Pattern ideas
+
+- Enforce `’` over `'` to avoid escape.
+- Enforce `…` over `...` for better typography.
+- Enforce `→` over `->` for better typography.
+- Enforce `^https:\\/\\/` over `^http:\\/\\/` to secure your links.
+=================== switch-case-braces
+# switch-case-braces
+
+📝 Enforce consistent brace style for `case` clauses.
+
+
+
+
+1. Forbid braces for empty clauses.
+1. Enforce braces for non-empty clauses.
+
+Braces give each non-empty case its own explicit scope and keep case-body structure consistent.
+
+Cases with lexical declarations that are used outside the case are reported without a fix, because adding braces would hide the bindings from the other cases.
+
+## Examples
+
+```js
+// ❌
+switch (foo) {
+	case 1: {
+	}
+	case 2: {
+		doSomething();
+		break;
+	}
+}
+
+// ✅
+switch (foo) {
+	case 1:
+	case 2: {
+		doSomething();
+		break;
+	}
+}
+```
+
+```js
+// ❌
+switch (foo) {
+	case 1:
+		doSomething();
+		break;
+}
+
+// ✅
+switch (foo) {
+	case 1: {
+		doSomething();
+		break;
+	}
+}
+```
+
+## Options
+
+Type: `string`\
+Default: `'always'`
+
+- `'always'` (default)
+  - Require braces for non-empty clauses, and forbid braces for empty clauses.
+- `'avoid'`
+  - Only allow braces when the block contains a top-level declaration.
+- `'single-statement'`
+  - Require each case clause to have a single statement. Multiple statements must be wrapped in a block. A block with one statement is allowed only when that statement needs its own scope.
+
+The following cases are considered valid:
+
+```js
+/* eslint unicorn/switch-case-braces: ["error", "avoid"] */
+switch (foo) {
+	case 1:
+		doSomething();
+		break;
+}
+```
+
+```js
+/* eslint unicorn/switch-case-braces: ["error", "avoid"] */
+switch (foo) {
+	case 1: {
+		const bar = 2;
+		doSomething(bar);
+		break;
+	}
+}
+```
+
+The following case is considered invalid:
+
+```js
+/* eslint unicorn/switch-case-braces: ["error", "avoid"] */
+switch (foo) {
+	case 1: {
+		doSomething();
+		break;
+	}
+}
+```
+
+The following cases are considered valid:
+
+```js
+/* eslint unicorn/switch-case-braces: ["error", "single-statement"] */
+function unicorn(foo) {
+	switch (foo) {
+		case 1:
+			return foo;
+		case 2: {
+			doSomething();
+			break;
+		}
+		case 3: {
+			const bar = 2;
+		}
+	}
+}
+```
+
+The following cases are considered invalid:
+
+```js
+/* eslint unicorn/switch-case-braces: ["error", "single-statement"] */
+function unicorn(foo) {
+	switch (foo) {
+		case 1:
+			doSomething();
+			break;
+		case 2: {
+			return foo;
+		}
+	}
+}
+```
+=================== switch-case-break-position
+# switch-case-break-position
+
+📝 Enforce consistent `break`/`return`/`continue`/`throw` position in `case` clauses.
+
+
+
+
+Enforce that terminating statements (`break`, `return`, `continue`, `throw`) appear inside the block statement of a `case` clause, not after it.
+
+This can happen when refactoring — for example, removing an `if` wrapper but leaving the `break` outside the braces.
+
+`break` and `continue` are auto-fixed. `return` and `throw` are still reported, but are left for manual fixes because moving them into the block can change lexical binding resolution.
+
+## Examples
+
+```js
+// ❌
+switch(foo) {
+	case 1: {
+		doStuff();
+	}
+	break;
+}
+
+// ✅
+switch(foo) {
+	case 1: {
+		doStuff();
+		break;
+	}
+}
+```
+=================== template-indent
+# template-indent
+
+📝 Fix whitespace-insensitive template indentation.
+
+
+
+
+[Tagged templates](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#tagged_templates) often look ugly/jarring because their indentation doesn't match the code they're found in. In many cases, whitespace is insignificant, or a library like [strip-indent](https://www.npmjs.com/package/strip-indent) is used to remove the margin. See [proposal-string-dedent](https://github.com/tc39/proposal-string-dedent) (stage 1 at the time of writing) for a proposal on fixing this in JavaScript.
+
+This rule will automatically fix the indentation of multiline string templates, to keep them in alignment with the code they are found in. A configurable whitelist is used to ensure no whitespace-sensitive strings are edited.
+
+Multiline templates with non-whitespace text or interpolations on the opening line are ignored to avoid changing their value. Start the content on the next line to enable indentation checks.
+
+## Examples
+
+```js
+// ❌
+function foo() {
+	const sqlQuery = sql`
+select *
+from students
+where first_name = ${x}
+and last_name = ${y}
+	`;
+
+	const gqlQuery = gql`
+									query user(id: 5) {
+										firstName
+										lastName
+									}
+								`;
+
+	const html = /* HTML */ `
+				<div>
+						<span>hello</span>
+				</div>
+	`;
+}
+```
+
+The above will auto-fix to:
+
+```js
+// ✅
+function foo() {
+	const sqlQuery = sql`
+		select *
+		from students
+		where first_name = ${x}
+		and last_name = ${y}
+	`;
+
+	const gqlQuery = gql`
+		query user(id: 5) {
+			firstName
+			lastName
+		}
+	`;
+
+	const html = /* HTML */ `
+		<div>
+				<span>hello</span>
+		</div>
+	`;
+}
+```
+
+Under the hood, [strip-indent](https://npmjs.com/package/strip-indent) is used to determine how the template "should" look. Then a common indent is added to each line based on the margin of the line the template started at. This rule will _not_ alter the relative whitespace between significant lines, it will only shift the content right or left so that it aligns sensibly with the surrounding code.
+
+## Options
+
+The rule accepts lists of `tags`, `functions`, `selectors` and `comments` to match template literals. `tags` are tagged template literal identifiers or member expression paths, functions are names or member expression paths of utility functions like `stripIndent`, selectors can be any [ESLint selector](https://eslint.org/docs/developer-guide/selectors), and comments are `/* block-commented */` strings.
+
+Default configuration:
+
+```js
+{
+	'unicorn/template-indent': [
+		'warn',
+		{
+			tags: [
+				'outdent',
+				'dedent',
+				'gql',
+				'sql',
+				'html',
+				'styled'
+			],
+			functions: [
+				'dedent',
+				'stripIndent'
+			],
+			selectors: [],
+			comments: [
+				'HTML',
+				'indent'
+			]
+		}
+	]
+}
+```
+
+You can use a selector for custom use-cases, like indenting _all_ template literals, even those without template tags or function callers:
+
+```js
+{
+	'unicorn/template-indent': [
+		'warn',
+		{
+			tags: [],
+			functions: [],
+			selectors: [
+				'TemplateLiteral'
+			]
+		}
+	]
+}
+```
+
+The rule infers indentation from surrounding code. Without a signal, it uses the content’s indentation for top-level templates and the starting line’s whitespace style elsewhere. Set `indent` to a number of spaces or a nonempty string of spaces and tabs.
+
+```js
+{
+	'unicorn/template-indent': [
+		'warn', {
+			indent: 8,
+		}
+	]
+}
+```
+
+```js
+{
+	'unicorn/template-indent': [
+		'warn',
+		{
+			indent: '\t\t'
+		}
+	]
+}
+```
+=================== text-encoding-identifier-case
+# text-encoding-identifier-case
+
+📝 Enforce consistent case for text encoding identifiers.
+
+
+
+
+Consistent encoding spellings avoid visually different forms of the same encoding and make encoding intent easier to scan.
+
+- Enforce `'utf8'` for [UTF-8](https://en.wikipedia.org/wiki/UTF-8) encoding.
+- Enforce `'ascii'` for [ASCII](https://en.wikipedia.org/wiki/ASCII) encoding.
+
+Autofix applies to `readFile()` and `readFileSync()` on recognized Node.js filesystem modules. Other receivers get suggestions.
+
+Module specifiers, like `import utf8 from 'utf-8'` or `require('utf-8')`, are package names, so they are ignored.
+
+When linting CSS files with [`@eslint/css`](https://github.com/eslint/css), this rule also checks `@charset` declarations and enforces the dash form (`utf-8`) as required by the CSS specification.
+
+When linting HTML files with [`@html-eslint/eslint-plugin`](https://github.com/yeonjuan/html-eslint), this rule also checks `<meta charset>` and `<form accept-charset>` attributes.
+
+## Examples
+
+```js
+// ❌
+await fs.readFile(file, 'UTF-8');
+
+// ✅
+await fs.readFile(file, 'utf8');
+```
+
+```js
+// ❌
+await fs.readFile(file, 'ASCII');
+
+// ✅
+await fs.readFile(file, 'ascii');
+```
+
+```js
+// ❌
+const string = buffer.toString('utf-8');
+
+// ✅
+const string = buffer.toString('utf8');
+```
+
+## Options
+
+Type: `object`
+
+### withDash
+
+Type: `boolean`\
+Default: `false`
+
+Use WHATWG standard encoding notation with dashes (e.g., ⁠`utf-8` instead of `⁠utf8`).
+
+```js
+// ❌
+/* eslint unicorn/text-encoding-identifier-case: ["error", {"withDash": true}] */
+await fs.readFile(file, 'utf8');
+```
+
+```js
+// ✅
+/* eslint unicorn/text-encoding-identifier-case: ["error", {"withDash": true}] */
+await fs.readFile(file, 'utf-8');
+```
+=================== throw-new-error
+# throw-new-error
+
+📝 Require `new` when creating an error.
+
+
+
+
+While it's possible to create a new error without using the `new` keyword, it's better to be explicit.
+
+This rule identifies error constructors by names such as `Error`, `TypeError`, and `CustomError`. To allow factories, it ignores calls whose results are used directly as a superclass, decorator, template tag, or target of a call or `new` expression.
+
+When TypeScript type information is available, calls that return a function or class are also ignored, including factories whose result is stored for later use.
+
+## Examples
+
+```js
+// ❌
+const error = Error('unicorn');
+
+// ✅
+const error = new Error('unicorn');
+```
+
+```js
+// ❌
+throw TypeError('unicorn');
+
+// ✅
+throw new TypeError('unicorn');
+```
+
+```js
+// ❌
+throw lib.TypeError('unicorn');
+
+// ✅
+throw new lib.TypeError('unicorn');
+```
+=================== try-complexity
+# try-complexity
+
+📝 Limit the complexity of `try` blocks.
+
+
+
+Large `try` blocks can make it unclear which operation is expected to throw. This rule uses the same cyclomatic complexity signals as ESLint's [`complexity`](https://eslint.org/docs/latest/rules/complexity) rule, but only for the `try` block itself.
+
+This rule counts decision points, not lines or statements. A `try` block with multiple straight-line statements has a complexity of `1`.
+
+## Examples
+
+```js
+// ❌
+try {
+	if (condition) {
+		doSomething();
+	}
+} catch (error) {
+	handleError(error);
+}
+
+// ✅
+try {
+	doSomething();
+	doSomethingElse();
+} catch (error) {
+	handleError(error);
+}
+```
+
+```js
+// ❌
+try {
+	const value = condition ? a : b;
+} catch (error) {
+	handleError(error);
+}
+
+// ✅
+const value = condition ? a : b;
+
+try {
+	doSomething(value);
+} catch (error) {
+	handleError(error);
+}
+```
+
+## Options
+
+### max
+
+Type: `integer`\
+Default: `1`
+
+The maximum allowed complexity of a `try` block.
+
+```js
+/* eslint unicorn/try-complexity: ["error", {"max": 2}] */
+// ✅
+try {
+	if (condition) {
+		doSomething();
+	}
+} catch (error) {
+	handleError(error);
+}
+```

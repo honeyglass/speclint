@@ -1,0 +1,11 @@
+declare const buffer: Buffer;
+declare const encoding: BufferEncoding;
+declare const options: { encoding: Extract<BufferEncoding, `utf-${number}`> };
+declare const decoder: TextDecoder;
+const text: string = buffer.toString('utf8');
+const chosen: string = buffer.toString(encoding);
+const configured: string = buffer.toString(options.encoding);
+const decoded: string = buffer.toString(decoder.encoding as BufferEncoding);
+const read = buffer.toString.bind(buffer);
+const hex: string = read('hex');
+export {};

@@ -1,0 +1,11 @@
+declare const value: unknown;
+declare const stored: Date;
+declare function register(constructor: new (value: number) => Date): void;
+const now: number = Date.now();
+const isDate: boolean = value instanceof Date;
+const Stamp = class extends Date {};
+const at: number = new Stamp().getTime();
+const Clock: new () => Date = Date;
+register(Date);
+const year: number = stored.getFullYear();
+export {};

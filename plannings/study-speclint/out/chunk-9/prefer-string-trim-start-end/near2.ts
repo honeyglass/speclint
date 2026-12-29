@@ -1,0 +1,10 @@
+declare const text: string;
+declare const anything: any;
+declare const loose: string | String;
+const optional: string | undefined = text.trimRight?.();
+const unknown1: string = anything.trimStart();
+const either: string | undefined = loose.trimLeft?.();
+const taken: () => string = 'a'.trimLeft.bind('a');
+const lent: string = String.prototype.trimRight.call('a ');
+const trimmed: string[] = [' a'].map(word => word.trimStart());
+export {};

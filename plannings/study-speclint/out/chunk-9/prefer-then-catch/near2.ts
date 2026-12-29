@@ -1,0 +1,16 @@
+declare const promise: Promise<number>;
+declare const abortable: Promise<number> & { abort(): void };
+declare const like: PromiseLike<number>;
+declare const anything: any;
+declare function onFulfilled(value: number): void;
+declare function onRejected(reason: unknown): void;
+const value: Promise<number> = (async () => await promise)();
+const unwrapped: Awaited<typeof promise> = 1;
+const aborted: Promise<void> = abortable.then(onFulfilled, onRejected);
+const thenable: PromiseLike<void> = like.then(onFulfilled, onRejected);
+const loose: Promise<void> = anything.then(onFulfilled);
+const Timed = class extends Promise<number> { started = 0; };
+const timed: Promise<void> = new Timed(resolve => resolve(1)).then(onFulfilled, onRejected);
+const Bare = class extends Promise<number> {};
+const bare: Promise<void> = new Bare(resolve => resolve(1)).then(onFulfilled, onRejected);
+export {};

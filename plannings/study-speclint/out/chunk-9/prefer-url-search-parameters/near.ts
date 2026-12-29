@@ -1,0 +1,11 @@
+declare const query: string;
+declare const extra: string;
+const parts = query.split('&');
+const pairs: string[][] = parts.map(part => part.split('='));
+let list = query.split('&');
+list = ['a=1'];
+const other: string[][] = query.split('&').map(part => extra.split('='));
+const decoded: string[][] = query.split('&').map(part => decodeURIComponent(part).split('='));
+const keys: string[] = query.split('&').map(part => part.split('=')[0] ?? part);
+const count: number = query.split('=').length;
+export {};

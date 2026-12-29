@@ -1,0 +1,15 @@
+declare const anything: any;
+declare const maybe: URL | undefined;
+declare const tagged: URL & { tag: string };
+declare const urls: readonly URL[];
+const loose: string = String(anything);
+const optional: string = String(maybe);
+const texts: string[] = urls.map(String);
+const Route = class extends URL { name = 'a'; };
+const route: string = String(new Route('https://a.example'));
+const own: string = new Route('https://a.example').toString();
+const branded: string = tagged.toString();
+const number1: string = String(1);
+const Plain = class extends URL {};
+const same: string = String(new Plain('https://a.example'));
+export {};
