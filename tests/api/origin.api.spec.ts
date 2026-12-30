@@ -46,6 +46,14 @@ export * as utils from '${PACKAGE}';
   'core/try.ts': `export { $try } from '${PACKAGE}';\n`,
   'core/star.ts': `export * from '${PACKAGE}';\n`,
   'core/two.ts': `import { $try } from '${PACKAGE}';\nexport { $try };\nexport default $try;\n`,
+  'core/named.ts': `export { $try as default } from '${PACKAGE}';\n`,
+  'core/rich.ts': `export { $try } from '${PACKAGE}';
+export const __own = 1;
+export default __own;
+declare global {
+  interface Rich { size: number }
+}
+`,
   'core/back.ts': `import { attempt } from './index.ts';\nexport { attempt as $try };\n`,
   'core/common.cts': `export { $try } from '${PACKAGE}';\n`,
   'lib/try.ts': `export { $try } from '${PACKAGE}';\n`,
@@ -72,7 +80,7 @@ const REQUIRED = `import utils = require('${PACKAGE}');\n`;
 const NAMESPACE = `import * as utils from '${PACKAGE}';\n`;
 
 /** Files that hand a helper on by a link that is no import or export of an ES module. */
-const LINKS = {
+const LINKS: Record<string, string> = {
   'link/alias.ts': `${REQUIRED}export import attempt = utils.$try;\n`,
   'link/alias.mts': `${REQUIRED}export import attempt = utils.$try;\n`,
   'link/alias.cts': `${REQUIRED}export import attempt = utils.$try;\n`,
@@ -81,6 +89,8 @@ const LINKS = {
   'link/default.ts': `${REQUIRED}export default utils.$try;\n`,
   'link/equals.cts': `${REQUIRED}export = utils;\n`,
   'link/space.ts': `import { $try } from '${PACKAGE}';\nexport declare namespace tools {\n  export { $try };\n}\n`,
+  'link/bare.ts': `import { $try } from '${PACKAGE}';\nexport default $try;\n`,
+  'link/text.ts': `export { $try } from '${PACKAGE}';\nconst run = 1;\nexport { run as 'a-b' };\n`,
 };
 
 const CIRCLES = {
@@ -141,6 +151,7 @@ const WAYS: Record<string, Case[]> = {
     './core/try.js',
     './core/star.ts',
     './core/two.ts',
+    './core/rich.ts',
   ].map((path, i) => ({
     file: `c${i}.ts`,
     code: `import { $try } from '${path}';${use('$try')}`,
@@ -160,7 +171,11 @@ const WAYS: Record<string, Case[]> = {
     { file: 'f1.ts', code: `import { attempt } from '#core';${use('attempt')}`, rules: TAKEN },
     { file: 'f2.ts', code: `import { attempt as $try } from '#core';${use('$try')}`, rules: TAKEN },
     { file: 'f3.ts', code: `import { $try } from './core/back.ts';${use('$try')}`, rules: TAKEN },
-    { file: 'f4.ts', code: `import attempt from './core/two.ts';${use('attempt')}`, rules: TAKEN },
+    {
+      file: 'f4.ts',
+      code: `import attempt from './core/named.ts';${use('attempt')}`,
+      rules: TAKEN,
+    },
   ],
   'a helper handed on through several files': [
     { file: 'g1.ts', code: `import { $try } from './chain/a.ts';${use('$try')}`, rules: TAKEN },
@@ -181,7 +196,16 @@ const WAYS: Record<string, Case[]> = {
     ]),
     {
       file: 'j1.ts',
-      code: `const $try = (await import('${PACKAGE}')).$try;${use('$try')}`,
+      code: `const attempt = (await import('${PACKAGE}')).$try;${use('attempt')}`,
+      rules: TAKEN,
+    },
+    {
+      file: 'j5.ts',
+      code: `export const load = async () => {
+  const { $try } = await import('${PACKAGE}');
+  const { data } = $try(1);
+  return data;
+};`,
       rules: TAKEN,
     },
     {
@@ -243,6 +267,21 @@ const WAYS: Record<string, Case[]> = {
     {
       file: 'handed/default.ts',
       code: `import $try from '../link/default.ts';${use('$try')}`,
+      rules: OWN,
+    },
+    {
+      file: 'handed/bare.ts',
+      code: `import $try from '../link/bare.ts';${use('$try')}`,
+      rules: OWN,
+    },
+    {
+      file: 'handed/text.ts',
+      code: `import { $try } from '../link/text.ts';${use('$try')}`,
+      rules: OWN,
+    },
+    {
+      file: 'handed/merged.ts',
+      code: `import { $try as attempt } from '${PACKAGE}';\ninterface attempt { size: number }${use('attempt')}`,
       rules: OWN,
     },
     {
@@ -357,6 +396,25 @@ const WAYS: Record<string, Case[]> = {
     `import type * as utils from '${PACKAGE}';\nexport const run = (tools: typeof utils) => tools.$try(1);`,
     `import * as utils from '${PACKAGE}';\nconst tools = utils;\nexport const run = tools.$try(1);`,
   ].map((code, i) => ({ file: `around${i}.ts`, code, rules: NAMED })),
+  'a name in JSX': [
+    { code: `import * as copies from './copy/copy.ts';\nexport const view = <copies.$try />;` },
+    { code: `import * as utils from '${PACKAGE}';\nexport const view = <utils.$try />;` },
+    { code: `import { $try } from '${PACKAGE}';\nexport const view = <$try />;` },
+    { code: `export const view = <a $try="open" />;` },
+  ].map(({ code }, i) => ({ file: `view${i}.tsx`, code, rules: NAMED })),
+  'a use in JSX of a name that an import gives': [
+    {
+      file: 'view.tsx',
+      code: `import { $try } from '${PACKAGE}';\nexport const view = <a run={$try} {...$try} />;`,
+      rules: [],
+    },
+  ],
+  'a file that hands a helper on by an alias': [
+    'alias.ts',
+    'alias.mts',
+    'alias.cts',
+    'member.ts',
+  ].map(path => ({ file: `link/${path}`, code: LINKS[`link/${path}`] ?? '', rules: NAMED })),
   'a self-written value': [
     `export const $try = async (work: unknown) => work;`,
     `export function $try() {}`,
@@ -368,6 +426,7 @@ const WAYS: Record<string, Case[]> = {
     `import * as utils from '${PACKAGE}';\nexport const { $try } = utils;`,
     `import { $try as attempt } from '${PACKAGE}';\nexport const $try = attempt;`,
     `export { undefined as $try, globalThis as anyError };`,
+    `import text from './text.json' with { $try: 'json' };\nexport { text };`,
     `declare module '${PACKAGE}' {\n  export function $try(work: string): string;\n}\nexport {};`,
   ].map((code, i) => ({ file: `n${i}.ts`, code, rules: NAMED })),
   'another value of the package': [
@@ -447,7 +506,12 @@ const NAMED_ORIGINS = [
   { file: 'equals/alias.cts', origin: 'equals/alias.cts:2' },
   { file: 'handed/named0.ts', origin: 'link/alias.ts:2' },
   { file: 'pattern/global.cts', origin: 'pattern/global.cts:1' },
-  { file: 'called/global.cts', origin: 'the compiler finds no declaration of it' },
+  { file: 'called/global.cts', origin: 'called/global.cts:4' },
+  { file: 'equals/member.ts', origin: 'equals/member.ts:1' },
+  { file: 'handed/kept.ts', origin: 'link/kept.ts:1' },
+  { file: 'handed/equalsspace.cts', origin: 'handed/equalsspace.cts:1' },
+  { file: 'pending2.ts', origin: 'pending2.ts:2' },
+  { file: 'view1.tsx', origin: 'view1.tsx:2' },
 ];
 
 for (const { file, origin } of NAMED_ORIGINS) {
@@ -568,9 +632,9 @@ const SETUPS: Record<string, Setup> = {
       'types.ts': `declare global {\n  var trySync$: unknown;\n}\nexport {};`,
       'sync.ts': `export const run = trySync$;`,
       'handed.ts': `export type { trySync$ };`,
-      'gone.ts': `export type Run = $try;`,
+      'inside.ts': `export type Run = typeof trySync$;`,
     },
-    rules: { 'use.ts': NAMED, 'sync.ts': NAMED, 'handed.ts': NAMED, 'gone.ts': NAMED },
+    rules: { 'use.ts': NAMED, 'sync.ts': NAMED, 'handed.ts': NAMED, 'inside.ts': [] },
   },
   'a type another file declares for all': {
     files: {

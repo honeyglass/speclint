@@ -10,8 +10,13 @@ export declare const TRY_HELPERS: Set<unknown>;
 export declare const UTILS_MODULE = "@honeyglass/utils/ts";
 /**
  * The names an `import` or `export` declaration of an ES module makes. Of all declarations TypeScript
- * follows as an alias, only these prove an origin, and a default export that is a bare name.
+ * follows as an alias, only these prove an origin.
  */
 export declare const MODULE_LINKS: Set<ts.SyntaxKind>;
+/**
+ * An export with an identifier as its name, as the compiler keys it. It keys its own entries with two
+ * leading underscores or, as `export=`, with no identifier, and gives a name that starts with two a third.
+ */
+export declare const EXPORT_KEY: RegExp;
 /** The files the compiler reads types from, a type declaration such as `api.d.mts` included. */
 export declare const TYPED_FILE: RegExp;

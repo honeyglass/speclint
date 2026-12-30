@@ -1,24 +1,35 @@
-import { MODULE_LINKS, TRY_NAMES, TYPED_FILE, UTILS_MODULE } from "./limits.js";
+import { EXPORT_KEY, MODULE_LINKS, TRY_NAMES, TYPED_FILE, UTILS_MODULE } from "./limits.js";
 import { keyOf, variableOf } from "./resolver.js";
 import { ts } from "./typescript.js";
-/** The origin of what a definition names. */
+/** The origin of what an import, or the pattern of an awaited `import()`, names. */
 export const originOf = (context, types, def) => {
-    const isTaken = def.type === 'ImportBinding' || importOf(context, def) !== undefined;
+    const isInPattern = def.type === 'Variable' && def.node.id !== def.name;
+    const isLoaded = isInPattern && importOf(context, def) !== undefined;
     // A declaration in a `declare module` merges with the one of the package, so no symbol is asked.
-    if (isTaken === false)
+    if (def.type !== 'ImportBinding' && isLoaded === false)
         return { place: placeOf(types.nodeOf(def.name)) };
     return originIn(context, types, takenBy(context, types, def));
 };
 /** The origin of a name without a definition in the file, such as the one of an `export … from`. */
 export const originAt = (context, types, node) => originIn(context, types, symbolAt(types, node));
-/** The origin of what a member access, or a property of a pattern, reads from its holder. */
-export const originOfMember = (context, types, { node, holder }) => {
+/** The origin of what a member access, or a property of a pattern, reads from a module. */
+export const originOfMember = (context, types, node) => {
     const ancestors = context.sourceCode.getAncestors(node);
     const chain = node.type === 'Property' ? boundTo(context, [...ancestors, node]) : chainOf(context, node);
-    const origin = originIn(context, types, chain && valueOf(context, types, chain));
-    const name = keyOf(context, node);
-    const property = name === undefined ? undefined : types.typeOf(holder).getProperty(name);
-    return { ...origin, place: origin.place ?? placeIn(property) };
+    if (chain === undefined)
+        return { place: placeOf(types.nodeOf(node)) };
+    const origin = originIn(context, types, valueOf(context, types, chain));
+    return { ...origin, place: origin.place ?? endOf(context, types, chain) };
+};
+/** The last place the way to a member reaches: what a key leads to, or what the chain starts from. */
+const endOf = (context, types, { root, keys }) => {
+    const place = placeIn(valueOf(context, types, { root, keys }));
+    if (place !== undefined)
+        return place;
+    if (keys.length > 0)
+        return endOf(context, types, { root, keys: keys.slice(0, -1) });
+    const def = root.type === 'Identifier' ? variableOf(context, root)?.defs[0] : undefined;
+    return placeOf(types.nodeOf(def?.name ?? root));
 };
 /** Whether a name without a definition in the file stands for a type alone, as a global interface. */
 export const isTypeAt = (types, node) => {
@@ -106,31 +117,32 @@ const behindLinks = ({ checker }, symbol) => {
 /** `undefined` and `globalThis` have no declaration, so they are no link either. */
 const isLinked = (checker, { declarations = [] }) => declarations.length > 0 && declarations.every(node => isLink(checker, node));
 const isLink = (checker, node) => {
-    // `export default $try`. In `export default utils.$try` the compiler skips the link of `utils`.
-    if (ts.isExportAssignment(node))
-        return ts.isIdentifier(node.expression);
     if (MODULE_LINKS.has(node.kind) === false)
         return false;
     const source = ts.findAncestor(node, isImportOrExport)?.moduleSpecifier;
-    return source === undefined || hasExportEquals(checker.getSymbolAtLocation(source)) === false;
+    return source === undefined || hasOnlyExports(checker.getSymbolAtLocation(source));
 };
 const isImportOrExport = (node) => ts.isImportDeclaration(node) || ts.isExportDeclaration(node);
-/** The compiler follows `export = utils` on the way to a member and names no link for it. */
-const hasExportEquals = (module) => module?.exports?.has(ts.InternalSymbolName.ExportEquals) === true;
+/**
+ * Whether a module holds nothing but exports with a name and `export *`. The compiler keeps
+ * `export = utils` in the same table, follows it to a member and names no link for it.
+ */
+const hasOnlyExports = (module) => [...(module?.exports?.keys() ?? [])].every(key => key === ts.InternalSymbolName.ExportStar || EXPORT_KEY.test(String(key)));
 /** Reads the symbols of modules, not their types: a type also follows a cast and an annotation. */
 const memberAt = (types, value, keys) => keys.reduce((module, key) => {
     if (module === undefined || key === undefined)
         return undefined;
     // A namespace, as in `declare namespace tools`, is no module, and its members are no exports.
     const isModule = module.declarations?.some(node => ts.isSourceFile(node)) === true;
-    if (isModule === false || hasExportEquals(module))
+    if (isModule === false || hasOnlyExports(module) === false)
         return undefined;
     return behindLinks(types, types.checker.tryGetMemberInModuleExports(key, module));
 }, value);
 const valueOf = (context, types, { root, keys }) => {
     const path = pathOf(root);
+    // The compiler finds the module of a path that stands in the call.
     if (path !== undefined)
-        return memberAt(types, loadedBy(types, path), keys);
+        return memberAt(types, types.checker.getSymbolAtLocation(types.nodeOf(path)), keys);
     const def = root.type === 'Identifier' ? variableOf(context, root)?.defs[0] : undefined;
     return def && memberAt(types, takenBy(context, types, def), keys);
 };
@@ -145,20 +157,12 @@ const takenBy = (context, types, def) => {
     const chain = importOf(context, def);
     return chain && valueOf(context, types, chain);
 };
-/** The module of an `import()`, which the compiler finds for a path that stands in the call. */
-const loadedBy = ({ checker, nodeOf }, source) => {
-    const path = nodeOf(source);
-    return ts.isStringLiteralLike(path) ? checker.getSymbolAtLocation(path) : undefined;
-};
 /** The `import()` behind a variable, and the keys that lead from it to the name. */
 const importOf = (context, def) => {
     if (def.type !== 'Variable')
         return undefined;
     const chain = boundTo(context, context.sourceCode.getAncestors(def.name));
-    // A list, a rest element and an unknown key make a value of their own.
-    if (chain === undefined || chain.keys.includes(undefined))
-        return undefined;
-    return pathOf(chain.root) === undefined ? undefined : chain;
+    return chain && pathOf(chain.root) !== undefined ? chain : undefined;
 };
 /** What a declaration gives to the innermost of these nodes, a declarator and the parts of its pattern. */
 const boundTo = (context, nodes) => {

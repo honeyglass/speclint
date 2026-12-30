@@ -1245,11 +1245,11 @@ export { $try } from '@honeyglass/utils/ts';
 import { $try } from '#core/try.ts';
 ```
 
-Three forms pass: `import { $try } from '…'`, `export { $try } from '…'` and
-`const { $try } = await import('…')`. A `require(…)` or an `import utils = require(…)` that fetches a
-helper is reported, also from the package itself: write an `import` instead. In a file linted without
-types every one of the three names is reported. [try/](try/README.md#tryimport) lists what passes, what is
-reported and what the rule does not see.
+Every occurrence of the three names is reported but a type and a helper that one of three forms brings:
+`import { $try } from '…'`, `export { $try } from '…'` and `const { $try } = await import('…')`. So a
+`require(…)` is reported, also of the package itself, and so is something of your own with such a name, as
+the key in `{ $try: run }`: give it another name. In a file linted without types a helper is reported too.
+[try/](try/README.md#tryimport) lists what passes, what is reported and what the rule does not see.
 
 ### The other rules
 

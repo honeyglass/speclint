@@ -1,18 +1,16 @@
 import type { Ancestor, Origin, Rule, Scope, Types } from '#core';
-import {
-  isTypeAt,
-  keyOf,
-  originalName,
-  originAt,
-  originOf,
-  originOfMember,
-  TRY_NAMES,
-  typesIn,
-  variableOf,
-} from '#core';
-import { NOT_VARIABLES } from './limits.ts';
+import { isTypeAt, originAt, originOf, originOfMember, stringOf, TRY_NAMES, typesIn } from '#core';
+import { EXPRESSION_HOLDERS, NAME_FIELDS, TYPE_FIELDS } from './limits.ts';
 
-type ExportSpecifier = Extract<Ancestor, { type: 'ExportSpecifier' }>;
+/** A place that holds one of the names, and the nodes around it, the innermost last. */
+type Occurrence = { node: Ancestor; name: string; holders: Ancestor[] };
+
+/** What the file says about a name: its declarations, and whether this place is one or reads it. */
+type Binding = { defs: Scope.Definition[]; def?: Scope.Definition; isRead?: boolean };
+
+type Name = Ancestor | Scope.Reference['identifier'];
+
+type Bindings = Map<Name, Binding>;
 
 export default {
   meta: {
@@ -32,95 +30,138 @@ export default {
     schema: [],
   },
   create: (context): Rule.RuleListener => {
-    const types = typesIn(context);
-    const report = (node: Ancestor, name: string, originIn: (types: Types) => Origin) => {
-      const origin = types && originIn(types);
-      if (origin?.helper === name) return;
-      const messageId = origin === undefined ? 'untyped' : messageOf(origin, name);
-      context.report({ node, messageId, data: { name, origin: textOf(origin) } });
-    };
-    const reportMember = (node: Ancestor, holder: Ancestor) => {
-      const name = keyOf(context, node);
-      if (isReserved(name) === false) return;
-      report(node, name, types => originOfMember(context, types, { node, holder }));
-    };
+    const occurrences: Occurrence[] = [];
     return {
-      Program: () => {
-        const { scopes } = context.sourceCode.scopeManager;
-        const defs = scopes.flatMap(scope => scope.variables).flatMap(variable => variable.defs);
-        // A class and an enum define their name in two scopes, with one node.
-        for (const def of new Map(defs.map(def => [def.name, def])).values()) {
-          const name = namesOf(context, def).find(isReserved);
-          if (name === undefined || isType(types, [def], def.name)) continue;
-          report(def.name, name, types => originOf(context, types, def));
-        }
-        for (const { identifier: node, resolved } of scopes.flatMap(scope => scope.references)) {
-          const isDeclared = resolved !== null && resolved.defs.length > 0;
-          if (isDeclared || node.type !== 'Identifier') continue;
-          if (isReserved(node.name) === false || isType(types, [], node)) continue;
-          report(node, node.name, types => originAt(context, types, node));
-        }
+      '*': (node: Rule.Node) => {
+        const name = nameAt(context, node);
+        if (name === undefined) return;
+        occurrences.push({ node, name, holders: context.sourceCode.getAncestors(node) });
       },
-      MemberExpression: node => {
-        reportMember(node, node.object);
-      },
-      ObjectPattern: node => {
-        for (const property of node.properties) {
-          // In `{ $try }` the name is judged where the file declares it.
-          if (property.type === 'Property' && property.shorthand === false)
-            reportMember(property, node);
-        }
-      },
-      ExportNamedDeclaration: ({ source, specifiers }) => {
-        for (const node of specifiers) {
-          const { name, def } = handedOn(context, types, node, source != null);
-          if (name === undefined) continue;
-          report(node, name, types =>
-            def === undefined
-              ? originAt(context, types, node.exported)
-              : originOf(context, types, def),
-          );
-        }
-      },
-      ExportAllDeclaration: node => {
-        const { exported } = node;
-        const name = exported == null ? undefined : nameOf(exported);
-        if (exported == null || isReserved(name) === false) return;
-        report(node, name, types => originAt(context, types, exported));
+      'Program:exit': () => {
+        if (occurrences.length > 0) judge(context, occurrences);
       },
     };
   },
 } satisfies Rule.RuleModule;
 
-const isReserved = (name: unknown): name is string => TRY_NAMES.some(helper => helper === name);
-
-/** A type is no value, so it may have any name: one that this file declares, or a global one. */
-const isType = (types: Types | undefined, defs: Scope.Definition[], node: Ancestor) => {
-  if (defs.length > 0) return defs.every(({ type }) => NOT_VARIABLES.has(type));
-  return types !== undefined && isTypeAt(types, node);
+/** The helper's name that stands here: an identifier of any kind, or a string in place of one. */
+const nameAt = (context: Rule.RuleContext, node: Rule.Node) => {
+  if ('name' in node && isReserved(node.name)) return node.name;
+  const holder: Rule.Node | null = node.parent;
+  if (holder === null) return undefined;
+  const isComputed = 'computed' in holder && holder.computed;
+  if (node.type === 'Identifier' && isComputed === false) return undefined;
+  const text = stringOf(context, node);
+  return isReserved(text) && NAME_FIELDS.has(fieldOf(holder, node)) ? text : undefined;
 };
 
-/** The name a definition has here, and for an import the one it has in the module. */
-const namesOf = (context: Rule.RuleContext, { name, type }: Scope.Definition) => [
-  name.name,
-  type === 'ImportBinding' ? originalName(context, name) : undefined,
-];
+const isReserved = (name: unknown): name is string => TRY_NAMES.some(helper => helper === name);
 
-/** The helper's name an export uses, and the value of this file that it hands on. */
-const handedOn = (
+const fieldOf = (holder: Ancestor, node: Ancestor) => {
+  const fields = Object.entries(holder);
+  return fields.find(([, value]) => [value].flat().includes(node))?.[0] ?? '';
+};
+
+/** Reports each occurrence that is no type and no proven helper of the package. */
+const judge = (context: Rule.RuleContext, occurrences: Occurrence[]) => {
+  const types = typesIn(context);
+  const bindings = bindingsOf(context);
+  const reported = new Set<number>();
+  for (const occurrence of occurrences) {
+    const { node, name } = occurrence;
+    // `{ $try }` and `export { $try }` hold one name in two nodes, and both have to pass.
+    const [start] = context.sourceCode.getRange(node);
+    if (reported.has(start)) continue;
+    if (isType(types, occurrence, bindings)) continue;
+    const origin = types && proofOf(context, types, occurrence, bindings);
+    if (origin?.helper === name) continue;
+    reported.add(start);
+    const messageId = origin === undefined ? 'untyped' : messageOf(origin, name);
+    context.report({ node, messageId, data: { name, origin: textOf(origin) } });
+  }
+};
+
+const bindingsOf = (context: Rule.RuleContext): Bindings => {
+  const { scopes } = context.sourceCode.scopeManager;
+  const reads = scopes
+    .flatMap(scope => scope.references)
+    .map((reference): [Name, Binding] => [
+      reference.identifier,
+      { defs: reference.resolved?.defs ?? [], isRead: reference.isReadOnly() },
+    ]);
+  const declarations = scopes
+    .flatMap(scope => scope.variables)
+    .flatMap(({ defs }) => defs.map((def): [Name, Binding] => [def.name, { defs, def }]));
+  return new Map([...reads, ...declarations]);
+};
+
+/** Whether a name stands inside a type, or every declaration of it in the file is a type. */
+const isType = (types: Types | undefined, { node, holders }: Occurrence, bindings: Bindings) => {
+  const path = [...holders, node];
+  if (holders.some((holder, i) => isTypeField(holder, path[i + 1] ?? node))) return true;
+  const [declaration, holder] = holders.slice(-2);
+  const isExport = holder?.type === 'ExportSpecifier' && isFrom(declaration) === false;
+  const defs = bindings.get(isExport ? holder.local : node)?.defs ?? [];
+  if (defs.length > 0) return defs.every(isTypeDef);
+  const exported = isExport ? holder.exported : undefined;
+  return types !== undefined && exported !== undefined && isTypeAt(types, exported);
+};
+
+// ESLint's types know nothing of TypeScript's own nodes and definitions.
+const isTypeDef = (def: Scope.Definition) => {
+  const kind: string = def.type;
+  return kind === 'Type';
+};
+
+const isTypeField = (holder: Ancestor, node: Ancestor) => {
+  const field = fieldOf(holder, node);
+  const kind: string = holder.type;
+  return TYPE_FIELDS.has(field) || (kind === 'TSInterfaceDeclaration' && field !== 'id');
+};
+
+const isFrom = (declaration: Ancestor | undefined) =>
+  declaration?.type === 'ExportNamedDeclaration' && declaration.source != null;
+
+/** The origin of an occurrence. At a place that is none of these forms, the way to a helper ends. */
+const proofOf = (
   context: Rule.RuleContext,
-  types: Types | undefined,
-  { local, exported }: ExportSpecifier,
-  isFrom: boolean,
+  types: Types,
+  { node, name, holders }: Occurrence,
+  bindings: Bindings,
+): Origin => {
+  const [outer, holder] = holders.slice(-2);
+  const { defs, def, isRead } = bindings.get(node) ?? { defs: [] };
+  if (holder?.type === 'ExportAllDeclaration')
+    return originAt(context, types, holder.exported ?? node);
+  if (holder?.type === 'ExportSpecifier') {
+    const local = isFrom(outer) ? undefined : bindings.get(holder.local);
+    return originOfAll(context, types, { node: holder.exported, name, defs: local?.defs ?? [] });
+  }
+  if (holder?.type === 'ImportSpecifier') {
+    const local = bindings.get(holder.local);
+    return originOfAll(context, types, { node: holder.local, name, defs: local?.defs ?? [] });
+  }
+  if (def !== undefined) return originOf(context, types, def);
+  const isInExpression = isRead === true && EXPRESSION_HOLDERS.has(holder?.type ?? '');
+  // In `utils[key]` the name is the text of `key`, and not the variable.
+  const isVariable = node.type === 'Identifier' && node.name === name;
+  if (isInExpression && isVariable) return originOfAll(context, types, { node, name, defs });
+  const isKey = holder?.type === 'Property' && outer?.type === 'ObjectPattern';
+  if (holder?.type === 'MemberExpression' || isKey) return originOfMember(context, types, holder);
+  return { place: `${context.filename}:${context.sourceCode.getLoc(node).start.line}` };
+};
+
+/** The origin of a name that the file declares, whose every declaration has to be the helper. */
+const originOfAll = (
+  context: Rule.RuleContext,
+  types: Types,
+  { node, name, defs }: { node: Ancestor; name: string; defs: Scope.Definition[] },
 ) => {
-  const [name, localName] = [nameOf(exported), nameOf(local)];
-  if (isFrom) return { name: [name, localName].find(isReserved) };
-  // A name that stays is judged where the file declares it.
-  if (name === localName || isReserved(name) === false) return {};
-  const variable = local.type === 'Identifier' ? variableOf(context, local) : undefined;
-  const defs = variable?.defs ?? [];
-  if (isType(types, defs, exported)) return {};
-  return { name, def: defs.find(({ type }) => NOT_VARIABLES.has(type) === false) };
+  const origins = defs
+    .filter(def => isTypeDef(def) === false)
+    .map(def => originOf(context, types, def));
+  const foreign = origins.find(({ helper }) => helper !== name);
+  return foreign ?? origins[0] ?? originAt(context, types, node);
 };
 
 const messageOf = ({ importable }: Origin, name: string) =>
@@ -128,9 +169,6 @@ const messageOf = ({ importable }: Origin, name: string) =>
 
 const textOf = ({ helper, place }: Origin = {}) => {
   if (helper !== undefined) return `it is the helper '${helper}' of that package`;
-  if (place !== undefined) return `it is declared at ${place}`;
+  if (place !== undefined) return `it leads to ${place}`;
   return 'the compiler finds no declaration of it';
 };
-
-const nameOf = (node: ExportSpecifier['local']) =>
-  node.type === 'Identifier' ? node.name : node.value;

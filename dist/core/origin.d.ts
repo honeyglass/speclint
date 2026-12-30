@@ -9,15 +9,12 @@ export type Origin = {
     place?: string | undefined;
     importable?: string[];
 };
-/** The origin of what a definition names. */
+/** The origin of what an import, or the pattern of an awaited `import()`, names. */
 export declare const originOf: (context: Rule.RuleContext, types: Types, def: Scope.Definition) => Origin;
 /** The origin of a name without a definition in the file, such as the one of an `export … from`. */
 export declare const originAt: (context: Rule.RuleContext, types: Types, node: Ancestor) => Origin;
-/** The origin of what a member access, or a property of a pattern, reads from its holder. */
-export declare const originOfMember: (context: Rule.RuleContext, types: Types, { node, holder }: {
-    node: Ancestor;
-    holder: Ancestor;
-}) => Origin;
+/** The origin of what a member access, or a property of a pattern, reads from a module. */
+export declare const originOfMember: (context: Rule.RuleContext, types: Types, node: Ancestor) => Origin;
 /** Whether a name without a definition in the file stands for a type alone, as a global interface. */
 export declare const isTypeAt: (types: Types, node: Ancestor) => boolean;
 /** The helper a call runs, past an import, a namespace and an `import()`. */

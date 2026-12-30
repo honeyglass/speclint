@@ -28,9 +28,55 @@ const VALID = [
   `export { $try as attempt } from '@honeyglass/utils/ts';`,
   `import { $try } from '@honeyglass/utils/ts';\nexport { $try };`,
   `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt };`,
+  `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt as $try };`,
+  "import * as utils from '@honeyglass/utils/ts';\nconst key = '$try';\nrun(utils[key], utils[`$try`]);",
+  `import * as utils from '@honeyglass/utils/ts';\nexport const attempt = utils.$try;\nexport default utils.$try;`,
+  `import { $try } from '@honeyglass/utils/ts';\nconst run = $try;\nexport default $try;`,
+  `interface attempt { size: number }\nconst { $try: attempt } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
+  `const load = async () => {\n  const { $try } = await import('@honeyglass/utils/ts');\n  return $try;\n};`,
 ];
 
-// Nothing here holds a value under the name of a helper.
+const USES = `
+import { $try } from '@honeyglass/utils/ts';
+const list = [$try, ...$try];
+const values = { run: $try, [$try]: 1 };
+const read = (run = $try) => $try;
+class Runner extends $try { run = $try; accessor walk = $try; }
+class Walker { read = class extends $try {}; }
+export async function* load() {
+  await $try(work, { expected: $try }).data;
+  values[$try] = $try;
+  if ($try) run(new $try(), $try.name, $try\`\`, \`\${$try}\`, typeof $try);
+  while ($try) run(isOpen ? $try : list, $try ?? list, $try === list);
+  do run(($try, list), $try?.(work)); while ($try);
+  for ($try; $try; $try) run($try!, $try as Run, $try satisfies Run, <Run>$try, $try<string>);
+  for (const key in $try) run(key);
+  for (const key of $try) run(key);
+  switch ($try) { case $try: run(await $try, import($try)); }
+  yield $try;
+  $try;
+  if (isOpen) throw $try;
+  return $try;
+}`;
+
+// None of these names is a value: it is a type, or a text.
+const TYPES = [
+  `type anyError = Error;\nconst read = (error: anyError) => error;`,
+  `type Own = string;\nexport type { Own as anyError };`,
+  `interface anyError { message: string }\nclass Own implements anyError { message = ''; }`,
+  `const read = <anyError,>(error: anyError) => error;`,
+  `interface Own { $try: string; anyError(): void; '$try': string }`,
+  `type Own = { $try: string; 'anyError': Error };`,
+  `const read = (helpers: { $try: string }): { anyError: Error } => run(helpers);`,
+  `type Attempt = typeof $try;\ntype Load = (run: ($try: string) => void) => void;`,
+  `const read = value as anyError;\nconst size = value satisfies anyError;`,
+  `const read = run<anyError>();\nclass Own extends Base<anyError> implements anyError {}`,
+  `const read = <Own extends anyError>(error: Own) => error;`,
+  `const name = '$try';\nrun(name, 'trySync$', { name: 'anyError' }, name === '$try');`,
+  `import text from '$try';\nexport * from 'anyError';`,
+];
+
+// Nothing here holds the name of a helper.
 const UNNAMED = [
   `import { attempt } from './attempt.ts';\nexport { attempt };`,
   `import helpers from './try.ts';\nimport './try.ts';`,
@@ -39,14 +85,7 @@ const UNNAMED = [
   `export * from '@honeyglass/utils/ts';`,
   `export * as helpers from '@honeyglass/utils/ts';`,
   `export { parseJson } from '@honeyglass/utils/ts';\nexport const size = 1;\nexport {};`,
-
-  `type anyError = Error;`,
-  `type Own = string;\nexport type { Own as anyError };`,
-  `interface anyError { message: string }`,
-  `const read = <anyError,>(error: anyError) => error;`,
-  `enum Step { $try }`,
-  `class Runner { $try() {} }\nconst runner = { $try: 1, trySync$() {} };`,
-  `class Runner { #$try = 1; read() { return this.#$try; } }`,
+  `const KEY = '$try';\nrun(helpers.KEY);`,
   `const { [name]: attempt, ...others } = helpers;\nconst attempt2 = helpers[name];`,
   `const attempt = async (work: () => Promise<string>) => ({ data: await work(), error: null });`,
 ];
@@ -91,34 +130,29 @@ const WRONG = [
   `var $try;`,
   `const $try = ((work: unknown) => work) as Attempt;`,
   `export const $try = 1;`,
-  `const $try = () => 1;\nexport { $try };`,
   `declare function $try(work: unknown): unknown;`,
   `declare const $try: unknown;`,
   `class $try {}`,
   `enum $try { Open }`,
   `namespace $try { export const open = 1; }`,
   `const run = function $try() {};`,
-  `const run = ($try: () => void) => $try();`,
-  `const run = ({ $try }: Helpers) => $try();`,
   `function run(...$try: string[]) {}`,
   `const { $try } = helpers;`,
   `const { attempt: $try } = helpers;`,
   `const { $try = run } = helpers;`,
   `const [$try] = helpers;`,
   `const { ...$try } = helpers;`,
-  `for (const $try of helpers) run($try);`,
   `try { run(); } catch ($try) { run(); }`,
   `const { $try } = await import(path);`,
   `const attempt = () => 1;\nexport { attempt as $try };`,
   `export { attempt as $try };`,
   `import $try = require('@honeyglass/utils/ts');`,
   `import utils = require('@honeyglass/utils/ts');\nawait utils.$try(work);`,
-  `import utils = require('@honeyglass/utils/ts');\nimport $try = utils.$try;`,
-  `import * as utils from '@honeyglass/utils/ts';\nimport $try = utils.$try;`,
-  `import $try = helpers.$try;`,
+  `import utils = require('@honeyglass/utils/ts');\nimport attempt = utils.$try;`,
+  `import * as utils from '@honeyglass/utils/ts';\nimport attempt = utils.$try;`,
+  `import * as utils from '@honeyglass/utils/ts';\nexport import attempt = utils.$try;`,
 
   `import { parseJson as $try } from '@honeyglass/utils/ts';`,
-  `import { trySync$ as $try } from '@honeyglass/utils/ts';`,
   `import { 'parseJson' as $try } from '@honeyglass/utils/ts';`,
   `import * as $try from '@honeyglass/utils/ts';`,
   `import $try from '@honeyglass/utils/ts';`,
@@ -136,17 +170,64 @@ const WRONG = [
   `export { copy as $try } from './copy.ts';`,
   `export { '$try' as attempt } from './copy.ts';`,
 
-  // No file declares the name, or one declares it for all.
+  // No file declares the name.
   `await $try(work);`,
-  `type Attempt = typeof $try;`,
+
+  `const key = '$try';\nrun(helpers[key]);`,
+  'run(helpers[`$try`]);',
+  `run(import.meta.$try);`,
+  `const helpers = { $try: run };`,
+  `const helpers = { '$try': run };`,
+  `const helpers = { ['$try']: run };`,
+  `const helpers = { $try() {} };`,
+  `class Runner { $try() {} }`,
+  `class Runner { static '$try' = 1; }`,
+  `class Runner { get $try() { return 1; } }`,
+  `abstract class Runner { abstract run($try: string): void; }`,
+  `class Runner { constructor(private $try: string) {} }`,
+  `class Runner { [$try: string]: number }`,
+  `enum Step { $try }`,
+  `enum Step { '$try' = 1 }`,
+  `const run = 1;\nexport { run as '$try' };`,
 ];
 
-// Two places of one name, and each is reported.
+/** Each of the two occurrences is reported. */
 const TWICE = [
-  `const $try = 1;\nconst read = ($try: string) => $try;`,
+  `const $try = () => 1;\nexport { $try };`,
+  `const run = ($try: () => void) => $try();`,
+  `const run = ({ $try }: Helpers) => $try();`,
+  `for (const $try of helpers) run($try);`,
+  `import { $try } from './try.ts';\nawait $try(work);`,
+  `import { $try as trySync$ } from './try.ts';`,
+  `import utils = require('@honeyglass/utils/ts');\nimport $try = utils.$try;`,
+  `import * as utils from '@honeyglass/utils/ts';\nimport $try = utils.$try;`,
+  `import $try = helpers.$try;`,
   `async function $try(work: string): Promise<string>;\nasync function $try(work: unknown) {\n  return work;\n}`,
   `const $try = helpers.$try;`,
   `const $try = require('@honeyglass/utils/ts').$try;`,
+  `interface $try { size: number }\nconst $try = 1;`,
+  `class Runner { #$try = 1; read() { return this.#$try; } }`,
+  `$try: for (;;) break $try;`,
+];
+
+/** The import passes, and the other occurrence of the name stands where none of the forms puts it. */
+const MISPLACED = [
+  `export const helpers = { $try };`,
+  `import run = $try;`,
+  `export = $try;`,
+  `@$try class Runner {}`,
+  `enum Step { Open = $try }`,
+  `run({ $try: attempt });`,
+  `const read = (helpers: Helpers) => helpers.$try;`,
+].map(code => `import { $try } from '@honeyglass/utils/ts';\n${code}`);
+
+const REPLACED = [
+  `let { $try } = await import('@honeyglass/utils/ts');\n$try = copy;`,
+  `let { $try } = await import('@honeyglass/utils/ts');\n({ $try } = copies);`,
+  `let { $try } = await import('@honeyglass/utils/ts');\nfor ($try of copies) run();`,
+  `var { $try: attempt } = await import('@honeyglass/utils/ts');\nvar attempt = copy;\nexport { attempt as $try };`,
+  `import { trySync$ as $try } from '@honeyglass/utils/ts';`,
+  `const $try = (await import('@honeyglass/utils/ts')).$try;`,
 ];
 
 const casesOf = (codes: string[]) => codes.map(code => ({ code }));
@@ -160,12 +241,11 @@ it('reports a name of a helper that stands for another value', () => {
   const failures = runSpec('tryimport', {
     ...spec,
     typed,
-    valid: casesOf([
-      ...VALID,
-      `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt as $try };`,
-      ...UNNAMED,
-    ]),
-    invalid: [...wrongOf(WRONG, 'origin'), ...wrongOf(TWICE, 'origin', 2)],
+    valid: casesOf([...VALID, USES, ...TYPES, ...UNNAMED]),
+    invalid: [
+      ...wrongOf([...WRONG, ...MISPLACED, ...REPLACED], 'origin'),
+      ...wrongOf(TWICE, 'origin', 2),
+    ],
   });
   assert.deepEqual(failures, []);
 });
@@ -179,8 +259,11 @@ it('reports each name of a helper in a file without types, the direct import too
   ];
   const failures = runSpec('tryimport', {
     ...spec,
-    valid: casesOf(UNNAMED),
-    invalid: [...wrongOf([...forms, ...WRONG], 'untyped'), ...wrongOf(TWICE, 'untyped', 2)],
+    valid: casesOf([...TYPES, ...UNNAMED]),
+    invalid: [
+      ...wrongOf([...forms, ...WRONG], 'untyped'),
+      ...wrongOf([...TWICE, ...MISPLACED], 'untyped', 2),
+    ],
   });
   assert.deepEqual(failures, []);
 });

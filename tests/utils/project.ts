@@ -17,9 +17,10 @@ const TSCONFIG = {
     noEmit: true,
     allowImportingTsExtensions: true,
     skipLibCheck: true,
+    jsx: 'preserve',
     types: ['node'],
   },
-  include: ['**/*.ts', '**/*.mts', '**/*.cts'],
+  include: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
 };
 
 /** A value that is no text stands in its file as JSON. */
