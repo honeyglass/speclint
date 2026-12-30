@@ -641,7 +641,8 @@ copy the module", "import them from the one file that re-exports".
 - Goes over every occurrence of `$try`, `trySync$` and `anyError` in a file, and over no list of places
   (the person, 2026-12-30). An occurrence passes in two cases: it is a type, or the TypeScript compiler
   proves that it is the helper of that name in `@honeyglass/utils/ts` through one of three forms,
-  `import … from`, `export … from` or `await import(…)`. It reports everything else.
+  `import … from`, `export … from` or `await import(…)`. A variable that holds the last one has to be a
+  `const`, since a `let` or a `var` can get another value. It reports everything else.
 - Passes: a helper that own files hand on by these forms, under any path and any name. It has no option.
 - Reports what only has such a name, as the key in `{ $try: run }` or a method, and a `require(…)` or an
   `import x = …` that fetches a helper, also from the package itself.
