@@ -1,3 +1,5 @@
+import { ts } from './typescript.ts';
+
 /** The nodes a value passes through unchanged. A conditional is not here: it passes its branches, not its test. */
 export const PASSING = new Set([
   'AwaitExpression',
@@ -19,6 +21,18 @@ export const TRY_NAMES = ['$try', 'trySync$', 'anyError'];
 export const TRY_HELPERS = new Set<unknown>(['$try', 'trySync$']);
 
 export const UTILS_MODULE = '@honeyglass/utils/ts';
+
+/**
+ * The names an `import` or `export` declaration of an ES module makes. Of all declarations TypeScript
+ * follows as an alias, only these prove an origin, and a default export that is a bare name.
+ */
+export const MODULE_LINKS = new Set([
+  ts.SyntaxKind.ImportClause,
+  ts.SyntaxKind.ImportSpecifier,
+  ts.SyntaxKind.NamespaceImport,
+  ts.SyntaxKind.ExportSpecifier,
+  ts.SyntaxKind.NamespaceExport,
+]);
 
 /** The files the compiler reads types from, a type declaration such as `api.d.mts` included. */
 export const TYPED_FILE = /\.[cm]?tsx?$/;

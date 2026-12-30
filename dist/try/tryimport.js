@@ -8,7 +8,7 @@ export default {
             url: 'https://github.com/honeyglass/speclint#honeyglassspeclinttryimport',
         },
         messages: {
-            origin: "'{{name}}' is not the helper '{{name}}' of '@honeyglass/utils/ts' here, as far as the TypeScript compiler can prove: {{origin}}. A copy misses the fixes of the package, and another value of that name misleads the reader. Import '{{name}}' from '@honeyglass/utils/ts' or from a file that hands it on, or give a value that is no copy another name.",
+            origin: "No import or export of an ES module and no awaited import() proves that '{{name}}' is the helper '{{name}}' of '@honeyglass/utils/ts' here: {{origin}}. A copy misses the fixes of the package, and another value of that name misleads the reader. Import '{{name}}' from '@honeyglass/utils/ts' or from a file that hands it on, or give a value that is no copy another name.",
             unresolved: "'{{name}}' is not the helper '{{name}}' of '@honeyglass/utils/ts' here: {{origin}}. An import of this name from '@honeyglass/utils/ts' gives no helper of the installed package in this file either. Change the project so that this import leads to an installed '@honeyglass/utils' that has the helper, then lint again. For a copy or another value of your own, another name is enough.",
             untyped: "Where '{{name}}' comes from is unknown: this file is linted without types, and only the TypeScript compiler can prove that it is the helper of '@honeyglass/utils/ts'. Lint the file with types: set 'projectService' in the parserOptions of the ESLint config, and include the file in a tsconfig.json.",
         },

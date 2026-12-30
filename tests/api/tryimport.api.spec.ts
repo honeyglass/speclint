@@ -23,7 +23,6 @@ const VALID = [
   `const attempt = (await import('@honeyglass/utils/ts')).$try;`,
   `import * as utils from '@honeyglass/utils/ts';\nawait utils.$try(work);\nawait utils?.['$try'](work);`,
   `import * as utils from '@honeyglass/utils/ts';\nconst { $try: attempt } = utils;`,
-  `import utils = require('@honeyglass/utils/ts');\nawait utils.$try(work);`,
   `const utils = await import('@honeyglass/utils/ts');\nawait utils.$try(work);`,
   `export { $try } from '@honeyglass/utils/ts';`,
   `export { $try as attempt } from '@honeyglass/utils/ts';`,
@@ -113,6 +112,9 @@ const WRONG = [
   `const attempt = () => 1;\nexport { attempt as $try };`,
   `export { attempt as $try };`,
   `import $try = require('@honeyglass/utils/ts');`,
+  `import utils = require('@honeyglass/utils/ts');\nawait utils.$try(work);`,
+  `import utils = require('@honeyglass/utils/ts');\nimport $try = utils.$try;`,
+  `import * as utils from '@honeyglass/utils/ts';\nimport $try = utils.$try;`,
   `import $try = helpers.$try;`,
 
   `import { parseJson as $try } from '@honeyglass/utils/ts';`,
@@ -174,7 +176,6 @@ it('reports each name of a helper in a file without types, the direct import too
     `import { $try as attempt } from '@honeyglass/utils/ts';\nawait attempt(work);`,
     `export { $try as attempt } from '@honeyglass/utils/ts';`,
     `const { $try } = await import('@honeyglass/utils/ts');`,
-    `import utils = require('@honeyglass/utils/ts');\nawait utils.$try(work);`,
   ];
   const failures = runSpec('tryimport', {
     ...spec,

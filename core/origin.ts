@@ -1,5 +1,5 @@
 import type { Rule, Scope } from './eslint.ts';
-import { TRY_NAMES, TYPED_FILE, UTILS_MODULE } from './limits.ts';
+import { MODULE_LINKS, TRY_NAMES, TYPED_FILE, UTILS_MODULE } from './limits.ts';
 import type { Ancestor, Types } from './resolver.ts';
 import { keyOf, variableOf } from './resolver.ts';
 import { ts } from './typescript.ts';
@@ -131,19 +131,46 @@ const moduleAt = ({ program, checker }: Types, path: string) => {
 };
 
 const symbolAt = (types: Types, node: Ancestor) =>
-  unaliased(types, types.checker.getSymbolAtLocation(types.nodeOf(node)));
+  behindLinks(types, types.checker.getSymbolAtLocation(types.nodeOf(node)));
 
-const unaliased = ({ checker }: Types, symbol: ts.Symbol | undefined) =>
-  symbol !== undefined && (symbol.flags & ts.SymbolFlags.Alias) !== 0
-    ? checker.getAliasedSymbol(symbol)
-    : symbol;
+/** The symbol behind each link that proves an origin. Any other link is the end of the way. */
+const behindLinks = ({ checker }: Types, symbol: ts.Symbol | undefined) => {
+  const visited = new Set<ts.Symbol | undefined>();
+  let value = symbol;
+  while (visited.has(value) === false) {
+    visited.add(value);
+    if (value && isLinked(checker, value)) value = checker.getImmediateAliasedSymbol(value);
+  }
+  return value;
+};
+
+/** `undefined` and `globalThis` have no declaration, so they are no link either. */
+const isLinked = (checker: ts.TypeChecker, { declarations = [] }: ts.Symbol) =>
+  declarations.length > 0 && declarations.every(node => isLink(checker, node));
+
+const isLink = (checker: ts.TypeChecker, node: ts.Declaration) => {
+  // `export default $try`. In `export default utils.$try` the compiler skips the link of `utils`.
+  if (ts.isExportAssignment(node)) return ts.isIdentifier(node.expression);
+  if (MODULE_LINKS.has(node.kind) === false) return false;
+  const source = ts.findAncestor(node, isImportOrExport)?.moduleSpecifier;
+  return source === undefined || hasExportEquals(checker.getSymbolAtLocation(source)) === false;
+};
+
+const isImportOrExport = (node: ts.Node): node is ts.ImportDeclaration | ts.ExportDeclaration =>
+  ts.isImportDeclaration(node) || ts.isExportDeclaration(node);
+
+/** The compiler follows `export = utils` on the way to a member and names no link for it. */
+const hasExportEquals = (module: ts.Symbol | undefined) =>
+  module?.exports?.has(ts.InternalSymbolName.ExportEquals) === true;
 
 /** Reads the symbols of modules, not their types: a type also follows a cast and an annotation. */
 const memberAt = (types: Types, value: ts.Symbol | undefined, keys: Chain['keys']) =>
   keys.reduce((module: ts.Symbol | undefined, key) => {
     if (module === undefined || key === undefined) return undefined;
-    if ((module.flags & ts.SymbolFlags.ValueModule) === 0) return undefined;
-    return unaliased(types, types.checker.tryGetMemberInModuleExports(key, module));
+    // A namespace, as in `declare namespace tools`, is no module, and its members are no exports.
+    const isModule = module.declarations?.some(node => ts.isSourceFile(node)) === true;
+    if (isModule === false || hasExportEquals(module)) return undefined;
+    return behindLinks(types, types.checker.tryGetMemberInModuleExports(key, module));
   }, value);
 
 const valueOf = (
@@ -151,10 +178,17 @@ const valueOf = (
   types: Types,
   { root, keys }: Chain,
 ): ts.Symbol | undefined => {
-  if (root.type === 'ImportExpression') return memberAt(types, loadedBy(types, root.source), keys);
+  const path = pathOf(root);
+  if (path !== undefined) return memberAt(types, loadedBy(types, path), keys);
   const def = root.type === 'Identifier' ? variableOf(context, root)?.defs[0] : undefined;
   return def && memberAt(types, takenBy(context, types, def), keys);
 };
+
+/** The path of an awaited `import()`. Without `await` the value is a promise and no module. */
+const pathOf = (node: Ancestor) =>
+  node.type === 'AwaitExpression' && node.argument.type === 'ImportExpression'
+    ? node.argument.source
+    : undefined;
 
 /** What a definition takes from a module, by an import or an `import()`. */
 const takenBy = (context: Rule.RuleContext, types: Types, def: Scope.Definition) => {
@@ -175,7 +209,7 @@ const importOf = (context: Rule.RuleContext, def: Scope.Definition) => {
   const chain = boundTo(context, context.sourceCode.getAncestors(def.name));
   // A list, a rest element and an unknown key make a value of their own.
   if (chain === undefined || chain.keys.includes(undefined)) return undefined;
-  return chain.root.type === 'ImportExpression' ? chain : undefined;
+  return pathOf(chain.root) === undefined ? undefined : chain;
 };
 
 /** What a declaration gives to the innermost of these nodes, a declarator and the parts of its pattern. */
@@ -190,9 +224,8 @@ const boundTo = (context: Rule.RuleContext, nodes: Ancestor[]): Chain | undefine
   return { root, keys: [...keys, ...steps.map(step => keyOf(context, step))] };
 };
 
-/** What an expression starts from, past `await`, and the keys it reads from there. */
+/** What an expression starts from, and the keys it reads from there. */
 const chainOf = (context: Rule.RuleContext, node: Ancestor): Chain => {
-  if (node.type === 'AwaitExpression') return chainOf(context, node.argument);
   if (node.type !== 'MemberExpression') return { root: node, keys: [] };
   const { root, keys } = chainOf(context, node.object);
   return { root, keys: [...keys, keyOf(context, node)] };

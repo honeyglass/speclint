@@ -48,6 +48,7 @@ const spec = {
     ].map(sample),
     `import { attempt as $try } from './attempt.ts';\nexport const { data } = $try(1);`,
     `const { $try } = require('@honeyglass/utils/ts');\nexport const { data } = $try(1);`,
+    `import utils = require('@honeyglass/utils/ts');\nexport const { data } = utils.$try(1);`,
   ].map(code => ({ code })),
   invalid: [
     ...[

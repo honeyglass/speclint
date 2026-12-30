@@ -1245,9 +1245,10 @@ export { $try } from '@honeyglass/utils/ts';
 import { $try } from '#core/try.ts';
 ```
 
-A `require(…)` that fetches a helper is reported, also from the package itself: the compiler answers
-`any` there, so nothing proves the origin. Write an `import` instead. In a file linted without types
-every one of the three names is reported. [try/](try/README.md#tryimport) lists what passes, what is
+Three forms pass: `import { $try } from '…'`, `export { $try } from '…'` and
+`const { $try } = await import('…')`. A `require(…)` or an `import utils = require(…)` that fetches a
+helper is reported, also from the package itself: write an `import` instead. In a file linted without
+types every one of the three names is reported. [try/](try/README.md#tryimport) lists what passes, what is
 reported and what the rule does not see.
 
 ### The other rules

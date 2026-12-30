@@ -47,7 +47,7 @@ export * as utils from '${PACKAGE}';
   'core/star.ts': `export * from '${PACKAGE}';\n`,
   'core/two.ts': `import { $try } from '${PACKAGE}';\nexport { $try };\nexport default $try;\n`,
   'core/back.ts': `import { attempt } from './index.ts';\nexport { attempt as $try };\n`,
-  'core/common.cts': `import utils = require('${PACKAGE}');\nexport import $try = utils.$try;\n`,
+  'core/common.cts': `export { $try } from '${PACKAGE}';\n`,
   'lib/try.ts': `export { $try } from '${PACKAGE}';\n`,
   'chain/a.ts': `export { $try, step } from './b.ts';\n`,
   'chain/b.ts': `export * from './c.ts';\n`,
@@ -66,6 +66,28 @@ const COPIES = {
   'copy/hands.ts': `export { $try } from './copy.ts';\n`,
   'copy/star.ts': `export * from './copy.ts';\n`,
   'copy/swap.ts': `export { trySync$ as $try } from '${PACKAGE}';\n`,
+};
+
+const REQUIRED = `import utils = require('${PACKAGE}');\n`;
+const NAMESPACE = `import * as utils from '${PACKAGE}';\n`;
+
+/** Files that hand a helper on by a link that is no import or export of an ES module. */
+const LINKS = {
+  'link/alias.ts': `${REQUIRED}export import attempt = utils.$try;\n`,
+  'link/alias.mts': `${REQUIRED}export import attempt = utils.$try;\n`,
+  'link/alias.cts': `${REQUIRED}export import attempt = utils.$try;\n`,
+  'link/member.ts': `${NAMESPACE}export import attempt = utils.$try;\n`,
+  'link/kept.ts': `${REQUIRED}export { utils };\n`,
+  'link/default.ts': `${REQUIRED}export default utils.$try;\n`,
+  'link/equals.cts': `${REQUIRED}export = utils;\n`,
+  'link/space.ts': `import { $try } from '${PACKAGE}';\nexport declare namespace tools {\n  export { $try };\n}\n`,
+};
+
+const CIRCLES = {
+  'circle/a.ts': `export { $try } from './b.ts';\n`,
+  'circle/b.ts': `export { $try } from './a.ts';\n`,
+  'circle/star.ts': `export * from './back.ts';\n`,
+  'circle/back.ts': `export * from './star.ts';\nexport { $try } from '${PACKAGE}';\n`,
 };
 
 type Case = { file: string; code: string; rules: string[] };
@@ -170,25 +192,85 @@ const WAYS: Record<string, Case[]> = {
     { file: 'j3.ts', code: use(`(await import('#core')).attempt`), rules: TAKEN },
     { file: 'j4.ts', code: use(`(await import('${PACKAGE}')).$try`), rules: TAKEN },
   ],
-  'a helper of an import = require()': [
+  'an import() without await': [
+    `const { $try } = import('${PACKAGE}');\nexport const run = $try;`,
+    `export const run = import('${PACKAGE}').$try;`,
+    `const utils = import('${PACKAGE}');\nexport const run = (await utils).$try;`,
+  ].map((code, i) => ({ file: `pending${i}.ts`, code, rules: NAMED })),
+  'an import = require() and an alias, also of the package itself': [
+    ...['ts', 'mts', 'cts'].flatMap(kind => [
+      { file: `equals/member.${kind}`, code: `${REQUIRED}${use('utils.$try')}`, rules: OWN },
+      {
+        file: `equals/key.${kind}`,
+        code: `${REQUIRED}const { $try: attempt } = utils;${use('attempt')}`,
+        rules: OWN,
+      },
+      {
+        file: `equals/alias.${kind}`,
+        code: `${REQUIRED}import $try = utils.$try;${use('$try')}`,
+        rules: OWN,
+      },
+    ]),
     {
-      file: 'import.cts',
-      code: `import utils = require('${PACKAGE}');${use('utils.$try')}`,
-      rules: TAKEN,
+      file: 'equals/renamed.cts',
+      code: `import tools = require('../core/index.ts');${use('tools.attempt')}`,
+      rules: ['refusalthrow'],
     },
     {
-      file: 'import.mts',
-      code: `import tools = require('#core');${use('tools.attempt')}`,
-      rules: TAKEN,
+      file: 'equals/namespace.ts',
+      code: `${NAMESPACE}import $try = utils.$try;${use('$try')}`,
+      rules: OWN,
+    },
+  ],
+  'a helper a file hands on by such a link': [
+    ...['alias.ts', 'alias.mts', 'alias.cts', 'member.ts'].flatMap((path, i) => [
+      {
+        file: `handed/called${i}.ts`,
+        code: `import { attempt } from '../link/${path}';${use('attempt')}`,
+        rules: ['refusalthrow'],
+      },
+      {
+        file: `handed/named${i}.ts`,
+        code: `import { attempt as $try } from '../link/${path}';${use('$try')}`,
+        rules: OWN,
+      },
+    ]),
+    {
+      file: 'handed/kept.ts',
+      code: `import { utils } from '../link/kept.ts';${use('utils.$try')}`,
+      rules: OWN,
     },
     {
-      file: 'handed.cts',
-      code: `import { $try as attempt } from './core/common.cts';${use('attempt')}`,
-      rules: TAKEN,
+      file: 'handed/default.ts',
+      code: `import $try from '../link/default.ts';${use('$try')}`,
+      rules: OWN,
     },
     {
-      file: 'alias.cts',
-      code: `import utils = require('${PACKAGE}');\nimport $try = utils.$try;${use('$try')}`,
+      file: 'handed/space.ts',
+      code: `import { tools } from '../link/space.ts';${use('tools.$try')}`,
+      rules: OWN,
+    },
+    {
+      file: 'handed/equals.ts',
+      code: `import { $try } from '../link/equals.cts';${use('$try')}`,
+      rules: OWN,
+    },
+    {
+      file: 'handed/equalsspace.cts',
+      code: `import * as all from '../link/equals.cts';${use('all.$try')}`,
+      rules: OWN,
+    },
+    {
+      file: 'handed/equalsload.ts',
+      code: `const { $try } = await import('../link/equals.cts');${use('$try')}`,
+      rules: OWN,
+    },
+  ],
+  'a name that files hand on in a circle': [
+    { file: 'round1.ts', code: `export { $try } from './circle/a.ts';`, rules: NAMED },
+    {
+      file: 'round2.ts',
+      code: `import { $try } from './circle/star.ts';${use('$try')}`,
       rules: TAKEN,
     },
   ],
@@ -285,6 +367,7 @@ const WAYS: Record<string, Case[]> = {
     `export const run = ($try: () => string) => $try();`,
     `import * as utils from '${PACKAGE}';\nexport const { $try } = utils;`,
     `import { $try as attempt } from '${PACKAGE}';\nexport const $try = attempt;`,
+    `export { undefined as $try, globalThis as anyError };`,
     `declare module '${PACKAGE}' {\n  export function $try(work: string): string;\n}\nexport {};`,
   ].map((code, i) => ({ file: `n${i}.ts`, code, rules: NAMED })),
   'another value of the package': [
@@ -329,6 +412,8 @@ const found = await lintProject(RULES, {
   files: {
     ...FOREIGN,
     ...COPIES,
+    ...LINKS,
+    ...CIRCLES,
     ...Object.fromEntries(
       Object.values(WAYS).flatMap(cases => cases.map(({ file, code }) => [file, code])),
     ),
@@ -359,6 +444,8 @@ const NAMED_ORIGINS = [
   { file: 'n5.ts', origin: 'n5.ts:1' },
   { file: 'o1.ts', origin: "the helper 'trySync$' of that package" },
   { file: 'p4.ts', origin: 'node_modules/other-package/index.d.ts:1' },
+  { file: 'equals/alias.cts', origin: 'equals/alias.cts:2' },
+  { file: 'handed/named0.ts', origin: 'link/alias.ts:2' },
   { file: 'pattern/global.cts', origin: 'pattern/global.cts:1' },
   { file: 'called/global.cts', origin: 'the compiler finds no declaration of it' },
 ];
