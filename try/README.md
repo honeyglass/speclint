@@ -25,7 +25,7 @@ const { data: text } = await utils.$try(read()); // reported: the error is lost
 - a helper that code hands on by hand: `const run = $try`, `const { $try: run } = utils`, an argument, a
   member of an object, `export default $try` for the file that imports it
 - a helper called another way: `$try.call(…)`, `$try.bind(…)`, `(0, $try)(…)`, a cast,
-  `($try as Run)(…)`, and `utils[key]` where the type of `key` is not exactly the name of one helper
+  `($try as Run)(…)`, and `utils[key]`: they read a key in brackets only as a text, `utils['$try']`
 - a helper that comes another way than by an ES `import`, an ES `export` or an awaited `import(…)`: by a
   `require(…)`, an `import x = …`, an `export =`
 - a helper or a module of an awaited `import(…)` that a variable other than a `const` holds, or a pattern
@@ -209,8 +209,9 @@ identifier at any place of the syntax, and a string in place of a name: `utils['
 
 A key in brackets, as in `utils[key]` or `{ [key]: run }`, counts by its type: where that is the text of
 one of the three names, or a union with one, whether the key is a `const`, a cast or the member of an
-enum. A `const` that holds the text counts too when it is typed as `string`. Only a key whose type is
-exactly one name proves a helper. In a file without types the text alone counts, also in a `const`.
+enum. A `const` that holds the text counts too when it is typed as `string`. Such a key proves no helper,
+also on the package itself: write `utils.$try`, or the text in the brackets, `utils['$try']`. In a file
+without types the text alone counts, also in a `const`.
 
 Three forms prove where a helper comes from:
 
@@ -284,7 +285,8 @@ the file with types.
   `let { $try: attempt } = utils`, `const { $try: attempt = copy } = utils`
 - a use as a decorator, `@$try`, as the value of an enum, `Open = $try`, in `export = $try`, as the key of
   a method or of an abstract member, `[$try]() {}`, and as a spread child in JSX, `<a>{...$try}</a>`
-- a key whose type leaves the name open, `utils[isOpen ? '$try' : 'trySync$']`
+- a key in brackets that does not hold the text itself, also on the way to the name: `utils[key]`,
+  `utils[Step.Try]`, `const { [key]: attempt } = utils`, `core[key].$try`
 - the `default` that Node adds to an `import()` of a CommonJS file
 - a cast, a `satisfies` or a `!` on the way: `(await import('…')) as typeof import('…')`, `utils!.$try`
 - `$try` on a namespace that went through a variable, a parameter or a spread, such as

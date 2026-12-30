@@ -1,6 +1,6 @@
 export type { AST, ESLint, InvalidTestCase, Linter, Rule, Scope, SourceCode, TypedRule, ValidTestCase, } from './eslint.ts';
 export { EXPORT_KEY, TRY_NAMES, UTILS_MODULE } from './limits.ts';
-export { isTypeAt, originAt, originOf, originOfMember, textsOf } from './origin.ts';
+export { isTypeAt, originAt, originOf, originOfMember } from './origin.ts';
 export type { Origin } from './origin.ts';
 export { endsWithPath } from './path.ts';
 export { declaredOf, initOf, isBuiltin, isInFunction, keyOf, originalName, originalNode, readsOf, stringOf, typesIn, typesOf, usageOf, variableOf, } from './resolver.ts';

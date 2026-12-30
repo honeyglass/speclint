@@ -28,12 +28,14 @@ export const originalName = (context: Rule.RuleContext, node: Ancestor) => {
   return imported.type === 'Identifier' ? imported.name : imported.value;
 };
 
-export const stringOf = (context: Rule.RuleContext, node: Ancestor) => {
-  const original = originalNode(context, node);
-  if (original.type === 'Literal')
-    return typeof original.value === 'string' ? original.value : undefined;
-  if (original.type !== 'TemplateLiteral' || original.expressions.length > 0) return undefined;
-  return original.quasis[0]?.value.cooked ?? undefined;
+export const stringOf = (context: Rule.RuleContext, node: Ancestor) =>
+  literalOf(originalNode(context, node));
+
+/** The text of a string literal, or of a template without expressions. */
+export const literalOf = (node: Ancestor) => {
+  if (node.type === 'Literal') return typeof node.value === 'string' ? node.value : undefined;
+  if (node.type !== 'TemplateLiteral' || node.expressions.length > 0) return undefined;
+  return node.quasis[0]?.value.cooked ?? undefined;
 };
 
 export const originalNode = (context: Rule.RuleContext, node: Ancestor): Ancestor => {

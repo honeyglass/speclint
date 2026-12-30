@@ -86,6 +86,7 @@ const KEYS = `enum Step { Try = '$try', Sync = 'trySync$' }
 const names = { run: '$try', text: 'try' as string } as const;
 const key = '$try' as const;
 const text: string = '$try';
+const plain = '$try';
 declare const step: Step;
 declare const isOpen: boolean;
 `;
@@ -315,21 +316,35 @@ const WAYS: Record<string, Case[]> = {
     code: `declare const copy: any;\n${code}`,
     rules,
   })),
-  'a key whose type is one name of a helper': [
+  'a key in brackets that holds the name itself': [`'$try'`, '`$try`'].flatMap((key, i) => [
+    { file: `text${i}/real.ts`, code: `${NAMESPACE}${use(`utils[${key}]`)}`, rules: TAKEN },
+    { file: `text${i}/copy.ts`, code: `${COPIED}${use(`utils[${key}]`)}`, rules: OWN },
+    {
+      file: `text${i}/pattern.ts`,
+      code: `const { [${key}]: attempt } = await import('${PACKAGE}');${use('attempt')}`,
+      rules: TAKEN,
+    },
+  ]),
+  'a key in brackets that leads to the name': [
     `'$try' as const`,
     `'$try' as '$try'`,
+    `names.text as '$try'`,
     `'$try' satisfies string`,
     `'$try'!`,
     'key',
+    'text',
+    'plain',
+    'step',
     'Step.Try',
     'names.run',
+    `isOpen ? '$try' : 'parseJson'`,
   ].flatMap((key, i) => [
-    { file: `key${i}/real.ts`, code: `${NAMESPACE}${KEYS}${use(`utils[${key}]`)}`, rules: TAKEN },
+    { file: `key${i}/real.ts`, code: `${NAMESPACE}${KEYS}${use(`utils[${key}]`)}`, rules: OWN },
     { file: `key${i}/copy.ts`, code: `${COPIED}${KEYS}${use(`utils[${key}]`)}`, rules: OWN },
     {
       file: `key${i}/pattern.ts`,
       code: `${KEYS}const { [${key}]: attempt } = await import('${PACKAGE}');${use('attempt')}`,
-      rules: TAKEN,
+      rules: OWN,
     },
     {
       file: `key${i}/own.ts`,
@@ -342,11 +357,26 @@ const WAYS: Record<string, Case[]> = {
       rules: NAMED,
     },
   ]),
-  'a key whose type leaves the name open': [
-    ...[`isOpen ? '$try' : 'parseJson'`, 'step', 'text'].flatMap((key, i) => [
-      { file: `open${i}/real.ts`, code: `${NAMESPACE}${KEYS}${use(`utils[${key}]`)}`, rules: OWN },
-      { file: `open${i}/copy.ts`, code: `${COPIED}${KEYS}${use(`utils[${key}]`)}`, rules: OWN },
-    ]),
+  'a key in brackets on the way to the name': [
+    {
+      file: 'way/text.ts',
+      code: `import * as core from '#core';${use(`core['utils'].$try`)}`,
+      rules: TAKEN,
+    },
+    {
+      file: 'way/key.ts',
+      code: `import * as core from '#core';\nconst key = 'utils';${use('core[key].$try')}`,
+      rules: OWN,
+    },
+  ],
+  'a variable in brackets that only has the name of an export': [
+    {
+      file: 'way/variable.ts',
+      code: `import * as core from '#core';\nconst attempt = 'anything';${use('core[attempt]')}`,
+      rules: ['refusalthrow'],
+    },
+  ],
+  'a key in brackets whose type names no text': [
     {
       file: 'open/string.ts',
       code: `${COPIED}${KEYS}${use('utils[names.text]')}`,
@@ -659,6 +689,7 @@ const NAMED_ORIGINS = [
   { file: 'commonjs/equalsspace.ts', origin: 'commonjs/equalsspace.ts:1' },
   { file: 'pending2.ts', origin: 'pending2.ts:2' },
   { file: 'view1.tsx', origin: 'view1.tsx:2' },
+  { file: 'key5/real.ts', origin: 'key5/real.ts:4' },
 ];
 
 for (const { file, origin } of NAMED_ORIGINS) {

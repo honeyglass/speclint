@@ -18,13 +18,14 @@ export const originalName = (context, node) => {
     const { imported } = def.node;
     return imported.type === 'Identifier' ? imported.name : imported.value;
 };
-export const stringOf = (context, node) => {
-    const original = originalNode(context, node);
-    if (original.type === 'Literal')
-        return typeof original.value === 'string' ? original.value : undefined;
-    if (original.type !== 'TemplateLiteral' || original.expressions.length > 0)
+export const stringOf = (context, node) => literalOf(originalNode(context, node));
+/** The text of a string literal, or of a template without expressions. */
+export const literalOf = (node) => {
+    if (node.type === 'Literal')
+        return typeof node.value === 'string' ? node.value : undefined;
+    if (node.type !== 'TemplateLiteral' || node.expressions.length > 0)
         return undefined;
-    return original.quasis[0]?.value.cooked ?? undefined;
+    return node.quasis[0]?.value.cooked ?? undefined;
 };
 export const originalNode = (context, node) => {
     const visited = new Set();

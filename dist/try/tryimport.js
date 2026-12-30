@@ -1,4 +1,4 @@
-import { isTypeAt, originAt, originOf, originOfMember, stringOf, textsOf, TRY_NAMES, typesIn, } from '#core';
+import { isTypeAt, originAt, originOf, originOfMember, stringOf, TRY_NAMES, typesIn } from '#core';
 import { EXPRESSION_HOLDERS, NAME_FIELDS, TYPE_FIELDS } from "./limits.js";
 export default {
     meta: {
@@ -48,6 +48,12 @@ const nameAt = (context, types, node) => {
         return undefined;
     const typed = isComputed && types !== undefined ? textsOf(types, node) : [];
     return [text, ...typed].find(isReserved);
+};
+/** The texts that the type of a key names, one of them or each of a union. */
+const textsOf = (types, key) => {
+    const type = types.typeOf(key);
+    const parts = type.isUnion() ? type.types : [type];
+    return parts.flatMap(part => (part.isStringLiteral() ? [part.value] : []));
 };
 const isReserved = (name) => TRY_NAMES.some(helper => helper === name);
 const fieldOf = (holder, node) => {
@@ -128,9 +134,7 @@ const proofOf = (context, types, { node, name, holders }, bindings) => {
     if (def !== undefined)
         return originOf(context, types, def);
     const isInExpression = isRead === true && EXPRESSION_HOLDERS.has(holder?.type ?? '');
-    // In `utils[key]` the name is the text of `key`, and not the variable.
-    const isVariable = node.type === 'Identifier' && node.name === name;
-    if (isInExpression && isVariable)
+    if (isInExpression)
         return originOfAll(context, types, { node, name, defs });
     if (holder?.type === 'MemberExpression' || holder?.type === 'Property')
         return originOfMember(context, types, holder);

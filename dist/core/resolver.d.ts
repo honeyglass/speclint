@@ -14,6 +14,8 @@ export declare const variableOf: (context: Rule.RuleContext, node: Ancestor & {
 /** The name a module exports, so a rule reads `$try` for `import { $try as attempt }`. */
 export declare const originalName: (context: Rule.RuleContext, node: Ancestor) => string | number | bigint | boolean | RegExp | null | undefined;
 export declare const stringOf: (context: Rule.RuleContext, node: Ancestor) => string | undefined;
+/** The text of a string literal, or of a template without expressions. */
+export declare const literalOf: (node: Ancestor) => string | undefined;
 export declare const originalNode: (context: Rule.RuleContext, node: Ancestor) => Ancestor;
 export declare const initOf: (context: Rule.RuleContext, node: Ancestor) => Ancestor | null | undefined;
 export declare const keyOf: (context: Rule.RuleContext, node: Ancestor) => string | undefined;

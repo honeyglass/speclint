@@ -22,14 +22,14 @@ const VALID = [
   `const attempt = (await import('@honeyglass/utils/ts')).$try;`,
   `import * as utils from '@honeyglass/utils/ts';\nawait utils.$try(work);\nawait utils?.['$try'](work);`,
   `import * as utils from '@honeyglass/utils/ts';\nconst { $try: attempt } = utils;`,
-  `import * as utils from '@honeyglass/utils/ts';\nawait utils['$try' as const](work);`,
   `const utils = await import('@honeyglass/utils/ts');\nawait utils.$try(work);`,
   `export { $try } from '@honeyglass/utils/ts';`,
   `export { $try as attempt } from '@honeyglass/utils/ts';`,
   `import { $try } from '@honeyglass/utils/ts';\nexport { $try };`,
   `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt };`,
   `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt as $try };`,
-  "import * as utils from '@honeyglass/utils/ts';\nconst key = '$try';\nrun(utils[key], utils[`$try`]);",
+  "import * as utils from '@honeyglass/utils/ts';\nrun(utils['$try'], utils[`$try`]);",
+  `const { ['$try']: attempt } = await import('@honeyglass/utils/ts');`,
   `import * as utils from '@honeyglass/utils/ts';\nexport const attempt = utils.$try;\nexport default utils.$try;`,
   `import { $try } from '@honeyglass/utils/ts';\nconst run = $try;\nexport default $try;`,
   `interface attempt { size: number }\nconst { $try: attempt } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
@@ -178,6 +178,7 @@ const WRONG = [
   `await $try(work);`,
 
   `const key = '$try';\nrun(helpers[key]);`,
+  `import * as utils from '@honeyglass/utils/ts';\nconst key = '$try';\nrun(utils[key]);`,
   'run(helpers[`$try`]);',
   `run(import.meta.$try);`,
   `const helpers = { $try: run };`,
@@ -197,6 +198,10 @@ const WRONG = [
 
 /** Only the compiler reads the name in these keys. */
 const KEYS = [
+  `import * as utils from '@honeyglass/utils/ts';\nawait utils['$try' as const](work);`,
+  `import * as utils from '@honeyglass/utils/ts';\nawait utils[name as '$try'](work);`,
+  `import * as utils from '@honeyglass/utils/ts';\nenum Step { Try = '$try' }\nrun(utils[Step.Try]);`,
+  `const { ['$try' as const]: attempt } = await import('@honeyglass/utils/ts');`,
   `run(helpers['$try' as const]);`,
   `run(helpers['$try' satisfies string]);`,
   `run(helpers[isOpen ? '$try' : 'read']);`,
