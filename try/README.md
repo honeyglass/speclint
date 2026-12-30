@@ -272,6 +272,8 @@ too: only the compiler can prove an origin. The message says to lint the file wi
 ### What it does not see
 
 - a copy under another name, `const attempt = …`
+- `utils.$try` in an alias that gives it another name, `import attempt = utils.$try`, and in a type,
+  `typeof utils.$try`
 - a name behind a key the rule cannot read: `tools[key]` with a parameter or a `let`. A literal key and
   a `const` that holds one count as the name, `tools['$try']`
 - an object that gives a value the name, `{ $try: copy }`: a member read from it is reported
