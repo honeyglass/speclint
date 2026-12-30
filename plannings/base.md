@@ -96,8 +96,8 @@ Each line was decided with the person, or by the planning session where it says 
   for the own rules and for the ready rules of the tables under "The rules of the base, beyond
   the presets". The other written-out preset rules, about 120, stand as a list with a link to
   their official page.)
-- **TypeScript files only:** speclint checks `.ts`, `.tsx`, `.mts` and `.cts`. A JavaScript file
-  gets no rule (the person, 2026-12-30).
+- **TypeScript files only:** speclint checks `.ts`, `.tsx` and `.mts`. A JavaScript file and a
+  `.cts` file get no rule (the person, 2026-12-30).
 - **Comment tags:** "TypeScript takes no tag" holds as written, `@deprecated` included.
 - **No inline disabling:** `linterOptions.noInlineConfig: true`.
 - **A git source, not on npm:** a consumer names the package as it names utils,
@@ -231,8 +231,8 @@ rules: {
 
 | Block | Files | Holds |
 |---|---|---|
-| all | `**/*.{ts,mts,cts,tsx}` | the four plugins, registered once; the typescript-eslint parser with `projectService: true`; `linterOptions.noInlineConfig: true`; every core rule, the 28 that typescript-eslint switches off set `'off'`; every unicorn rule; every `@typescript-eslint/*` rule and every own rule, typed or not; the tag ban |
-| tests | `**/*.{spec,test}.{ts,mts,cts,tsx}`, `**/tests/**/*.{ts,mts,cts,tsx}`, `**/mocks/**/*.{ts,mts,cts,tsx}` | `'@honeyglass/speclint/schemafile': 'off'`; task 4 adds this block |
+| all | `**/*.{ts,mts,tsx}` | the four plugins, registered once; the typescript-eslint parser with `projectService: true`; `linterOptions.noInlineConfig: true`; every core rule, the 28 that typescript-eslint switches off set `'off'`; every unicorn rule; every `@typescript-eslint/*` rule and every own rule, typed or not; the tag ban |
+| tests | `**/*.{spec,test}.{ts,mts,tsx}`, `**/tests/**/*.{ts,mts,tsx}`, `**/mocks/**/*.{ts,mts,tsx}` | `'@honeyglass/speclint/schemafile': 'off'`; task 4 adds this block |
 
 Written out from the presets, with these four differences:
 
@@ -513,7 +513,7 @@ module".
 **Task 4: `schemafile`** (`schema/`). Reports a Zod call outside a schema file:
 `const A = z.object({})` in `a.ts`. `schema.md`: "`<name>.schema.ts` beside the module".
 - It hard-codes `\.schema\.ts$` and a module whose last path segment is `zod`. A schema file is
-  TypeScript: `.schema.ts`, `.schema.tsx`, `.schema.mts` or `.schema.cts`.
+  TypeScript: `.schema.ts`, `.schema.tsx` or `.schema.mts`.
 - 6 cases to let through and 6 to report come along.
 - Add the block "tests" to `recommended`.
 
