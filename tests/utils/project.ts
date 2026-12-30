@@ -28,15 +28,17 @@ type Files = Record<string, unknown>;
 /**
  * `utils` says how `@honeyglass/utils` gets into the project: linked to the installed one as pnpm
  * links it, as a folder of its own, linked to a checkout beside the project, or not at all.
+ * `home` is the folder whose `node_modules` holds it, the project's own without it.
  */
 export type Project = {
   files: Files;
   manifest?: object;
   options?: object;
   utils?: 'installed' | 'folder' | 'linked' | 'missing';
+  home?: string;
 };
 
-export type Finding = { rule: string; message: string };
+export type Finding = { rule: string; message: string; messageId: string | undefined };
 
 /** What the own rules of `names` report in each file of a project on disk, under `recommended`. */
 export async function lintProject(names: string[], project: Project) {
@@ -52,7 +54,11 @@ export async function lintProject(names: string[], project: Project) {
         relative(cwd, filePath),
         messages
           // A file ESLint cannot parse has a message with no rule.
-          .map(({ ruleId, message }) => ({ rule: ruleId?.replace(NAMESPACE, '') ?? '', message }))
+          .map(({ ruleId, message, messageId }) => ({
+            rule: ruleId?.replace(NAMESPACE, '') ?? '',
+            message,
+            messageId,
+          }))
           .filter(({ rule }) => rule === '' || names.includes(rule)),
       ]),
     );
@@ -63,7 +69,7 @@ export async function lintProject(names: string[], project: Project) {
 
 async function writeProject(
   cwd: string,
-  { files, manifest = {}, options = {}, utils = 'installed' }: Project,
+  { files, manifest = {}, options = {}, utils = 'installed', home = '.' }: Project,
 ) {
   const compilerOptions = { ...TSCONFIG.compilerOptions, ...options };
   await writeFiles(cwd, {
@@ -72,14 +78,16 @@ async function writeProject(
     ...files,
   });
   await linkPackages(['@types/node'], join(cwd, 'node_modules'));
-  if (utils === 'installed') await linkPackages(['@honeyglass/utils'], join(cwd, 'node_modules'));
+  if (utils === 'installed')
+    await linkPackages(['@honeyglass/utils'], join(cwd, home, 'node_modules'));
   const installed = await realpath(join(ROOT, UTILS));
-  if (utils === 'folder') await cp(installed, join(cwd, UTILS), { recursive: true });
+  const target = join(cwd, home, UTILS);
+  if (utils === 'folder') await cp(installed, target, { recursive: true });
   if (utils !== 'linked') return;
   const checkout = resolve(cwd, '../checkout');
   await cp(installed, checkout, { recursive: true });
-  await mkdir(dirname(join(cwd, UTILS)), { recursive: true });
-  await symlink(checkout, join(cwd, UTILS));
+  await mkdir(dirname(target), { recursive: true });
+  await symlink(checkout, target);
 }
 
 async function writeFiles(folder: string, files: Files) {

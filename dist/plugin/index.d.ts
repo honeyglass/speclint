@@ -115,6 +115,7 @@ declare const speclint: {
                 };
                 messages: {
                     origin: string;
+                    unresolved: string;
                     untyped: string;
                 };
                 schema: never[];

@@ -4,8 +4,15 @@ import type { Ancestor, Types } from './resolver.ts';
 import { initOf, keyOf, originalName, stringOf, variableOf } from './resolver.ts';
 import { ts } from './typescript.ts';
 
-/** The helper of UTILS_MODULE a name stands for, if any, and the place that declares the value. */
-export type Origin = { helper?: string | undefined; place?: string | undefined };
+/**
+ * The helper of UTILS_MODULE a name stands for, if any, and the place that declares the value.
+ * With `isUnresolved`, an import of UTILS_MODULE in the linted file does not reach the package.
+ */
+export type Origin = {
+  helper?: string | undefined;
+  place?: string | undefined;
+  isUnresolved?: boolean;
+};
 
 /** The origin of what a definition names. */
 export const originOf = (
@@ -27,10 +34,18 @@ export const originAt = (
   node: Ancestor,
 ): Origin => (types === undefined ? {} : originIn(context, types, symbolAt(types, node)));
 
+/** Whether a name without a definition in the file stands for a type alone, as a global interface. */
+export const isTypeAt = (types: Types | undefined, node: Ancestor) => {
+  const symbol = types && symbolAt(types, node);
+  // The compiler also makes a type of a name that nothing declares.
+  if (symbol?.declarations === undefined) return false;
+  return (symbol.flags & ts.SymbolFlags.Type) !== 0 && (symbol.flags & ts.SymbolFlags.Value) === 0;
+};
+
 /** The helper a call runs, past an import, a namespace, a `require` and an `import()`. */
 export const calledHelper = (context: Rule.RuleContext, types: Types, callee: Ancestor) => {
   const { root, keys } = chainOf(context, callee);
-  return originIn(context, types, memberAt(types, valueOf(context, types, root), keys)).helper;
+  return helperIn(context, types, memberAt(types, valueOf(context, types, root), keys));
 };
 
 /** The name a definition takes from a module, by an import, a `require` or an `import()`. */
@@ -54,16 +69,37 @@ type Value = ts.Symbol | Unread;
 
 const isUnread = (value: Value): value is Unread => 'path' in value;
 
-/** The one question: is this value an export of the file UTILS_MODULE leads to from here? */
 const originIn = (context: Rule.RuleContext, types: Types, value: Value | undefined): Origin => {
-  if (value === undefined) return {};
-  if (isUnread(value))
-    return { helper: TRY_NAMES.find(name => name === value.name), place: value.path };
+  const helper = helperIn(context, types, value);
+  if (helper !== undefined) return { helper };
+  return { place: placeIn(value), isUnresolved: reachesPackage(context, types) === false };
+};
+
+/** The one question: is this value an export of the file UTILS_MODULE leads to from here? */
+const helperIn = (context: Rule.RuleContext, types: Types, value: Value | undefined) => {
+  if (value === undefined) return undefined;
+  if (isUnread(value)) return TRY_NAMES.find(name => name === value.name);
   const path = packageFile(context, types);
   const module = path === undefined ? undefined : moduleAt(types, path);
-  const helper = TRY_NAMES.find(name => module && memberAt(types, module, [name]) === value);
-  const [declaration] = value.declarations ?? [];
-  return { helper, place: declaration && placeOf(declaration) };
+  return TRY_NAMES.find(name => module && memberAt(types, module, [name]) === value);
+};
+
+const placeIn = (value: Value | undefined) => {
+  if (value !== undefined && isUnread(value)) return value.path;
+  const [declaration] = value?.declarations ?? [];
+  return declaration && placeOf(declaration);
+};
+
+/** Whether an import of UTILS_MODULE in the linted file reaches the package, and nothing before it. */
+const reachesPackage = (context: Rule.RuleContext, types: Types) => {
+  const path = packageFile(context, types);
+  const isDeclared = types.checker
+    .getAmbientModules()
+    .some(({ name }) => name === `"${UTILS_MODULE}"`);
+  if (path === undefined || isDeclared) return false;
+  const options = types.program.getCompilerOptions();
+  const { resolvedModule } = ts.resolveModuleName(UTILS_MODULE, context.filename, options, ts.sys);
+  return resolvedModule?.resolvedFileName === path;
 };
 
 const placeOf = (node: ts.Node) => {

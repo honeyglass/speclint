@@ -208,12 +208,15 @@ delete are more than one place.
 | nothing the compiler finds: the package is missing, or only a `declare module` names it | `import { $try } from './gone.ts'` | reported |
 
 A name no import and no declaration of the file explains is reported too. The message says where the
-value is declared, with the file and the line, so nobody has to follow the imports.
+value is declared, with the file and the line, so nobody has to follow the imports. Where the name
+`@honeyglass/utils/ts` does not lead to the installed package from the file, the message says that too,
+and what to change in the project.
 
 Each wrong place is reported on its own: an import and an export that gives it another name of a
 helper, each overload of a function, each use of a name the file does not declare.
 
-A type or an interface of such a name passes: it is no function and no variable.
+A type or an interface of such a name passes where the file itself or a `declare global` declares it: it
+is no function and no variable. An imported one is reported.
 
 ### A file without types
 
@@ -229,22 +232,29 @@ is reported, and so is an export that hands the helper on.
   files that import it from there are reported
 - a `require` of a file whose `export =` is the helper itself, and the `default` that Node adds to an
   `import()` of a CommonJS file
+- a cast around an `import()`: `const { $try } = (await import('…')) as typeof import('…')`
+- an import of `$try` from a CommonJS file with `export = { $try }`
 - a second copy of the package, which another package brings along and hands on
-- the package under another name in `node_modules`
 - an import by the path into the package, `'./node_modules/@honeyglass/utils/dist/ts/index.js'`, where
   that folder is a link, as pnpm makes it
-- an alias in `paths` that leads to a linked checkout of the package
+- an alias in `paths` that leads to another file of the package than its own name does, such as the
+  sources of a linked checkout
 - an entry in `paths` that gives the name `@honeyglass/utils/ts` to an own file, although Node loads the
   package there
 - a file from whose folder the compiler does not find `@honeyglass/utils/ts` itself, such as in a
-  workspace package that does not list it: add it to that `package.json`
+  workspace package that does not list it, or where the package is installed under another name alone:
+  add it to that `package.json`
 
 ### What it does not see
 
 - a copy under another name, `const attempt = …`
 - a member: `copies.$try(work())` on a namespace or an object, and `module.exports = { $try }`
 - `export * from './copy.ts'`: the file that imports the name from there is reported, not this line
-- two `export *` in one file that both hold the name, the package's first: TypeScript and Node refuse it
+- two `export *` in one file that both hold the name, the package's first: TypeScript reports the second,
+  Node refuses an `import` of the name, and `import()` and `require` give `undefined` for it
+- `export type { $try }` from the package beside `export * from './copy.ts'`: the types lead to the
+  package, and Node gives the copy
+- `const { $try } = import('#core')` without `await`: the value is `undefined`, and TypeScript reports it
 - a name that gets another value later: `let { $try } = await import('#core')`, then `$try = copy`
 - a file that Node loads in place of the one the types name: an entry in `imports` with one target for
   `types` and another for `default`, a `try.js` beside the `try.ts`, `paths` and `imports` that lead one

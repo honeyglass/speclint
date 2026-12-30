@@ -8,6 +8,7 @@ declare const _default: {
         };
         messages: {
             origin: string;
+            unresolved: string;
             untyped: string;
         };
         schema: never[];

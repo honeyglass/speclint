@@ -354,7 +354,10 @@ for (const { file, origin } of NAMED_ORIGINS) {
 const DIRECT = `import { $try } from '${PACKAGE}';${use('$try')}`;
 const REQUIRED = `const { $try } = require('${PACKAGE}');${use('$try')}`;
 
-type Setup = Project & { rules: Record<string, string[]> };
+/** `unresolved` holds the files whose message says that the name of the package leads elsewhere. */
+type Setup = Project & { rules: Record<string, string[]>; unresolved?: Record<string, string> };
+
+const NOWHERE = 'the compiler finds no declaration of it.';
 
 const SETUPS: Record<string, Setup> = {
   'the package as a folder in node_modules': {
@@ -383,11 +386,27 @@ const SETUPS: Record<string, Setup> = {
       'far.ts': `import { $try } from './core.ts';\nexport const run = $try;`,
     },
     rules: { 'use.ts': OWN, 'use.cts': OWN, 'core.ts': NAMED, 'far.ts': NAMED },
+    unresolved: { 'use.ts': NOWHERE, 'use.cts': NOWHERE, 'core.ts': NOWHERE, 'far.ts': NOWHERE },
   },
   'the package as any, by a declaration without a body': {
     utils: 'missing',
     files: { 'use.ts': DIRECT, 'types.d.ts': `declare module '${PACKAGE}';` },
     rules: { 'use.ts': OWN },
+    unresolved: { 'use.ts': 'types.d.ts:1.' },
+  },
+  'the package as any, although it is installed': {
+    files: { 'use.ts': DIRECT, 'types.d.ts': `declare module '${PACKAGE}';` },
+    rules: { 'use.ts': OWN },
+    unresolved: { 'use.ts': 'types.d.ts:1.' },
+  },
+  'the package only in the folder of the file that hands it on': {
+    home: 'packages/core',
+    files: {
+      'packages/core/index.ts': `export { $try } from '${PACKAGE}';`,
+      'packages/app/use.ts': `import { $try } from '../core/index.ts';${use('$try')}`,
+    },
+    rules: { 'packages/core/index.ts': [], 'packages/app/use.ts': OWN },
+    unresolved: { 'packages/app/use.ts': 'dist/ts/try-catch/api.d.ts:' },
   },
   'the package declared by hand': {
     files: {
@@ -395,19 +414,37 @@ const SETUPS: Record<string, Setup> = {
       'types.d.ts': `declare module '${PACKAGE}' {\n  export function $try(work: unknown): Promise<{ data: unknown; error: Error | null }>;\n}`,
     },
     rules: { 'use.ts': OWN },
+    unresolved: { 'use.ts': 'types.d.ts:2.' },
   },
   'a name another file declares for all': {
     files: {
       'use.ts': `export const run = $try;`,
       'types.ts': `declare global {\n  var trySync$: unknown;\n}\nexport {};`,
       'sync.ts': `export const run = trySync$;`,
+      'handed.ts': `export type { trySync$ };`,
+      'gone.ts': `export type Run = $try;`,
     },
-    rules: { 'use.ts': NAMED, 'sync.ts': NAMED },
+    rules: { 'use.ts': NAMED, 'sync.ts': NAMED, 'handed.ts': NAMED, 'gone.ts': NAMED },
+  },
+  'a type another file declares for all': {
+    files: {
+      'types.ts': `declare global {\n  interface anyError { message: string }\n  type trySync$ = string;\n}\nexport {};`,
+      'interface.ts': `export const read = (error: anyError) => error.message;`,
+      'alias.ts': `export const name: trySync$ = 'read';`,
+    },
+    rules: { 'types.ts': [], 'interface.ts': [], 'alias.ts': [] },
   },
   'an own file that paths gives the name of the package': {
     options: { paths: { [PACKAGE]: ['./own.ts'] } },
     files: { 'use.ts': DIRECT, 'use.cts': REQUIRED, 'own.ts': COPY },
     rules: { 'use.ts': OWN, 'use.cts': OWN },
+    unresolved: { 'use.ts': 'own.ts:1.', 'use.cts': 'own.ts:1.' },
+  },
+  'a copy in a foreign package that paths gives the name of the package': {
+    options: { paths: { [PACKAGE]: ['./node_modules/other-package/index.d.ts'] } },
+    files: { 'use.ts': DIRECT, 'node_modules/other-package/index.d.ts': COPY_TYPES },
+    rules: { 'use.ts': OWN },
+    unresolved: { 'use.ts': 'node_modules/other-package/index.d.ts:1.' },
   },
   'a copy that baseUrl gives the name of the package': {
     options: {
@@ -421,6 +458,7 @@ const SETUPS: Record<string, Setup> = {
       'node_modules/other-package/@honeyglass/utils/ts.d.ts': COPY_TYPES,
     },
     rules: { 'use.ts': OWN },
+    unresolved: { 'use.ts': 'node_modules/other-package/@honeyglass/utils/ts.d.ts:1.' },
   },
   'an own folder with the manifest of the package': {
     files: {
@@ -434,6 +472,7 @@ const SETUPS: Record<string, Setup> = {
       },
     },
     rules: { 'use.ts': OWN, 'core/self.ts': NAMED },
+    unresolved: { 'core/self.ts': 'core/try.ts:1.' },
   },
   'a foreign package with a forged copy of the package inside': {
     files: {
@@ -450,10 +489,17 @@ const SETUPS: Record<string, Setup> = {
   },
 };
 
-for (const [name, { rules, ...project }] of Object.entries(SETUPS)) {
+const messageIn = (findings: typeof found, file: string) =>
+  findings.get(file)?.find(({ messageId }) => messageId === 'unresolved')?.message;
+
+for (const [name, { rules, unresolved = {}, ...project }] of Object.entries(SETUPS)) {
   it(`judges a helper by its origin with ${name}`, async () => {
     const findings = await lintProject(RULES, project);
     const answers = Object.keys(rules).map(file => [file, rulesIn(findings, file)]);
     assert.deepEqual(Object.fromEntries(answers), rules);
+    const named = Object.keys(rules).filter(file => messageIn(findings, file) !== undefined);
+    assert.deepEqual(named, Object.keys(unresolved));
+    for (const [file, origin] of Object.entries(unresolved))
+      assert.ok(messageIn(findings, file)?.includes(origin), messageIn(findings, file));
   });
 }

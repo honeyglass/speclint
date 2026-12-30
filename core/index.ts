@@ -10,7 +10,7 @@ export type {
   ValidTestCase,
 } from './eslint.ts';
 export { TRY_NAMES, UTILS_MODULE } from './limits.ts';
-export { originAt, originOf, takenName } from './origin.ts';
+export { isTypeAt, originAt, originOf, takenName } from './origin.ts';
 export type { Origin } from './origin.ts';
 export { endsWithPath } from './path.ts';
 export {

@@ -1,4 +1,4 @@
-import { originalName, originAt, originOf, takenName, TRY_NAMES, typesIn, variableOf } from '#core';
+import { isTypeAt, originalName, originAt, originOf, takenName, TRY_NAMES, typesIn, variableOf, } from '#core';
 import { NOT_VARIABLES } from "./limits.js";
 export default {
     meta: {
@@ -9,16 +9,18 @@ export default {
         },
         messages: {
             origin: "'{{name}}' is not the helper '{{name}}' of '@honeyglass/utils/ts' here: {{origin}}. A copy misses the fixes of the package, and another value of that name misleads the reader. Import '{{name}}' from '@honeyglass/utils/ts' or from a file that hands it on, or give a value that is no copy another name.",
+            unresolved: "'{{name}}' does not count as a helper of '@honeyglass/utils/ts' here, since from this file that module name does not lead to the installed package: {{origin}}. Either '@honeyglass/utils' is not installed, or the package.json of the package this file belongs to does not list it: list and install it. Or something else takes the module name, such as 'paths' or 'baseUrl' in the tsconfig.json or a 'declare module': remove it. Then lint again.",
             untyped: "'{{name}}' is no direct import from '@honeyglass/utils/ts' here, and this file is linted without types, so the rule cannot see where the value comes from. A copy misses the fixes of the package, and another value of that name misleads the reader. Import '{{name}}' from '@honeyglass/utils/ts' itself in each file that uses it, or give a value that is no copy another name.",
         },
         schema: [],
     },
     create: (context) => {
         const types = typesIn(context);
-        const messageId = types === undefined ? 'untyped' : 'origin';
         const report = (node, name, origin) => {
             if (origin.helper === name)
                 return;
+            const resolvedId = origin.isUnresolved === true ? 'unresolved' : 'origin';
+            const messageId = types === undefined ? 'untyped' : resolvedId;
             context.report({ node, messageId, data: { name, origin: textOf(origin) } });
         };
         return {
@@ -36,8 +38,9 @@ export default {
                     const isDeclared = resolved !== null && resolved.defs.length > 0;
                     if (isDeclared || node.type !== 'Identifier')
                         continue;
-                    if (isReserved(node.name))
-                        report(node, node.name, originAt(context, types, node));
+                    if (isReserved(node.name) === false || isTypeAt(types, node))
+                        continue;
+                    report(node, node.name, originAt(context, types, node));
                 }
             },
             ExportNamedDeclaration: ({ source, specifiers }) => {
