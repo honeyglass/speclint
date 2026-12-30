@@ -31,7 +31,7 @@
     "format:check": "prettier --check ."
   },
   "engines": {
-    "node": ">=22.13"
+    "node": ">=24.15"
   },
   "dependencies": {
     "eslint-plugin-jsdoc": "65.10.1",
