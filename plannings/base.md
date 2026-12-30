@@ -651,9 +651,8 @@ block".
 - It reports this repository's own `try` in the rule tester: that becomes `trySync$`.
 
 **Task 18: `tryawait`** (`try/`). `try-catch.md`: `const { data, error } = await $try(…)`.
-- Reports a `$try` call that is destructured without `await`:
-  `VariableDeclarator[id.type="ObjectPattern"] > CallExpression.init[callee.name="$try"]`, with
-  the name resolved, so an import alias counts.
+- Reports a `$try` call that is destructured without `await`, in a declaration or an assignment. It
+  finds `$try` as `trycause` does: by its origin, and in a file without types by the imported name.
 - Passes `return $try(work(), { or: '', expected })`: the caller awaits it.
 
 **Task 19: `tryimport`** (`try/`). `try-catch.md`: "Import … from `@honeyglass/utils/ts`", "never
