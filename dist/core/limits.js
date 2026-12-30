@@ -32,5 +32,7 @@ export const MODULE_LINKS = new Set([
  * leading underscores or, as `export=`, with no identifier, and gives a name that starts with two a third.
  */
 export const EXPORT_KEY = /^(?!__(?!_))[\p{ID_Start}$_][\p{ID_Continue}$\u200c\u200d]*$/u;
+/** What a property of a pattern may hold to prove an origin: a default would bring another value. */
+export const PATTERN_PARTS = new Set(['Identifier', 'ObjectPattern']);
 /** The files the compiler reads types from, a type declaration such as `api.d.mts` included. */
 export const TYPED_FILE = /\.[cm]?tsx?$/;

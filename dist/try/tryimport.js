@@ -1,4 +1,4 @@
-import { isTypeAt, originAt, originOf, originOfMember, stringOf, TRY_NAMES, typesIn } from '#core';
+import { isTypeAt, originAt, originOf, originOfMember, stringOf, textsOf, TRY_NAMES, typesIn, } from '#core';
 import { EXPRESSION_HOLDERS, NAME_FIELDS, TYPE_FIELDS } from "./limits.js";
 export default {
     meta: {
@@ -15,23 +15,24 @@ export default {
         schema: [],
     },
     create: (context) => {
+        const types = typesIn(context);
         const occurrences = [];
         return {
             '*': (node) => {
-                const name = nameAt(context, node);
+                const name = nameAt(context, types, node);
                 if (name === undefined)
                     return;
                 occurrences.push({ node, name, holders: context.sourceCode.getAncestors(node) });
             },
             'Program:exit': () => {
                 if (occurrences.length > 0)
-                    judge(context, occurrences);
+                    judge(context, types, occurrences);
             },
         };
     },
 };
 /** The helper's name that stands here: an identifier of any kind, or a string in place of one. */
-const nameAt = (context, node) => {
+const nameAt = (context, types, node) => {
     if ('name' in node && isReserved(node.name))
         return node.name;
     const holder = node.parent;
@@ -41,7 +42,12 @@ const nameAt = (context, node) => {
     if (node.type === 'Identifier' && isComputed === false)
         return undefined;
     const text = stringOf(context, node);
-    return isReserved(text) && NAME_FIELDS.has(fieldOf(holder, node)) ? text : undefined;
+    if (isComputed === false && isReserved(text) === false)
+        return undefined;
+    if (NAME_FIELDS.has(fieldOf(holder, node)) === false)
+        return undefined;
+    const typed = isComputed && types !== undefined ? textsOf(types, node) : [];
+    return [text, ...typed].find(isReserved);
 };
 const isReserved = (name) => TRY_NAMES.some(helper => helper === name);
 const fieldOf = (holder, node) => {
@@ -49,8 +55,7 @@ const fieldOf = (holder, node) => {
     return fields.find(([, value]) => [value].flat().includes(node))?.[0] ?? '';
 };
 /** Reports each occurrence that is no type and no proven helper of the package. */
-const judge = (context, occurrences) => {
-    const types = typesIn(context);
+const judge = (context, types, occurrences) => {
     const bindings = bindingsOf(context);
     const reported = new Set();
     for (const occurrence of occurrences) {
@@ -127,8 +132,7 @@ const proofOf = (context, types, { node, name, holders }, bindings) => {
     const isVariable = node.type === 'Identifier' && node.name === name;
     if (isInExpression && isVariable)
         return originOfAll(context, types, { node, name, defs });
-    const isKey = holder?.type === 'Property' && outer?.type === 'ObjectPattern';
-    if (holder?.type === 'MemberExpression' || isKey)
+    if (holder?.type === 'MemberExpression' || holder?.type === 'Property')
         return originOfMember(context, types, holder);
     return { place: `${context.filename}:${context.sourceCode.getLoc(node).start.line}` };
 };

@@ -19,3 +19,5 @@ export declare const originOfMember: (context: Rule.RuleContext, types: Types, n
 export declare const isTypeAt: (types: Types, node: Ancestor) => boolean;
 /** The helper a call runs, past an import, a namespace and an `import()`. */
 export declare const calledHelper: (context: Rule.RuleContext, types: Types, callee: Ancestor) => string | undefined;
+/** The texts a key can be by its type, with `undefined` for a part of the type that names none. */
+export declare const textsOf: (types: Types, key: Ancestor) => (string | undefined)[];

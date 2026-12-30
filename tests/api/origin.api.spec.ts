@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
+import { EXPORT_KEY } from '#core';
 import type { Project } from '../utils/project.ts';
 import { lintProject } from '../utils/project.ts';
 
@@ -49,6 +50,7 @@ export * as utils from '${PACKAGE}';
   'core/named.ts': `export { $try as default } from '${PACKAGE}';\n`,
   'core/rich.ts': `export { $try } from '${PACKAGE}';
 export const __own = 1;
+export const größe = 1;
 export default __own;
 declare global {
   interface Rich { size: number }
@@ -78,6 +80,15 @@ const COPIES = {
 
 const REQUIRED = `import utils = require('${PACKAGE}');\n`;
 const NAMESPACE = `import * as utils from '${PACKAGE}';\n`;
+const COPIED = `import * as utils from '../copy/copy.ts';\n`;
+
+const KEYS = `enum Step { Try = '$try', Sync = 'trySync$' }
+const names = { run: '$try', text: 'try' as string } as const;
+const key = '$try' as const;
+const text: string = '$try';
+declare const step: Step;
+declare const isOpen: boolean;
+`;
 
 /** Files that hand a helper on by a link that is no import or export of an ES module. */
 const LINKS: Record<string, string> = {
@@ -88,6 +99,8 @@ const LINKS: Record<string, string> = {
   'link/kept.ts': `${REQUIRED}export { utils };\n`,
   'link/default.ts': `${REQUIRED}export default utils.$try;\n`,
   'link/equals.cts': `${REQUIRED}export = utils;\n`,
+  'link/merged.cts': `namespace tools {\n  export const $try = 1;\n}\nexport = tools;\n`,
+  'link/star.ts': `export * from './equals.cts';\nexport * from './merged.cts';\n`,
   'link/space.ts': `import { $try } from '${PACKAGE}';\nexport declare namespace tools {\n  export { $try };\n}\n`,
   'link/bare.ts': `import { $try } from '${PACKAGE}';\nexport default $try;\n`,
   'link/text.ts': `export { $try } from '${PACKAGE}';\nconst run = 1;\nexport { run as 'a-b' };\n`,
@@ -239,14 +252,24 @@ const WAYS: Record<string, Case[]> = {
       {
         file: `${kind}/renamed.ts`,
         code: `${kind} { $try: attempt } = await import('${PACKAGE}');${use('attempt')}`,
-        rules: ['refusalthrow'],
+        rules: OWN,
       },
       {
         file: `${kind}/handed.ts`,
-        code: `${kind} { $try: attempt } = await import('${PACKAGE}');\nexport { attempt as $try };`,
+        code: `${kind} { attempt } = await import('#core');\nexport { attempt as $try };`,
+        rules: NAMED,
+      },
+      {
+        file: `${kind}/space.ts`,
+        code: `${NAMESPACE}${kind} { $try: attempt } = utils;\nexport { attempt };`,
         rules: NAMED,
       },
     ]),
+    {
+      file: 'let/key.ts',
+      code: `for (const { $try: attempt } = await import('${PACKAGE}'); ; ) await attempt(1);`,
+      rules: NAMED,
+    },
     {
       file: 'let/loop.ts',
       code: `for (const utils of [await import('${PACKAGE}')]) await utils.$try(1);`,
@@ -256,6 +279,78 @@ const WAYS: Record<string, Case[]> = {
       file: 'let/head.ts',
       code: `for (const utils = await import('${PACKAGE}'); ; ) await utils.$try(1);`,
       rules: NAMED,
+    },
+  ],
+  'a pattern that holds more than names and patterns of objects': [
+    { code: `const { $try = copy } = await import('${PACKAGE}');${use('$try')}`, rules: OWN },
+    {
+      code: `const { $try: attempt = copy } = await import('${PACKAGE}');${use('attempt')}`,
+      rules: OWN,
+    },
+    {
+      code: `const { attempt = copy } = await import('#core');\nexport { attempt as $try };`,
+      rules: NAMED,
+    },
+    { code: `const { utils = copy } = await import('#core');${use('utils.$try')}`, rules: OWN },
+    {
+      code: `const { utils: { $try } = copy } = await import('#core');${use('$try')}`,
+      rules: OWN,
+    },
+    {
+      code: `const { utils: { $try: attempt } = copy } = await import('#core');\nexport { attempt };`,
+      rules: NAMED,
+    },
+    {
+      code: `${NAMESPACE}const { $try: attempt = copy } = utils;\nexport { attempt };`,
+      rules: NAMED,
+    },
+    { code: `const { ...utils } = await import('${PACKAGE}');${use('utils.$try')}`, rules: OWN },
+    { code: `const [utils] = await import('${PACKAGE}');${use('utils.$try')}`, rules: OWN },
+    {
+      code: `const { $try: [attempt] } = await import('${PACKAGE}');\nexport { attempt };`,
+      rules: NAMED,
+    },
+  ].map(({ code, rules }, i) => ({
+    file: `parts${i}.ts`,
+    code: `declare const copy: any;\n${code}`,
+    rules,
+  })),
+  'a key whose type is one name of a helper': [
+    `'$try' as const`,
+    `'$try' as '$try'`,
+    `'$try' satisfies string`,
+    `'$try'!`,
+    'key',
+    'Step.Try',
+    'names.run',
+  ].flatMap((key, i) => [
+    { file: `key${i}/real.ts`, code: `${NAMESPACE}${KEYS}${use(`utils[${key}]`)}`, rules: TAKEN },
+    { file: `key${i}/copy.ts`, code: `${COPIED}${KEYS}${use(`utils[${key}]`)}`, rules: OWN },
+    {
+      file: `key${i}/pattern.ts`,
+      code: `${KEYS}const { [${key}]: attempt } = await import('${PACKAGE}');${use('attempt')}`,
+      rules: TAKEN,
+    },
+    {
+      file: `key${i}/own.ts`,
+      code: `${KEYS}export const own = { [${key}]: 1 };`,
+      rules: NAMED,
+    },
+    {
+      file: `key${i}/class.ts`,
+      code: `${KEYS}export class Own { [${key}]() {} }`,
+      rules: NAMED,
+    },
+  ]),
+  'a key whose type leaves the name open': [
+    ...[`isOpen ? '$try' : 'parseJson'`, 'step', 'text'].flatMap((key, i) => [
+      { file: `open${i}/real.ts`, code: `${NAMESPACE}${KEYS}${use(`utils[${key}]`)}`, rules: OWN },
+      { file: `open${i}/copy.ts`, code: `${COPIED}${KEYS}${use(`utils[${key}]`)}`, rules: OWN },
+    ]),
+    {
+      file: 'open/string.ts',
+      code: `${COPIED}${KEYS}${use('utils[names.text]')}`,
+      rules: ['refusalthrow'],
     },
   ],
   'an import() without await': [
@@ -338,6 +433,11 @@ const WAYS: Record<string, Case[]> = {
     {
       file: 'handed/equals.ts',
       code: `import { $try } from '../link/equals.cts';${use('$try')}`,
+      rules: OWN,
+    },
+    {
+      file: 'handed/equalsstar.ts',
+      code: `import { $try } from '../link/star.ts';${use('$try')}`,
       rules: OWN,
     },
     {
@@ -632,6 +732,19 @@ const SETUPS: Record<string, Setup> = {
     rules: { 'use.ts': OWN },
     unresolved: { 'use.ts': NOWHERE },
   },
+  'an installed package with types for CommonJS that no file imports': {
+    utils: 'missing',
+    files: {
+      'use.ts': `import { $try } from './copy.ts';\nexport const run = $try;`,
+      'copy.ts': COPY,
+      'node_modules/@honeyglass/utils/package.json': {
+        ...manifestOf('@honeyglass/utils'),
+        exports: { './ts': './index.d.cts' },
+      },
+      'node_modules/@honeyglass/utils/index.d.cts': COPY_TYPES,
+    },
+    rules: { 'use.ts': NAMED },
+  },
   'a version of the package that lacks one of the names': {
     utils: 'missing',
     files: {
@@ -692,6 +805,16 @@ const SETUPS: Record<string, Setup> = {
       'given.ts': `export type { Given as anyError };`,
     },
     rules: { 'types.ts': [], 'interface.ts': [], 'alias.ts': [], 'given.ts': [] },
+  },
+  'a value or a namespace another file declares for all': {
+    files: {
+      'types.ts': `declare global {\n  class Runner {}\n  enum Step { Open }\n  namespace Tools {\n    type Own = string;\n  }\n}\nexport {};`,
+      'space.ts': `export { Tools as $try };`,
+      'builtin.ts': `export { Error as anyError };`,
+      'class.ts': `export { Runner as $try };`,
+      'enum.ts': `export { Step as trySync$ };`,
+    },
+    rules: { 'space.ts': NAMED, 'builtin.ts': NAMED, 'class.ts': NAMED, 'enum.ts': NAMED },
   },
   'a type an export gives the name of a helper': {
     files: {
@@ -764,6 +887,15 @@ const SETUPS: Record<string, Setup> = {
     rules: { 'use.ts': OWN },
   },
 };
+
+it('takes no entry the compiler writes by itself for an export of a module', () => {
+  const names = ['$try', 'default', 'größe', '___own'];
+  const entries = ['__later', 'export=', 'a-b', '1st', ''];
+  assert.deepEqual(
+    [...names, ...entries].filter(key => EXPORT_KEY.test(key)),
+    names,
+  );
+});
 
 const messageIn = (findings: typeof found, file: string) =>
   findings.get(file)?.find(({ messageId }) => messageId === 'unresolved')?.message;

@@ -18,11 +18,11 @@ const VALID = [
   `import { '$try' as attempt } from '@honeyglass/utils/ts';`,
   `import type { $try } from '@honeyglass/utils/ts';`,
   `const { $try: attempt } = await import('@honeyglass/utils/ts');`,
-  `const { $try = run } = await import('@honeyglass/utils/ts');`,
   `const { $try: attempt } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
   `const attempt = (await import('@honeyglass/utils/ts')).$try;`,
   `import * as utils from '@honeyglass/utils/ts';\nawait utils.$try(work);\nawait utils?.['$try'](work);`,
   `import * as utils from '@honeyglass/utils/ts';\nconst { $try: attempt } = utils;`,
+  `import * as utils from '@honeyglass/utils/ts';\nawait utils['$try' as const](work);`,
   `const utils = await import('@honeyglass/utils/ts');\nawait utils.$try(work);`,
   `export { $try } from '@honeyglass/utils/ts';`,
   `export { $try as attempt } from '@honeyglass/utils/ts';`,
@@ -158,6 +158,10 @@ const WRONG = [
   `import $try from '@honeyglass/utils/ts';`,
   `const { parseJson: $try } = require('@honeyglass/utils/ts');`,
   `const { parseJson: $try = run } = await import('@honeyglass/utils/ts');`,
+  `const { $try = run } = await import('@honeyglass/utils/ts');`,
+  `const { $try: attempt = run } = await import('@honeyglass/utils/ts');`,
+  `let { $try: attempt } = await import('@honeyglass/utils/ts');`,
+  `import * as utils from '@honeyglass/utils/ts';\nvar { $try: attempt } = utils;`,
   `const { ...$try } = require('@honeyglass/utils/ts');`,
   `const { [name]: $try } = require('@honeyglass/utils/ts');`,
   `const $try = require('@honeyglass/utils/ts');`,
@@ -191,6 +195,16 @@ const WRONG = [
   `const run = 1;\nexport { run as '$try' };`,
 ];
 
+/** Only the compiler reads the name in these keys. */
+const KEYS = [
+  `run(helpers['$try' as const]);`,
+  `run(helpers['$try' satisfies string]);`,
+  `run(helpers[isOpen ? '$try' : 'read']);`,
+  `const names = { run: '$try' } as const;\nconst helpers = { [names.run]: run };`,
+  `enum Step { Try = '$try' }\nclass Runner { [Step.Try]() {} }`,
+  `const { ['$try' as const]: attempt } = helpers;`,
+];
+
 /** Each of the two occurrences is reported. */
 const TWICE = [
   `const $try = () => 1;\nexport { $try };`,
@@ -207,6 +221,8 @@ const TWICE = [
   `const $try = require('@honeyglass/utils/ts').$try;`,
   `let { $try } = await import('@honeyglass/utils/ts');\nawait $try(work);`,
   `var { $try } = await import('@honeyglass/utils/ts');\nexport { $try };`,
+  `let { $try: attempt } = await import('@honeyglass/utils/ts');\nattempt = copy;\nexport { attempt as $try };`,
+  `const { $try: attempt = copy } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
   `interface $try { size: number }\nconst $try = 1;`,
   `class Runner { #$try = 1; read() { return this.#$try; } }`,
   `$try: for (;;) break $try;`,
@@ -228,8 +244,6 @@ const REPLACED = [
   `const { $try } = await import('@honeyglass/utils/ts');\n({ $try } = copies);`,
   `const { $try } = await import('@honeyglass/utils/ts');\nfor ($try of copies) run();`,
   `const { $try: attempt } = await import('@honeyglass/utils/ts');\nvar attempt = copy;\nexport { attempt as $try };`,
-  `let { $try: attempt } = await import('@honeyglass/utils/ts');\nattempt = copy;\nexport { attempt as $try };`,
-  `var { $try: attempt } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
   `let utils = await import('@honeyglass/utils/ts');\nawait utils.$try(work);`,
   `import { trySync$ as $try } from '@honeyglass/utils/ts';`,
   `const $try = (await import('@honeyglass/utils/ts')).$try;`,
@@ -248,7 +262,7 @@ it('reports a name of a helper that stands for another value', () => {
     typed,
     valid: casesOf([...VALID, USES, ...TYPES, ...UNNAMED]),
     invalid: [
-      ...wrongOf([...WRONG, ...MISPLACED, ...REPLACED], 'origin'),
+      ...wrongOf([...WRONG, ...KEYS, ...MISPLACED, ...REPLACED], 'origin'),
       ...wrongOf(TWICE, 'origin', 2),
     ],
   });
@@ -264,7 +278,7 @@ it('reports each name of a helper in a file without types, the direct import too
   ];
   const failures = runSpec('tryimport', {
     ...spec,
-    valid: casesOf([...TYPES, ...UNNAMED]),
+    valid: casesOf([...TYPES, ...UNNAMED, ...KEYS]),
     invalid: [
       ...wrongOf([...forms, ...WRONG], 'untyped'),
       ...wrongOf([...TWICE, ...MISPLACED], 'untyped', 2),

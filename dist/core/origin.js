@@ -1,10 +1,10 @@
-import { EXPORT_KEY, MODULE_LINKS, TRY_NAMES, TYPED_FILE, UTILS_MODULE } from "./limits.js";
+import { EXPORT_KEY, MODULE_LINKS, PATTERN_PARTS, TRY_NAMES, TYPED_FILE, UTILS_MODULE, } from "./limits.js";
 import { keyOf, variableOf } from "./resolver.js";
 import { ts } from "./typescript.js";
 /** The origin of what an import, or the pattern of an awaited `import()`, names. */
 export const originOf = (context, types, def) => {
     const isInPattern = def.type === 'Variable' && def.node.id !== def.name;
-    const isLoaded = isInPattern && importOf(context, def) !== undefined;
+    const isLoaded = isInPattern && importOf(context, types, def) !== undefined;
     // A declaration in a `declare module` merges with the one of the package, so no symbol is asked.
     if (def.type !== 'ImportBinding' && isLoaded === false)
         return { place: placeOf(types.nodeOf(def.name)) };
@@ -15,7 +15,9 @@ export const originAt = (context, types, node) => originIn(context, types, symbo
 /** The origin of what a member access, or a property of a pattern, reads from a module. */
 export const originOfMember = (context, types, node) => {
     const ancestors = context.sourceCode.getAncestors(node);
-    const chain = node.type === 'Property' ? boundTo(context, [...ancestors, node]) : chainOf(context, node);
+    const chain = node.type === 'Property'
+        ? boundTo(context, types, [...ancestors, node])
+        : chainOf(context, types, node);
     if (chain === undefined)
         return { place: placeOf(types.nodeOf(node)) };
     const origin = originIn(context, types, valueOf(context, types, chain));
@@ -34,13 +36,12 @@ const endOf = (context, types, { root, keys }) => {
 /** Whether a name without a definition in the file stands for a type alone, as a global interface. */
 export const isTypeAt = (types, node) => {
     const symbol = symbolAt(types, node);
-    // The compiler also makes a type of a name that nothing declares.
-    if (symbol?.declarations === undefined)
+    if (symbol === undefined)
         return false;
     return (symbol.flags & ts.SymbolFlags.Type) !== 0 && (symbol.flags & ts.SymbolFlags.Value) === 0;
 };
 /** The helper a call runs, past an import, a namespace and an `import()`. */
-export const calledHelper = (context, types, callee) => helperIn(context, types, valueOf(context, types, chainOf(context, callee)));
+export const calledHelper = (context, types, callee) => helperIn(context, types, valueOf(context, types, chainOf(context, types, callee)));
 const originIn = (context, types, value) => {
     const helper = helperIn(context, types, value);
     if (helper !== undefined)
@@ -154,35 +155,51 @@ const pathOf = (node) => node.type === 'AwaitExpression' && node.argument.type =
 const takenBy = (context, types, def) => {
     if (def.type === 'ImportBinding')
         return symbolAt(types, def.name);
-    const chain = importOf(context, def);
+    const chain = importOf(context, types, def);
     return chain && valueOf(context, types, chain);
 };
-/** The `import()` behind a `const`, and the keys that lead from it to the name. */
-const importOf = (context, def) => {
-    if (def.type !== 'Variable' || def.parent.kind !== 'const')
+/** The `import()` behind a variable, and the keys that lead from it to the name. */
+const importOf = (context, types, def) => {
+    if (def.type !== 'Variable')
         return undefined;
-    const ancestors = context.sourceCode.getAncestors(def.name);
-    if (ancestors[ancestors.indexOf(def.parent) - 1]?.type === 'ForStatement')
-        return undefined;
-    const chain = boundTo(context, ancestors);
+    const chain = boundTo(context, types, context.sourceCode.getAncestors(def.name));
     return chain && pathOf(chain.root) !== undefined ? chain : undefined;
 };
-/** What a declaration gives to the innermost of these nodes, a declarator and the parts of its pattern. */
-const boundTo = (context, nodes) => {
-    const declarator = nodes.findLast(({ type }) => type === 'VariableDeclarator');
+/** The one place that says what a pattern takes, for a name and a key alike: `nodes` lead to either. */
+const boundTo = (context, types, nodes) => {
+    const index = nodes.findLastIndex(({ type }) => type === 'VariableDeclarator');
+    const [holder, declaration, declarator] = nodes.slice(Math.max(index - 2, 0), index + 1);
     if (declarator?.type !== 'VariableDeclarator' || declarator.init == null)
         return undefined;
-    const { root, keys } = chainOf(context, declarator.init);
-    // A default, as in `{ $try = fallback }`, has no key of its own.
-    const steps = nodes
-        .slice(nodes.indexOf(declarator) + 1)
-        .filter(({ type }) => type !== 'ObjectPattern' && type !== 'AssignmentPattern');
-    return { root, keys: [...keys, ...steps.map(step => keyOf(context, step))] };
+    if (declaration?.type !== 'VariableDeclaration' || declaration.kind !== 'const')
+        return undefined;
+    const steps = nodes.slice(index + 1);
+    if (holder?.type === 'ForStatement' || steps.every(isPatternStep) === false)
+        return undefined;
+    const { root, keys } = chainOf(context, types, declarator.init);
+    const properties = steps.filter(({ type }) => type === 'Property');
+    return { root, keys: [...keys, ...properties.map(step => keyIn(context, types, step))] };
 };
+const isPatternStep = (node) => node.type === 'ObjectPattern' || (node.type === 'Property' && PATTERN_PARTS.has(node.value.type));
 /** What an expression starts from, and the keys it reads from there. */
-const chainOf = (context, node) => {
+const chainOf = (context, types, node) => {
     if (node.type !== 'MemberExpression')
         return { root: node, keys: [] };
-    const { root, keys } = chainOf(context, node.object);
-    return { root, keys: [...keys, keyOf(context, node)] };
+    const { root, keys } = chainOf(context, types, node.object);
+    return { root, keys: [...keys, keyIn(context, types, node)] };
+};
+/** The key of a member access or a property, where the compiler knows a computed one to be one text. */
+const keyIn = (context, types, node) => {
+    if (node.type !== 'Property' && node.type !== 'MemberExpression')
+        return undefined;
+    if (node.computed === false)
+        return keyOf(context, node);
+    const [text, ...others] = textsOf(types, node.type === 'Property' ? node.key : node.property);
+    return others.length === 0 ? text : undefined;
+};
+/** The texts a key can be by its type, with `undefined` for a part of the type that names none. */
+export const textsOf = (types, key) => {
+    const type = types.typeOf(key);
+    const parts = type.isUnion() ? type.types : [type];
+    return parts.map(part => (part.isStringLiteral() ? part.value : undefined));
 };

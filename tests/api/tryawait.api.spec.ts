@@ -51,6 +51,7 @@ const spec = {
     `import utils = require('@honeyglass/utils/ts');\nexport const { data } = utils.$try(1);`,
     `let { $try } = await import('@honeyglass/utils/ts');\nexport const { data } = $try(1);`,
     `var utils = await import('@honeyglass/utils/ts');\nexport const { data } = utils.$try(1);`,
+    `const { $try = copy } = await import('@honeyglass/utils/ts');\nexport const { data } = $try(1);`,
   ].map(code => ({ code })),
   invalid: [
     ...[
@@ -79,6 +80,7 @@ const spec = {
     `${HEAD}\nexport const { data } = $try(work());`,
     `const { $try } = await import('@honeyglass/utils/ts');\nexport const { data } = $try(1);`,
     `const utils = await import('@honeyglass/utils/ts');\nexport const { data } = utils.$try(1);`,
+    `const utils = await import('@honeyglass/utils/ts');\nexport const { data } = utils['$try' as const](1);`,
   ].map(code => ({ code, errors })),
 } satisfies Spec;
 

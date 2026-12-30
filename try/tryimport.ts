@@ -1,5 +1,14 @@
 import type { Ancestor, Origin, Rule, Scope, Types } from '#core';
-import { isTypeAt, originAt, originOf, originOfMember, stringOf, TRY_NAMES, typesIn } from '#core';
+import {
+  isTypeAt,
+  originAt,
+  originOf,
+  originOfMember,
+  stringOf,
+  textsOf,
+  TRY_NAMES,
+  typesIn,
+} from '#core';
 import { EXPRESSION_HOLDERS, NAME_FIELDS, TYPE_FIELDS } from './limits.ts';
 
 /** A place that holds one of the names, and the nodes around it, the innermost last. */
@@ -30,29 +39,33 @@ export default {
     schema: [],
   },
   create: (context): Rule.RuleListener => {
+    const types = typesIn(context);
     const occurrences: Occurrence[] = [];
     return {
       '*': (node: Rule.Node) => {
-        const name = nameAt(context, node);
+        const name = nameAt(context, types, node);
         if (name === undefined) return;
         occurrences.push({ node, name, holders: context.sourceCode.getAncestors(node) });
       },
       'Program:exit': () => {
-        if (occurrences.length > 0) judge(context, occurrences);
+        if (occurrences.length > 0) judge(context, types, occurrences);
       },
     };
   },
 } satisfies Rule.RuleModule;
 
 /** The helper's name that stands here: an identifier of any kind, or a string in place of one. */
-const nameAt = (context: Rule.RuleContext, node: Rule.Node) => {
+const nameAt = (context: Rule.RuleContext, types: Types | undefined, node: Rule.Node) => {
   if ('name' in node && isReserved(node.name)) return node.name;
   const holder: Rule.Node | null = node.parent;
   if (holder === null) return undefined;
   const isComputed = 'computed' in holder && holder.computed;
   if (node.type === 'Identifier' && isComputed === false) return undefined;
   const text = stringOf(context, node);
-  return isReserved(text) && NAME_FIELDS.has(fieldOf(holder, node)) ? text : undefined;
+  if (isComputed === false && isReserved(text) === false) return undefined;
+  if (NAME_FIELDS.has(fieldOf(holder, node)) === false) return undefined;
+  const typed = isComputed && types !== undefined ? textsOf(types, node) : [];
+  return [text, ...typed].find(isReserved);
 };
 
 const isReserved = (name: unknown): name is string => TRY_NAMES.some(helper => helper === name);
@@ -63,8 +76,7 @@ const fieldOf = (holder: Ancestor, node: Ancestor) => {
 };
 
 /** Reports each occurrence that is no type and no proven helper of the package. */
-const judge = (context: Rule.RuleContext, occurrences: Occurrence[]) => {
-  const types = typesIn(context);
+const judge = (context: Rule.RuleContext, types: Types | undefined, occurrences: Occurrence[]) => {
   const bindings = bindingsOf(context);
   const reported = new Set<number>();
   for (const occurrence of occurrences) {
@@ -146,8 +158,8 @@ const proofOf = (
   // In `utils[key]` the name is the text of `key`, and not the variable.
   const isVariable = node.type === 'Identifier' && node.name === name;
   if (isInExpression && isVariable) return originOfAll(context, types, { node, name, defs });
-  const isKey = holder?.type === 'Property' && outer?.type === 'ObjectPattern';
-  if (holder?.type === 'MemberExpression' || isKey) return originOfMember(context, types, holder);
+  if (holder?.type === 'MemberExpression' || holder?.type === 'Property')
+    return originOfMember(context, types, holder);
   return { place: `${context.filename}:${context.sourceCode.getLoc(node).start.line}` };
 };
 

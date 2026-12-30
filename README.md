@@ -1247,9 +1247,10 @@ import { $try } from '#core/try.ts';
 
 Every occurrence of the three names is reported but a type and a helper that one of three forms brings:
 `import { $try } from '…'`, `export { $try } from '…'` and `const { $try } = await import('…')`. So a
-`require(…)` is reported, also of the package itself, and so is something of your own with such a name, as
-the key in `{ $try: run }`: give it another name. In a file linted without types a helper is reported too.
-[try/](try/README.md#tryimport) lists what passes, what is reported and what the rule does not see.
+helper from a `require(…)` is reported, also from the package itself, and so is something of your own with
+such a name, as the key in `{ $try: run }`: give it another name. In a file linted without types a helper
+is reported too. [try/](try/README.md#tryimport) lists what passes, what is reported and what the rule
+does not see.
 
 ### The other rules
 

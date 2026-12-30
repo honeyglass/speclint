@@ -24,16 +24,18 @@ const { data: text } = await utils.$try(read()); // reported: the error is lost
 
 - a helper that code hands on by hand: `const run = $try`, `const { $try: run } = utils`, an argument, a
   member of an object, `export default $try` for the file that imports it
-- a helper called another way: `$try.call(…)`, `$try.bind(…)`, `(0, $try)(…)` and a cast,
-  `($try as Run)(…)`
+- a helper called another way: `$try.call(…)`, `$try.bind(…)`, `(0, $try)(…)`, a cast,
+  `($try as Run)(…)`, and `utils[key]` where the type of `key` is not exactly the name of one helper
 - a helper that comes another way than by an ES `import`, an ES `export` or an awaited `import(…)`: by a
   `require(…)`, an `import x = …`, an `export =`
-- a helper or a module of an awaited `import(…)` that a variable other than a `const` holds
+- a helper or a module of an awaited `import(…)` that a variable other than a `const` holds, or a pattern
+  with a default, an array or a rest
+- a helper from a file that also has an export whose name is no identifier, `export { run as 'a-b' }`
 - what only has the name of a helper: a copy, a parameter, a `declare const`, a name the file does not
   declare
 - any helper in a file linted without types
 
-`tryimport` reports the names `$try`, `trySync$` and `anyError` in the last four. Under another name
+`tryimport` reports the names `$try`, `trySync$` and `anyError` in the last five. Under another name
 such a value gets no lint error.
 
 ## nativetry
@@ -203,7 +205,12 @@ reports each one but these two:
 
 It has no fix: an import to add and a copy to delete are more than one place. An occurrence is an
 identifier at any place of the syntax, and a string in place of a name: `utils['$try']`,
-`{ '$try': run }`, `export { run as '$try' }`. A string anywhere else is a text.
+`{ '$try': run }`, `export { run as '$try' }`, `declare module '$try' {}`. A string anywhere else is a text.
+
+A key in brackets, as in `utils[key]` or `{ [key]: run }`, counts by its type: where that is the text of
+one of the three names, or a union with one, whether the key is a `const`, a cast or the member of an
+enum. A `const` that holds the text counts too when it is typed as `string`. Only a key whose type is
+exactly one name proves a helper. In a file without types the text alone counts, also in a `const`.
 
 Three forms prove where a helper comes from:
 
@@ -215,7 +222,8 @@ const { $try } = await import('@honeyglass/utils/ts');
 
 Every step from the name to the package has to be an `import` or an `export` of an ES module, also in
 each file that hands the helper on; the first step may be an awaited `import(…)`. A variable that holds
-what the `import(…)` gives has to be a `const`, since a `let` or a `var` can get another value. The
+what the `import(…)` gives has to be a `const`, since a `let` or a `var` can get another value. Its
+pattern holds only names and patterns of objects, since a default can bring another value. The
 occurrence itself is a name in one of these forms, a use of such a name in an expression, or a member or
 a pattern key on a module that such a form gave.
 
@@ -227,7 +235,7 @@ a pattern key on a module that such a form gave.
 | from an `import()` of a path written in the call | `const { $try } = await import('#core')` | passes |
 | on a namespace import or an awaited `import()` | `utils.$try(work())`, `const { $try: attempt } = utils` | passes |
 | from another package that hands on the real helper | `import { $try } from 'toolbox'` | passes |
-| a use of such a name in an expression | `run($try)`, `const run = $try` | passes |
+| a use of such a name in an expression, but for the few places below | `run($try)`, `const run = $try` | passes |
 | a type, and a name inside a type | `type anyError = Error`, `typeof $try` in a type | passes |
 | from a `require(…)`, the package itself included: the compiler answers `any` | `const { $try } = require('@honeyglass/utils/ts')` | reported |
 | behind an `import x = …` | `utils.$try` after `import utils = require('@honeyglass/utils/ts')` | reported |
@@ -269,15 +277,21 @@ the file with types.
 - the name declared without an import or the pattern of an awaited `import(…)`: `const { $try } = utils`,
   `const $try = (await import('…')).$try`
 - an awaited `import(…)` in any declaration that is no `const` statement: a `let` or a `var`, also when
-  nothing writes to it, a `using`, the head of a `for`. The key in `let { $try: attempt } = await import('…')`
-  passes, since it reads the module itself; `export { attempt as $try }` after it is reported
+  nothing writes to it, a `using`, the head of a `for`
+- a pattern with a default, an array or a rest on the way to the name:
+  `const { $try = copy } = await import('…')`, `const { utils: { $try } = copies } = await import('…')`
+- the key of a pattern that such a declaration or such a default holds, also on a namespace import:
+  `let { $try: attempt } = utils`, `const { $try: attempt = copy } = utils`
+- a use as a decorator, `@$try`, as the value of an enum, `Open = $try`, in `export = $try`, as the key of
+  a method or of an abstract member, `[$try]() {}`, and as a spread child in JSX, `<a>{...$try}</a>`
+- a key whose type leaves the name open, `utils[isOpen ? '$try' : 'trySync$']`
 - the `default` that Node adds to an `import()` of a CommonJS file
 - a cast, a `satisfies` or a `!` on the way: `(await import('…')) as typeof import('…')`, `utils!.$try`
 - `$try` on a namespace that went through a variable, a parameter or a spread, such as
   `const all = { ...utils }`
 - a pattern outside a declaration: `({ $try: attempt } = await import('…'))`
 - a helper from a file with an `export =`, such as `export = { $try }`, or with an export whose name is no
-  identifier, `export { run as 'a-b' }`
+  identifier, `export { run as 'a-b' }`. An `export *` from the second kind of file hands the helper on
 - `tools.$try` where `tools` is a `declare namespace`, or a namespace import or an awaited `import(…)` of a
   `declare module`
 - an import of a helper beside an interface of the same name in the file
@@ -298,14 +312,13 @@ the file with types.
 - a helper that code hands on by hand under another name: `const run = $try`,
   `export const attempt = utils.$try`, `export default utils.$try`, `export default $try`. The helper
   passes there, and none of the three rules follows `run`, `attempt` or the default import
-- a name behind a key the rule cannot read: `tools[key]` with a parameter or a `let`. A literal key and
-  a `const` that holds one count as the name, `tools['$try']`
+- a name behind a key whose type names no text: `string`, as of `let key = '$try'`, a parameter or
+  `'$' + 'try'`, a type parameter, or an intersection
 - `export * from './copy.ts'`: the file that imports the name from there is reported, not this line
 - two `export *` in one file that both hold the name, the package's first: TypeScript reports the second,
   Node refuses an `import` of the name, and `import()` gives `undefined` for it
 - `export type { $try }` from the package beside `export * from './copy.ts'`: the types lead to the
   package, and Node gives the copy
-- the default of a pattern, `const { $try = copy } = await import('#core')`
 - a file that Node loads in place of the one the types name: an entry in `imports` with one target for
   `types` and another for `default`, a `try.js` beside the `try.ts`, `paths` and `imports` that lead one
   name to two files, a `try.d.ts` or a `declare module` written by hand that hands on the helper of the
