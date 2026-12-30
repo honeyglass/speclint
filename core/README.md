@@ -12,7 +12,8 @@ import { originalName } from '#core';
 `origin.ts` is the one place that decides whether a value is a helper of the package. It asks
 TypeScript where `@honeyglass/utils/ts` leads from the linted file, and compares the symbol behind a
 name with the exports of that file. On the way it takes only an `import`, an `export` and an awaited
-`import()` as proof. In a file linted without types nothing counts as a helper.
+`import()` as proof, and of the variables that hold one only a `const`. In a file linted without types
+nothing counts as a helper.
 [try/](../try/README.md) lists what it does not follow.
 
 `endsWithPath` compares whole parts of a path, so `xcore/json.ts` does not end with `core/json.ts`.

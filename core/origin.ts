@@ -208,10 +208,12 @@ const takenBy = (context: Rule.RuleContext, types: Types, def: Scope.Definition)
   return chain && valueOf(context, types, chain);
 };
 
-/** The `import()` behind a variable, and the keys that lead from it to the name. */
+/** The `import()` behind a `const`, and the keys that lead from it to the name. */
 const importOf = (context: Rule.RuleContext, def: Scope.Definition) => {
-  if (def.type !== 'Variable') return undefined;
-  const chain = boundTo(context, context.sourceCode.getAncestors(def.name));
+  if (def.type !== 'Variable' || def.parent.kind !== 'const') return undefined;
+  const ancestors = context.sourceCode.getAncestors(def.name);
+  if (ancestors[ancestors.indexOf(def.parent) - 1]?.type === 'ForStatement') return undefined;
+  const chain = boundTo(context, ancestors);
   return chain && pathOf(chain.root) !== undefined ? chain : undefined;
 };
 

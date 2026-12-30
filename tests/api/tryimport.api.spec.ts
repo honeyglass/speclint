@@ -205,6 +205,8 @@ const TWICE = [
   `async function $try(work: string): Promise<string>;\nasync function $try(work: unknown) {\n  return work;\n}`,
   `const $try = helpers.$try;`,
   `const $try = require('@honeyglass/utils/ts').$try;`,
+  `let { $try } = await import('@honeyglass/utils/ts');\nawait $try(work);`,
+  `var { $try } = await import('@honeyglass/utils/ts');\nexport { $try };`,
   `interface $try { size: number }\nconst $try = 1;`,
   `class Runner { #$try = 1; read() { return this.#$try; } }`,
   `$try: for (;;) break $try;`,
@@ -222,10 +224,13 @@ const MISPLACED = [
 ].map(code => `import { $try } from '@honeyglass/utils/ts';\n${code}`);
 
 const REPLACED = [
-  `let { $try } = await import('@honeyglass/utils/ts');\n$try = copy;`,
-  `let { $try } = await import('@honeyglass/utils/ts');\n({ $try } = copies);`,
-  `let { $try } = await import('@honeyglass/utils/ts');\nfor ($try of copies) run();`,
-  `var { $try: attempt } = await import('@honeyglass/utils/ts');\nvar attempt = copy;\nexport { attempt as $try };`,
+  `const { $try } = await import('@honeyglass/utils/ts');\n$try = copy;`,
+  `const { $try } = await import('@honeyglass/utils/ts');\n({ $try } = copies);`,
+  `const { $try } = await import('@honeyglass/utils/ts');\nfor ($try of copies) run();`,
+  `const { $try: attempt } = await import('@honeyglass/utils/ts');\nvar attempt = copy;\nexport { attempt as $try };`,
+  `let { $try: attempt } = await import('@honeyglass/utils/ts');\nattempt = copy;\nexport { attempt as $try };`,
+  `var { $try: attempt } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
+  `let utils = await import('@honeyglass/utils/ts');\nawait utils.$try(work);`,
   `import { trySync$ as $try } from '@honeyglass/utils/ts';`,
   `const $try = (await import('@honeyglass/utils/ts')).$try;`,
 ];

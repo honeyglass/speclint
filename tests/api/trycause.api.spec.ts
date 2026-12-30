@@ -54,9 +54,13 @@ const spec = {
     `const failure = new Error('work failed');\nconst { error } = await $try(work());\nfailure.cause = error;\nthrow failure;`,
 
     `const { data } = await files.$try(work());\n(() => work())();\nreturn import('./work.ts');`,
+    `let { $try: run } = await import('@honeyglass/utils/ts');\nconst { data } = await run(work());\nreturn data;`,
+    `var utils = await import('@honeyglass/utils/ts');\nconst { data } = await utils.$try(work());\nreturn data;`,
     `const $try = (run: unknown) => ({ data: run });\nfunction trySync$(run: unknown) {\n  return { data: run };\n}\nreturn [$try(work), trySync$(work)];`,
   ].map(body => ({ code: sample(body) })),
   invalid: [
+    `const { $try: run } = await import('@honeyglass/utils/ts');\nconst { data } = await run(work());\nreturn data;`,
+    `const utils = await import('@honeyglass/utils/ts');\nconst { data } = await utils.$try(work());\nreturn data;`,
     `const { data } = await $try(work());\nreturn data;`,
     `await $try(work());`,
     `return (await $try(work())).data ?? '';`,

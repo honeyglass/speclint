@@ -157,11 +157,14 @@ const takenBy = (context, types, def) => {
     const chain = importOf(context, def);
     return chain && valueOf(context, types, chain);
 };
-/** The `import()` behind a variable, and the keys that lead from it to the name. */
+/** The `import()` behind a `const`, and the keys that lead from it to the name. */
 const importOf = (context, def) => {
-    if (def.type !== 'Variable')
+    if (def.type !== 'Variable' || def.parent.kind !== 'const')
         return undefined;
-    const chain = boundTo(context, context.sourceCode.getAncestors(def.name));
+    const ancestors = context.sourceCode.getAncestors(def.name);
+    if (ancestors[ancestors.indexOf(def.parent) - 1]?.type === 'ForStatement')
+        return undefined;
+    const chain = boundTo(context, ancestors);
     return chain && pathOf(chain.root) !== undefined ? chain : undefined;
 };
 /** What a declaration gives to the innermost of these nodes, a declarator and the parts of its pattern. */

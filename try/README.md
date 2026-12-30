@@ -28,11 +28,12 @@ const { data: text } = await utils.$try(read()); // reported: the error is lost
   `($try as Run)(…)`
 - a helper that comes another way than by an ES `import`, an ES `export` or an awaited `import(…)`: by a
   `require(…)`, an `import x = …`, an `export =`
+- a helper or a module of an awaited `import(…)` that a variable other than a `const` holds
 - what only has the name of a helper: a copy, a parameter, a `declare const`, a name the file does not
   declare
 - any helper in a file linted without types
 
-`tryimport` reports the names `$try`, `trySync$` and `anyError` in the last three. Under another name
+`tryimport` reports the names `$try`, `trySync$` and `anyError` in the last four. Under another name
 such a value gets no lint error.
 
 ## nativetry
@@ -213,9 +214,10 @@ const { $try } = await import('@honeyglass/utils/ts');
 ```
 
 Every step from the name to the package has to be an `import` or an `export` of an ES module, also in
-each file that hands the helper on; the first step may be an awaited `import(…)`. The occurrence itself
-is a name in one of these forms, a use of such a name in an expression, or a member or a pattern key on
-a module that such a form gave.
+each file that hands the helper on; the first step may be an awaited `import(…)`. A variable that holds
+what the `import(…)` gives has to be a `const`, since a `let` or a `var` can get another value. The
+occurrence itself is a name in one of these forms, a use of such a name in an expression, or a member or
+a pattern key on a module that such a form gave.
 
 | The occurrence | Example | |
 | :-- | :-- | :-- |
@@ -266,6 +268,9 @@ the file with types.
   `export { $try as default } from '…'`
 - the name declared without an import or the pattern of an awaited `import(…)`: `const { $try } = utils`,
   `const $try = (await import('…')).$try`
+- an awaited `import(…)` in any declaration that is no `const` statement: a `let` or a `var`, also when
+  nothing writes to it, a `using`, the head of a `for`. The key in `let { $try: attempt } = await import('…')`
+  passes, since it reads the module itself; `export { attempt as $try }` after it is reported
 - the `default` that Node adds to an `import()` of a CommonJS file
 - a cast, a `satisfies` or a `!` on the way: `(await import('…')) as typeof import('…')`, `utils!.$try`
 - `$try` on a namespace that went through a variable, a parameter or a spread, such as
@@ -300,8 +305,6 @@ the file with types.
   Node refuses an `import` of the name, and `import()` gives `undefined` for it
 - `export type { $try }` from the package beside `export * from './copy.ts'`: the types lead to the
   package, and Node gives the copy
-- a variable of another name that gets another value later: `let { $try: attempt } = await import('#core')`,
-  then `attempt = copy` and `export { attempt as $try }`
 - the default of a pattern, `const { $try = copy } = await import('#core')`
 - a file that Node loads in place of the one the types name: an entry in `imports` with one target for
   `types` and another for `default`, a `try.js` beside the `try.ts`, `paths` and `imports` that lead one

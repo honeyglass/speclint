@@ -216,6 +216,40 @@ const WAYS: Record<string, Case[]> = {
     { file: 'j3.ts', code: use(`(await import('#core')).attempt`), rules: TAKEN },
     { file: 'j4.ts', code: use(`(await import('${PACKAGE}')).$try`), rules: TAKEN },
   ],
+  'an import() that a declaration without const holds': [
+    ...['let', 'var', 'using', 'await using'].map((kind, i) => ({
+      file: `held${i}.ts`,
+      code: `${kind} utils = await import('${PACKAGE}');${use('utils.$try')}`,
+      rules: OWN,
+    })),
+    ...['let', 'var'].flatMap(kind => [
+      {
+        file: `${kind}/name.ts`,
+        code: `${kind} { $try } = await import('${PACKAGE}');${use('$try')}`,
+        rules: OWN,
+      },
+      {
+        file: `${kind}/renamed.ts`,
+        code: `${kind} { $try: attempt } = await import('${PACKAGE}');${use('attempt')}`,
+        rules: ['refusalthrow'],
+      },
+      {
+        file: `${kind}/handed.ts`,
+        code: `${kind} { $try: attempt } = await import('${PACKAGE}');\nexport { attempt as $try };`,
+        rules: NAMED,
+      },
+    ]),
+    {
+      file: 'let/loop.ts',
+      code: `for (const utils of [await import('${PACKAGE}')]) await utils.$try(1);`,
+      rules: NAMED,
+    },
+    {
+      file: 'let/head.ts',
+      code: `for (const utils = await import('${PACKAGE}'); ; ) await utils.$try(1);`,
+      rules: NAMED,
+    },
+  ],
   'an import() without await': [
     `const { $try } = import('${PACKAGE}');\nexport const run = $try;`,
     `export const run = import('${PACKAGE}').$try;`,
