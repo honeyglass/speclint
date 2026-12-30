@@ -3,12 +3,13 @@ import { spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { TestContext } from 'node:test';
 import { it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import manifest from '../../package.json' with { type: 'json' };
 import { copyPackage, ROOT } from '../utils/packagecopy.ts';
+import { linkPackages } from '../utils/project.ts';
 
 // pnpm's layout: the package and what it may import lie side by side, apart from the consumer's.
 const BESIDE = 'node_modules/.pnpm/speclint/node_modules';
@@ -117,14 +118,6 @@ async function consumerFor(t: TestContext) {
   await cp(join(ROOT, 'tests/fixtures/consumer'), folder, { recursive: true });
   for (const [name, text] of Object.entries(FILES)) await writeFile(join(folder, name), text);
   return folder;
-}
-
-async function linkPackages(names: string[], modules: string) {
-  for (const name of names) {
-    const link = join(modules, name);
-    await mkdir(dirname(link), { recursive: true });
-    await symlink(await realpath(join(ROOT, 'node_modules', name)), link);
-  }
 }
 
 /** Each finding of ESLint's default output, which prints the path of a file above its findings. */

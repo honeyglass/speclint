@@ -20,4 +20,4 @@ originalName(context, node.callee); // 'open'
 | `keyOf`        | the key of a property or a member, also a computed one such as `['deny']`      |
 | `usageOf`      | the node that uses a value, past `await`, `as` and the like                   |
 | `isInFunction` | whether a node lies in a function of that name                                |
-| `typesOf`      | `typeOf(node)`, `checker` and `program`; it throws when the run has no types  |
+| `typesOf`      | `typeOf(node)`, `nodeOf(node)` for the node of TypeScript, `checker` and `program`; it throws when the run has no types |

@@ -107,12 +107,20 @@ export const isInFunction = (context: Rule.RuleContext, node: Ancestor, name: st
  * that took over 40 seconds, where the type of a value takes milliseconds.
  */
 export const typesOf = (context: Rule.RuleContext, rule: string) => {
+  const types = typesIn(context);
+  if (types === undefined) throw typesMissing(rule);
+  return types;
+};
+
+/** The types of the file, or none where the run has no program for it, as for a `.mjs` file. */
+export const typesIn = (context: Rule.RuleContext) => {
   const services: unknown = context.sourceCode.parserServices;
-  if (isTyped(services) === false) throw typesMissing(rule);
+  if (isTyped(services) === false) return undefined;
   const { program, esTreeNodeToTSNodeMap: nodes } = services;
   const checker = program.getTypeChecker();
-  const typeOf = (node: Ancestor) => checker.getTypeAtLocation(nodes.get(node));
-  return { program, checker, typeOf };
+  const nodeOf = (node: Ancestor) => nodes.get(node);
+  const typeOf = (node: Ancestor) => checker.getTypeAtLocation(nodeOf(node));
+  return { program, checker, nodeOf, typeOf };
 };
 
 export type Types = ReturnType<typeof typesOf>;

@@ -1289,8 +1289,9 @@ The rule compares the names of the classes, not the module they come from. It re
 
 #### `@honeyglass/speclint/tryimport`
 
-`$try`, `trySync$` and `anyError` come from `@honeyglass/utils/ts` alone. A copy in the project
-misses the fixes of the package, and another function under one of these names misleads the reader.
+The names `$try`, `trySync$` and `anyError` stand only for the helpers of `@honeyglass/utils/ts`. A copy
+in the project misses the fixes of the package, and another value under one of these names misleads the
+reader.
 
 ```ts
 // reported
@@ -1302,24 +1303,20 @@ const trySync$ = <Value>(work: () => Value) => ({ data: work(), error: null });
 import { $try, trySync$ } from '@honeyglass/utils/ts';
 ```
 
-Where the runtime takes no package name, one file re-exports the helpers, and the others import them
-from it. Name that file in `eslint.config.ts`; every other re-export is reported:
+An own file may hand the helpers on, under any path and any name. The rule asks the TypeScript compiler
+where the value comes from:
 
 ```ts
-{
-  rules: {
-    '@honeyglass/speclint/tryimport': ['error', { reexport: 'core/try.ts' }],
-  },
-},
+// core/try.ts
+export { $try } from '@honeyglass/utils/ts';
+
+// let through
+import { $try } from '#core/try.ts';
 ```
 
-`reexport` is the end of the file's path, with at least one folder. An import counts as one from that
-file only when its source is a relative path that leads there, such as `../core/try.ts`. Every other
-source is reported: an alias such as `@/core/try` or `$lib/core/try`, and a `#…` import, wherever it
-leads. Write the relative path instead. [try/](try/README.md#the-option-reexport) says which paths
-lead to the file.
-
-A copy under another name stays invisible to this rule, such as `const attempt = async work => …`.
+A file without types, such as a `.mjs` file under `recommended`, has to import straight from the
+package. [try/](try/README.md#tryimport) lists what passes, what is reported and what the rule does not
+see.
 
 ### The other rules
 

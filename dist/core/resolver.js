@@ -92,13 +92,21 @@ export const isInFunction = (context, node, name) => {
  * that took over 40 seconds, where the type of a value takes milliseconds.
  */
 export const typesOf = (context, rule) => {
+    const types = typesIn(context);
+    if (types === undefined)
+        throw typesMissing(rule);
+    return types;
+};
+/** The types of the file, or none where the run has no program for it, as for a `.mjs` file. */
+export const typesIn = (context) => {
     const services = context.sourceCode.parserServices;
     if (isTyped(services) === false)
-        throw typesMissing(rule);
+        return undefined;
     const { program, esTreeNodeToTSNodeMap: nodes } = services;
     const checker = program.getTypeChecker();
-    const typeOf = (node) => checker.getTypeAtLocation(nodes.get(node));
-    return { program, checker, typeOf };
+    const nodeOf = (node) => nodes.get(node);
+    const typeOf = (node) => checker.getTypeAtLocation(nodeOf(node));
+    return { program, checker, nodeOf, typeOf };
 };
 /** The class or the interface a type is an instance of, whose bases `getBaseTypes` answers. */
 export const declaredOf = ({ checker }, type) => {

@@ -10,5 +10,8 @@ export const PASSING = new Set([
 ]);
 /** The assignments that hand a value on unchanged; `+=` makes a new one. */
 export const PASSING_ASSIGNMENTS = new Set(['=', '??=', '||=', '&&=']);
+/** The names a project takes from UTILS_MODULE alone. */
+export const TRY_NAMES = ['$try', 'trySync$', 'anyError'];
+/** Those of TRY_NAMES that answer the error of a call. */
 export const TRY_HELPERS = new Set(['$try', 'trySync$']);
 export const UTILS_MODULE = '@honeyglass/utils/ts';

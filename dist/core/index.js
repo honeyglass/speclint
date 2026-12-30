@@ -1,6 +1,7 @@
-export { TRY_HELPERS, UTILS_MODULE } from "./limits.js";
-export { endsWithPath, partsOf } from "./path.js";
-export { declaredOf, initOf, isBuiltin, isInFunction, keyOf, originalName, originalNode, readsOf, stringOf, typesOf, usageOf, variableOf, } from "./resolver.js";
+export { TRY_NAMES, UTILS_MODULE } from "./limits.js";
+export { originAt, originOf, takenName } from "./origin.js";
+export { endsWithPath } from "./path.js";
+export { declaredOf, initOf, isBuiltin, isInFunction, keyOf, originalName, originalNode, readsOf, stringOf, typesIn, typesOf, usageOf, variableOf, } from "./resolver.js";
 export { errorSourcesOf, errorsOf, isAsyncTryCall, isTryCall, targetOf } from "./trycall.js";
 export { ts } from "./typescript.js";
 export { RefusalError, shown } from "./utils.js";

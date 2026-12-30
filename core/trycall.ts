@@ -1,11 +1,13 @@
 import type { Rule, Scope } from './eslint.ts';
 import { PASSING_ASSIGNMENTS, TRY_HELPERS } from './limits.ts';
+import { calledHelper } from './origin.ts';
 import type { Ancestor } from './resolver.ts';
 import {
   keyOf,
   originalName,
   originalNode,
   readsOfVariable,
+  typesIn,
   usageOf,
   variableOf,
 } from './resolver.ts';
@@ -21,9 +23,15 @@ export const isAsyncTryCall = (context: Rule.RuleContext, node: Ancestor) =>
   node.type === 'CallExpression' && helperOf(context, node.callee) === '$try';
 
 const helperOf = (context: Rule.RuleContext, callee: Ancestor) => {
-  const name = originalName(context, callee);
-  return TRY_HELPERS.has(name) && isOwnFunction(context, callee) === false ? name : undefined;
+  const types = typesIn(context);
+  const name =
+    types === undefined ? importedName(context, callee) : calledHelper(context, types, callee);
+  return TRY_HELPERS.has(name) ? name : undefined;
 };
+
+/** Without types, the name alone tells a helper, whatever module it comes from. */
+const importedName = (context: Rule.RuleContext, callee: Ancestor) =>
+  isOwnFunction(context, callee) ? undefined : originalName(context, callee);
 
 const isOwnFunction = (context: Rule.RuleContext, callee: Ancestor) => {
   const { type } = originalNode(context, callee);

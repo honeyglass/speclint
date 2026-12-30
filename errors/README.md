@@ -54,7 +54,7 @@ It lets these through:
   a variable; each member of a union has to, and a type parameter counts by its constraint
 - `new C(…)`, where `C` has the name of one of the classes, also under an import alias, or extends one
 - the error of a `catch`, and of `$try(work)` or `trySync$(work)`, thrown again with no cast, also
-  through a variable and in a nested function
+  through a variable and in a nested function; [try/](../try/README.md) says what counts as a helper
 
 The rule looks into no branch: a conditional, `??`, `||` or `&&`. One directly behind `throw` is reported,
 whatever its sides are; parentheses, `!` and `satisfies` around it do not count. Write an `if`, and let

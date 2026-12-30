@@ -7,23 +7,10 @@ declare const _default: {
             url: string;
         };
         messages: {
-            source: string;
-            declared: string;
-            alias: string;
-            reexport: string;
+            origin: string;
+            untyped: string;
         };
-        schema: {
-            type: "object";
-            properties: {
-                reexport: {
-                    type: "string";
-                    pattern: string;
-                    description: string;
-                };
-            };
-            required: string[];
-            additionalProperties: false;
-        }[];
+        schema: never[];
     };
     create: (context: Rule.RuleContext) => Rule.RuleListener;
 };

@@ -1,5 +1,6 @@
 import { PASSING_ASSIGNMENTS, TRY_HELPERS } from "./limits.js";
-import { keyOf, originalName, originalNode, readsOfVariable, usageOf, variableOf, } from "./resolver.js";
+import { calledHelper } from "./origin.js";
+import { keyOf, originalName, originalNode, readsOfVariable, typesIn, usageOf, variableOf, } from "./resolver.js";
 /** With a second argument, `{ or, expected }`, `$try` answers no error: it throws each one nobody expects. */
 export const isTryCall = (context, node) => node.type === 'CallExpression' &&
     node.arguments.length === 1 &&
@@ -7,9 +8,12 @@ export const isTryCall = (context, node) => node.type === 'CallExpression' &&
 /** A second argument changes what the promise holds, so this takes any number of them. */
 export const isAsyncTryCall = (context, node) => node.type === 'CallExpression' && helperOf(context, node.callee) === '$try';
 const helperOf = (context, callee) => {
-    const name = originalName(context, callee);
-    return TRY_HELPERS.has(name) && isOwnFunction(context, callee) === false ? name : undefined;
+    const types = typesIn(context);
+    const name = types === undefined ? importedName(context, callee) : calledHelper(context, types, callee);
+    return TRY_HELPERS.has(name) ? name : undefined;
 };
+/** Without types, the name alone tells a helper, whatever module it comes from. */
+const importedName = (context, callee) => isOwnFunction(context, callee) ? undefined : originalName(context, callee);
 const isOwnFunction = (context, callee) => {
     const { type } = originalNode(context, callee);
     if (type === 'ArrowFunctionExpression' || type === 'FunctionExpression')

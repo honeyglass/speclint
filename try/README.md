@@ -10,9 +10,26 @@ const { data, error } = await $try(work());
 if (error !== null) throw error; // let through
 ```
 
-`tryawait` and `trycause` take a function for `$try` by its imported name, whatever module it comes
-from: the module is what `tryimport` reads. A function of that name in the file itself is another
-one. They do not see a call through a namespace, `utils.$try(work())`.
+The rules know a helper by its origin: they ask the TypeScript compiler whether the value is the export
+of that name in `@honeyglass/utils/ts`. The name in the file and the path of the import do not count:
+
+```ts
+import { attempt } from '#core'; // core/index.ts hands on $try as attempt
+import * as utils from '@honeyglass/utils/ts';
+const { data, error } = attempt(read()); // reported: the await is missing
+const { data: text } = await utils.$try(read()); // reported: the error is lost
+```
+
+`tryawait` and `trycause` do not see these:
+
+- a helper that code hands around: `const run = $try`, an argument, a member of an object
+- a helper called another way: `$try.call(…)`, `$try.bind(…)`, `(0, $try)(…)` and a cast,
+  `($try as Run)(…)`
+- what only has the name of a helper: a copy, a parameter, a `declare const`, `const { $try } = utils`
+  on a namespace, a name the file does not declare. `tryimport` reports the name
+
+In a file without types, such as a `.mjs` file under `recommended`, these two rules take a function for
+a helper by its imported name, whatever module it comes from. They do not see `utils.$try(work())` there.
 
 ## nativetry
 
@@ -173,60 +190,63 @@ refuses `await` on it. Give that `then` the parameters of the promise's own:
 
 ## tryimport
 
-`tryimport` reports the names `$try`, `trySync$` and `anyError` wherever they stand for something
-else than the export of `@honeyglass/utils/ts`, the only entry of that package. It has no fix: an
-import to add and a copy to delete are more than one place.
+`tryimport` reports the names `$try`, `trySync$` and `anyError` wherever they stand for anything
+but the helper of that name in `@honeyglass/utils/ts`. It has no fix: an import to add and a copy to
+delete are more than one place.
 
-| Code                                                          | Message id |
-| :------------------------------------------------------------ | :--------- |
-| `import { $try } from './copy.ts'`, also with an alias        | `source`   |
-| `import $try from './copy.ts'`, also with `* as $try`         | `source`   |
-| `const { $try } = require('./copy.cjs')`, or `await import()` | `source`   |
-| `import { parseJson as $try } from '@honeyglass/utils/ts'`    | `alias`    |
-| `import * as $try from '@honeyglass/utils/ts'`                | `alias`    |
-| `export * as $try from …`, whatever the source                | `reexport` |
-| `function $try() {}`, a variable, a class or a parameter      | `declared` |
-| `const { $try } = helpers`                                    | `declared` |
-| `export { $try } from …`, or the export of an imported one    | `reexport` |
+| The value | Example | |
+| :-- | :-- | :-- |
+| straight from the package, also renamed | `import { $try as attempt } from '@honeyglass/utils/ts'` | passes |
+| from a file that hands it on, whatever the path to it | `from '../core/try.ts'`, `from '#core'`, `from '$lib/try'` | passes |
+| handed on under another name, or through several files | `import { attempt as $try } from '#core'` | passes |
+| from a `require` or an `import()` | `const { $try } = await import('#core')` | passes |
+| from another package that hands on the real helper | `import { $try } from 'toolbox'` | passes |
+| a copy in an own file, also behind a file that hands it on | `import { $try } from './copy.ts'` | reported |
+| written in the file: a function, a variable, a class, a parameter | `const { $try } = helpers` | reported |
+| something else under the name | `import { parseJson as $try } from '@honeyglass/utils/ts'` | reported |
+| from another package with a helper of its own | `import { $try } from 'other-utils'` | reported |
+| nothing the compiler finds: the package is missing, or only a `declare module` names it | `import { $try } from './gone.ts'` | reported |
 
-An import reported as `alias` is not reported again where it is exported, unless it is a helper under
-the name of another, as in `import { trySync$ as $try }`.
+A name no import and no declaration of the file explains is reported too. The message says where the
+value is declared, with the file and the line, so nobody has to follow the imports.
 
-`export * as $try` hands on a whole module and never the helper, so the re-export file may not hold it
-either: there it is `alias` from the package and `source` from another module.
+Each wrong place is reported on its own: an import and an export that gives it another name of a
+helper, each overload of a function, each use of a name the file does not declare.
 
 A type or an interface of such a name passes: it is no function and no variable.
 
-### The option `reexport`
+### A file without types
 
-It names the one file that may re-export the helpers, such as `core/try.ts`: the end of its path, in
-whole parts, written with `/` and with at least one folder. The schema refuses a file name alone,
-since `index.ts` fits a file in every folder. A file in the root folder is named by its whole path,
-`${import.meta.dirname}/index.ts`. Under Windows that value holds `\`, which the option has to write
-as `/`.
+`recommended` lints a JavaScript file without the compiler. There only what comes straight from
+`@honeyglass/utils/ts` passes, by an `import`, a `require` or an `import()`. An import from an own file
+is reported, and so is an export that hands the helper on.
 
-An import counts as one from that file only when its source is a relative path that leads there. Every
-other source is reported: an alias such as `$lib/try`, `@/core/try` or `~/core/try`, one that reads
-like a package, a URL, an absolute path, and one with a character that ends or changes a path, such as
-`./copy.ts?/core/try.ts`. A `#…` import gets a lint error too, wherever it leads: write the relative
-path to the file instead.
+### Reported, although the package stands behind it
 
-A relative path is resolved from the linted file's folder. It may leave out the code ending, or have
-the `.js` ending TypeScript allows for the file. For an index file, its folder is enough:
-
-| Option          | Passes                                            | Reported          |
-| :-------------- | :------------------------------------------------ | :---------------- |
-| `core/try.ts`   | `../core/try.ts`, `../core/try.js`, `../core/try` | `../core/try.mts` |
-| `core/index.ts` | `../core/index.ts`, `../core`                     | `../core.ts`      |
-
-`../core` passes for `core/index.ts` also where a file `core.ts` stands beside the folder.
+- `import('@honeyglass/utils/ts').then(({ $try }) => …)`, and an `import()` that a variable keeps
+- `createRequire(import.meta.url)('…')` called at once, and its result under another name than `require`
+- a helper that a file hands on from a variable: after `export const { $try } = await import(…)`, the
+  files that import it from there are reported
+- a `require` of a file whose `export =` is the helper itself, and the `default` that Node adds to an
+  `import()` of a CommonJS file
+- a second copy of the package, which another package brings along and hands on
+- the package under another name in `node_modules`
+- an import by the path into the package, `'./node_modules/@honeyglass/utils/dist/ts/index.js'`, where
+  that folder is a link, as pnpm makes it
+- an alias in `paths` that leads to a linked checkout of the package
+- an entry in `paths` that gives the name `@honeyglass/utils/ts` to an own file, although Node loads the
+  package there
+- a file from whose folder the compiler does not find `@honeyglass/utils/ts` itself, such as in a
+  workspace package that does not list it: add it to that `package.json`
 
 ### What it does not see
 
-- a copy under another name, `const attempt = …`, also where it is exported as `$try`
-- what the re-export file hands on: in that file `import { copy } from …` with `export { copy as $try }`,
-  and elsewhere `import { copy as $try } from '../core/try.ts'`, where the source alone counts
-- a member: `helpers.$try(work())` on a namespace, and `const attempt = helpers.$try`
-- `export * from …` and `module.exports = { $try }`. A file that imports the name from there
-  is reported, but not where the line stands in the re-export file: that source is allowed
-- `export default $try`, and its import under another name
+- a copy under another name, `const attempt = …`
+- a member: `copies.$try(work())` on a namespace or an object, and `module.exports = { $try }`
+- `export * from './copy.ts'`: the file that imports the name from there is reported, not this line
+- two `export *` in one file that both hold the name, the package's first: TypeScript and Node refuse it
+- a name that gets another value later: `let { $try } = await import('#core')`, then `$try = copy`
+- a file that Node loads in place of the one the types name: an entry in `imports` with one target for
+  `types` and another for `default`, a `try.js` beside the `try.ts`, `paths` and `imports` that lead one
+  name to two files, a `try.d.ts` written by hand, a `createRequire` with the path of another file
+- a folder somebody put into `node_modules` under the name of the package

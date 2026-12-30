@@ -9,8 +9,10 @@ export type {
   TypedRule,
   ValidTestCase,
 } from './eslint.ts';
-export { TRY_HELPERS, UTILS_MODULE } from './limits.ts';
-export { endsWithPath, partsOf } from './path.ts';
+export { TRY_NAMES, UTILS_MODULE } from './limits.ts';
+export { originAt, originOf, takenName } from './origin.ts';
+export type { Origin } from './origin.ts';
+export { endsWithPath } from './path.ts';
 export {
   declaredOf,
   initOf,
@@ -21,6 +23,7 @@ export {
   originalNode,
   readsOf,
   stringOf,
+  typesIn,
   typesOf,
   usageOf,
   variableOf,

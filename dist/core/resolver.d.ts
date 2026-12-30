@@ -29,8 +29,16 @@ export declare const isInFunction: (context: Rule.RuleContext, node: Ancestor, n
 export declare const typesOf: (context: Rule.RuleContext, rule: string) => {
     program: ts.Program;
     checker: ts.TypeChecker;
+    nodeOf: (node: Ancestor) => ts.Node;
     typeOf: (node: Ancestor) => ts.Type;
 };
+/** The types of the file, or none where the run has no program for it, as for a `.mjs` file. */
+export declare const typesIn: (context: Rule.RuleContext) => {
+    program: ts.Program;
+    checker: ts.TypeChecker;
+    nodeOf: (node: Ancestor) => ts.Node;
+    typeOf: (node: Ancestor) => ts.Type;
+} | undefined;
 export type Types = ReturnType<typeof typesOf>;
 /** The class or the interface a type is an instance of, whose bases `getBaseTypes` answers. */
 export declare const declaredOf: ({ checker }: Types, type: ts.Type) => ts.InterfaceType | undefined;
