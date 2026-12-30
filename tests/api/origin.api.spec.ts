@@ -354,7 +354,7 @@ for (const { file, origin } of NAMED_ORIGINS) {
 const DIRECT = `import { $try } from '${PACKAGE}';${use('$try')}`;
 const REQUIRED = `const { $try } = require('${PACKAGE}');${use('$try')}`;
 
-/** `unresolved` holds the files whose message says that the name of the package leads elsewhere. */
+/** `unresolved` holds the files whose message says that an import from the package gives no helper. */
 type Setup = Project & { rules: Record<string, string[]>; unresolved?: Record<string, string> };
 
 const NOWHERE = 'the compiler finds no declaration of it.';
@@ -387,6 +387,20 @@ const SETUPS: Record<string, Setup> = {
     },
     rules: { 'use.ts': OWN, 'use.cts': OWN, 'core.ts': NAMED, 'far.ts': NAMED },
     unresolved: { 'use.ts': NOWHERE, 'use.cts': NOWHERE, 'core.ts': NOWHERE, 'far.ts': NOWHERE },
+  },
+  'a version of the package that lacks one of the names': {
+    utils: 'missing',
+    files: {
+      'use.ts': DIRECT,
+      'any.ts': `import { anyError } from '${PACKAGE}';\nexport const run = anyError;`,
+      'node_modules/@honeyglass/utils/package.json': {
+        ...manifestOf('@honeyglass/utils'),
+        exports: { './ts': './index.d.ts' },
+      },
+      'node_modules/@honeyglass/utils/index.d.ts': COPY_TYPES,
+    },
+    rules: { 'use.ts': TAKEN, 'any.ts': NAMED },
+    unresolved: { 'any.ts': NOWHERE },
   },
   'the package as any, by a declaration without a body': {
     utils: 'missing',

@@ -208,9 +208,9 @@ delete are more than one place.
 | nothing the compiler finds: the package is missing, or only a `declare module` names it | `import { $try } from './gone.ts'` | reported |
 
 A name no import and no declaration of the file explains is reported too. The message says where the
-value is declared, with the file and the line, so nobody has to follow the imports. Where the name
-`@honeyglass/utils/ts` does not lead to the installed package from the file, the message says that too,
-and what to change in the project.
+value is declared, with the file and the line, so nobody has to follow the imports. Where an import
+from `@honeyglass/utils/ts` gives no such helper in the file, as without the package installed, the
+message says that too, and what to change in the project.
 
 Each wrong place is reported on its own: an import and an export that gives it another name of a
 helper, each overload of a function, each use of a name the file does not declare.

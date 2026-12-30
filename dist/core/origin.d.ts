@@ -2,12 +2,12 @@ import type { Rule, Scope } from './eslint.ts';
 import type { Ancestor, Types } from './resolver.ts';
 /**
  * The helper of UTILS_MODULE a name stands for, if any, and the place that declares the value.
- * With `isUnresolved`, an import of UTILS_MODULE in the linted file does not reach the package.
+ * `importable` holds the helpers that an import of UTILS_MODULE gives in the linted file.
  */
 export type Origin = {
     helper?: string | undefined;
     place?: string | undefined;
-    isUnresolved?: boolean;
+    importable?: string[];
 };
 /** The origin of what a definition names. */
 export declare const originOf: (context: Rule.RuleContext, types: Types | undefined, def: Scope.Definition) => Origin;

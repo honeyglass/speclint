@@ -6,12 +6,12 @@ import { ts } from './typescript.ts';
 
 /**
  * The helper of UTILS_MODULE a name stands for, if any, and the place that declares the value.
- * With `isUnresolved`, an import of UTILS_MODULE in the linted file does not reach the package.
+ * `importable` holds the helpers that an import of UTILS_MODULE gives in the linted file.
  */
 export type Origin = {
   helper?: string | undefined;
   place?: string | undefined;
-  isUnresolved?: boolean;
+  importable?: string[];
 };
 
 /** The origin of what a definition names. */
@@ -72,7 +72,7 @@ const isUnread = (value: Value): value is Unread => 'path' in value;
 const originIn = (context: Rule.RuleContext, types: Types, value: Value | undefined): Origin => {
   const helper = helperIn(context, types, value);
   if (helper !== undefined) return { helper };
-  return { place: placeIn(value), isUnresolved: reachesPackage(context, types) === false };
+  return { place: placeIn(value), importable: importableIn(context, types) };
 };
 
 /** The one question: is this value an export of the file UTILS_MODULE leads to from here? */
@@ -90,16 +90,19 @@ const placeIn = (value: Value | undefined) => {
   return declaration && placeOf(declaration);
 };
 
-/** Whether an import of UTILS_MODULE in the linted file reaches the package, and nothing before it. */
-const reachesPackage = (context: Rule.RuleContext, types: Types) => {
+/** `paths`, `baseUrl` and a `declare module` stand before the package, so none of it is reached. */
+const importableIn = (context: Rule.RuleContext, types: Types) => {
   const path = packageFile(context, types);
   const isDeclared = types.checker
     .getAmbientModules()
     .some(({ name }) => name === `"${UTILS_MODULE}"`);
-  if (path === undefined || isDeclared) return false;
+  if (path === undefined || isDeclared) return [];
   const options = types.program.getCompilerOptions();
   const { resolvedModule } = ts.resolveModuleName(UTILS_MODULE, context.filename, options, ts.sys);
-  return resolvedModule?.resolvedFileName === path;
+  if (resolvedModule?.resolvedFileName !== path) return [];
+  const module = moduleAt(types, path);
+  // The program does not hold the package where only a `require` names it.
+  return TRY_NAMES.filter(name => module === undefined || memberAt(types, module, [name]));
 };
 
 const placeOf = (node: ts.Node) => {
