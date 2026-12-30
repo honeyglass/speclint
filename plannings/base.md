@@ -365,7 +365,7 @@ The two contexts for JavaScript, both tried:
 | the error of `$try` is not lost | `speclint/trycause` | `'error'` | move |
 | no `.then` or `.catch` chain on a promise | `speclint/promisechain` | `'error'` | build, typed |
 | only `RefusalError` is thrown | `speclint/refusalthrow` | `'error'`, option for the classes | move, becomes typed |
-| `$try` comes only from `@honeyglass/utils/ts` | `speclint/tryimport` | `'error'`, option for the re-export file | build |
+| `$try` comes only from `@honeyglass/utils/ts` | `speclint/tryimport` | `'error'` | build |
 
 In sum: 12 rules to build, 5 to move.
 
@@ -548,7 +548,8 @@ thrown: `const { data } = await $try(work)`. Changes:
 - Add `trySync$`, which it does not know today.
 - Its exception for `void $try(…)` goes (the person, 2026-11-15). The case `void $try(work())`
   moves from the passing cases to the reported ones: 8 and 8 become 7 and 9.
-- It finds `$try` by the imported name and does not check the source; `tryimport` holds the source.
+- It finds `$try` by its origin in `@honeyglass/utils/ts`, which it asks of the TypeScript compiler.
+  In a file without types it finds it by the imported name and does not check the source.
 - Move `isTryCall` and `errorsOf` to `core/`.
 - Its message names no package today: see "Global constraints".
 
@@ -657,11 +658,10 @@ block".
 
 **Task 19: `tryimport`** (`try/`). `try-catch.md`: "Import … from `@honeyglass/utils/ts`", "never
 copy the module", "import them from the one file that re-exports".
-- Reports: an import of `$try`, `trySync$` or `anyError` from any other source, and a function or
-  variable declared under one of these names.
-- Option `reexport`: the path of the one file that re-exports them, matched as a suffix, as
-  `jsonparse` matches its helper's file. A relative import of that file passes, and so does the
-  re-export inside it. A `#…` import of it is reported.
+- Reports: the name `$try`, `trySync$` or `anyError` wherever it stands for anything but the helper of
+  that name in `@honeyglass/utils/ts`. It asks the TypeScript compiler where the value comes from.
+- Passes: a helper that own files hand on, under any path and any name. It has no option.
+- In a file without types only the direct import from the package passes.
 - A copy under another name stays invisible to this rule; the README says so.
 
 **Task 20: `promisechain`** (`try/`, typed). `try-catch.md`: "Never chain `.then` or `.catch`",
