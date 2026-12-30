@@ -232,7 +232,7 @@ rules: {
 | Block | Files | Holds |
 |---|---|---|
 | all | `**/*.{ts,mts,cts,tsx}` | the four plugins, registered once; the typescript-eslint parser with `projectService: true`; `linterOptions.noInlineConfig: true`; every core rule, the 28 that typescript-eslint switches off set `'off'`; every unicorn rule; every `@typescript-eslint/*` rule and every own rule, typed or not; the tag ban |
-| tests | the same endings, as `*.spec` and `*.test`, under `tests/` and under `mocks/` | `'@honeyglass/speclint/schemafile': 'off'`; task 4 adds this block |
+| tests | `**/*.{spec,test}.{ts,mts,cts,tsx}`, `**/tests/**/*.{ts,mts,cts,tsx}`, `**/mocks/**/*.{ts,mts,cts,tsx}` | `'@honeyglass/speclint/schemafile': 'off'`; task 4 adds this block |
 
 Written out from the presets, with these four differences:
 
@@ -1034,7 +1034,8 @@ What the base will report, counted in code without tests where one number stands
 | `promisechain` | 0 | 118 | |
 
 Across 9 repositories: `topcomment` 909 / 249, `commentlines` 689 / 72, a tag in a comment about
-4,200 (JavaScript files included).
+4,200. The count of tags holds JavaScript files, which the base does not check, so the base
+reports fewer.
 
 Per repository:
 
