@@ -643,7 +643,9 @@ copy the module", "import them from the one file that re-exports".
   asks the TypeScript compiler where the value comes from.
 - Passes: a helper that own files hand on, under any path and any name. It has no option.
 - Reports a `require(…)` that fetches one of the names, also from the package itself: the compiler
-  answers `any`. `await import(…)` and `import utils = require(…)` pass.
+  answers `any`. Three forms pass (the person, 2026-12-30): `import … from`, `export … from` and
+  `await import(…)`. One of the names that comes through an `import utils = require(…)` or an alias
+  `import x = utils.$try` is reported too, also when a file on the way holds that link.
 - In a file without types every one of the names is reported, the direct import too.
 - A copy under another name stays invisible to this rule; the README says so.
 
