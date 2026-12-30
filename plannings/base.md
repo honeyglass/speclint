@@ -386,7 +386,7 @@ In sum: 12 rules to build, 5 to move.
   10.4 or newer, `@honeyglass/utils`, and `typescript` 5.9.3 or newer, as far as
   typescript-eslint supports it. The lower bound of `typescript` is the last 5.x version (the
   person, 2026-12-29).
-  `engines.node` 22.13 or newer. No `catalog:`. No script that runs when a consumer installs the
+  `engines.node` 24.15 or newer. No `catalog:`. No script that runs when a consumer installs the
   package: no `prepare`, `prepack`, `prepublish`, `preinstall`, `install` or `postinstall`.
 - `package.json` and the lockfile are committed by the person: lean-code's commit tool refuses a
   commit that holds one of them. An implementer who needs a change there stops and says which.
