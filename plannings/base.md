@@ -638,15 +638,14 @@ block".
 
 **Task 19: `tryimport`** (`try/`). `try-catch.md`: "Import … from `@honeyglass/utils/ts`", "never
 copy the module", "import them from the one file that re-exports".
-- Reports: the name `$try`, `trySync$` or `anyError` wherever it stands for anything but the helper of
-  that name in `@honeyglass/utils/ts`, also as a member, `tools.$try`, and as a key of a pattern. It
-  asks the TypeScript compiler where the value comes from.
-- Passes: a helper that own files hand on, under any path and any name. It has no option.
-- Reports a `require(…)` that fetches one of the names, also from the package itself: the compiler
-  answers `any`. Three forms pass (the person, 2026-12-30): `import … from`, `export … from` and
-  `await import(…)`. One of the names that comes through an `import utils = require(…)` or an alias
-  `import x = utils.$try` is reported too, also when a file on the way holds that link.
-- In a file without types every one of the names is reported, the direct import too.
+- Goes over every occurrence of `$try`, `trySync$` and `anyError` in a file, and over no list of places
+  (the person, 2026-12-30). An occurrence passes in two cases: it is a type, or the TypeScript compiler
+  proves that it is the helper of that name in `@honeyglass/utils/ts` through one of three forms,
+  `import … from`, `export … from` or `await import(…)`. It reports everything else.
+- Passes: a helper that own files hand on by these forms, under any path and any name. It has no option.
+- Reports what only has such a name, as the key in `{ $try: run }` or a method, and a `require(…)` or an
+  `import x = …` that fetches a helper, also from the package itself.
+- In a file without types it reports every occurrence but a type, the direct import too.
 - A copy under another name stays invisible to this rule; the README says so.
 
 **Task 20: `promisechain`** (`try/`, typed). `try-catch.md`: "Never chain `.then` or `.catch`",
