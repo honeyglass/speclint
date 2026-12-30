@@ -78,19 +78,6 @@ const spec = {
       code: "import { z as zod } from 'zod';\nexport const Name = zod.string();",
       filename: MODULE,
     },
-    {
-      code: "import { z } from 'zod';\nexport const Name = z.string();",
-      filename: 'users/config.mjs',
-    },
-    ...[
-      'users/config.schema.js',
-      'users/config.schema.mjs',
-      'users/config.schema.cjs',
-      'users/config.schema.jsx',
-    ].map(filename => ({
-      code: "import { z } from 'zod';\nexport const Name = z.string();",
-      filename,
-    })),
   ].map(test => ({ ...test, errors: [{ messageId: 'call' }] })),
 } satisfies Spec;
 

@@ -104,7 +104,6 @@ it('lints the files of a consumer with recommended and a rule the consumer adds 
     'faults.ts @honeyglass/speclint/leadingnot',
     'faults.ts @honeyglass/speclint/nativetry',
     'faults.ts @honeyglass/speclint/refusalthrow',
-    'script.mjs no-undef',
   ]);
 });
 

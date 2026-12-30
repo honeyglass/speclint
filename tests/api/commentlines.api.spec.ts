@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { Linter } from 'eslint';
+import tseslint from 'typescript-eslint';
 import { commentlines } from '#comments';
 import type { Spec } from '#tester';
 import { runSpec } from '#tester';
@@ -157,11 +158,14 @@ it('ends the text of a block comment with a space and the closing mark', () => {
   );
 });
 
-it('reports from the first to the last line of the comment, also with the parser for JavaScript', () => {
+it('reports from the first to the last line of the comment', () => {
   const code = `#!/usr/bin/env node\n${line(7)}\n${CODE}\n/**\n${starred(6)}\n */\nconst b = <b>{/* ${bare(8)} */}</b>;`;
   const messages = new Linter().verify(code, {
     plugins: { own: { rules: { commentlines } } },
-    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
     rules: { 'own/commentlines': 'error' },
   });
   assert.deepEqual(

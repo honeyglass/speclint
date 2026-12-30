@@ -112,7 +112,7 @@ export const typesOf = (context: Rule.RuleContext, rule: string) => {
   return types;
 };
 
-/** The types of the file, or none where the run has no program for it, as for a `.mjs` file. */
+/** The types of the file, or none where the run has no program for it. */
 export const typesIn = (context: Rule.RuleContext) => {
   const services: unknown = context.sourceCode.parserServices;
   if (isTyped(services) === false) return undefined;

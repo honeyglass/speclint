@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { Linter } from 'eslint';
+import tseslint from 'typescript-eslint';
 import { topcomment } from '#comments';
 import type { Spec } from '#tester';
 import { runSpec } from '#tester';
@@ -40,7 +41,6 @@ const spec = {
       `const a = 1;\n\n// The end.`,
 
       `// Nothing here yet.`,
-      `/** @typedef {{ name: string }} Item */\n`,
 
       `#!/usr/bin/env node\n${IMPORT}`,
       `#!/usr/bin/env node\n\nconst a = 1;`,
@@ -92,7 +92,6 @@ const spec = {
       `// The door of the package.\n\nexport { a } from './a.ts';`,
       `// The door of the package.\n\n'use strict';`,
       `// The door of the package.\n\n@sealed\nexport class A {}`,
-      `/** @typedef {{ name: string }} Item */\n\nconst a = 1;`,
 
       `// The door of the package.\n\n// The limit of the API.\nconst a = 1;`,
       `// The door of the package.\n\n/** The limit of the API. */\nexport const a = 1;`,
@@ -147,12 +146,13 @@ it('reports a comment at the top of a file', () => {
 const linesOf = (code: string, option: object = {}) => {
   const messages = new Linter().verify(code, {
     plugins: { own: { rules: { topcomment } } },
+    languageOptions: { parser: tseslint.parser },
     rules: { 'own/topcomment': ['error', option] },
   });
   return messages.map(({ ruleId, line, endLine }) => ({ ruleId, line, endLine }));
 };
 
-it('reports on the comment, also with the parser for JavaScript', () => {
+it('reports on the comment', () => {
   const code = `#!/usr/bin/env node\n// @ts-check\n/*\n * The door.\n */\nimport './a.js';`;
   assert.deepEqual(linesOf(code), [{ ruleId: 'own/topcomment', line: 3, endLine: 5 }]);
 });

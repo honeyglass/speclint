@@ -118,7 +118,6 @@ const withoutHelper = {
       code: sample('export const parseJson = (text: string) => JSON.parse(text) as unknown;'),
       filename: HELPER_FILE,
     },
-    { code: 'export const read = text => JSON.parse(text);', filename: 'core/read.mjs' },
     { code: sample('type JSON = string | JSON[];\nconst value: JSON = JSON.parse(text);') },
     { code: sample('interface JSON { name: string }\nconst value: JSON = JSON.parse(text);') },
     { code: sample('const read = <JSON,>(text: string): JSON => JSON.parse(text);') },

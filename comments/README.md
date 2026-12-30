@@ -4,16 +4,16 @@ The rules about where a comment stands and what it holds.
 
 ## commentlines
 
-```js
+```ts
 /**
  * The server cuts a longer file without an error.
  *
- * @type {number}
+ * It sends the first 64 KiB.
  */
 export const LIMIT = 64 * 1024;
 ```
 
-This comment has one line of text: the empty line and the tag count as none.
+This comment has two lines of text: the empty line counts as none.
 
 `commentlines` reports a comment with 6 or more lines of text, from its first to its last line.
 The number is fixed. It has no fix: what to drop and where a reason belongs is a judgment.
@@ -58,7 +58,7 @@ It lets these through:
 - a comment directly above a first statement that is no import, also above `'use strict'` and
   `export … from`
 - every comment behind the first statement, also one between two imports
-- a comment in a file without a statement, such as a file of `@typedef` blocks
+- a comment in a file without a statement
 
 It has no fix: which declaration carries the reason is a judgment.
 
@@ -79,6 +79,6 @@ character of the comment, except `@license`:
 Not on it:
 
 - `@ts-ignore`, since `@ts-expect-error` does the same and reports itself once it is no longer needed
-- `@ts-nocheck`, which `recommended` also reports in TypeScript through `ban-ts-comment`
+- `@ts-nocheck`, which `recommended` also reports through `ban-ts-comment`
 - every comment for ESLint, such as `/* eslint-disable … */` and `/* global … */`: under
   `recommended` they have no effect, and ESLint reports each one itself

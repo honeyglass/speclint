@@ -97,7 +97,7 @@ export const typesOf = (context, rule) => {
         throw typesMissing(rule);
     return types;
 };
-/** The types of the file, or none where the run has no program for it, as for a `.mjs` file. */
+/** The types of the file, or none where the run has no program for it. */
 export const typesIn = (context) => {
     const services = context.sourceCode.parserServices;
     if (isTyped(services) === false)

@@ -44,9 +44,6 @@ const READY = [
   'no-script-url',
   '@typescript-eslint/no-implied-eval',
   'jsdoc/no-restricted-syntax',
-  'jsdoc/reject-any-type',
-  'jsdoc/reject-function-type',
-  'jsdoc/check-types',
 ];
 
 it('links every own rule to its README section', () => {

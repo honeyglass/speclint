@@ -32,7 +32,7 @@ export declare const typesOf: (context: Rule.RuleContext, rule: string) => {
     nodeOf: (node: Ancestor) => ts.Node;
     typeOf: (node: Ancestor) => ts.Type;
 };
-/** The types of the file, or none where the run has no program for it, as for a `.mjs` file. */
+/** The types of the file, or none where the run has no program for it. */
 export declare const typesIn: (context: Rule.RuleContext) => {
     program: ts.Program;
     checker: ts.TypeChecker;

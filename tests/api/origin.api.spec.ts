@@ -20,13 +20,6 @@ export const kept = async () => {
 };
 `;
 
-const useInJs = (callee: string) => `
-export const lost = read => {
-  const { data, error } = ${callee}(read());
-  return [data, error];
-};
-`;
-
 const TAKEN = ['tryawait', 'trycause'];
 const OWN = ['refusalthrow', 'tryimport'];
 const NAMED = ['tryimport'];
@@ -273,32 +266,6 @@ const WAYS: Record<string, Case[]> = {
     code,
     rules: [],
   })),
-  'a file without types, by the direct import alone': [
-    { file: 'r1.mjs', code: `import { $try } from '${PACKAGE}';${useInJs('$try')}`, rules: TAKEN },
-    {
-      file: 'r2.mjs',
-      code: `import { $try as attempt } from '${PACKAGE}';${useInJs('attempt')}`,
-      rules: TAKEN,
-    },
-    {
-      file: 'r3.cjs',
-      code: `const { $try } = require('${PACKAGE}');\nexports.run = $try;`,
-      rules: [],
-    },
-    {
-      file: 'r4.mjs',
-      code: `import { $try } from './core/try.ts';\nexport const run = $try;`,
-      rules: NAMED,
-    },
-    {
-      file: 'r5.mjs',
-      code: `import { $try } from '#core';\nexport const run = $try;`,
-      rules: NAMED,
-    },
-    { file: 'r6.mjs', code: `export { $try } from '${PACKAGE}';`, rules: NAMED },
-    { file: 'r7.mjs', code: `import { $try } from '${PACKAGE}';\nexport { $try };`, rules: NAMED },
-    { file: 'r8.mjs', code: `export const $try = () => 1;`, rules: NAMED },
-  ],
 };
 
 const found = await lintProject(RULES, {

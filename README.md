@@ -32,15 +32,9 @@ export default defineConfig([
 ]);
 ```
 
-A JavaScript file knows only the globals every runtime has, so `no-undef` reports `process` or
-`document` there. Install the package `globals`, import it, and add the globals of your runtime
-as the last block, `globals.node` or `globals.browser`:
-
-```ts
-{ languageOptions: { globals: globals.node } },
-```
-
 ## What your repository needs
+
+speclint checks TypeScript files only and gives a JavaScript file no rule.
 
 | Package             | Why                                                                                   |
 | :------------------ | :------------------------------------------------------------------------------------ |
@@ -62,8 +56,7 @@ as the last block, `globals.node` or `globals.browser`:
 ## The rules
 
 Each example shows code the rule reports, then the code to write instead, as it stands under every
-rule of `recommended`. Every rule is an error. The rules of `@typescript-eslint` run on TypeScript
-files only; a JavaScript file gets the rules that need no type information.
+rule of `recommended`. Every rule is an error.
 
 ### Types
 
@@ -855,9 +848,9 @@ of the file's path:
 #### `@honeyglass/speclint/schemafile`
 
 Every call on Zod stands in a `<name>.schema.ts` beside the module that reads the data. The endings
-`.schema.tsx`, `.schema.mts` and `.schema.cts` count too, and no JavaScript ending does. This covers a
-call that builds no schema, such as `z.prettifyError(error)`: export a function that makes it. The
-rule is off in test files, `tests/` and `mocks/`.
+`.schema.tsx`, `.schema.mts` and `.schema.cts` count too. This covers a call that builds no schema,
+such as `z.prettifyError(error)`: export a function that makes it. The rule is off in test files,
+`tests/` and `mocks/`.
 
 ```ts
 // reported, in user.ts
@@ -937,8 +930,7 @@ setTimeout(close, 100);
 
 #### `jsdoc/no-restricted-syntax`
 
-A comment in a TypeScript file takes no tag, `@deprecated` included: the signature says the
-parameters and the result.
+A comment takes no tag, `@deprecated` included: the signature says the parameters and the result.
 
 ```ts
 // reported
@@ -950,69 +942,9 @@ const firstOf = (names: string[]) => names[0];
 const firstOf = (names: string[]) => names[0];
 ```
 
-In a JavaScript file, the tags `@param`, `@returns`, `@type` and `@typedef` stay, since the type
-checker reads them. They carry a type and no text after it.
-
-```js
-// reported
-/**
- * @param {string} path - the path of the file
- * @throws {Error} when the path is empty
- */
-export const nameOf = path => path.slice(path.lastIndexOf('/') + 1);
-
-// instead
-/** @param {string} path */
-export const nameOf = path => path.slice(path.lastIndexOf('/') + 1);
-```
-
 > [!WARNING]
 > A pragma written as a JSDoc block, such as `/** @jsx h */`, is reported too. Write it with one
 > star: `/* @jsx h */`.
-
-#### `jsdoc/reject-any-type`
-
-It reports `{*}` too.
-
-```js
-// reported
-/** @type {any[]} */
-export const waiting = [];
-
-// instead
-/** @type {string[]} */
-export const waiting = [];
-```
-
-#### `jsdoc/reject-function-type`
-
-```js
-// reported
-/** @type {Function[]} */
-export const listeners = [];
-
-// instead
-/** @type {(() => void)[]} */
-export const listeners = [];
-```
-
-#### `jsdoc/check-types`
-
-It reports `{Object}`, and a primitive type in upper case such as `{String}`.
-
-> [!WARNING]
-> `eslint --fix` turns `{Object}` into `{object}`, which says as little. Write the shape, or
-> `{unknown}` where it is uncertain.
-
-```js
-// reported
-/** @param {Object} user */
-export const nameOf = user => user.name;
-
-// instead
-/** @param {{ name: string }} user */
-export const nameOf = user => user.name;
-```
 
 #### `@honeyglass/speclint/commentlines`
 
@@ -1321,9 +1253,9 @@ see.
 ### The other rules
 
 These come from two presets, `recommended` of `@eslint/js` and `strictTypeChecked` of
-typescript-eslint. Their official pages show the examples. In a TypeScript file the core rules that
-`strictTypeChecked` switches off are off here too: a rule of typescript-eslint replaces them, or
-the compiler reports the same.
+typescript-eslint. Their official pages show the examples. The core rules that `strictTypeChecked`
+switches off are off here too: a rule of typescript-eslint replaces them, or the compiler reports
+the same.
 
 `recommended` differs from the two presets in four rules:
 
@@ -1337,24 +1269,17 @@ the compiler reports the same.
 <details>
 <summary>The rules of ESLint's core</summary>
 
-- [`constructor-super`](https://eslint.org/docs/latest/rules/constructor-super)
 - [`for-direction`](https://eslint.org/docs/latest/rules/for-direction)
-- [`getter-return`](https://eslint.org/docs/latest/rules/getter-return)
 - [`no-async-promise-executor`](https://eslint.org/docs/latest/rules/no-async-promise-executor)
 - [`no-case-declarations`](https://eslint.org/docs/latest/rules/no-case-declarations)
-- [`no-class-assign`](https://eslint.org/docs/latest/rules/no-class-assign)
 - [`no-compare-neg-zero`](https://eslint.org/docs/latest/rules/no-compare-neg-zero)
 - [`no-cond-assign`](https://eslint.org/docs/latest/rules/no-cond-assign)
-- [`no-const-assign`](https://eslint.org/docs/latest/rules/no-const-assign)
 - [`no-constant-binary-expression`](https://eslint.org/docs/latest/rules/no-constant-binary-expression)
 - [`no-constant-condition`](https://eslint.org/docs/latest/rules/no-constant-condition)
 - [`no-control-regex`](https://eslint.org/docs/latest/rules/no-control-regex)
 - [`no-debugger`](https://eslint.org/docs/latest/rules/no-debugger)
 - [`no-delete-var`](https://eslint.org/docs/latest/rules/no-delete-var)
-- [`no-dupe-args`](https://eslint.org/docs/latest/rules/no-dupe-args)
-- [`no-dupe-class-members`](https://eslint.org/docs/latest/rules/no-dupe-class-members)
 - [`no-dupe-else-if`](https://eslint.org/docs/latest/rules/no-dupe-else-if)
-- [`no-dupe-keys`](https://eslint.org/docs/latest/rules/no-dupe-keys)
 - [`no-duplicate-case`](https://eslint.org/docs/latest/rules/no-duplicate-case)
 - [`no-empty`](https://eslint.org/docs/latest/rules/no-empty)
 - [`no-empty-character-class`](https://eslint.org/docs/latest/rules/no-empty-character-class)
@@ -1363,40 +1288,28 @@ the compiler reports the same.
 - [`no-ex-assign`](https://eslint.org/docs/latest/rules/no-ex-assign)
 - [`no-extra-boolean-cast`](https://eslint.org/docs/latest/rules/no-extra-boolean-cast)
 - [`no-fallthrough`](https://eslint.org/docs/latest/rules/no-fallthrough)
-- [`no-func-assign`](https://eslint.org/docs/latest/rules/no-func-assign)
 - [`no-global-assign`](https://eslint.org/docs/latest/rules/no-global-assign)
-- [`no-import-assign`](https://eslint.org/docs/latest/rules/no-import-assign)
 - [`no-invalid-regexp`](https://eslint.org/docs/latest/rules/no-invalid-regexp)
 - [`no-irregular-whitespace`](https://eslint.org/docs/latest/rules/no-irregular-whitespace)
 - [`no-loss-of-precision`](https://eslint.org/docs/latest/rules/no-loss-of-precision)
 - [`no-misleading-character-class`](https://eslint.org/docs/latest/rules/no-misleading-character-class)
-- [`no-new-native-nonconstructor`](https://eslint.org/docs/latest/rules/no-new-native-nonconstructor)
 - [`no-nonoctal-decimal-escape`](https://eslint.org/docs/latest/rules/no-nonoctal-decimal-escape)
-- [`no-obj-calls`](https://eslint.org/docs/latest/rules/no-obj-calls)
 - [`no-octal`](https://eslint.org/docs/latest/rules/no-octal)
 - [`no-prototype-builtins`](https://eslint.org/docs/latest/rules/no-prototype-builtins)
-- [`no-redeclare`](https://eslint.org/docs/latest/rules/no-redeclare)
 - [`no-regex-spaces`](https://eslint.org/docs/latest/rules/no-regex-spaces)
 - [`no-self-assign`](https://eslint.org/docs/latest/rules/no-self-assign)
-- [`no-setter-return`](https://eslint.org/docs/latest/rules/no-setter-return)
 - [`no-shadow-restricted-names`](https://eslint.org/docs/latest/rules/no-shadow-restricted-names)
 - [`no-sparse-arrays`](https://eslint.org/docs/latest/rules/no-sparse-arrays)
-- [`no-this-before-super`](https://eslint.org/docs/latest/rules/no-this-before-super)
 - [`no-unassigned-vars`](https://eslint.org/docs/latest/rules/no-unassigned-vars)
-- [`no-undef`](https://eslint.org/docs/latest/rules/no-undef)
 - [`no-unexpected-multiline`](https://eslint.org/docs/latest/rules/no-unexpected-multiline)
-- [`no-unreachable`](https://eslint.org/docs/latest/rules/no-unreachable)
 - [`no-unsafe-finally`](https://eslint.org/docs/latest/rules/no-unsafe-finally)
-- [`no-unsafe-negation`](https://eslint.org/docs/latest/rules/no-unsafe-negation)
 - [`no-unsafe-optional-chaining`](https://eslint.org/docs/latest/rules/no-unsafe-optional-chaining)
 - [`no-unused-labels`](https://eslint.org/docs/latest/rules/no-unused-labels)
 - [`no-unused-private-class-members`](https://eslint.org/docs/latest/rules/no-unused-private-class-members)
-- [`no-unused-vars`](https://eslint.org/docs/latest/rules/no-unused-vars)
 - [`no-useless-assignment`](https://eslint.org/docs/latest/rules/no-useless-assignment)
 - [`no-useless-backreference`](https://eslint.org/docs/latest/rules/no-useless-backreference)
 - [`no-useless-catch`](https://eslint.org/docs/latest/rules/no-useless-catch)
 - [`no-useless-escape`](https://eslint.org/docs/latest/rules/no-useless-escape)
-- [`no-with`](https://eslint.org/docs/latest/rules/no-with)
 - [`prefer-rest-params`](https://eslint.org/docs/latest/rules/prefer-rest-params)
 - [`prefer-spread`](https://eslint.org/docs/latest/rules/prefer-spread)
 - [`require-yield`](https://eslint.org/docs/latest/rules/require-yield)
