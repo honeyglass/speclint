@@ -70,7 +70,32 @@ const COPIES = {
 
 type Case = { file: string; code: string; rules: string[] };
 
-const CREATE_REQUIRE = `import module, { createRequire } from 'node:module';\n`;
+/** The ways to a `require`: the file, what it writes before the call, and the function it calls. */
+const LOADERS = [
+  { file: 'global.cts', before: '', load: 'require' },
+  { file: 'global.ts', before: '', load: 'require' },
+  {
+    file: 'const.mts',
+    before: `import { createRequire } from 'node:module';\nconst require = createRequire(import.meta.url);\n`,
+    load: 'require',
+  },
+  {
+    file: 'let.ts',
+    before: `import module from 'node:module';\nlet load = module.createRequire(import.meta.url);\n`,
+    load: 'load',
+  },
+  {
+    file: 'var.cts',
+    before: `import { createRequire as create } from 'node:module';\nvar load = create(__filename);\n`,
+    load: 'load',
+  },
+  { file: 'module.cts', before: '', load: 'module.require' },
+  {
+    file: 'own.ts',
+    before: `const require = (path: string): any => path;\n`,
+    load: 'require',
+  },
+];
 
 const WAYS: Record<string, Case[]> = {
   'a helper straight from the package': [
@@ -119,7 +144,7 @@ const WAYS: Record<string, Case[]> = {
     { file: 'g1.ts', code: `import { $try } from './chain/a.ts';${use('$try')}`, rules: TAKEN },
     { file: 'g2.ts', code: `import { step } from './chain/a.ts';${use('step')}`, rules: TAKEN },
   ],
-  'a helper of a require or an import()': [
+  'a helper of an import()': [
     ...[PACKAGE, '#core', '$lib/try', './core/common.cts'].flatMap((path, i) => [
       {
         file: `h${i}.ts`,
@@ -127,8 +152,8 @@ const WAYS: Record<string, Case[]> = {
         rules: TAKEN,
       },
       {
-        file: `i${i}.cts`,
-        code: `const { $try: attempt } = require('${path}');${use('attempt')}`,
+        file: `i${i}.mts`,
+        code: `const { $try: attempt } = await import('${path}');${use('attempt')}`,
         rules: TAKEN,
       },
     ]),
@@ -142,26 +167,55 @@ const WAYS: Record<string, Case[]> = {
       code: `const { utils: { $try } } = await import('#core');${use('$try')}`,
       rules: TAKEN,
     },
+    { file: 'j3.ts', code: use(`(await import('#core')).attempt`), rules: TAKEN },
+    { file: 'j4.ts', code: use(`(await import('${PACKAGE}')).$try`), rules: TAKEN },
+  ],
+  'a helper of an import = require()': [
     {
-      file: 'j3.ts',
-      code: `const path = '#core';\nconst { $try } = await import(path);${use('$try')}`,
-      rules: TAKEN,
-    },
-    { file: 'j4.cts', code: use(`require('${PACKAGE}').$try`), rules: TAKEN },
-    {
-      file: 'j5.ts',
-      code: `${CREATE_REQUIRE}const require = createRequire(import.meta.url);\nconst { $try } = require('${PACKAGE}');${use('$try')}`,
-      rules: TAKEN,
-    },
-    {
-      file: 'j6.ts',
-      code: `${CREATE_REQUIRE}const require = module.createRequire(import.meta.url);\nconst { $try } = require('#core');${use('$try')}`,
+      file: 'import.cts',
+      code: `import utils = require('${PACKAGE}');${use('utils.$try')}`,
       rules: TAKEN,
     },
     {
-      file: 'j7.cts',
+      file: 'import.mts',
+      code: `import tools = require('#core');${use('tools.attempt')}`,
+      rules: TAKEN,
+    },
+    {
+      file: 'handed.cts',
+      code: `import { $try as attempt } from './core/common.cts';${use('attempt')}`,
+      rules: TAKEN,
+    },
+    {
+      file: 'alias.cts',
       code: `import utils = require('${PACKAGE}');\nimport $try = utils.$try;${use('$try')}`,
       rules: TAKEN,
+    },
+  ],
+  'a helper of a require(), also of the package itself': LOADERS.flatMap(
+    ({ file, before, load }) => {
+      const call = `${load}('${PACKAGE}')`;
+      return [
+        { file: `pattern/${file}`, code: `${before}const { $try } = ${call};${use('$try')}` },
+        {
+          file: `renamed/${file}`,
+          code: `${before}const { $try: attempt } = ${call};${use('attempt')}`,
+        },
+        { file: `kept/${file}`, code: `${before}const utils = ${call};${use('utils.$try')}` },
+        { file: `called/${file}`, code: `${before}${use(`${call}.$try`)}` },
+      ].map(loaded => ({ ...loaded, rules: OWN }));
+    },
+  ),
+  'an import() of a path the compiler does not read': [
+    {
+      file: 'path.ts',
+      code: `const path = '#core';\nconst { $try } = await import(path);${use('$try')}`,
+      rules: OWN,
+    },
+    {
+      file: 'namespace.ts',
+      code: `import * as utils from '${PACKAGE}';\nconst { $try } = await import(utils);${use('$try')}`,
+      rules: OWN,
     },
   ],
   'a helper on a namespace': [
@@ -205,16 +259,22 @@ const WAYS: Record<string, Case[]> = {
       rules: OWN,
     },
     {
-      file: 'm3.cts',
-      code: `const { $try } = require('./copy/copy.ts');${use('$try')}`,
-      rules: OWN,
-    },
-    {
-      file: 'm4.ts',
+      file: 'm3.ts',
       code: `import type { $try } from './copy/copy.ts';\nexport type Run = typeof $try;`,
       rules: NAMED,
     },
+    {
+      file: 'm4.ts',
+      code: `import * as copies from './copy/copy.ts';${use('copies.$try')}`,
+      rules: OWN,
+    },
+    { file: 'm5.ts', code: use(`(await import('./copy/copy.ts')).$try`), rules: OWN },
   ],
+  'a helper that the code hands around': [
+    `const tools = {\n  $try: async (work: unknown) => work,\n};\nexport const run = tools.$try(1);`,
+    `import type * as utils from '${PACKAGE}';\nexport const run = (tools: typeof utils) => tools.$try(1);`,
+    `import * as utils from '${PACKAGE}';\nconst tools = utils;\nexport const run = tools.$try(1);`,
+  ].map((code, i) => ({ file: `around${i}.ts`, code, rules: NAMED })),
   'a self-written value': [
     `export const $try = async (work: unknown) => work;`,
     `export function $try() {}`,
@@ -225,8 +285,6 @@ const WAYS: Record<string, Case[]> = {
     `export const run = ($try: () => string) => $try();`,
     `import * as utils from '${PACKAGE}';\nexport const { $try } = utils;`,
     `import { $try as attempt } from '${PACKAGE}';\nexport const $try = attempt;`,
-    `const require = (path: string) => ({ $try: path });\nexport const { $try } = require('#core');`,
-    `export const load = (require: (path: string) => { $try: string }) => {\n  const { $try } = require('#core');\n  return $try;\n};`,
     `declare module '${PACKAGE}' {\n  export function $try(work: string): string;\n}\nexport {};`,
   ].map((code, i) => ({ file: `n${i}.ts`, code, rules: NAMED })),
   'another value of the package': [
@@ -251,12 +309,7 @@ const WAYS: Record<string, Case[]> = {
       code: `const { $try } = await import('other-package');${use('$try')}`,
       rules: OWN,
     },
-    {
-      file: 'p4.cts',
-      code: `const { $try } = require('other-package');${use('$try')}`,
-      rules: OWN,
-    },
-    { file: 'p5.ts', code: `export { $try } from 'other-package';`, rules: NAMED },
+    { file: 'p4.ts', code: `export { $try } from 'other-package';`, rules: NAMED },
   ],
   'a helper a foreign package hands on': [
     { file: 'q1.ts', code: `import { $try } from 'hands-on';${use('$try')}`, rules: TAKEN },
@@ -299,11 +352,15 @@ for (const [way, cases] of Object.entries(WAYS)) {
 const NAMED_ORIGINS = [
   { file: 'l0.ts', origin: 'copy/copy.ts:1' },
   { file: 'l2.ts', origin: 'copy/copy.ts:1' },
-  { file: 'm3.cts', origin: 'copy/copy.ts:1' },
+  { file: 'm2.ts', origin: 'copy/copy.ts:1' },
+  { file: 'm4.ts', origin: 'copy/copy.ts:1' },
+  { file: 'around0.ts', origin: 'around0.ts:2' },
   { file: 'n0.ts', origin: 'n0.ts:1' },
   { file: 'n5.ts', origin: 'n5.ts:1' },
   { file: 'o1.ts', origin: "the helper 'trySync$' of that package" },
-  { file: 'p5.ts', origin: 'node_modules/other-package/index.d.ts:1' },
+  { file: 'p4.ts', origin: 'node_modules/other-package/index.d.ts:1' },
+  { file: 'pattern/global.cts', origin: 'pattern/global.cts:1' },
+  { file: 'called/global.cts', origin: 'the compiler finds no declaration of it' },
 ];
 
 for (const { file, origin } of NAMED_ORIGINS) {
@@ -319,7 +376,6 @@ for (const { file, origin } of NAMED_ORIGINS) {
 }
 
 const DIRECT = `import { $try } from '${PACKAGE}';${use('$try')}`;
-const REQUIRED = `const { $try } = require('${PACKAGE}');${use('$try')}`;
 
 /** `unresolved` holds the files whose message says that an import from the package gives no helper. */
 type Setup = Project & { rules: Record<string, string[]>; unresolved?: Record<string, string> };
@@ -338,22 +394,44 @@ const SETUPS: Record<string, Setup> = {
     rules: { 'use.ts': TAKEN },
   },
   'the package in a project that only requires it': {
-    files: {
-      'use.cts': REQUIRED,
-      'other.cts': `const { parseJson: $try } = require('${PACKAGE}');\n$try;`,
-    },
-    rules: { 'use.cts': TAKEN, 'other.cts': NAMED },
+    files: { 'use.cts': `const { $try } = require('${PACKAGE}');${use('$try')}` },
+    rules: { 'use.cts': OWN },
   },
   'no package at all': {
     utils: 'missing',
     files: {
       'use.ts': DIRECT,
-      'use.cts': REQUIRED,
       'core.ts': `export { $try } from '${PACKAGE}';`,
       'far.ts': `import { $try } from './core.ts';\nexport const run = $try;`,
     },
-    rules: { 'use.ts': OWN, 'use.cts': OWN, 'core.ts': NAMED, 'far.ts': NAMED },
-    unresolved: { 'use.ts': NOWHERE, 'use.cts': NOWHERE, 'core.ts': NOWHERE, 'far.ts': NOWHERE },
+    rules: { 'use.ts': OWN, 'core.ts': NAMED, 'far.ts': NAMED },
+    unresolved: { 'use.ts': NOWHERE, 'core.ts': NOWHERE, 'far.ts': NOWHERE },
+  },
+  'an installed package without type declarations': {
+    utils: 'missing',
+    files: {
+      'use.ts': DIRECT,
+      'node_modules/@honeyglass/utils/package.json': {
+        ...manifestOf('@honeyglass/utils'),
+        exports: { './ts': './index.js' },
+      },
+      'node_modules/@honeyglass/utils/index.js': `export const $try = async work => ({ data: await work, error: null });\n`,
+    },
+    rules: { 'use.ts': OWN },
+    unresolved: { 'use.ts': NOWHERE },
+  },
+  'an installed package whose type declarations are no module': {
+    utils: 'missing',
+    files: {
+      'use.ts': DIRECT,
+      'node_modules/@honeyglass/utils/package.json': {
+        ...manifestOf('@honeyglass/utils'),
+        exports: { './ts': './index.d.ts' },
+      },
+      'node_modules/@honeyglass/utils/index.d.ts': `declare function trySync$(work: unknown): unknown;\n`,
+    },
+    rules: { 'use.ts': OWN },
+    unresolved: { 'use.ts': NOWHERE },
   },
   'a version of the package that lacks one of the names': {
     utils: 'missing',
@@ -409,17 +487,35 @@ const SETUPS: Record<string, Setup> = {
   },
   'a type another file declares for all': {
     files: {
-      'types.ts': `declare global {\n  interface anyError { message: string }\n  type trySync$ = string;\n}\nexport {};`,
+      'types.ts': `declare global {\n  interface anyError { message: string }\n  type trySync$ = string;\n  interface Given { message: string }\n}\nexport {};`,
       'interface.ts': `export const read = (error: anyError) => error.message;`,
       'alias.ts': `export const name: trySync$ = 'read';`,
+      'given.ts': `export type { Given as anyError };`,
     },
-    rules: { 'types.ts': [], 'interface.ts': [], 'alias.ts': [] },
+    rules: { 'types.ts': [], 'interface.ts': [], 'alias.ts': [], 'given.ts': [] },
+  },
+  'a type an export gives the name of a helper': {
+    files: {
+      'alias.ts': `type Own = string;\nexport type { Own as anyError };`,
+      'interface.ts': `interface Own { message: string }\nexport { type Own as $try };`,
+      'merged.ts': `interface Own { message: string }\nconst Own = 1;\nexport { Own as $try };`,
+      'imported.ts': `import type { Own } from './types.ts';\nexport type { Own as anyError };`,
+      'from.ts': `export type { Own as anyError } from './types.ts';`,
+      'types.ts': `export type Own = string;`,
+    },
+    rules: {
+      'alias.ts': [],
+      'interface.ts': [],
+      'merged.ts': NAMED,
+      'imported.ts': NAMED,
+      'from.ts': NAMED,
+    },
   },
   'an own file that paths gives the name of the package': {
     options: { paths: { [PACKAGE]: ['./own.ts'] } },
-    files: { 'use.ts': DIRECT, 'use.cts': REQUIRED, 'own.ts': COPY },
-    rules: { 'use.ts': OWN, 'use.cts': OWN },
-    unresolved: { 'use.ts': 'own.ts:1.', 'use.cts': 'own.ts:1.' },
+    files: { 'use.ts': DIRECT, 'own.ts': COPY },
+    rules: { 'use.ts': OWN },
+    unresolved: { 'use.ts': 'own.ts:1.' },
   },
   'a copy in a foreign package that paths gives the name of the package': {
     options: { paths: { [PACKAGE]: ['./node_modules/other-package/index.d.ts'] } },

@@ -19,7 +19,7 @@ const TSCONFIG = {
     skipLibCheck: true,
     types: ['node'],
   },
-  include: ['**/*.ts', '**/*.cts'],
+  include: ['**/*.ts', '**/*.mts', '**/*.cts'],
 };
 
 /** A value that is no text stands in its file as JSON. */

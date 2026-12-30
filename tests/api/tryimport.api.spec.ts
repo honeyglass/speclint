@@ -17,29 +17,38 @@ const VALID = [
   `import { $try, trySync$, anyError, RefusalError } from '@honeyglass/utils/ts';`,
   `import { '$try' as attempt } from '@honeyglass/utils/ts';`,
   `import type { $try } from '@honeyglass/utils/ts';`,
-  `import { attempt } from './attempt.ts';\nexport { attempt };`,
-  `import * as helpers from './try.ts';\nawait helpers.$try(work);`,
-  `import helpers from './try.ts';\nimport './try.ts';`,
-  `import path = require('node:path');\nimport join = path.join;\nexport { path };`,
-  `const { $try } = require('@honeyglass/utils/ts');`,
-  `declare const require: NodeJS.Require;\nconst { $try } = require('@honeyglass/utils/ts');`,
   `const { $try: attempt } = await import('@honeyglass/utils/ts');`,
   `const { $try = run } = await import('@honeyglass/utils/ts');`,
   `const { $try: attempt } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
   `const attempt = (await import('@honeyglass/utils/ts')).$try;`,
-  `const $try = require('@honeyglass/utils/ts').$try;`,
+  `import * as utils from '@honeyglass/utils/ts';\nawait utils.$try(work);\nawait utils?.['$try'](work);`,
+  `import * as utils from '@honeyglass/utils/ts';\nconst { $try: attempt } = utils;`,
+  `import utils = require('@honeyglass/utils/ts');\nawait utils.$try(work);`,
+  `const utils = await import('@honeyglass/utils/ts');\nawait utils.$try(work);`,
+  `export { $try } from '@honeyglass/utils/ts';`,
+  `export { $try as attempt } from '@honeyglass/utils/ts';`,
+  `import { $try } from '@honeyglass/utils/ts';\nexport { $try };`,
+  `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt };`,
+];
+
+// Nothing here holds a value under the name of a helper.
+const UNNAMED = [
+  `import { attempt } from './attempt.ts';\nexport { attempt };`,
+  `import helpers from './try.ts';\nimport './try.ts';`,
+  `import path = require('node:path');\nimport join = path.join;\nexport { path };`,
   `const { readFile } = require('node:fs');\nconst text = await import(path);\nlet size;`,
-  `const { size } = require();\nconst [first] = require('./list.cjs');`,
   `export * from '@honeyglass/utils/ts';`,
   `export * as helpers from '@honeyglass/utils/ts';`,
   `export { parseJson } from '@honeyglass/utils/ts';\nexport const size = 1;\nexport {};`,
 
   `type anyError = Error;`,
+  `type Own = string;\nexport type { Own as anyError };`,
   `interface anyError { message: string }`,
   `const read = <anyError,>(error: anyError) => error;`,
   `enum Step { $try }`,
   `class Runner { $try() {} }\nconst runner = { $try: 1, trySync$() {} };`,
-  `const { $try: attempt } = helpers;\nconst attempt2 = helpers.$try;`,
+  `class Runner { #$try = 1; read() { return this.#$try; } }`,
+  `const { [name]: attempt, ...others } = helpers;\nconst attempt2 = helpers[name];`,
   `const attempt = async (work: () => Promise<string>) => ({ data: await work(), error: null });`,
 ];
 
@@ -64,13 +73,24 @@ const WRONG = [
   `const $try = require('./try.cjs');`,
   `const $try = require('./attempt.cjs').attempt;`,
   `const { attempt: $try = run } = require('./attempt.cjs');`,
+  `const { $try } = require('@honeyglass/utils/ts');`,
+  `declare const require: NodeJS.Require;\nconst { $try } = require('@honeyglass/utils/ts');`,
+
+  `import * as helpers from './try.ts';\nawait helpers.$try(work);`,
+  `await require('@honeyglass/utils/ts').$try(work);`,
+  `const utils = require('@honeyglass/utils/ts');\nawait utils.$try(work);`,
+  `await helpers['$try'](work);`,
+  `const attempt = helpers.$try;`,
+  `const { $try: attempt } = helpers;`,
+  `const { tools: { $try: attempt = run } } = helpers;`,
+  `const read = ({ $try: attempt }: Helpers) => attempt;`,
+  `let attempt;\n({ $try: attempt } = helpers);`,
 
   ...NAMES.map(name => `function ${name}() {}`),
   ...NAMES.map(name => `const ${name} = () => true;`),
   `let $try = (work: unknown) => work;`,
   `var $try;`,
   `const $try = ((work: unknown) => work) as Attempt;`,
-  `const $try = helpers.$try;`,
   `export const $try = 1;`,
   `const $try = () => 1;\nexport { $try };`,
   `declare function $try(work: unknown): unknown;`,
@@ -123,14 +143,8 @@ const WRONG = [
 const TWICE = [
   `const $try = 1;\nconst read = ($try: string) => $try;`,
   `async function $try(work: string): Promise<string>;\nasync function $try(work: unknown) {\n  return work;\n}`,
-];
-
-const HANDED_ON = [
-  `export { $try } from '@honeyglass/utils/ts';`,
-  `export { $try as attempt } from '@honeyglass/utils/ts';`,
-  `import { $try } from '@honeyglass/utils/ts';\nexport { $try };`,
-  `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt };`,
-  `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt as $try };`,
+  `const $try = helpers.$try;`,
+  `const $try = require('@honeyglass/utils/ts').$try;`,
 ];
 
 const casesOf = (codes: string[]) => codes.map(code => ({ code }));
@@ -144,17 +158,28 @@ it('reports a name of a helper that stands for another value', () => {
   const failures = runSpec('tryimport', {
     ...spec,
     typed,
-    valid: casesOf([...VALID, ...HANDED_ON]),
+    valid: casesOf([
+      ...VALID,
+      `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt as $try };`,
+      ...UNNAMED,
+    ]),
     invalid: [...wrongOf(WRONG, 'origin'), ...wrongOf(TWICE, 'origin', 2)],
   });
   assert.deepEqual(failures, []);
 });
 
-it('lets only the direct import pass in a file without types', () => {
+it('reports each name of a helper in a file without types, the direct import too', () => {
+  const forms = [
+    ...NAMES.map(name => `import { ${name} } from '@honeyglass/utils/ts';`),
+    `import { $try as attempt } from '@honeyglass/utils/ts';\nawait attempt(work);`,
+    `export { $try as attempt } from '@honeyglass/utils/ts';`,
+    `const { $try } = await import('@honeyglass/utils/ts');`,
+    `import utils = require('@honeyglass/utils/ts');\nawait utils.$try(work);`,
+  ];
   const failures = runSpec('tryimport', {
     ...spec,
-    valid: casesOf(VALID),
-    invalid: [...wrongOf([...WRONG, ...HANDED_ON], 'untyped'), ...wrongOf(TWICE, 'untyped', 2)],
+    valid: casesOf(UNNAMED),
+    invalid: [...wrongOf([...forms, ...WRONG], 'untyped'), ...wrongOf(TWICE, 'untyped', 2)],
   });
   assert.deepEqual(failures, []);
 });
@@ -164,5 +189,4 @@ it('names the package to import from', () => {
   const errors = [{ message: /Import '\$try' from '@honeyglass\/utils\/ts'/ }];
   const invalid = [{ code, errors }];
   assert.deepEqual(runSpec('tryimport', { ...spec, typed, valid: [], invalid }), []);
-  assert.deepEqual(runSpec('tryimport', { ...spec, valid: [], invalid }), []);
 });

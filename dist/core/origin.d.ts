@@ -10,12 +10,15 @@ export type Origin = {
     importable?: string[];
 };
 /** The origin of what a definition names. */
-export declare const originOf: (context: Rule.RuleContext, types: Types | undefined, def: Scope.Definition) => Origin;
+export declare const originOf: (context: Rule.RuleContext, types: Types, def: Scope.Definition) => Origin;
 /** The origin of a name without a definition in the file, such as the one of an `export … from`. */
-export declare const originAt: (context: Rule.RuleContext, types: Types | undefined, node: Ancestor) => Origin;
+export declare const originAt: (context: Rule.RuleContext, types: Types, node: Ancestor) => Origin;
+/** The origin of what a member access, or a property of a pattern, reads from its holder. */
+export declare const originOfMember: (context: Rule.RuleContext, types: Types, { node, holder }: {
+    node: Ancestor;
+    holder: Ancestor;
+}) => Origin;
 /** Whether a name without a definition in the file stands for a type alone, as a global interface. */
-export declare const isTypeAt: (types: Types | undefined, node: Ancestor) => boolean;
-/** The helper a call runs, past an import, a namespace, a `require` and an `import()`. */
+export declare const isTypeAt: (types: Types, node: Ancestor) => boolean;
+/** The helper a call runs, past an import, a namespace and an `import()`. */
 export declare const calledHelper: (context: Rule.RuleContext, types: Types, callee: Ancestor) => string | undefined;
-/** The name a definition takes from a module, by an import, a `require` or an `import()`. */
-export declare const takenName: (context: Rule.RuleContext, def: Scope.Definition) => string | number | bigint | boolean | RegExp | null | undefined;

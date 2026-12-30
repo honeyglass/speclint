@@ -1,6 +1,6 @@
 import { PASSING_ASSIGNMENTS, TRY_HELPERS } from "./limits.js";
 import { calledHelper } from "./origin.js";
-import { keyOf, originalName, originalNode, readsOfVariable, typesIn, usageOf, variableOf, } from "./resolver.js";
+import { keyOf, readsOfVariable, typesIn, usageOf, variableOf } from "./resolver.js";
 /** With a second argument, `{ or, expected }`, `$try` answers no error: it throws each one nobody expects. */
 export const isTryCall = (context, node) => node.type === 'CallExpression' &&
     node.arguments.length === 1 &&
@@ -9,18 +9,8 @@ export const isTryCall = (context, node) => node.type === 'CallExpression' &&
 export const isAsyncTryCall = (context, node) => node.type === 'CallExpression' && helperOf(context, node.callee) === '$try';
 const helperOf = (context, callee) => {
     const types = typesIn(context);
-    const name = types === undefined ? importedName(context, callee) : calledHelper(context, types, callee);
+    const name = types && calledHelper(context, types, callee);
     return TRY_HELPERS.has(name) ? name : undefined;
-};
-/** Without types, the name alone tells a helper, whatever module it comes from. */
-const importedName = (context, callee) => isOwnFunction(context, callee) ? undefined : originalName(context, callee);
-const isOwnFunction = (context, callee) => {
-    const { type } = originalNode(context, callee);
-    if (type === 'ArrowFunctionExpression' || type === 'FunctionExpression')
-        return true;
-    if (callee.type !== 'Identifier')
-        return false;
-    return variableOf(context, callee)?.defs[0]?.type === 'FunctionName';
 };
 /** The nodes that stand for the error of a `$try` call, those that only hand it to an alias included. */
 export const errorsOf = (context, call) => {

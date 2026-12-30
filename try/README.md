@@ -28,8 +28,8 @@ const { data: text } = await utils.$try(read()); // reported: the error is lost
 - what only has the name of a helper: a copy, a parameter, a `declare const`, `const { $try } = utils`
   on a namespace, a name the file does not declare. `tryimport` reports the name
 
-In a file without types, such as a `.mjs` file under `recommended`, these two rules take a function for
-a helper by its imported name, whatever module it comes from. They do not see `utils.$try(work())` there.
+A `require(…)` answers `any` to the compiler, so they see no helper behind it, the real package included.
+In a file linted without types they see none at all. `tryimport` reports the names in both.
 
 ## nativetry
 
@@ -194,13 +194,29 @@ refuses `await` on it. Give that `then` the parameters of the promise's own:
 but the helper of that name in `@honeyglass/utils/ts`. It has no fix: an import to add and a copy to
 delete are more than one place.
 
+It asks the TypeScript compiler one question: does this value come from the package? These four forms
+pass, since they are the ones the compiler resolves. The rule holds no list of them:
+
+```ts
+import { $try } from '@honeyglass/utils/ts';
+export { $try } from '@honeyglass/utils/ts';
+const { $try } = await import('@honeyglass/utils/ts');
+import utils = require('@honeyglass/utils/ts'); // where the tsconfig.json allows it
+```
+
+It asks wherever the file declares or uses one of the names, reads it as a member, `utils.$try`, or
+takes it by a key of a pattern, `const { $try: attempt } = utils`.
+
 | The value | Example | |
 | :-- | :-- | :-- |
 | straight from the package, also renamed | `import { $try as attempt } from '@honeyglass/utils/ts'` | passes |
 | from a file that hands it on, whatever the path to it | `from '../core/try.ts'`, `from '#core'`, `from '$lib/try'` | passes |
 | handed on under another name, or through several files | `import { attempt as $try } from '#core'` | passes |
-| from a `require` or an `import()` | `const { $try } = await import('#core')` | passes |
+| from an `import()` of a path written in the call | `const { $try } = await import('#core')` | passes |
+| on a namespace, an `import utils = require(…)` or an `import()` | `utils.$try(work())` | passes |
 | from another package that hands on the real helper | `import { $try } from 'toolbox'` | passes |
+| from a `require(…)`, the package itself included: the compiler answers `any` | `const { $try } = require('@honeyglass/utils/ts')` | reported |
+| on an own object, or on a value of type `any` | `tools.$try(work())` | reported |
 | a copy in an own file, also behind a file that hands it on | `import { $try } from './copy.ts'` | reported |
 | written in the file: a function, a variable, a class, a parameter | `const { $try } = helpers` | reported |
 | something else under the name | `import { parseJson as $try } from '@honeyglass/utils/ts'` | reported |
@@ -210,29 +226,30 @@ delete are more than one place.
 A name no import and no declaration of the file explains is reported too. The message says where the
 value is declared, with the file and the line, so nobody has to follow the imports. Where an import
 from `@honeyglass/utils/ts` gives no such helper in the file, as without the package installed, the
-message says that too, and what to change in the project.
+message says that too.
 
 Each wrong place is reported on its own: an import and an export that gives it another name of a
-helper, each overload of a function, each use of a name the file does not declare.
+helper, each overload of a function, each use of a name the file does not declare. So
+`const $try = tools.$try` is reported twice, for the variable and for the member.
 
-A type or an interface of such a name passes where the file itself or a `declare global` declares it: it
-is no function and no variable. An imported one is reported.
+A type or an interface that the file itself or a `declare global` declares passes under such a name,
+also when an export gives it the name, `export type { Own as anyError }`: a type is no value. An
+imported one is reported.
 
-### A file without types
-
-`recommended` lints a JavaScript file without the compiler. There only what comes straight from
-`@honeyglass/utils/ts` passes, by an `import`, a `require` or an `import()`. An import from an own file
-is reported, and so is an export that hands the helper on.
+In a file linted without types each of these names is reported, the direct import from the package
+too: only the compiler can prove an origin. The message says to lint the file with types.
 
 ### Reported, although the package stands behind it
 
 - `import('@honeyglass/utils/ts').then(({ $try }) => …)`, and an `import()` that a variable keeps
-- `createRequire(import.meta.url)('…')` called at once, and its result under another name than `require`
+- an `import()` of a path in a variable, `await import(path)`: the compiler answers `any`
 - a helper that a file hands on from a variable: after `export const { $try } = await import(…)`, the
   files that import it from there are reported
-- a `require` of a file whose `export =` is the helper itself, and the `default` that Node adds to an
-  `import()` of a CommonJS file
+- the `default` that Node adds to an `import()` of a CommonJS file
 - a cast around an `import()`: `const { $try } = (await import('…')) as typeof import('…')`
+- `$try` on a namespace that went through a variable, a parameter, a cast or a spread, such as
+  `const all = { ...utils }`, and `const { $try } = utils` on the namespace itself
+- a key of a pattern outside a declaration: `({ $try: attempt } = await import('…'))`
 - an import of `$try` from a CommonJS file with `export = { $try }`
 - a second copy of the package, which another package brings along and hands on
 - an import by the path into the package, `'./node_modules/@honeyglass/utils/dist/ts/index.js'`, where
@@ -248,15 +265,17 @@ is reported, and so is an export that hands the helper on.
 ### What it does not see
 
 - a copy under another name, `const attempt = …`
-- a member: `copies.$try(work())` on a namespace or an object, and `module.exports = { $try }`
+- a name behind a key the rule cannot read: `tools[key]` with a parameter or a `let`. A literal key and
+  a `const` that holds one count as the name, `tools['$try']`
+- an object that gives a value the name, `{ $try: copy }`: a member read from it is reported
 - `export * from './copy.ts'`: the file that imports the name from there is reported, not this line
 - two `export *` in one file that both hold the name, the package's first: TypeScript reports the second,
-  Node refuses an `import` of the name, and `import()` and `require` give `undefined` for it
+  Node refuses an `import` of the name, and `import()` gives `undefined` for it
 - `export type { $try }` from the package beside `export * from './copy.ts'`: the types lead to the
   package, and Node gives the copy
 - `const { $try } = import('#core')` without `await`: the value is `undefined`, and TypeScript reports it
 - a name that gets another value later: `let { $try } = await import('#core')`, then `$try = copy`
 - a file that Node loads in place of the one the types name: an entry in `imports` with one target for
   `types` and another for `default`, a `try.js` beside the `try.ts`, `paths` and `imports` that lead one
-  name to two files, a `try.d.ts` written by hand, a `createRequire` with the path of another file
+  name to two files, a `try.d.ts` written by hand
 - a folder somebody put into `node_modules` under the name of the package

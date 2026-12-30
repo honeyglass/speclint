@@ -17,8 +17,14 @@ ${body}
 
 const errors = [{ messageId: 'cause' }];
 
+const typed = {
+  tsconfigRootDir: `${import.meta.dirname}/../..`,
+  filename: 'tests/api/trycause.sample.ts',
+};
+
 const spec = {
   rule: trycause,
+  typed,
   valid: [
     `const { data, error } = await $try(work());\nif (error !== null) throw error;\nreturn data;`,
     `const { error } = await $try(work());\nif (error !== null) return refusal({ kind: 'bug', step: 'work', reason: 'it threw', next: 'tell the person', cause: error });`,
@@ -88,11 +94,33 @@ it('reports the error of a $try call that reaches no cause and is not thrown', (
   assert.deepEqual(runSpec('trycause', spec), []);
 });
 
+it('sees no helper in a file without types', () => {
+  const valid = spec.invalid.map(({ code }) => ({ code }));
+  assert.deepEqual(runSpec('trycause', { rule: trycause, valid, invalid: [] }), []);
+});
+
+const { tsconfigRootDir, filename } = typed;
+const projectService = { allowDefaultProject: [filename], defaultProject: 'tsconfig.json' };
+
+const PARSED = {
+  files: ['**'],
+  languageOptions: {
+    parser: tseslint.parser,
+    parserOptions: { projectService, tsconfigRootDir },
+  },
+} satisfies Linter.Config;
+
 const CONFIG = {
-  languageOptions: { parser: tseslint.parser },
+  ...PARSED,
   plugins: { try: { rules: { trycause } } },
   rules: { 'try/trycause': 'error' },
 } satisfies Linter.Config;
+
+const linterOf = (code: string) => {
+  const linter = new Linter({ cwd: tsconfigRootDir });
+  linter.verify(code, PARSED, { filename });
+  return linter;
+};
 
 const CALLS = 200;
 const LIMIT_MS = 500;
@@ -100,9 +128,10 @@ const LIMIT_MS = 500;
 it('stays below a fixed time where many $try calls write their error into one variable', () => {
   const step = `({ data, error } = await $try(work()));\nlast = error;\nif (last === null) last = other;\n`;
   const code = sample(`let data, error, last, other;\n${step.repeat(CALLS)}return data;`);
+  const linter = linterOf(code);
   // The time of the processor, since the time on the clock grows with what else the machine runs.
   const start = process.cpuUsage();
-  const messages = new Linter().verify(code, CONFIG);
+  const messages = linter.verify(linter.getSourceCode(), CONFIG, { filename });
   const { user, system } = process.cpuUsage(start);
   const ms = Math.round((user + system) / 1000);
   assert.equal(messages.length, CALLS);
@@ -110,9 +139,10 @@ it('stays below a fixed time where many $try calls write their error into one va
 });
 
 it('follows the error into a global that a second run on the same parsed file adds', () => {
-  const linter = new Linter();
   const code = sample(`const { error } = await $try(work());\nlast = error;\nthrow last;`);
+  const linter = linterOf(code);
   const languageOptions = { ...CONFIG.languageOptions, globals: { last: 'writable' as const } };
-  assert.equal(linter.verify(code, CONFIG).length, 1);
-  assert.deepEqual(linter.verify(linter.getSourceCode(), { ...CONFIG, languageOptions }), []);
+  const config = { ...CONFIG, languageOptions };
+  assert.equal(linter.verify(linter.getSourceCode(), CONFIG, { filename }).length, 1);
+  assert.deepEqual(linter.verify(linter.getSourceCode(), config, { filename }), []);
 });

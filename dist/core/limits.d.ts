@@ -7,3 +7,5 @@ export declare const TRY_NAMES: string[];
 /** Those of TRY_NAMES that answer the error of a call. */
 export declare const TRY_HELPERS: Set<unknown>;
 export declare const UTILS_MODULE = "@honeyglass/utils/ts";
+/** The files the compiler reads types from, a type declaration such as `api.d.mts` included. */
+export declare const TYPED_FILE: RegExp;

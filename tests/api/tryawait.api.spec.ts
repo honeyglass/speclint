@@ -19,6 +19,10 @@ const errors = [{ messageId: 'await' }];
 
 const spec = {
   rule: tryawait,
+  typed: {
+    tsconfigRootDir: `${import.meta.dirname}/../..`,
+    filename: 'tests/api/tryawait.sample.ts',
+  },
   valid: [
     ...[
       `const { data, error } = await $try(work());\nif (error !== null) throw error;\nreturn data;`,
@@ -43,6 +47,7 @@ const spec = {
       `function $try(run: unknown) {\n  return { data: run };\n}\nconst { data } = $try(work());\nreturn data;`,
     ].map(sample),
     `import { attempt as $try } from './attempt.ts';\nexport const { data } = $try(1);`,
+    `const { $try } = require('@honeyglass/utils/ts');\nexport const { data } = $try(1);`,
   ].map(code => ({ code })),
   invalid: [
     ...[
@@ -76,8 +81,7 @@ it('reports a $try call that is destructured without await', () => {
   assert.deepEqual(runSpec('tryawait', spec), []);
 });
 
-it('takes a $try that comes from require for the helper', () => {
-  const code = `const { $try } = require('@honeyglass/utils/ts');\nconst { data } = $try(work());`;
-  const required = { rule: tryawait, keep: ['$try'], valid: [], invalid: [{ code, errors }] };
-  assert.deepEqual(runSpec('tryawait', required), []);
+it('sees no helper in a file without types', () => {
+  const valid = spec.invalid.map(({ code }) => ({ code }));
+  assert.deepEqual(runSpec('tryawait', { rule: tryawait, valid, invalid: [] }), []);
 });

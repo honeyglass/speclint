@@ -2,15 +2,7 @@ import type { Rule, Scope } from './eslint.ts';
 import { PASSING_ASSIGNMENTS, TRY_HELPERS } from './limits.ts';
 import { calledHelper } from './origin.ts';
 import type { Ancestor } from './resolver.ts';
-import {
-  keyOf,
-  originalName,
-  originalNode,
-  readsOfVariable,
-  typesIn,
-  usageOf,
-  variableOf,
-} from './resolver.ts';
+import { keyOf, readsOfVariable, typesIn, usageOf, variableOf } from './resolver.ts';
 
 /** With a second argument, `{ or, expected }`, `$try` answers no error: it throws each one nobody expects. */
 export const isTryCall = (context: Rule.RuleContext, node: Ancestor) =>
@@ -24,20 +16,8 @@ export const isAsyncTryCall = (context: Rule.RuleContext, node: Ancestor) =>
 
 const helperOf = (context: Rule.RuleContext, callee: Ancestor) => {
   const types = typesIn(context);
-  const name =
-    types === undefined ? importedName(context, callee) : calledHelper(context, types, callee);
+  const name = types && calledHelper(context, types, callee);
   return TRY_HELPERS.has(name) ? name : undefined;
-};
-
-/** Without types, the name alone tells a helper, whatever module it comes from. */
-const importedName = (context: Rule.RuleContext, callee: Ancestor) =>
-  isOwnFunction(context, callee) ? undefined : originalName(context, callee);
-
-const isOwnFunction = (context: Rule.RuleContext, callee: Ancestor) => {
-  const { type } = originalNode(context, callee);
-  if (type === 'ArrowFunctionExpression' || type === 'FunctionExpression') return true;
-  if (callee.type !== 'Identifier') return false;
-  return variableOf(context, callee)?.defs[0]?.type === 'FunctionName';
 };
 
 /** The nodes that hold a value, and the variables it goes to. */

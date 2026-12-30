@@ -15,3 +15,5 @@ export const TRY_NAMES = ['$try', 'trySync$', 'anyError'];
 /** Those of TRY_NAMES that answer the error of a call. */
 export const TRY_HELPERS = new Set(['$try', 'trySync$']);
 export const UTILS_MODULE = '@honeyglass/utils/ts';
+/** The files the compiler reads types from, a type declaration such as `api.d.mts` included. */
+export const TYPED_FILE = /\.[cm]?tsx?$/;

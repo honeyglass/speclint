@@ -9,11 +9,10 @@ import type { Rule } from '#core';
 import { originalName } from '#core';
 ```
 
-In a file with types, `origin.ts` is the one place that decides whether a value is a helper of the
-package. It asks TypeScript where `@honeyglass/utils/ts` leads from the linted file, and compares the
-symbol behind a name with the exports of that file. In a file without types the names decide: `origin.ts`
-takes what comes straight from `@honeyglass/utils/ts`, and `trycall.ts` goes by the imported name alone.
-[try/](../try/README.md) lists what neither follows.
+`origin.ts` is the one place that decides whether a value is a helper of the package. It asks
+TypeScript where `@honeyglass/utils/ts` leads from the linted file, and compares the symbol behind a
+name with the exports of that file. In a file linted without types nothing counts as a helper.
+[try/](../try/README.md) lists what it does not follow.
 
 `endsWithPath` compares whole parts of a path, so `xcore/json.ts` does not end with `core/json.ts`.
 The end is written with `/`, and it also matches a path of Windows, `C:\repo\core\json.ts`.
