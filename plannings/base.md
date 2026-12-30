@@ -530,7 +530,7 @@ thrown: `const { data } = await $try(work)`. Changes:
 - Its exception for `void $try(…)` goes (the person, 2026-11-15). The case `void $try(work())`
   moves from the passing cases to the reported ones: 8 and 8 become 7 and 9.
 - It finds `$try` by its origin in `@honeyglass/utils/ts`, which it asks of the TypeScript compiler.
-  In a file without types it finds it by the imported name and does not check the source.
+  A `require(…)` answers `any` there, so no helper is found behind it, nor in a file without types.
 - Move `isTryCall` and `errorsOf` to `core/`.
 - Its message names no package today: see "Global constraints".
 
@@ -633,15 +633,18 @@ block".
 
 **Task 18: `tryawait`** (`try/`). `try-catch.md`: `const { data, error } = await $try(…)`.
 - Reports a `$try` call that is destructured without `await`, in a declaration or an assignment. It
-  finds `$try` as `trycause` does: by its origin, and in a file without types by the imported name.
+  finds `$try` as `trycause` does: by its origin alone.
 - Passes `return $try(work(), { or: '', expected })`: the caller awaits it.
 
 **Task 19: `tryimport`** (`try/`). `try-catch.md`: "Import … from `@honeyglass/utils/ts`", "never
 copy the module", "import them from the one file that re-exports".
 - Reports: the name `$try`, `trySync$` or `anyError` wherever it stands for anything but the helper of
-  that name in `@honeyglass/utils/ts`. It asks the TypeScript compiler where the value comes from.
+  that name in `@honeyglass/utils/ts`, also as a member, `tools.$try`, and as a key of a pattern. It
+  asks the TypeScript compiler where the value comes from.
 - Passes: a helper that own files hand on, under any path and any name. It has no option.
-- In a file without types only the direct import from the package passes.
+- Reports a `require(…)` that fetches one of the names, also from the package itself: the compiler
+  answers `any`. `await import(…)` and `import utils = require(…)` pass.
+- In a file without types every one of the names is reported, the direct import too.
 - A copy under another name stays invisible to this rule; the README says so.
 
 **Task 20: `promisechain`** (`try/`, typed). `try-catch.md`: "Never chain `.then` or `.catch`",
