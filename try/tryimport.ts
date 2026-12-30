@@ -14,10 +14,8 @@ import {
   PLAIN_PATH,
   REEXPORT_FILE,
   RELATIVE,
-  SUBPATH_IMPORT,
   TRY_NAMES,
 } from './limits.ts';
-import { importedFile } from './tryimport.imports.ts';
 
 /**
  * A place that names a helper. Without a `source`, this file declares the name itself. `exported` is
@@ -67,7 +65,7 @@ export default {
     const from =
       file === undefined || isReexportFile
         ? `'${UTILS_MODULE}'`
-        : `the file '${file}' (by a relative path, or by a '#…' import whose entry in package.json is one string that leads to it)`;
+        : `the file '${file}' (by a relative path)`;
     const isAllowed = (source: string) =>
       source === UTILS_MODULE || (file !== undefined && isImportOf(context, source, file));
     const faultOf = ({ name, source, exported }: Helper) => {
@@ -197,10 +195,6 @@ const textOf = (node: ExportSpecifier['local']) =>
   node.type === 'Identifier' ? node.name : node.value;
 
 const isImportOf = (context: Rule.RuleContext, source: string, file: string) => {
-  if (SUBPATH_IMPORT.test(source)) {
-    const path = importedFile(context, source);
-    return path !== undefined && endsWithPath(path, file);
-  }
   if (RELATIVE.test(source) === false || PLAIN_PATH.test(source) === false) return false;
   const path = resolvedFrom(context.filename, source);
   return spellingsOf(file).some(spelling => endsWithPath(path, spelling));

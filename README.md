@@ -1314,16 +1314,10 @@ from it. Name that file in `eslint.config.ts`; every other re-export is reported
 ```
 
 `reexport` is the end of the file's path, with at least one folder. An import counts as one from that
-file when its source is a relative path that leads there, `../core/try.ts`, or a `#…` import that
-`package.json` leads there. For that, its entry is one string, the path of the file itself:
-
-```json
-{ "imports": { "#try": "./core/try.ts" } }
-```
-
-A key may hold one `*`: `"#*": "./*/index.ts"` leads `#core` to `core/index.ts`. Every other source is
-reported: an alias such as `@/core/try` or `$lib/core/try`, a `#…` import whose entry holds
-conditions or a list, and one with no entry. [try/](try/README.md#the-option-reexport) lists them.
+file only when its source is a relative path that leads there, such as `../core/try.ts`. Every other
+source is reported: an alias such as `@/core/try` or `$lib/core/try`, and a `#…` import, wherever it
+leads. Write the relative path instead. [try/](try/README.md#the-option-reexport) says which paths
+lead to the file.
 
 A copy under another name stays invisible to this rule, such as `const attempt = async work => …`.
 

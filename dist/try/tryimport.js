@@ -1,6 +1,5 @@
 import { endsWithPath, keyOf, originalName, partsOf, stringOf, UTILS_MODULE, variableOf, } from '#core';
-import { CODE_ENDING, NOT_VARIABLES, PLAIN_PATH, REEXPORT_FILE, RELATIVE, SUBPATH_IMPORT, TRY_NAMES, } from "./limits.js";
-import { importedFile } from "./tryimport.imports.js";
+import { CODE_ENDING, NOT_VARIABLES, PLAIN_PATH, REEXPORT_FILE, RELATIVE, TRY_NAMES, } from "./limits.js";
 export default {
     meta: {
         type: 'problem',
@@ -35,7 +34,7 @@ export default {
         const isReexportFile = file !== undefined && endsWithPath(context.filename, file);
         const from = file === undefined || isReexportFile
             ? `'${UTILS_MODULE}'`
-            : `the file '${file}' (by a relative path, or by a '#…' import whose entry in package.json is one string that leads to it)`;
+            : `the file '${file}' (by a relative path)`;
         const isAllowed = (source) => source === UTILS_MODULE || (file !== undefined && isImportOf(context, source, file));
         const faultOf = ({ name, source, exported }) => {
             if (source === undefined)
@@ -157,10 +156,6 @@ const importedBy = (context, local) => {
 };
 const textOf = (node) => node.type === 'Identifier' ? node.name : node.value;
 const isImportOf = (context, source, file) => {
-    if (SUBPATH_IMPORT.test(source)) {
-        const path = importedFile(context, source);
-        return path !== undefined && endsWithPath(path, file);
-    }
     if (RELATIVE.test(source) === false || PLAIN_PATH.test(source) === false)
         return false;
     const path = resolvedFrom(context.filename, source);

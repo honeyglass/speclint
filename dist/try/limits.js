@@ -9,14 +9,3 @@ export const REEXPORT_FILE = '[^/]/[^/]+$';
 export const RELATIVE = /^\.\.?(\/|$)/;
 /** Without `?`, `#`, `%`, `:`, `\` and `!`: behind those a URL or a bundler reads another path. */
 export const PLAIN_PATH = /^[\p{L}\p{M}\p{N} ._~@$()[\]+/-]*$/u;
-/** Node resolves no `#` alone and none with `/` at its end. */
-export const SUBPATH_IMPORT = /^#.*[^/]$/;
-/**
- * A definition: the steps Node refuses in a target of `imports` and in what `*` stands for, by
- * PACKAGE_TARGET_RESOLVE of https://nodejs.org/api/esm.html#resolution-algorithm-specification.
- */
-export const REFUSED_STEPS = new Set(['', '.', '..', 'node_modules']);
-/** The strings, numbers and words of RFC 8259. */
-export const JSON_VALUE = /"(?:[^"\\\p{Cc}]|\\(?:["\\/bfnrt]|u[\dA-Fa-f]{4}))*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?|true|false|null/gu;
-/** What RFC 8259 allows around the values, each of them written as `0`. */
-export const JSON_FRAME = /^(?:[0:{}[\] \n\r\t]|,(?![ \n\r\t]*[\]}]))*$/;

@@ -205,10 +205,11 @@ since `index.ts` fits a file in every folder. A file in the root folder is named
 `${import.meta.dirname}/index.ts`. Under Windows that value holds `\`, which the option has to write
 as `/`.
 
-An import counts as one from that file only when its source is a relative path or a `#…` import that
-leads there. Every other source is reported: an alias such as `$lib/try`, `@/core/try` or
-`~/core/try`, one that reads like a package, a URL, an absolute path, and one with a character that
-ends or changes a path, such as `./copy.ts?/core/try.ts`.
+An import counts as one from that file only when its source is a relative path that leads there. Every
+other source is reported: an alias such as `$lib/try`, `@/core/try` or `~/core/try`, one that reads
+like a package, a URL, an absolute path, and one with a character that ends or changes a path, such as
+`./copy.ts?/core/try.ts`. A `#…` import gets a lint error too, wherever it leads: write the relative
+path to the file instead.
 
 A relative path is resolved from the linted file's folder. It may leave out the code ending, or have
 the `.js` ending TypeScript allows for the file. For an index file, its folder is enough:
@@ -219,39 +220,6 @@ the `.js` ending TypeScript allows for the file. For an index file, its folder i
 | `core/index.ts` | `../core/index.ts`, `../core`                     | `../core.ts`      |
 
 `../core` passes for `core/index.ts` also where a file `core.ts` stands beside the folder.
-
-A `#…` import is looked up in the `imports` of the nearest `package.json` above the linted file, as
-Node does it. A file behind a link is looked up from the place the link leads to. To make an import
-pass, give its entry one string, the path of the file itself:
-
-```json
-{ "imports": { "#try": "./core/try.ts", "#*": "./*/index.ts" } }
-```
-
-With this `package.json`, `#try` passes for the option `core/try.ts`, and `#core` for `core/index.ts`.
-A key may hold one `*`. Every `#…` import the rule cannot follow to the file is reported:
-
-| Entry or `package.json`                                                  | Why it is reported                              |
-| :----------------------------------------------------------------------- | :---------------------------------------------- |
-| `"#try": { "types": "./core/try.ts", "default": "./dist/try.js" }`       | which condition holds depends on who loads it   |
-| `"#try": ["./core/try.ts"]`                                              | a list may lead to more than one file           |
-| `"#try": "./dist/core/try.js"`, or `"./core/try"`                        | it is another path than the file of the option  |
-| `"#try": "core/try.ts"`, `"../core/try.ts"` or `null`                    | it leads to a package, or nowhere               |
-| `"#try": "./core//try.ts"`, or a path with a sign such as `%` or `?`     | the path is not written out plainly             |
-| no entry for the import, no `imports`, no `package.json`, or a broken one | it leads nowhere                                |
-
-A `package.json` that is too long or nested too deep to be read counts as a broken one: the import is
-reported, and the lint run goes on. A few files that Node refuses are read all the same, such as one
-in UTF-16 or one whose `name` is no string; a program with such a file does not start.
-
-The rule reads a `package.json` once per configuration that ESLint puts together for a file.
-
-> [!WARNING]
-> The answer stays as long as the `ESLint` instance lives. An editor that lints again with the same
-> instance shows the old answer after a change to `package.json`: restart its ESLint server.
-
-The rule does not read `paths` of `tsconfig.json` or the aliases of a bundler, which may send a `#…`
-import elsewhere.
 
 ### What it does not see
 
