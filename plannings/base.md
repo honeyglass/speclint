@@ -81,8 +81,8 @@ Each line was decided with the person, or by the planning session where it says 
   typescript-eslint `strictTypeChecked` are written out too. It uses neither `no-restricted-syntax`
   nor `no-restricted-imports`: a later config block replaces the options of a rule, so a
   repository that sets one of them itself would delete the base's list without notice.
-- **Severity:** always `'error'`. The one other value is `'off'`: in TypeScript files for the core
-  rules typescript-eslint's preset switches off, and in test files for `schemafile`.
+- **Severity:** always `'error'`. The one other value is `'off'`: for the core rules
+  typescript-eslint's preset switches off, and in test files for `schemafile`.
 - **Config files are TypeScript:** `eslint.config.ts`, in this repository and in every consumer.
   There is no JSON form of the config. (planner: ESLint loads the file through `jiti`, its default
   loader for a `.ts` config.)
@@ -96,8 +96,8 @@ Each line was decided with the person, or by the planning session where it says 
   for the own rules and for the ready rules of the tables under "The rules of the base, beyond
   the presets". The other written-out preset rules, about 120, stand as a list with a link to
   their official page.)
-- **Typed rules run on TypeScript files only.** A JavaScript file gets the rules that need no
-  type information. (planner)
+- **TypeScript files only:** speclint checks `.ts`, `.tsx`, `.mts` and `.cts`. A JavaScript file
+  gets no rule (the person, 2026-12-30).
 - **Comment tags:** "TypeScript takes no tag" holds as written, `@deprecated` included.
 - **No inline disabling:** `linterOptions.noInlineConfig: true`.
 - **A git source, not on npm:** a consumer names the package as it names utils,
@@ -124,11 +124,8 @@ Measured or run on 2026-12-28; the facts on git sources on 2026-12-28 and 2026-1
   `prefer-rest-params`, `prefer-spread`), and switches off 28 core rules: 9 that a
   typescript-eslint rule replaces, 19 that the TypeScript compiler reports itself.
 - 28 of the rules `strictTypeChecked` switches on need no type information, such as
-  `@typescript-eslint/no-unused-vars`. Switched on for a JavaScript file beside its core twin, it
-  reports the same line twice.
+  `@typescript-eslint/no-unused-vars`.
 - Two plugin objects under one key stop ESLint: `Cannot redefine plugin "@typescript-eslint"`.
-- `no-undef` reports `console`, `process` and `URL` in a `.mjs` file unless the config names globals.
-- A `.jsx` file does not parse unless the config sets `ecmaFeatures.jsx`.
 - eslint-plugin-unicorn 81.0.2 needs ESLint 10.4 or newer and Node 22.13 or newer.
   eslint-plugin-jsdoc 65.10.4 supports ESLint 10. typescript-eslint 8.77.0 supports TypeScript
   below 6.1.0; TypeScript 7 is not supported. Every rule id and option in the tables was found in
@@ -234,13 +231,8 @@ rules: {
 
 | Block | Files | Holds |
 |---|---|---|
-| all | `**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}` | the four plugins, registered once; `linterOptions.noInlineConfig: true`; every core rule; every unicorn rule; the own rules that read neither TypeScript syntax nor types |
-| typescript | `**/*.{ts,mts,cts,tsx}` | the typescript-eslint parser with `projectService: true`; every `@typescript-eslint/*` rule, typed or not; the 28 core rules set `'off'`; `inlinetype`, `privatefield`, `voidreturn`; the typed own rules `errortext`, `refusalthrow`, `promisechain`; the tag ban for TypeScript |
-| javascript | `**/*.{js,mjs,cjs,jsx}` | `ecmaFeatures.jsx`; the globals every runtime has (`globals['shared-node-browser']` of the package `globals`, pinned); the jsdoc rules for JavaScript |
-| tests | `**/*.{spec,test}.*`, `**/tests/**`, `**/mocks/**` | `'@honeyglass/speclint/schemafile': 'off'`; task 4 adds this block |
-
-A consumer adds the globals of its runtime itself, `globals.node` or `globals.browser`; the
-README shows the line.
+| all | `**/*.{ts,mts,cts,tsx}` | the four plugins, registered once; the typescript-eslint parser with `projectService: true`; `linterOptions.noInlineConfig: true`; every core rule, the 28 that typescript-eslint switches off set `'off'`; every unicorn rule; every `@typescript-eslint/*` rule and every own rule, typed or not; the tag ban |
+| tests | the same endings, as `*.spec` and `*.test`, under `tests/` and under `mocks/` | `'@honeyglass/speclint/schemafile': 'off'`; task 4 adds this block |
 
 Written out from the presets, with these four differences:
 
@@ -336,25 +328,16 @@ speclint alone.
 | no string runs as code | `no-eval`, `no-new-func`, `no-script-url` | `'error'` each | ready |
 | the same, where a type is needed to see it | `@typescript-eslint/no-implied-eval` | `'error'` | ready, in the preset |
 
-**Comments (`progressive-comments.md`, `js.md`)**
+**Comments (`progressive-comments.md`)**
 
 | Enforces | Id | Entry | Origin |
 |---|---|---|---|
 | no tag in TypeScript | `jsdoc/no-restricted-syntax` | `['error', { contexts: [{ context: 'any', comment: 'JsdocBlock:has(JsdocTag)', message: … }] }]` | ready |
-| JavaScript: only the tags that carry a type, with no text after it | `jsdoc/no-restricted-syntax` | two contexts, see below | ready |
-| JavaScript: no `{any}`, no `{Function}` | `jsdoc/reject-any-type`, `jsdoc/reject-function-type` | `'error'` each | ready |
 | no comment at the top of a file | `speclint/topcomment` | `'error'` | build |
 | a comment has at most 5 lines of text | `speclint/commentlines` | `'error'` | build |
 
-The two contexts for JavaScript, both tried:
-`JsdocBlock:has(JsdocTag:not([tag=/^(param|returns|type|typedef)$/]))` and
-`JsdocBlock:has(JsdocTag[tag=/^(param|returns|type|typedef)$/][description!=""])`.
-
-- The tag ban for TypeScript also reports a pragma written as a JSDoc block, such as
-  `/** @jsx h */`. A pragma is written with one star: `/* @jsx h */`. The README says so.
-- `js.md` also forbids `{Object}`; the two reject rules do not report it. Find the jsdoc rule
-  that does (`jsdoc/check-types` is the candidate), add its line, or say in the report that it
-  stays open.
+The tag ban also reports a pragma written as a JSDoc block, such as `/** @jsx h */`. A pragma is
+written with one star: `/* @jsx h */`. The README says so.
 
 **`$try` and `RefusalError` (`try-catch.md`, `errors.md`)**
 
@@ -382,7 +365,7 @@ In sum: 12 rules to build, 5 to move.
   renamed. A rule holds on the shape of the code, not on one spelling.
 - A rule that reads an imported name resolves it through the resolver, so
   `import { $try as attempt }` is still `$try`.
-- `package.json`: the plugins and `globals` are exact-pinned `dependencies`. Peers: `eslint`
+- `package.json`: the plugins are exact-pinned `dependencies`. Peers: `eslint`
   10.4 or newer, `@honeyglass/utils`, and `typescript` 5.9.3 or newer, as far as
   typescript-eslint supports it. The lower bound of `typescript` is the last 5.x version (the
   person, 2026-12-29).
@@ -402,8 +385,8 @@ In sum: 12 rules to build, 5 to move.
 
 Input a consumer will meet and no rule's own cases cover. Each line names the test that pins it.
 
-1. A `.mjs` file beside TypeScript: no typed rule runs on it, nothing crashes, `console` is no
-   finding and `process` is one until the consumer adds `globals.node` (`recommended.api.spec.ts`).
+1. A `.mjs` file beside TypeScript: no rule runs on it and nothing crashes
+   (`recommended.api.spec.ts`).
 2. A consumer that sets a rule of the base again with its own options, without registering the
    rule's plugin: its options win, and no other rule of the base changes (`recommended.api.spec.ts`).
 3. A renamed import, `import { $try as attempt }`: `tryawait`, `trycause` and `tryimport` still
@@ -433,8 +416,8 @@ When task 21 is done, the README and the code say what was built.
 - [ ] `package.json` (the one that exists): name `@honeyglass/speclint`, `"type": "module"`, the `"imports"` line, the
       three `"exports"` entries pointing at the build, the peers and `engines` of "Global
       constraints", scripts `build`, `typecheck`, `test`, `test:e2e`, `speed`, `lint`,
-      `format:check`. Pin ESLint, typescript-eslint, eslint-plugin-unicorn, eslint-plugin-jsdoc,
-      `globals` and `jiti` at their newest versions that are at least 3 days old. Install
+      `format:check`. Pin ESLint, typescript-eslint, eslint-plugin-unicorn, eslint-plugin-jsdoc
+      and `jiti` at their newest versions that are at least 3 days old. Install
       `@honeyglass/utils` for development as lean-code does: `github:honeyglass/utils#<sha>`.
 - [x] `tsconfig.json` as the layout tree says. The build writes `dist/` with a `package.json`
       whose `"imports"` line points at `.js`, as adx's build script does. `dist/` is in
@@ -442,7 +425,7 @@ When task 21 is done, the README and the code say what was built.
 - [x] `index.ts` and `plugin/index.ts`: the plugin object with `meta.name`,
       `meta.namespace: '@honeyglass/speclint'`, `rules: {}` and `configs: { recommended: [] }`.
 - [x] `eslint.config.ts`: the consumer's lines from "The config `recommended`", with `./index.ts`
-      in place of the package, and `globals.node`. It lints `tests/fixtures/` too.
+      in place of the package. It lints `tests/fixtures/` too.
 - [x] `ci.yml` (the template's): build, typecheck, test, lint and format check.
 - [x] `plannings/` and `TODO.md`: write one note per section of the appendix (`layout.md`,
       `tests.md`, `react.md`, `angular-testing.md`, `agent.md`, `held.md`, `engine.md`,
@@ -488,19 +471,18 @@ its files.
 
 ## Task 3: `recommended` with the ready rules
 
-**Produces:** `configs.recommended` with the blocks "all", "typescript" and "javascript", and
-every ready rule written out.
+**Produces:** `configs.recommended` with the block "all", and every ready rule written out.
 
 - [x] Write `tests/api/recommended.api.spec.ts` first:
   - every id in `recommended` names a rule that a registered plugin or ESLint's core has
   - every value is `'error'` or `['error', …]`, except the `'off'` entries this plan names
   - no rule id stands twice in one block
-  - every rule that `@eslint/js` `recommended` and typescript-eslint `strictTypeChecked` switch on
-    is in `recommended` or in the list of the two rules left out (so an update that adds a preset
-    rule fails this test until someone decides; `@eslint/js` is a dev dependency for this test only)
-  - no `@typescript-eslint/*` rule stands outside the block "typescript"
+  - every rule that `@eslint/js` `recommended` and typescript-eslint `strictTypeChecked` leave on
+    together is on in `recommended` or in the list of the two rules left out (so an update that adds
+    a preset rule fails this test until someone decides; `@eslint/js` is a dev dependency for this
+    test only)
   - `recommended` holds no `no-restricted-syntax` and no `no-restricted-imports`
-  - the cases 1 and 2 of "Review focus"; a `.jsx` fixture parses
+  - the cases 1 and 2 of "Review focus"
 - [x] Generate the two written-out lists once, with a throwaway script that prints the presets'
       rules; paste them as lines. The script is not kept.
 - [x] Add the ready rules of the tables with their entries, and the four differences.
@@ -531,8 +513,7 @@ module".
 **Task 4: `schemafile`** (`schema/`). Reports a Zod call outside a schema file:
 `const A = z.object({})` in `a.ts`. `schema.md`: "`<name>.schema.ts` beside the module".
 - It hard-codes `\.schema\.ts$` and a module whose last path segment is `zod`. A schema file is
-  TypeScript: `.schema.ts`, `.schema.tsx`, `.schema.mts` or `.schema.cts`. A schema in JavaScript is
-  reported (`a.schema.mjs`).
+  TypeScript: `.schema.ts`, `.schema.tsx`, `.schema.mts` or `.schema.cts`.
 - 6 cases to let through and 6 to report come along.
 - Add the block "tests" to `recommended`.
 
@@ -738,8 +719,7 @@ peer, and its `#core` imports, its dependencies and its peer resolve from the co
   - `@honeyglass/speclint`, `/resolver` and `/rule-tester` resolve to the copy, not to this
     repository, and load
   - ESLint, run as a program in the folder, reports the expected ids: an own rule without types, a
-    typed own rule, a `$try` rule, the rule set by id, and `no-undef` for `process` in the `.mjs`
-    file
+    typed own rule, a `$try` rule and the rule set by id, and nothing in the `.mjs` file
 - [x] `ci.yml` runs `pnpm run test:e2e`.
 - [x] README: the two lines a consumer adds to `package.json`, speclint and `@honeyglass/utils`,
       each at a full commit of `main`, in place of "the package is not on npm yet". The utils
@@ -881,9 +861,9 @@ as options.
 - The library rule needs a list per project: each library with the kind of part and the folder it
   enters through, and only the person adds to it. A fixed list of two libraries (Zod, RxJS) lets
   any other library enter through a file of any name.
-- Three checks need the whole repository, not one file: a folder has its `index.ts`, a folder
-  holds at most 15 jobs, the repository holds no module file but `.ts`. ESLint rules see one file
-  at a time, so these become a command of the package or stay a test.
+- Two checks need the whole repository, not one file: a folder has its `index.ts`, and a folder
+  holds at most 15 jobs. ESLint rules see one file at a time, so these become a command of the
+  package or stay a test.
 - File rules that wait here:
   - File name of one lowercase word: `check-file/filename-naming-convention` with `'+([a-z0-9])'`
     and `ignoreMiddleExtensions: true` (eslint-plugin-check-file 3.3.2). It also reports
@@ -892,9 +872,6 @@ as options.
     ExportNamedDeclaration, ExportAllDeclaration) > Literal.source[value=/^\.{1,2}\u002F(?!.*\.[a-z]+$)/]`,
     or `n/file-extension-in-import` with `'always'`. It holds only where Node resolves the
     imports, not under a bundler or Angular.
-  - No new `.js` file, with a list of the config files a tool loads only as JavaScript.
-  - In JavaScript: `import.meta.dirname` instead of `__dirname`, no `require` and no
-    `module.exports` outside `.cjs`, `// @ts-check` on line 1.
 - Code that exists and moves in when this is built: a layout test in adx (17 checks on the real
   code, 13 on broken sample trees), an import rule in hairsis whose lists (`MAY_IMPORT`) become
   options, and a check in hairsis that every code file is covered by `tsconfig.json` and by the
@@ -906,7 +883,7 @@ as options.
 What it will hold: the rules of `~/.claude/rules/testing.md` a linter can check.
 
 - The kind in the file name: `check-file/filename-naming-convention` with
-  `{'**/*.{spec,test}.{ts,tsx,js}': '+([a-zA-Z0-9.-]).@(api|internals|e2e|throwaway).@(spec|test)'}`.
+  `{'**/*.{spec,test}.{ts,tsx}': '+([a-zA-Z0-9.-]).@(api|internals|e2e|throwaway).@(spec|test)'}`.
 - The folder of a kind: `check-file/folder-match-with-fex` with `{'*.api.spec.ts': '**/tests/api/**/'}`
   and its siblings.
 - No committed throwaway test: `check-file/filename-blocklist`, in CI only, since the file is
