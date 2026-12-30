@@ -172,9 +172,6 @@ importers:
       eslint-plugin-unicorn:
         specifier: 81.0.2
         version: 81.0.2(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
-      globals:
-        specifier: 17.15.1
-        version: 17.15.1
       typescript-eslint:
         specifier: 8.77.0
         version: 8.77.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
