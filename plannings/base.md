@@ -660,8 +660,8 @@ copy the module", "import them from the one file that re-exports".
 - Reports: an import of `$try`, `trySync$` or `anyError` from any other source, and a function or
   variable declared under one of these names.
 - Option `reexport`: the path of the one file that re-exports them, matched as a suffix, as
-  `jsonparse` matches its helper's file. An import from that file passes, and so does the
-  re-export inside it.
+  `jsonparse` matches its helper's file. A relative import of that file passes, and so does the
+  re-export inside it. A `#…` import of it is reported.
 - A copy under another name stays invisible to this rule; the README says so.
 
 **Task 20: `promisechain`** (`try/`, typed). `try-catch.md`: "Never chain `.then` or `.catch`",
