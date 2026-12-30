@@ -92,7 +92,9 @@ function consumerOf(...blocks: Linter.Config[]) {
   });
 }
 
-const SCRIPTS = ['a.js', 'a.mjs', 'a.cjs', 'a.jsx', 'a.spec.js', 'tests/a.js', 'mocks/a.js'];
+const SCRIPTS = ['js', 'mjs', 'cjs', 'jsx'].flatMap(ending =>
+  ['a', 'a.spec', 'a.test', 'tests/a', 'mocks/a'].map(name => `${name}.${ending}`),
+);
 
 const FAULTS = `/** @type {any} */
 var size = 1;
@@ -105,7 +107,7 @@ if (!size == 2) {
 }
 `;
 
-it('reports nothing in a JavaScript file', async () => {
+it('reports no error in a JavaScript file', async () => {
   const eslint = consumerOf();
   const counts = [];
   for (const file of SCRIPTS) {
@@ -154,8 +156,15 @@ it('lets a test build a schema of its own', async () => {
   const severityIn = async (file: string) =>
     (await rulesFor(eslint, file))['@honeyglass/speclint/schemafile'];
   assert.deepEqual(await severityIn('sample.ts'), [2]);
-  for (const file of ['a.spec.ts', 'a.test.mts', 'tests/a.ts', 'mocks/a.tsx'])
-    assert.deepEqual(await severityIn(file), [0], file);
+  const files = [
+    'a.spec.ts',
+    'a.test.mts',
+    'tests/a.ts',
+    'tests/api/a.ts',
+    'mocks/a.tsx',
+    'mocks/api/a.ts',
+  ];
+  for (const file of files) assert.deepEqual(await severityIn(file), [0], file);
 });
 
 it('refuses a native try under every ending of TypeScript, and in a test', async () => {
