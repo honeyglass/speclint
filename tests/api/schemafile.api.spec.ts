@@ -57,7 +57,15 @@ const spec = {
       filename: MODULE,
     },
     {
+      code: "import { z } from 'zod';\nexport const Config = z.object({ name: z.string() });",
+      filename: 'users/config.schema.cts',
+    },
+    {
       code: "import { z } from '../core/zod.ts';\nexport const Config = z.object({}).strict();",
+      filename: MODULE,
+    },
+    {
+      code: "import { z } from './lib/zod.cts';\nexport const Name = z.string();",
       filename: MODULE,
     },
     {
