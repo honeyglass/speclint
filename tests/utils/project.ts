@@ -20,7 +20,7 @@ const TSCONFIG = {
     jsx: 'preserve',
     types: ['node'],
   },
-  include: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
+  include: ['**/*.ts', '**/*.tsx', '**/*.mts'],
 };
 
 /** A value that is no text stands in its file as JSON. */

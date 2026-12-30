@@ -55,7 +55,7 @@ declare global {
 }
 `,
   'core/back.ts': `import { attempt } from './index.ts';\nexport { attempt as $try };\n`,
-  'core/common.cts': `export { $try } from '${PACKAGE}';\n`,
+  'commonjs/common.ts': `export { $try } from '${PACKAGE}';\n`,
   'lib/try.ts': `export { $try } from '${PACKAGE}';\n`,
   'chain/a.ts': `export { $try, step } from './b.ts';\n`,
   'chain/b.ts': `export * from './c.ts';\n`,
@@ -104,25 +104,29 @@ type Case = { file: string; code: string; rules: string[] };
 
 /** The ways to a `require`: the file, what it writes before the call, and the function it calls. */
 const LOADERS = [
-  { file: 'global.cts', before: '', load: 'require' },
-  { file: 'global.ts', before: '', load: 'require' },
+  { folder: 'commonjs', file: 'global.ts', before: '', load: 'require' },
+  { folder: 'esm', file: 'global.ts', before: '', load: 'require' },
   {
+    folder: 'esm',
     file: 'const.mts',
     before: `import { createRequire } from 'node:module';\nconst require = createRequire(import.meta.url);\n`,
     load: 'require',
   },
   {
+    folder: 'esm',
     file: 'let.ts',
     before: `import module from 'node:module';\nlet load = module.createRequire(import.meta.url);\n`,
     load: 'load',
   },
   {
-    file: 'var.cts',
+    folder: 'commonjs',
+    file: 'var.ts',
     before: `import { createRequire as create } from 'node:module';\nvar load = create(__filename);\n`,
     load: 'load',
   },
-  { file: 'module.cts', before: '', load: 'module.require' },
+  { folder: 'commonjs', file: 'module.ts', before: '', load: 'module.require' },
   {
+    folder: 'esm',
     file: 'own.ts',
     before: `const require = (path: string): any => path;\n`,
     load: 'require',
@@ -132,7 +136,11 @@ const LOADERS = [
 const WAYS: Record<string, Case[]> = {
   'a helper straight from the package': [
     { file: 'a1.ts', code: `import { $try } from '${PACKAGE}';${use('$try')}`, rules: TAKEN },
-    { file: 'a2.cts', code: `import { $try } from '${PACKAGE}';${use('$try')}`, rules: TAKEN },
+    {
+      file: 'commonjs/a2.ts',
+      code: `import { $try } from '${PACKAGE}';${use('$try')}`,
+      rules: TAKEN,
+    },
     {
       file: 'a3.ts',
       code: `import { $try, trySync$, anyError } from '${PACKAGE}';\nexport const all = [$try, trySync$, anyError];`,
@@ -182,7 +190,7 @@ const WAYS: Record<string, Case[]> = {
     { file: 'g2.ts', code: `import { step } from './chain/a.ts';${use('step')}`, rules: TAKEN },
   ],
   'a helper of an import()': [
-    ...[PACKAGE, '#core', '$lib/try', './core/common.cts'].flatMap((path, i) => [
+    ...[PACKAGE, '#core', '$lib/try', './commonjs/common.ts'].flatMap((path, i) => [
       {
         file: `h${i}.ts`,
         code: `const { $try } = await import('${path}');${use('$try')}`,
@@ -256,21 +264,25 @@ const WAYS: Record<string, Case[]> = {
     `const utils = import('${PACKAGE}');\nexport const run = (await utils).$try;`,
   ].map((code, i) => ({ file: `pending${i}.ts`, code, rules: NAMED })),
   'an import = require() and an alias, also of the package itself': [
-    ...['ts', 'mts', 'cts'].flatMap(kind => [
-      { file: `equals/member.${kind}`, code: `${REQUIRED}${use('utils.$try')}`, rules: OWN },
+    ...[
+      { folder: 'equals', ending: 'ts' },
+      { folder: 'equals', ending: 'mts' },
+      { folder: 'commonjs', ending: 'ts' },
+    ].flatMap(({ folder, ending }) => [
+      { file: `${folder}/member.${ending}`, code: `${REQUIRED}${use('utils.$try')}`, rules: OWN },
       {
-        file: `equals/key.${kind}`,
+        file: `${folder}/key.${ending}`,
         code: `${REQUIRED}const { $try: attempt } = utils;${use('attempt')}`,
         rules: OWN,
       },
       {
-        file: `equals/alias.${kind}`,
+        file: `${folder}/alias.${ending}`,
         code: `${REQUIRED}import $try = utils.$try;${use('$try')}`,
         rules: OWN,
       },
     ]),
     {
-      file: 'equals/renamed.cts',
+      file: 'commonjs/renamed.ts',
       code: `import tools = require('../core/index.ts');${use('tools.attempt')}`,
       rules: ['refusalthrow'],
     },
@@ -329,7 +341,7 @@ const WAYS: Record<string, Case[]> = {
       rules: OWN,
     },
     {
-      file: 'handed/equalsspace.cts',
+      file: 'commonjs/equalsspace.ts',
       code: `import * as all from '../link/equals.cts';${use('all.$try')}`,
       rules: OWN,
     },
@@ -348,17 +360,18 @@ const WAYS: Record<string, Case[]> = {
     },
   ],
   'a helper of a require(), also of the package itself': LOADERS.flatMap(
-    ({ file, before, load }) => {
+    ({ folder, file, before, load }) => {
       const call = `${load}('${PACKAGE}')`;
       return [
-        { file: `pattern/${file}`, code: `${before}const { $try } = ${call};${use('$try')}` },
-        {
-          file: `renamed/${file}`,
-          code: `${before}const { $try: attempt } = ${call};${use('attempt')}`,
-        },
-        { file: `kept/${file}`, code: `${before}const utils = ${call};${use('utils.$try')}` },
-        { file: `called/${file}`, code: `${before}${use(`${call}.$try`)}` },
-      ].map(loaded => ({ ...loaded, rules: OWN }));
+        { form: 'pattern', code: `const { $try } = ${call};${use('$try')}` },
+        { form: 'renamed', code: `const { $try: attempt } = ${call};${use('attempt')}` },
+        { form: 'kept', code: `const utils = ${call};${use('utils.$try')}` },
+        { form: 'called', code: use(`${call}.$try`) },
+      ].map(({ form, code }) => ({
+        file: `${folder}/${form}/${file}`,
+        code: `${before}${code}`,
+        rules: OWN,
+      }));
     },
   ),
   'an import() of a path the compiler does not read': [
@@ -443,12 +456,11 @@ const WAYS: Record<string, Case[]> = {
       rules: [],
     },
   ],
-  'a file that hands a helper on by an alias': [
-    'alias.ts',
-    'alias.mts',
-    'alias.cts',
-    'member.ts',
-  ].map(path => ({ file: `link/${path}`, code: LINKS[`link/${path}`] ?? '', rules: NAMED })),
+  'a file that hands a helper on by an alias': ['alias.ts', 'alias.mts', 'member.ts'].map(path => ({
+    file: `link/${path}`,
+    code: LINKS[`link/${path}`] ?? '',
+    rules: NAMED,
+  })),
   'a self-written value': [
     `export const $try = async (work: unknown) => work;`,
     `export function $try() {}`,
@@ -507,6 +519,7 @@ const found = await lintProject(RULES, {
     ...COPIES,
     ...LINKS,
     ...CIRCLES,
+    'commonjs/package.json': { type: 'commonjs' },
     ...Object.fromEntries(
       Object.values(WAYS).flatMap(cases => cases.map(({ file, code }) => [file, code])),
     ),
@@ -537,13 +550,13 @@ const NAMED_ORIGINS = [
   { file: 'n5.ts', origin: 'n5.ts:1' },
   { file: 'o1.ts', origin: "the helper 'trySync$' of that package" },
   { file: 'p4.ts', origin: 'node_modules/other-package/index.d.ts:1' },
-  { file: 'equals/alias.cts', origin: 'equals/alias.cts:2' },
+  { file: 'commonjs/alias.ts', origin: 'commonjs/alias.ts:2' },
   { file: 'handed/named0.ts', origin: 'link/alias.ts:2' },
-  { file: 'pattern/global.cts', origin: 'pattern/global.cts:1' },
-  { file: 'called/global.cts', origin: 'called/global.cts:4' },
+  { file: 'commonjs/pattern/global.ts', origin: 'commonjs/pattern/global.ts:1' },
+  { file: 'commonjs/called/global.ts', origin: 'commonjs/called/global.ts:4' },
   { file: 'equals/member.ts', origin: 'equals/member.ts:1' },
   { file: 'handed/kept.ts', origin: 'link/kept.ts:1' },
-  { file: 'handed/equalsspace.cts', origin: 'handed/equalsspace.cts:1' },
+  { file: 'commonjs/equalsspace.ts', origin: 'commonjs/equalsspace.ts:1' },
   { file: 'pending2.ts', origin: 'pending2.ts:2' },
   { file: 'view1.tsx', origin: 'view1.tsx:2' },
 ];
@@ -579,8 +592,9 @@ const SETUPS: Record<string, Setup> = {
     rules: { 'use.ts': TAKEN },
   },
   'the package in a project that only requires it': {
-    files: { 'use.cts': `const { $try } = require('${PACKAGE}');${use('$try')}` },
-    rules: { 'use.cts': OWN },
+    manifest: { type: 'commonjs' },
+    files: { 'use.ts': `const { $try } = require('${PACKAGE}');${use('$try')}` },
+    rules: { 'use.ts': OWN },
   },
   'no package at all': {
     utils: 'missing',

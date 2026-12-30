@@ -18,12 +18,10 @@ const spec = {
       code: "import { z } from '../core/zod.ts';\nexport const Names = z.array(z.string());",
       filename: SCHEMA,
     },
-    ...['users/config.schema.tsx', 'users/config.schema.mts', 'users/config.schema.cts'].map(
-      filename => ({
-        code: "import { z } from 'zod';\nexport const Config = z.object({ name: z.string() });",
-        filename,
-      }),
-    ),
+    ...['users/config.schema.tsx', 'users/config.schema.mts'].map(filename => ({
+      code: "import { z } from 'zod';\nexport const Config = z.object({ name: z.string() });",
+      filename,
+    })),
     {
       code: "import type { z } from 'zod';\nimport { Config } from './config.schema.ts';\ndeclare const raw: unknown;\nconst parsed = Config.safeParse(raw);\nexport type Value = z.output<typeof Config>;",
       filename: MODULE,
@@ -42,7 +40,7 @@ const spec = {
     },
     {
       code: "import path = require('node:path');\nexport const name = path.basename('a');",
-      filename: 'users/config.cts',
+      filename: MODULE,
     },
     {
       code: 'namespace Shapes {\n  export const area = () => 1;\n}\nimport area = Shapes.area;\narea();',
@@ -50,7 +48,7 @@ const spec = {
     },
     {
       code: "export import path = require('node:path');\npath.basename('a');",
-      filename: 'users/config.cts',
+      filename: MODULE,
     },
   ],
   invalid: [

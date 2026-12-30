@@ -12,12 +12,12 @@ speclint.configs.recommended; // the blocks a consumer passes to defineConfig
 `recommended.ts` writes out every rule by id, one line each. ESLint reads the blocks in order, and
 a later one wins where two name the same rule:
 
-| Block   | Files                 | Rules                                                                     |
-| :------ | :-------------------- | :------------------------------------------------------------------------ |
-| `all`   | every TypeScript file | every rule, and `'off'` for the core rules typescript-eslint switches off |
-| `tests` | test files and mocks  | `'off'` for `schemafile`: a test may build a schema of its own            |
+| Block   | Files                | Rules                                                                     |
+| :------ | :------------------- | :------------------------------------------------------------------------ |
+| `all`   | every file           | every rule, and `'off'` for the core rules typescript-eslint switches off |
+| `tests` | test files and mocks | `'off'` for `schemafile`: a test may build a schema of its own            |
 
-Both match TypeScript files only, by the endings in `limits.ts`.
+Both match only files with one of the endings in `limits.ts`.
 
 ## The rules of a folder
 

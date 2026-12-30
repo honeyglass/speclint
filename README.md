@@ -34,7 +34,7 @@ export default defineConfig([
 
 ## What your repository needs
 
-speclint checks TypeScript files only and gives a JavaScript file no rule.
+speclint checks `.ts`, `.tsx` and `.mts` files. A JavaScript file and a `.cts` file get no rule.
 
 | Package             | Why                                                                                   |
 | :------------------ | :------------------------------------------------------------------------------------ |
@@ -848,9 +848,9 @@ of the file's path:
 #### `@honeyglass/speclint/schemafile`
 
 Every call on Zod stands in a `<name>.schema.ts` beside the module that reads the data. The endings
-`.schema.tsx`, `.schema.mts` and `.schema.cts` count too. This covers a call that builds no schema,
-such as `z.prettifyError(error)`: export a function that makes it. The rule is off in test files,
-`tests/` and `mocks/`.
+`.schema.tsx` and `.schema.mts` count too. This covers a call that builds no schema, such as
+`z.prettifyError(error)`: export a function that makes it. The rule is off in test files, `tests/`
+and `mocks/`.
 
 ```ts
 // reported, in user.ts

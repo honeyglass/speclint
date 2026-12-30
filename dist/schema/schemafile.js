@@ -8,7 +8,7 @@ export default {
             url: 'https://github.com/honeyglass/speclint#honeyglassspeclintschemafile',
         },
         messages: {
-            call: "'{{call}}' is a call on Zod outside a schema file: Zod stands only in schema files, so that each schema is found there and written once. Move the call into a '<name>.schema.ts' beside this module ('<name>.schema.tsx', '<name>.schema.mts' and '<name>.schema.cts' count too), export the schema or a function that makes the call, and import that here.",
+            call: "'{{call}}' is a call on Zod outside a schema file: Zod stands only in schema files, so that each schema is found there and written once. Move the call into a '<name>.schema.ts' beside this module ('<name>.schema.tsx' and '<name>.schema.mts' count too), export the schema or a function that makes the call, and import that here.",
         },
         schema: [],
     },

@@ -92,8 +92,10 @@ function consumerOf(...blocks: Linter.Config[]) {
   });
 }
 
-const SCRIPTS = ['js', 'mjs', 'cjs', 'jsx'].flatMap(ending =>
-  ['a', 'a.spec', 'a.test', 'tests/a', 'mocks/a'].map(name => `${name}.${ending}`),
+const UNCHECKED = ['js', 'mjs', 'cjs', 'jsx', 'cts', 'd.cts'].flatMap(ending =>
+  ['a', 'a.spec', 'a.test', 'core/api/a', 'tests/a', 'tests/api/a', 'mocks/a', 'mocks/api/a'].map(
+    name => `${name}.${ending}`,
+  ),
 );
 
 const FAULTS = `/** @type {any} */
@@ -107,24 +109,24 @@ if (!size == 2) {
 }
 `;
 
-it('reports no error in a JavaScript file', async () => {
+it('reports no error in a JavaScript or .cts file', async () => {
   const eslint = consumerOf();
   const counts = [];
-  for (const file of SCRIPTS) {
+  for (const file of UNCHECKED) {
     const [result] = await eslint.lintText(FAULTS, { filePath: `${CONSUMER}/${file}` });
     counts.push({ file, errors: result?.errorCount, fatal: result?.fatalErrorCount });
   }
   assert.deepEqual(
     counts,
-    SCRIPTS.map(file => ({ file, errors: 0, fatal: 0 })),
+    UNCHECKED.map(file => ({ file, errors: 0, fatal: 0 })),
   );
 });
 
-it('has no block for a JavaScript file: its config is the one ESLint alone gives it', async () => {
+it('has no block for a JavaScript or .cts file: its config is the one of ESLint alone', async () => {
   const eslint = consumerOf();
   const alone = new ESLint({ cwd: CONSUMER, overrideConfigFile: true });
   const changed = [];
-  for (const file of SCRIPTS) {
+  for (const file of UNCHECKED) {
     const [config, expected]: unknown[] = await Promise.all([
       eslint.calculateConfigForFile(file),
       alone.calculateConfigForFile(file),
@@ -167,9 +169,9 @@ it('lets a test build a schema of its own', async () => {
   for (const file of files) assert.deepEqual(await severityIn(file), [0], file);
 });
 
-it('refuses a native try under every ending of TypeScript, and in a test', async () => {
+it('refuses a native try under every ending speclint checks, and in a test', async () => {
   const eslint = consumerOf();
-  const files = ['a.ts', 'a.tsx', 'a.mts', 'a.cts', 'a.spec.ts', 'tests/a.ts'];
+  const files = ['a.ts', 'a.tsx', 'a.mts', 'a.spec.ts', 'tests/a.ts'];
   for (const file of files) {
     const rules = await rulesFor(eslint, file);
     assert.deepEqual(rules['@honeyglass/speclint/nativetry'], [2], file);

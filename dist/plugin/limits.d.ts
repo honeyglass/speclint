@@ -1,1 +1,1 @@
-export declare const CODE_ENDINGS = "{ts,mts,cts,tsx}";
+export declare const CODE_ENDINGS = "{ts,mts,tsx}";
