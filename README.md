@@ -43,6 +43,9 @@ lists the extensions on its [page of integrations](https://eslint.org/docs/lates
 An agent sees no lint error unless ESLint runs after its change and the result comes back to it. A
 hook of the tool does both; a tool without one gets a line in the agent's instruction file.
 
+Each command below lints with the `eslint.config.ts` in the root of your project and leaves out a
+file outside that folder. If your config file has another name, put that name after `-c`.
+
 ### Claude Code
 
 In `.claude/settings.json`, in the root of your project:
@@ -56,7 +59,7 @@ In `.claude/settings.json`, in the root of your project:
         "hooks": [
           {
             "type": "command",
-            "command": "f=$(jq -r '.tool_input.file_path') && cd \"${CLAUDE_PROJECT_DIR}\" && node_modules/.bin/eslint \"$f\" >&2 || exit 2"
+            "command": "f=$(realpath \"$(jq -r '.tool_input.file_path')\") && cd \"${CLAUDE_PROJECT_DIR}\" && node_modules/.bin/eslint -c eslint.config.ts \"$f\" >&2 || exit 2"
           }
         ]
       }
@@ -87,7 +90,7 @@ In `.codex/hooks.json`, in the root of your project:
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$(git rev-parse --show-toplevel)\" && node_modules/.bin/eslint . >&2 || exit 2"
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && node_modules/.bin/eslint -c eslint.config.ts . >&2 || exit 2"
           }
         ]
       }
@@ -109,8 +112,8 @@ Codex runs the hook once you trust the project and, with `/hooks`, the hook itse
 it. Put this line into the one in the root of your repository:
 
 ```md
-- In the root of the repository, run `node_modules/.bin/eslint <file>...` on the TypeScript files you
-  changed, and correct every lint error before you call your work done.
+- In the root of the repository, run `node_modules/.bin/eslint -c eslint.config.ts -- <file>...` on the
+  TypeScript files you changed, and correct every lint error before you call your work done.
 ```
 
 ## What your repository needs
