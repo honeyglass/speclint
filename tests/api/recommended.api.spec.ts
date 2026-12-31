@@ -77,6 +77,14 @@ it('switches on every rule the presets leave on together, but the two left out',
   assert.deepEqual(missing, LEFT_OUT);
 });
 
+it('switches on every rule the plugin has', async () => {
+  const rules = await rulesFor(consumerOf(), 'sample.ts');
+  const missing = Object.keys(speclint.rules).filter(
+    name => rules[`@honeyglass/speclint/${name}`]?.[0] !== 2,
+  );
+  assert.deepEqual(missing, []);
+});
+
 it('leaves the rules whose options a consumer would replace to the consumer', () => {
   const restricted = entriesOf(recommended).filter(({ id }) =>
     ['no-restricted-syntax', 'no-restricted-imports'].includes(id),
@@ -165,8 +173,15 @@ it('lets a test build a schema of its own', async () => {
     'tests/api/a.ts',
     'mocks/a.tsx',
     'mocks/api/a.ts',
+    'packages/one/tests/a.ts',
+    'packages/one/mocks/a.tsx',
   ];
   for (const file of files) assert.deepEqual(await severityIn(file), [0], file);
+});
+
+it('lets no comment in a TypeScript file change a rule', async () => {
+  const config = await consumerOf().calculateConfigForFile('sample.ts');
+  assert.equal(config?.linterOptions?.noInlineConfig, true);
 });
 
 it('refuses a native try under every ending speclint checks, and in a test', async () => {
@@ -278,3 +293,42 @@ for (const { id, reported, passed } of OPTIONS) {
     for (const code of passed) assert.equal(await isReported(code), false, code);
   });
 }
+
+it('sets the options no case above holds', async () => {
+  assert.partialDeepStrictEqual(await rulesFor(consumerOf(), 'sample.ts'), {
+    '@typescript-eslint/ban-ts-comment': [2, { minimumDescriptionLength: 10 }],
+    '@typescript-eslint/restrict-plus-operands': [
+      2,
+      {
+        allowAny: false,
+        allowBoolean: false,
+        allowNullish: false,
+        allowNumberAndString: false,
+        allowRegExp: false,
+      },
+    ],
+    '@typescript-eslint/restrict-template-expressions': [
+      2,
+      {
+        allowAny: false,
+        allowNever: false,
+        allowNullish: false,
+        allowNumber: true,
+        allowRegExp: false,
+      },
+    ],
+    '@typescript-eslint/return-await': [2, 'error-handling-correctness-only'],
+    'jsdoc/no-restricted-syntax': [
+      2,
+      {
+        contexts: [
+          {
+            context: 'any',
+            message:
+              'A JSDoc tag in a TypeScript file: the signature says the parameters and the result. Write a condition a caller must keep as a sentence, and a pragma with one star, as in /* @jsx h */.',
+          },
+        ],
+      },
+    ],
+  });
+});
