@@ -294,41 +294,56 @@ for (const { id, reported, passed } of OPTIONS) {
   });
 }
 
-it('sets the options no case above holds', async () => {
-  assert.partialDeepStrictEqual(await rulesFor(consumerOf(), 'sample.ts'), {
-    '@typescript-eslint/ban-ts-comment': [2, { minimumDescriptionLength: 10 }],
-    '@typescript-eslint/restrict-plus-operands': [
-      2,
-      {
-        allowAny: false,
-        allowBoolean: false,
-        allowNullish: false,
-        allowNumberAndString: false,
-        allowRegExp: false,
-      },
-    ],
-    '@typescript-eslint/restrict-template-expressions': [
-      2,
-      {
-        allowAny: false,
-        allowNever: false,
-        allowNullish: false,
-        allowNumber: true,
-        allowRegExp: false,
-      },
-    ],
-    '@typescript-eslint/return-await': [2, 'error-handling-correctness-only'],
-    'jsdoc/no-restricted-syntax': [
-      2,
-      {
-        contexts: [
-          {
-            context: 'any',
-            message:
-              'A JSDoc tag in a TypeScript file: the signature says the parameters and the result. Write a condition a caller must keep as a sentence, and a pragma with one star, as in /* @jsx h */.',
-          },
-        ],
-      },
-    ],
+const WRITTEN = {
+  '@typescript-eslint/ban-ts-comment': [2, { minimumDescriptionLength: 10 }],
+  '@typescript-eslint/naming-convention': [
+    2,
+    { custom: { regex: '^I[A-Z][a-z]' } },
+    { custom: { regex: '^([A-Za-z]|T[A-Z][a-z]\\w*)$' } },
+  ],
+  '@typescript-eslint/no-floating-promises': [
+    2,
+    { allowForKnownSafeCalls: [{ name: ['describe', 'it', 'test'] }] },
+  ],
+  '@typescript-eslint/restrict-plus-operands': [
+    2,
+    {
+      allowAny: false,
+      allowBoolean: false,
+      allowNullish: false,
+      allowNumberAndString: false,
+      allowRegExp: false,
+    },
+  ],
+  '@typescript-eslint/restrict-template-expressions': [
+    2,
+    {
+      allowAny: false,
+      allowNever: false,
+      allowNullish: false,
+      allowNumber: true,
+      allowRegExp: false,
+    },
+  ],
+  '@typescript-eslint/return-await': [2, 'error-handling-correctness-only'],
+  'jsdoc/no-restricted-syntax': [
+    2,
+    {
+      contexts: [
+        {
+          context: 'any',
+          comment: 'JsdocBlock:has(JsdocTag)',
+          message:
+            'A JSDoc tag in a TypeScript file: the signature says the parameters and the result. Write a condition a caller must keep as a sentence, and a pragma with one star, as in /* @jsx h */.',
+        },
+      ],
+    },
+  ],
+};
+
+for (const [id, entry] of Object.entries(WRITTEN)) {
+  it(`gives a consumer options of ${id} as written`, async () => {
+    const rules = await rulesFor(consumerOf(), 'sample.ts');
+    assert.partialDeepStrictEqual(rules[id], entry);
   });
-});
+}
