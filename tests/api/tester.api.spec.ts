@@ -349,6 +349,34 @@ it('keeps what the rule tester of ESLint threw as the cause of the error', () =>
   }
 });
 
+it('shows of a failure its form, its code and the first line of the cause, and never the error', () => {
+  const thrown = new RefusalError({
+    kind: 'bug',
+    step: 'run rule',
+    reason: 'the rule broke',
+    next: 'tell the person',
+  });
+  const breaking = {
+    meta: { type: 'problem', messages: {}, schema: [] },
+    create: () => ({
+      Program: () => {
+        throw thrown;
+      },
+    }),
+  } satisfies Rule.RuleModule;
+  const [failure] = runSpec('breaking', {
+    rule: breaking,
+    valid: [{ code: 'use();' }],
+    invalid: [],
+  });
+  assert.deepEqual(Object.entries(failure ?? {}), [
+    ['form', 'written'],
+    ['code', 'use();'],
+    ['cause', 'RefusalError: Refused (bug) at run rule: the rule broke.'],
+  ]);
+  assert.equal(failure?.error.cause, thrown);
+});
+
 const TREE = { cwd: ROOT, files: ['index.ts', 'plugin/index.ts'] };
 const PER_FILE_MS = 5;
 

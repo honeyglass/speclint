@@ -10,10 +10,13 @@ export type Spec = {
     invalid: InvalidTestCase[];
 };
 type Form = 'written' | 'spread' | 'renamed';
-export type Failure = {
-    form: Form;
-    code: string;
-    error: RefusalError;
-};
+export declare class Failure {
+    #private;
+    readonly form: Form;
+    readonly code: string;
+    readonly cause: string;
+    constructor(form: Form, code: string, error: RefusalError);
+    get error(): RefusalError;
+}
 export declare const runSpec: (name: string, spec: Spec) => Failure[];
 export {};

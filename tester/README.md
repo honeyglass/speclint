@@ -23,8 +23,13 @@ it('reports a call of open', () => {
 - A case is a case of ESLint's `RuleTester`. A place such as `line`, and an `output`, fit one form
   only, so a case names neither.
 - `keep` lists the names the rule itself reads, such as `['open']`. The renamed form leaves them.
-- A failure holds the `form`, its `code` and the `error`, a `RefusalError` whose `cause` is what
-  `RuleTester` threw.
+- A failure shows the `form`, its `code` and the `cause`, the first line of what `RuleTester` threw.
+  Its `error` is a `RefusalError` whose `cause` is the thrown value itself.
+
+> [!WARNING]
+> `error` is no field a comparison prints, and belongs in none. A failed `assert.deepEqual` prints
+> both sides, what a rule threw can hold a whole syntax tree, and the memory Node takes for the
+> printout grows with the square of its lines.
 
 ## A typed rule
 

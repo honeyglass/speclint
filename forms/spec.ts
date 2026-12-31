@@ -1,4 +1,4 @@
-import { trySync$ } from '@honeyglass/utils/ts';
+import { causeText, trySync$ } from '@honeyglass/utils/ts';
 import type { InvalidTestCase, RefusalError, Rule, ValidTestCase } from '#core';
 import { ts } from '#core';
 import { Linter, parser, RuleTester } from './eslint.ts';
@@ -16,7 +16,24 @@ export type Spec = {
 
 type Form = 'written' | 'spread' | 'renamed';
 
-export type Failure = { form: Form; code: string; error: RefusalError };
+export class Failure {
+  readonly form: Form;
+  readonly code: string;
+  readonly cause: string;
+  readonly #error: RefusalError;
+
+  constructor(form: Form, code: string, error: RefusalError) {
+    const [cause = ''] = causeText(error.cause).split('\n', 1);
+    this.form = form;
+    this.code = code;
+    this.cause = cause;
+    this.#error = error;
+  }
+
+  get error() {
+    return this.#error;
+  }
+}
 
 const callDirectly = (_text: string, method: () => void) => {
   method();
@@ -48,7 +65,7 @@ export const runSpec = (name: string, spec: Spec): Failure[] => {
       tester.run(name, spec.rule, tests);
     });
     restoreFile(spec, test.filename);
-    return cause === null ? [] : [{ form, code: test.code, error: caseFailed({ cause }) }];
+    return cause === null ? [] : [new Failure(form, test.code, caseFailed({ cause }))];
   });
 };
 

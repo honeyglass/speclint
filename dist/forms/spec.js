@@ -1,9 +1,25 @@
-import { trySync$ } from '@honeyglass/utils/ts';
+import { causeText, trySync$ } from '@honeyglass/utils/ts';
 import { ts } from '#core';
 import { Linter, parser, RuleTester } from "./eslint.js";
 import { caseFailed } from "./issues.js";
 import { renamed } from "./renamed.js";
 import { spread } from "./spread.js";
+export class Failure {
+    form;
+    code;
+    cause;
+    #error;
+    constructor(form, code, error) {
+        const [cause = ''] = causeText(error.cause).split('\n', 1);
+        this.form = form;
+        this.code = code;
+        this.cause = cause;
+        this.#error = error;
+    }
+    get error() {
+        return this.#error;
+    }
+}
 const callDirectly = (_text, method) => {
     method();
 };
@@ -32,7 +48,7 @@ export const runSpec = (name, spec) => {
             tester.run(name, spec.rule, tests);
         });
         restoreFile(spec, test.filename);
-        return cause === null ? [] : [{ form, code: test.code, error: caseFailed({ cause }) }];
+        return cause === null ? [] : [new Failure(form, test.code, caseFailed({ cause }))];
     });
 };
 // The project of typescript-eslint keeps the text it parsed last at a path, and every later case
