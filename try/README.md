@@ -218,7 +218,8 @@ In 1, 2 and 3 the TypeScript compiler has to lead the name to the export of the 
 `@honeyglass/utils/ts`. The path may be another one, `'#core'` or `'toolbox'`, as long as every step from
 there to the package is an `import` or an `export` of an ES module.
 
-Everything else is reported, on the package itself too. The way out is the named import:
+The table is an allow-list: an occurrence it does not name is reported, also when it runs the real
+helper. One example, with the named import as the way out:
 
 ```ts
 import * as utils from '@honeyglass/utils/ts';
