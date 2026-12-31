@@ -6,46 +6,6 @@ import manifest from '../../package.json' with { type: 'json' };
 
 const README = `${import.meta.dirname}/../../README.md`;
 
-const READY = [
-  '@typescript-eslint/no-explicit-any',
-  '@typescript-eslint/no-unsafe-argument',
-  '@typescript-eslint/no-unsafe-assignment',
-  '@typescript-eslint/no-unsafe-call',
-  '@typescript-eslint/no-unsafe-member-access',
-  '@typescript-eslint/no-unsafe-return',
-  '@typescript-eslint/consistent-type-assertions',
-  '@typescript-eslint/no-non-null-assertion',
-  '@typescript-eslint/ban-ts-comment',
-  '@typescript-eslint/consistent-type-imports',
-  '@typescript-eslint/array-type',
-  '@typescript-eslint/naming-convention',
-  '@typescript-eslint/switch-exhaustiveness-check',
-  'no-else-return',
-  'unicorn/prefer-early-return',
-  'unicorn/prefer-continue',
-  'no-lonely-if',
-  'unicorn/explicit-length-check',
-  'unicorn/prefer-switch',
-  '@typescript-eslint/prefer-for-of',
-  '@typescript-eslint/prefer-optional-chain',
-  '@typescript-eslint/prefer-nullish-coalescing',
-  '@typescript-eslint/no-unnecessary-type-conversion',
-  'eqeqeq',
-  'prefer-const',
-  'no-var',
-  'object-shorthand',
-  'prefer-template',
-  'no-nested-ternary',
-  'unicorn/consistent-function-scoping',
-  'preserve-caught-error',
-  '@typescript-eslint/only-throw-error',
-  'no-eval',
-  'no-new-func',
-  'no-script-url',
-  '@typescript-eslint/no-implied-eval',
-  'jsdoc/no-restricted-syntax',
-];
-
 it('links every own rule to its README section', () => {
   const urls = Object.entries(speclint.rules).map(([name, { meta }]) => [name, meta.docs.url]);
   assert.deepEqual(
@@ -66,9 +26,12 @@ it('names @honeyglass/utils at the commit of the peer', async () => {
   );
 });
 
-it('names every rule recommended switches on, in a section or in the list of the other rules', async () => {
+it('names every rule recommended switches on, in an own section, an entry or a list', async () => {
   const readme = await readFile(README, 'utf8');
-  const named = new Set(Array.from(readme.matchAll(/^(?:#### |- \[)`(.+?)`/gm), ([, id]) => id));
+  const names = readme.matchAll(
+    /^(?:#### `(?=@honeyglass\/speclint\/)|<summary><code>|- \[`)(.+?)(?:`|<\/code>)/gm,
+  );
+  const named = new Set(Array.from(names, ([, id]) => id));
   const on = speclint.configs.recommended.flatMap(({ rules = {} }) =>
     Object.entries(rules).flatMap(([id, entry]) => (entry === 'off' ? [] : [id])),
   );
@@ -78,12 +41,12 @@ it('names every rule recommended switches on, in a section or in the list of the
   );
 });
 
-it('has a README section for every own rule and every ready rule', async () => {
+it('has a README section for every own rule', async () => {
   const readme = await readFile(README, 'utf8');
   const sections = new Set(Array.from(readme.matchAll(/^#### `(.+)`$/gm), ([, id]) => id));
   const own = Object.keys(speclint.rules).map(name => `${speclint.meta.namespace}/${name}`);
   assert.deepEqual(
-    [...own, ...READY].filter(id => sections.has(id) === false),
+    own.filter(id => sections.has(id) === false),
     [],
   );
 });
