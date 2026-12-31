@@ -3,3 +3,5 @@ node_modules/
 .DS_Store
 .env*
 .direnv/
+# The working files of an agent session: eslint.config.ts takes this file as its ignore list, and no tsconfig.json covers them.
+.superpowers/
