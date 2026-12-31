@@ -54,6 +54,12 @@ speclint checks `.ts`, `.tsx` and `.mts` files. A JavaScript file and a `.cts` f
 > An `eslint-disable` comment switches nothing off: `recommended` sets `noInlineConfig`. Change the
 > code, or set the rule in `eslint.config.ts`.
 
+> [!WARNING]
+> `eslint --fix` turns `if (user !== undefined)` into `if (!(user !== undefined))` for
+> `unicorn/prefer-early-return`, and `if (user.isActive)` into `if (!user.isActive)` for
+> `unicorn/prefer-continue`. Both start with a negation, which `@honeyglass/speclint/leadingnot`
+> reports: write the comparison instead.
+
 ## The rules
 
 Every rule is an error. The rules of speclint itself come first, each with its example folded in. An

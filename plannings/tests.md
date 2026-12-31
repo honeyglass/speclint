@@ -3,7 +3,7 @@
 What it will hold: the rules of `~/.claude/rules/testing.md` a linter can check.
 
 - The kind in the file name: `check-file/filename-naming-convention` with
-  `{'**/*.{spec,test}.{ts,tsx}': '+([a-zA-Z0-9.-]).@(api|internals|e2e|throwaway).@(spec|test)'}`.
+  `{'**/*.{spec,test}.{ts,mts,tsx}': '+([a-zA-Z0-9.-]).@(api|internals|e2e|throwaway).@(spec|test)'}`.
 - The folder of a kind: `check-file/folder-match-with-fex` with `{'*.api.spec.ts': '**/tests/api/**/'}`
   and its siblings.
 - No committed throwaway test: `check-file/filename-blocklist`, in CI only, since the file is
