@@ -32,6 +32,87 @@ export default defineConfig([
 ]);
 ```
 
+## Use it in an editor
+
+The ESLint extension of your editor reads the `eslint.config.ts` that
+[Switch it on](#switch-it-on) shows, and a lint error shows up in the file while you write. ESLint
+lists the extensions on its [page of integrations](https://eslint.org/docs/latest/use/integrations#editors).
+
+## Use it with a coding agent
+
+An agent sees no lint error unless ESLint runs after its change and the result comes back to it. A
+hook of the tool does both; a tool without one gets a line in the agent's instruction file.
+
+### Claude Code
+
+In `.claude/settings.json`, in the root of your project:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path') && cd \"${CLAUDE_PROJECT_DIR}\" && node_modules/.bin/eslint \"$f\" >&2 || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+[The hook](https://code.claude.com/docs/en/hooks-guide#auto-format-code-after-edits) runs ESLint on
+the file Claude changed with its `Edit` or `Write` tool, not on one a `Bash` command changed. It
+reads the path with `jq`, which you install. On a lint error and on every other failure, such as a
+missing `jq`, it ends with [exit code 2](https://code.claude.com/docs/en/hooks#exit-code-2-behavior-per-event),
+so Claude sees what was printed. Claude Code finds the hook when you
+[start it in that root](https://code.claude.com/docs/en/settings#where-claude-code-looks-for-each-file),
+and an interactive session runs it once you
+[trust the folder](https://code.claude.com/docs/en/hooks#workspace-trust).
+
+### Codex
+
+In `.codex/hooks.json`, in the root of your project:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && node_modules/.bin/eslint . >&2 || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+[The hook](https://learn.chatgpt.com/docs/hooks#posttooluse) runs ESLint after Codex edits a file with
+its `apply_patch` tool, not after a shell command changes one. It lints the whole project, since a
+hook gets the patch and not the path of the file. That takes longer in a large repository, and lint
+errors of files Codex did not touch show up too. On a lint error and on every other failure it ends
+with exit code 2, so Codex gets what was printed; of a long output it gets the start and the end.
+Codex runs the hook once you trust the project and, with `/hooks`, the hook itself.
+
+### Any other agent
+
+[`AGENTS.md`](https://agents.md) is a file with instructions for coding agents, and many of them read
+it. Put this line into the one in the root of your repository:
+
+```md
+- In the root of the repository, run `node_modules/.bin/eslint <file>...` on the TypeScript files you
+  changed, and correct every lint error before you call your work done.
+```
+
 ## What your repository needs
 
 speclint checks `.ts`, `.tsx` and `.mts` files. A JavaScript file and a `.cts` file get no rule.
