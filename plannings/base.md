@@ -389,8 +389,8 @@ Input a consumer will meet and no rule's own cases cover. Each line names the te
    (`recommended.api.spec.ts`).
 2. A consumer that sets a rule of the base again with its own options, without registering the
    rule's plugin: its options win, and no other rule of the base changes (`recommended.api.spec.ts`).
-3. A renamed import, `import { $try as attempt }`: `tryawait`, `trycause` and `tryimport` still
-   decide by `$try` (one case per rule with an import alias).
+3. A renamed import, `import { $try as attempt }`: `tryawait` and `trycause` still decide by `$try`,
+   and `tryimport` reports the name (one case per rule with an import alias).
 4. A file that starts with a shebang, `// @ts-check`, `/// <reference …>`, a `/* @jsx … */`
    pragma or a licence comment: `topcomment` lets it through (`topcomment.api.spec.ts`).
 5. A declaration file: `declare function f(): void` and an overload pass `voidreturn`
@@ -639,15 +639,15 @@ block".
 **Task 19: `tryimport`** (`try/`). `try-catch.md`: "Import … from `@honeyglass/utils/ts`", "never
 copy the module", "import them from the one file that re-exports".
 - Goes over every occurrence of `$try`, `trySync$` and `anyError` in a file, and over no list of places
-  (the person, 2026-12-30). An occurrence passes in two cases: it is a type, or the TypeScript compiler
-  proves that it is the helper of that name in `@honeyglass/utils/ts` through one of three forms,
-  `import … from`, `export … from` or `await import(…)`. A variable that holds the last one has to be a
-  `const`, since a `let` or a `var` can get another value, and its pattern holds no default. A key in
-  brackets counts by the type the compiler gives it, and proves a helper only where the brackets hold the
-  text itself. It reports everything else.
-- Passes: a helper that own files hand on by these forms, under any path and any name. It has no option.
-- Reports what only has such a name, as the key in `{ $try: run }` or a method, and a `require(…)` or an
-  `import x = …` that fetches a helper, also from the package itself.
+  (the person, 2026-12-30). An occurrence passes only as one of five entries: the name in
+  `import { $try } from '…'`, in `export { $try } from '…'` or in exactly
+  `const { $try } = await import('…')`, a read in an expression of a name that such an import declares,
+  or a type. In the first three the TypeScript compiler has to lead the name to the export of the same
+  name in `@honeyglass/utils/ts`. It reports everything else, and the way out is the named import.
+- Passes: a helper that own files hand on by `export … from`, under any path. It has no option.
+- Reports, also on the package itself: another name, `import { $try as attempt }`, a member,
+  `utils.$try`, a key in brackets, which counts by the type the compiler gives it, a `require(…)` and an
+  `import x = …`; and what only has such a name, as the key in `{ $try: run }` or a method.
 - In a file without types it reports every occurrence but a type, the direct import too.
 - A copy under another name stays invisible to this rule; the README says so.
 
