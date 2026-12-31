@@ -41,15 +41,14 @@ check below from them.
   cannot write cannot push, tag or publish a release.
   The organization's default for the token is read as well, and no repository can choose
   write instead, so a workflow that lacks the line still gets a token that cannot write.
-  `ci.yml` asks for nothing more. Only the Dependabot workflows do, each job for its own:
+  `ci.yml` asks for nothing more. In the Dependabot workflows two jobs get more, and two get less:
   - `check` in `dependabot-auto-merge.yml` reads pull requests and check runs.
-  - `find` in `dependabot-rerun.yml` runs npm code. In a private repository it gets
-    `pull-requests: read` and `actions: read`, which also reads every run's logs, artifacts and
-    caches, the environments and the OIDC settings of the repository; in a public one it needs
-    neither.
   - `rerun` in `dependabot-rerun.yml` gets `pull-requests: read` and `actions: write`, the right
     GitHub requires to run a failed run again. It could also cancel or delete runs and start or
     turn off workflows, so the job runs no npm code.
+  - `find` in `dependabot-rerun.yml`, which runs npm code, and `rerun-active` in
+    `dependabot-rerun-active.yml` hold no right beyond `Metadata: read` (`permissions: {}`).
+    GitHub shows a public repository's pull requests, runs and workflow state to such a token.
 - **No workflow token opens or approves a pull request.** The organization honeyglass does not
   let GitHub Actions create or approve pull requests, not even for a workflow that asks for
   `pull-requests: write`. No workflow here needs either, so both stay closed: code that runs in
@@ -96,6 +95,12 @@ check below from them.
   install still refuses a version younger than three days, so a fix that young fails CI.
   `dependabot-rerun.yml` looks once a day and runs the failed CI again, once, after the three
   days, and then the merge check.
+- **A Dependabot pull request shows when these re-runs are off.** In a public repository GitHub
+  turns a scheduled workflow off after 60 days without activity, and `dependabot-rerun.yml` cannot
+  report that itself. So `dependabot-rerun-active.yml` runs on each pull request of Dependabot. Its
+  one job, `rerun-active`, gets no secret and runs `gh` alone, with no npm code. It fails unless
+  GitHub names `dependabot-rerun.yml` active, and its message holds the `gh workflow enable` that
+  turns it on again. A private repository has no such file.
 - **Dependabot's updates merge without the person when their check passes, and nothing else
   does.**
   `dependabot-auto-merge.yml` runs two jobs, and only the second gets a secret: the key of the

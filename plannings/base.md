@@ -747,7 +747,7 @@ commits.
 
 - [ ] The person makes the repository public themselves, after the review of the whole part 1 (the
       person, 2026-12-29). A consumer's pnpm gets a 404 for a private one.
-- [ ] The Dependabot workflows become the public templates of actions, at the commit the workflows
+- [x] The Dependabot workflows become the public templates of actions, at the commit the workflows
       pin: `dependabot-rerun.yml` changes, `dependabot-rerun-active.yml` is new,
       `dependabot-auto-merge.yml` stays. The supply check fails on the private ones once the
       repository is public. SECURITY.md follows in the same commit.
