@@ -18,18 +18,29 @@ import { $try } from '#core'; // core/index.ts hands it on: export { $try } from
 const { data, error } = $try(read()); // reported: the await is missing
 ```
 
-`tryawait` and `trycause` see the call of a name that an `import` declares, a renamed or a default one
-too, or a `const { $try } = await import('…')`. They see no call through a member, a key or another
-pattern: `tryimport` reports the name there, as in `utils.$try(…)`. No rule sees these:
+In a file linted with types, `tryawait` and `trycause` see a helper in the call of a name that an ES
+`import` declares, a renamed or a default one too, or exactly `const { $try } = await import('…')`, also
+with another name in the braces. The import has to lead to the helper as [tryimport](#tryimport) asks it,
+and the name has no second declaration beside it, such as an interface.
+
+They see no helper in a call through a member, a key or another pattern. Where such a call or pattern
+holds `$try`, `trySync$` or `anyError` itself, as in `utils.$try(…)`, `tryimport` reports the name.
+`refusalthrow` of [errors/](../errors/README.md) sees a helper only through the same forms as `tryawait`
+and `trycause`, so it reports `throw error` behind another call of a helper, such as `utils.$try(…)`.
+
+No rule sees a helper in calls such as these:
 
 - a helper that code hands on by hand under another name: `const run = $try`, an argument, a member of
   an object, `export default $try` for the file that imports it
 - a helper called another way: `$try.call(…)`, `$try.bind(…)`, `(0, $try)(…)`, a cast,
   `($try as Run)(…)`
-- a helper that a file speclint does not check hands on under another name, `attempt`, and that is read
-  through a member, `tools.attempt(…)`, a `require(…)` or a pattern that renames it,
-  `const { attempt: run } = await import('tools')`. The same holds for any read where that file has an
-  `export =`, or an export whose name is no identifier, `export { run as 'a-b' }`
+- a helper that a file speclint does not check hands on under another name, `attempt`, read in another form
+  than the two above, such as `tools.attempt(…)`, `let { attempt } = await import('tools')` or a
+  `require(…)`
+- the same helper behind an import that does not lead to it as `tryimport` asks, such as one from a second
+  copy of the package. The list
+  [Imports it reports, although the package stands behind them](#imports-it-reports-although-the-package-stands-behind-them)
+  names more. Under another name no rule sees a helper behind such an import
 - a helper under another name in a file linted without types
 
 ## nativetry
@@ -266,7 +277,8 @@ the file with types.
 - the third form with anything added: a type or a cast, a second variable in the same `const`, options of
   the `import()`, or a path that is no string in quotes, `` import(`…`) ``
 - a use as a decorator, `@$try`, as the value of an enum, `Open = $try`, in `export = $try`, as the key of
-  a method or of an abstract member, `[$try]() {}`, and as a spread child in JSX, `<a>{...$try}</a>`
+  a method or of an abstract member in a class, `class Own { [$try]() {} }`, and as a spread child in JSX,
+  `<a>{...$try}</a>`
 - a helper from a file with an `export =`, such as `export = { $try }`, or with an export whose name is no
   identifier, `export { run as 'a-b' }`. An `export *` from the second kind of file hands the helper on
 - an awaited `import(…)` of a `declare module`

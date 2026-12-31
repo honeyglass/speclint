@@ -9,8 +9,8 @@ export declare const TRY_NAMES: string[];
 export declare const TRY_HELPERS: Set<unknown>;
 export declare const UTILS_MODULE = "@honeyglass/utils/ts";
 /**
- * The names an `import` or `export` declaration of an ES module makes. Of all declarations TypeScript
- * follows as an alias, only these prove an origin.
+ * The parts of an ES `import` or `export` that lead one name to another. Of all declarations TypeScript
+ * follows as an alias, only these prove an origin. `* as utils` is none: it leads to a module.
  */
 export declare const MODULE_LINKS: Set<ts.SyntaxKind>;
 /**

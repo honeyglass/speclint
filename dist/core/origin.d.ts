@@ -22,8 +22,8 @@ export declare const originOfExport: (context: Rule.RuleContext, types: Types, {
 /** Whether a name without a definition in the file stands for a type alone, as a global interface. */
 export declare const isTypeAt: (types: Types, node: Ancestor) => boolean;
 /**
- * The helper a call runs by a name that an import or `const { $try } = await import('…')` declares. It
- * takes a renamed import too: that lets nothing through, and `tryimport` reports the new name.
+ * The helper a call runs by a name that an import or `const { $try } = await import('…')` declares. A
+ * renamed import counts too, unlike in `originOf`: the helper runs under any name.
  */
 export declare const calledHelper: (context: Rule.RuleContext, types: Types, callee: Ancestor) => string | undefined;
 export {};

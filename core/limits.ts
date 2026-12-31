@@ -23,8 +23,8 @@ export const TRY_HELPERS = new Set<unknown>(['$try', 'trySync$']);
 export const UTILS_MODULE = '@honeyglass/utils/ts';
 
 /**
- * The names an `import` or `export` declaration of an ES module makes. Of all declarations TypeScript
- * follows as an alias, only these prove an origin.
+ * The parts of an ES `import` or `export` that lead one name to another. Of all declarations TypeScript
+ * follows as an alias, only these prove an origin. `* as utils` is none: it leads to a module.
  */
 export const MODULE_LINKS = new Set([
   ts.SyntaxKind.ImportClause,

@@ -67,8 +67,8 @@ export const isTypeAt = (types: Types, node: Ancestor) => {
 };
 
 /**
- * The helper a call runs by a name that an import or `const { $try } = await import('…')` declares. It
- * takes a renamed import too: that lets nothing through, and `tryimport` reports the new name.
+ * The helper a call runs by a name that an import or `const { $try } = await import('…')` declares. A
+ * renamed import counts too, unlike in `originOf`: the helper runs under any name.
  */
 export const calledHelper = (context: Rule.RuleContext, types: Types, callee: Ancestor) => {
   const def = callee.type === 'Identifier' ? variableOf(context, callee)?.defs[0] : undefined;
