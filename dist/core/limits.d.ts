@@ -18,7 +18,9 @@ export declare const MODULE_LINKS: Set<ts.SyntaxKind>;
  * leading underscores or, as `export=`, with no identifier, and gives a name that starts with two a third.
  */
 export declare const EXPORT_KEY: RegExp;
-/** What a property of a pattern may hold to prove an origin: a default would bring another value. */
-export declare const PATTERN_PARTS: Set<string>;
+/** The nodes that hold a declaration as a statement of its own: no `export` before it, no head of a `for`. */
+export declare const STATEMENT_HOLDERS: Set<string>;
+/** The tokens around the names in `const { $try } = await import('…')`, with a space between them. */
+export declare const IMPORT_STATEMENT: RegExp;
 /** The files the compiler reads types from, a type declaration such as `api.d.mts` included. */
 export declare const TYPED_FILE: RegExp;

@@ -1234,8 +1234,8 @@ const trySync$ = <Value>(work: () => Value) => ({ data: work(), error: null });
 import { $try, trySync$ } from '@honeyglass/utils/ts';
 ```
 
-An own file may hand the helpers on, under any path and any name. The rule asks the TypeScript compiler
-where the value comes from:
+An own file may hand the helpers on, under any path. The rule asks the TypeScript compiler where the
+import leads:
 
 ```ts
 // core/try.ts
@@ -1245,12 +1245,13 @@ export { $try } from '@honeyglass/utils/ts';
 import { $try } from '#core/try.ts';
 ```
 
-Every occurrence of the three names is reported but a type and a helper that one of three forms brings:
-`import { $try } from '…'`, `export { $try } from '…'` and `const { $try } = await import('…')`. So a
-helper from a `require(…)` is reported, also from the package itself, and so is something of your own with
-such a name, as the key in `{ $try: run }`: give it another name. In a file linted without types a helper
-is reported too. [try/](try/README.md#tryimport) lists what passes, what is reported and what the rule
-does not see.
+A name passes in `import { $try } from '…'`, in `export { $try } from '…'`, in
+`const { $try } = await import('…')`, as a use of a name one of the two imports declares, and as a type.
+Every other occurrence is reported, also of the package itself: a member, `utils.$try`, another name,
+`import { $try as attempt }`, and a `require(…)`. The way out is the named import. Something of your own
+with such a name, as the key in `{ $try: run }`, needs another name. In a file linted without types a
+helper is reported too. [try/](try/README.md#tryimport) lists what passes, what is reported and what the
+rule does not see.
 
 ### The other rules
 

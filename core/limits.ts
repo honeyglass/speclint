@@ -29,9 +29,7 @@ export const UTILS_MODULE = '@honeyglass/utils/ts';
 export const MODULE_LINKS = new Set([
   ts.SyntaxKind.ImportClause,
   ts.SyntaxKind.ImportSpecifier,
-  ts.SyntaxKind.NamespaceImport,
   ts.SyntaxKind.ExportSpecifier,
-  ts.SyntaxKind.NamespaceExport,
 ]);
 
 /**
@@ -40,8 +38,12 @@ export const MODULE_LINKS = new Set([
  */
 export const EXPORT_KEY = /^(?!__(?!_))[\p{ID_Start}$_][\p{ID_Continue}$\u200c\u200d]*$/u;
 
-/** What a property of a pattern may hold to prove an origin: a default would bring another value. */
-export const PATTERN_PARTS = new Set(['Identifier', 'ObjectPattern']);
+/** The nodes that hold a declaration as a statement of its own: no `export` before it, no head of a `for`. */
+export const STATEMENT_HOLDERS = new Set(['Program', 'BlockStatement', 'SwitchCase']);
+
+/** The tokens around the names in `const { $try } = await import('…')`, with a space between them. */
+export const IMPORT_STATEMENT =
+  /^const \{(?: ,)* \} = await import \( (?:'[^']*'|"[^"]*") \)(?: ;)?$/;
 
 /** The files the compiler reads types from, a type declaration such as `api.d.mts` included. */
 export const TYPED_FILE = /\.[cm]?tsx?$/;

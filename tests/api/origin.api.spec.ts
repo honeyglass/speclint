@@ -22,8 +22,11 @@ export const kept = async () => {
 `;
 
 const TAKEN = ['tryawait', 'trycause'];
+const RENAMED = ['tryawait', 'trycause', 'tryimport'];
 const OWN = ['refusalthrow', 'tryimport'];
 const NAMED = ['tryimport'];
+// No rule sees the helper: `refusalthrow` takes the error for one of no helper.
+const UNSEEN = ['refusalthrow'];
 
 const COPY = `export async function $try(work: unknown): Promise<{ data: unknown; error: Error | null }> {
   return { data: await work, error: null };
@@ -64,11 +67,21 @@ declare global {
   'chain/c.ts': `import { $try } from '${PACKAGE}';\nexport { $try, $try as step };\n`,
 };
 
+/** Those of SHARED that hand a helper on without `from`, or under another name. */
+const HANDED_OTHERWISE = new Set([
+  'core/index.ts',
+  'core/two.ts',
+  'core/named.ts',
+  'core/back.ts',
+  'chain/c.ts',
+]);
+
 const FOREIGN = {
+  'declared.d.ts': `declare module 'declared' {\n  export { $try } from '${PACKAGE}';\n}\n`,
   'node_modules/other-package/package.json': manifestOf('other-package'),
   'node_modules/other-package/index.d.ts': `${COPY_TYPES}export declare const attempt: typeof $try;\n`,
   'node_modules/hands-on/package.json': manifestOf('hands-on'),
-  'node_modules/hands-on/index.d.ts': `export { $try } from '${PACKAGE}';\n`,
+  'node_modules/hands-on/index.d.ts': `export { $try, $try as attempt } from '${PACKAGE}';\n`,
 };
 
 const COPIES = {
@@ -165,7 +178,7 @@ const WAYS: Record<string, Case[]> = {
     {
       file: 'b1.ts',
       code: `import { $try as attempt } from '${PACKAGE}';${use('attempt')}`,
-      rules: TAKEN,
+      rules: RENAMED,
     },
   ],
   'a helper an own file hands on, by a relative path': [
@@ -191,11 +204,25 @@ const WAYS: Record<string, Case[]> = {
   ],
   'a helper handed on under another name': [
     { file: 'f1.ts', code: `import { attempt } from '#core';${use('attempt')}`, rules: TAKEN },
-    { file: 'f2.ts', code: `import { attempt as $try } from '#core';${use('$try')}`, rules: TAKEN },
+    {
+      file: 'f2.ts',
+      code: `import { attempt as $try } from '#core';${use('$try')}`,
+      rules: RENAMED,
+    },
     { file: 'f3.ts', code: `import { $try } from './core/back.ts';${use('$try')}`, rules: TAKEN },
     {
       file: 'f4.ts',
       code: `import attempt from './core/named.ts';${use('attempt')}`,
+      rules: TAKEN,
+    },
+    {
+      file: 'f5.ts',
+      code: `import $try from './core/named.ts';${use('$try')}`,
+      rules: RENAMED,
+    },
+    {
+      file: 'f6.ts',
+      code: `const { attempt } = await import('#core');${use('attempt')}`,
       rules: TAKEN,
     },
   ],
@@ -213,13 +240,13 @@ const WAYS: Record<string, Case[]> = {
       {
         file: `i${i}.mts`,
         code: `const { $try: attempt } = await import('${path}');${use('attempt')}`,
-        rules: TAKEN,
+        rules: OWN,
       },
     ]),
     {
       file: 'j1.ts',
       code: `const attempt = (await import('${PACKAGE}')).$try;${use('attempt')}`,
-      rules: TAKEN,
+      rules: OWN,
     },
     {
       file: 'j5.ts',
@@ -233,11 +260,28 @@ const WAYS: Record<string, Case[]> = {
     {
       file: 'j2.ts',
       code: `const { utils: { $try } } = await import('#core');${use('$try')}`,
-      rules: TAKEN,
+      rules: OWN,
     },
-    { file: 'j3.ts', code: use(`(await import('#core')).attempt`), rules: TAKEN },
-    { file: 'j4.ts', code: use(`(await import('${PACKAGE}')).$try`), rules: TAKEN },
+    { file: 'j4.ts', code: use(`(await import('${PACKAGE}')).$try`), rules: OWN },
+    {
+      file: 'j6.ts',
+      code: `export const { $try } = await import('${PACKAGE}');${use('$try')}`,
+      rules: OWN,
+    },
   ],
+  'an import() with brackets around it': [
+    `const { $try } = (await import('${PACKAGE}'));${use('$try')}`,
+    `const { $try } = await (import('${PACKAGE}'));${use('$try')}`,
+  ].map((code, i) => ({ file: `brackets${i}.ts`, code, rules: OWN })),
+  'an import() of a module that only a declaration names': [
+    { file: 'declared.ts', code: `const { $try } = await import('declared');`, rules: NAMED },
+  ],
+  'a helper under another name that a member or a pattern reads': [
+    `import * as core from '#core';${use('core.attempt')}`,
+    `import * as core from '#core';\nconst key = 'attempt';${use('core[key]')}`,
+    use(`(await import('#core')).attempt`),
+    `const { attempt: run } = await import('#core');${use('run')}`,
+  ].map((code, i) => ({ file: `unseen${i}.ts`, code, rules: UNSEEN })),
   'an import() that a declaration without const holds': [
     ...['let', 'var', 'using', 'await using'].map((kind, i) => ({
       file: `held${i}.ts`,
@@ -316,24 +360,17 @@ const WAYS: Record<string, Case[]> = {
     code: `declare const copy: any;\n${code}`,
     rules,
   })),
-  'a key in brackets that holds the name itself': [`'$try'`, '`$try`'].flatMap((key, i) => [
-    { file: `text${i}/real.ts`, code: `${NAMESPACE}${use(`utils[${key}]`)}`, rules: TAKEN },
-    { file: `text${i}/copy.ts`, code: `${COPIED}${use(`utils[${key}]`)}`, rules: OWN },
-    {
-      file: `text${i}/pattern.ts`,
-      code: `const { [${key}]: attempt } = await import('${PACKAGE}');${use('attempt')}`,
-      rules: TAKEN,
-    },
-  ]),
   'a key in brackets that leads to the name': [
+    `'$try'`,
+    '`$try`',
+    'plain',
+    'text',
     `'$try' as const`,
     `'$try' as '$try'`,
     `names.text as '$try'`,
     `'$try' satisfies string`,
     `'$try'!`,
     'key',
-    'text',
-    'plain',
     'step',
     'Step.Try',
     'names.run',
@@ -358,29 +395,14 @@ const WAYS: Record<string, Case[]> = {
     },
   ]),
   'a key in brackets on the way to the name': [
-    {
-      file: 'way/text.ts',
-      code: `import * as core from '#core';${use(`core['utils'].$try`)}`,
-      rules: TAKEN,
-    },
-    {
-      file: 'way/key.ts',
-      code: `import * as core from '#core';\nconst key = 'utils';${use('core[key].$try')}`,
-      rules: OWN,
-    },
-  ],
-  'a variable in brackets that only has the name of an export': [
-    {
-      file: 'way/variable.ts',
-      code: `import * as core from '#core';\nconst attempt = 'anything';${use('core[attempt]')}`,
-      rules: ['refusalthrow'],
-    },
-  ],
+    `import * as core from '#core';${use(`core['utils'].$try`)}`,
+    `import * as core from '#core';\nconst key = 'utils';${use('core[key].$try')}`,
+  ].map((code, i) => ({ file: `way${i}.ts`, code, rules: OWN })),
   'a key in brackets whose type names no text': [
     {
       file: 'open/string.ts',
       code: `${COPIED}${KEYS}${use('utils[names.text]')}`,
-      rules: ['refusalthrow'],
+      rules: UNSEEN,
     },
   ],
   'an import() without await': [
@@ -456,6 +478,11 @@ const WAYS: Record<string, Case[]> = {
       rules: OWN,
     },
     {
+      file: 'handed/beside.ts',
+      code: `interface $try { size: number }\nconst { $try } = await import('${PACKAGE}');${use('$try')}`,
+      rules: OWN,
+    },
+    {
       file: 'handed/space.ts',
       code: `import { tools } from '../link/space.ts';${use('tools.$try')}`,
       rules: OWN,
@@ -517,29 +544,11 @@ const WAYS: Record<string, Case[]> = {
     },
   ],
   'a helper on a namespace': [
-    {
-      file: 'k1.ts',
-      code: `import * as utils from '${PACKAGE}';${use('utils.$try')}`,
-      rules: TAKEN,
-    },
-    {
-      file: 'k2.ts',
-      code: `import * as utils from '${PACKAGE}';${use(`utils['$try']`)}`,
-      rules: TAKEN,
-    },
-    { file: 'k3.ts', code: `import { utils } from '#core';${use('utils.$try')}`, rules: TAKEN },
-    { file: 'k4.ts', code: `import * as core from '#core';${use('core.attempt')}`, rules: TAKEN },
-    {
-      file: 'k5.ts',
-      code: `import * as core from '#core';${use('core.utils.$try')}`,
-      rules: TAKEN,
-    },
-    {
-      file: 'k6.ts',
-      code: `const utils = await import('${PACKAGE}');${use('utils.$try')}`,
-      rules: TAKEN,
-    },
-  ],
+    `import * as utils from '${PACKAGE}';${use('utils.$try')}`,
+    `import { utils } from '#core';${use('utils.$try')}`,
+    `import * as core from '#core';${use('core.utils.$try')}`,
+    `const utils = await import('${PACKAGE}');${use('utils.$try')}`,
+  ].map((code, i) => ({ file: `space${i}.ts`, code, rules: OWN })),
   'a copy in an own file': [
     ...['./copy/copy.ts', './copy/hands.ts', './copy/star.ts'].map((path, i) => ({
       file: `l${i}.ts`,
@@ -631,11 +640,12 @@ const WAYS: Record<string, Case[]> = {
   ],
   'a helper a foreign package hands on': [
     { file: 'q1.ts', code: `import { $try } from 'hands-on';${use('$try')}`, rules: TAKEN },
+    { file: 'q2.ts', code: `import { attempt } from 'hands-on';${use('attempt')}`, rules: TAKEN },
   ],
   'a file that hands a helper on': Object.entries(SHARED).map(([file, code]) => ({
     file,
     code,
-    rules: [],
+    rules: HANDED_OTHERWISE.has(file) ? NAMED : [],
   })),
 };
 
@@ -674,22 +684,15 @@ const NAMED_ORIGINS = [
   { file: 'l0.ts', origin: 'copy/copy.ts:1' },
   { file: 'l2.ts', origin: 'copy/copy.ts:1' },
   { file: 'm2.ts', origin: 'copy/copy.ts:1' },
-  { file: 'm4.ts', origin: 'copy/copy.ts:1' },
-  { file: 'around0.ts', origin: 'around0.ts:2' },
+  { file: 'b1.ts', origin: 'b1.ts:1' },
+  { file: 'space0.ts', origin: 'space0.ts:4' },
   { file: 'n0.ts', origin: 'n0.ts:1' },
-  { file: 'n5.ts', origin: 'n5.ts:1' },
-  { file: 'o1.ts', origin: "the helper 'trySync$' of that package" },
+  { file: 'n5.ts', origin: 'n5.ts:2' },
+  { file: 'o4.ts', origin: "the helper 'trySync$' of that package" },
   { file: 'p4.ts', origin: 'node_modules/other-package/index.d.ts:1' },
-  { file: 'commonjs/alias.ts', origin: 'commonjs/alias.ts:2' },
-  { file: 'handed/named0.ts', origin: 'link/alias.ts:2' },
   { file: 'commonjs/pattern/global.ts', origin: 'commonjs/pattern/global.ts:1' },
-  { file: 'commonjs/called/global.ts', origin: 'commonjs/called/global.ts:4' },
-  { file: 'equals/member.ts', origin: 'equals/member.ts:1' },
-  { file: 'handed/kept.ts', origin: 'link/kept.ts:1' },
-  { file: 'commonjs/equalsspace.ts', origin: 'commonjs/equalsspace.ts:1' },
-  { file: 'pending2.ts', origin: 'pending2.ts:2' },
+  { file: 'handed/text.ts', origin: 'handed/text.ts:1' },
   { file: 'view1.tsx', origin: 'view1.tsx:2' },
-  { file: 'key5/real.ts', origin: 'key5/real.ts:4' },
 ];
 
 for (const { file, origin } of NAMED_ORIGINS) {

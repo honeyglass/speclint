@@ -51,8 +51,12 @@ const spec = {
     `import utils = require('@honeyglass/utils/ts');\nexport const { data } = utils.$try(1);`,
     `let { $try } = await import('@honeyglass/utils/ts');\nexport const { data } = $try(1);`,
     `var utils = await import('@honeyglass/utils/ts');\nexport const { data } = utils.$try(1);`,
-    `import * as utils from '@honeyglass/utils/ts';\nconst key = '$try';\nexport const { data } = utils[key](1);`,
     `const { $try = copy } = await import('@honeyglass/utils/ts');\nexport const { data } = $try(1);`,
+    `const { $try: attempt } = await import('@honeyglass/utils/ts');\nexport const { data } = attempt(1);`,
+    `import * as utils from '@honeyglass/utils/ts';\nexport const { data } = utils.$try(1);`,
+    `import * as utils from '@honeyglass/utils/ts';\nexport const { data } = utils['$try'](1);`,
+    `const utils = await import('@honeyglass/utils/ts');\nexport const { data } = utils.$try(1);`,
+    `export const { data } = (await import('@honeyglass/utils/ts')).$try(1);`,
   ].map(code => ({ code })),
   invalid: [
     ...[
@@ -79,9 +83,6 @@ const spec = {
     ].map(sample),
     `${HEAD}\nexport const load = () => {\n  const { data } = $try(work());\n  return data;\n};`,
     `${HEAD}\nexport const { data } = $try(work());`,
-    `const { $try } = await import('@honeyglass/utils/ts');\nexport const { data } = $try(1);`,
-    `const utils = await import('@honeyglass/utils/ts');\nexport const { data } = utils.$try(1);`,
-    `const utils = await import('@honeyglass/utils/ts');\nexport const { data } = utils['$try'](1);`,
   ].map(code => ({ code, errors })),
 } satisfies Spec;
 

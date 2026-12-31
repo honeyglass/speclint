@@ -1,15 +1,18 @@
 import type { Rule, Scope } from './eslint.ts';
 import {
   EXPORT_KEY,
+  IMPORT_STATEMENT,
   MODULE_LINKS,
-  PATTERN_PARTS,
+  STATEMENT_HOLDERS,
   TRY_NAMES,
   TYPED_FILE,
   UTILS_MODULE,
 } from './limits.ts';
 import type { Ancestor, Types } from './resolver.ts';
-import { literalOf, variableOf } from './resolver.ts';
+import { variableOf } from './resolver.ts';
 import { ts } from './typescript.ts';
+
+type ExportSpecifier = Extract<Ancestor, { type: 'ExportSpecifier' }>;
 
 /**
  * The helper of UTILS_MODULE a name stands for, if any, and the place that declares the value.
@@ -21,44 +24,40 @@ export type Origin = {
   importable?: string[];
 };
 
-/** What an expression or a pattern starts from, and the keys it reads from there. */
-type Chain = { root: Ancestor; keys: (string | undefined)[] };
-
-/** The origin of what an import, or the pattern of an awaited `import()`, names. */
+/**
+ * The origin of a name the file declares. Two declarations prove one: `import { $try } from '…'` and
+ * `const { $try } = await import('…')`.
+ */
 export const originOf = (
   context: Rule.RuleContext,
   types: Types,
   def: Scope.Definition,
 ): Origin => {
-  const isInPattern = def.type === 'Variable' && def.node.id !== def.name;
-  const isLoaded = isInPattern && importOf(context, def) !== undefined;
+  const isProof = isNamedImport(context, def) || pathOf(context, def) !== undefined;
   // A declaration in a `declare module` merges with the one of the package, so no symbol is asked.
-  if (def.type !== 'ImportBinding' && isLoaded === false)
-    return { place: placeOf(types.nodeOf(def.name)) };
+  if (isProof === false) return { place: placeOf(types.nodeOf(def.name)) };
   return originIn(context, types, takenBy(context, types, def));
 };
 
-/** The origin of a name without a definition in the file, such as the one of an `export … from`. */
-export const originAt = (context: Rule.RuleContext, types: Types, node: Ancestor) =>
-  originIn(context, types, symbolAt(types, node));
-
-/** The origin of what a member access, or a property of a pattern, reads from a module. */
-export const originOfMember = (context: Rule.RuleContext, types: Types, node: Ancestor): Origin => {
-  const ancestors = context.sourceCode.getAncestors(node);
-  const chain = node.type === 'Property' ? boundTo([...ancestors, node]) : chainOf(node);
-  if (chain === undefined) return { place: placeOf(types.nodeOf(node)) };
-  const origin = originIn(context, types, valueOf(context, types, chain));
-  return { ...origin, place: origin.place ?? endOf(context, types, chain) };
+/** The origin of a name in an `export … from`. One form proves it: `export { $try } from '…'`. */
+export const originOfExport = (
+  context: Rule.RuleContext,
+  types: Types,
+  { local, exported }: ExportSpecifier,
+): Origin => {
+  if (isOneName(context, local, exported) === false)
+    return { place: placeOf(types.nodeOf(exported)) };
+  return originIn(context, types, symbolAt(types, exported));
 };
 
-/** The last place the way to a member reaches: what a key leads to, or what the chain starts from. */
-const endOf = (context: Rule.RuleContext, types: Types, { root, keys }: Chain): string => {
-  const place = placeIn(valueOf(context, types, { root, keys }));
-  if (place !== undefined) return place;
-  if (keys.length > 0) return endOf(context, types, { root, keys: keys.slice(0, -1) });
-  const def = root.type === 'Identifier' ? variableOf(context, root)?.defs[0] : undefined;
-  return placeOf(types.nodeOf(def?.name ?? root));
-};
+const isNamedImport = (context: Rule.RuleContext, { type, node }: Scope.Definition) =>
+  type === 'ImportBinding' &&
+  node.type === 'ImportSpecifier' &&
+  isOneName(context, node.imported, node.local);
+
+/** Whether a specifier writes one identifier: `$try`, and neither `$try as $try` nor `'$try'`. */
+const isOneName = ({ sourceCode }: Rule.RuleContext, name: Ancestor, other: Ancestor) =>
+  name.type === 'Identifier' && sourceCode.getRange(name)[0] === sourceCode.getRange(other)[0];
 
 /** Whether a name without a definition in the file stands for a type alone, as a global interface. */
 export const isTypeAt = (types: Types, node: Ancestor) => {
@@ -67,9 +66,14 @@ export const isTypeAt = (types: Types, node: Ancestor) => {
   return (symbol.flags & ts.SymbolFlags.Type) !== 0 && (symbol.flags & ts.SymbolFlags.Value) === 0;
 };
 
-/** The helper a call runs, past an import, a namespace and an `import()`. */
-export const calledHelper = (context: Rule.RuleContext, types: Types, callee: Ancestor) =>
-  helperIn(context, types, valueOf(context, types, chainOf(callee)));
+/**
+ * The helper a call runs by a name that an import or `const { $try } = await import('…')` declares. It
+ * takes a renamed import too: that lets nothing through, and `tryimport` reports the new name.
+ */
+export const calledHelper = (context: Rule.RuleContext, types: Types, callee: Ancestor) => {
+  const def = callee.type === 'Identifier' ? variableOf(context, callee)?.defs[0] : undefined;
+  return def && helperIn(context, types, takenBy(context, types, def));
+};
 
 const originIn = (
   context: Rule.RuleContext,
@@ -86,7 +90,7 @@ const helperIn = (context: Rule.RuleContext, types: Types, value: ts.Symbol | un
   if (value === undefined) return undefined;
   const path = packageFile(context, types);
   const module = path === undefined ? undefined : moduleAt(types, path);
-  return TRY_NAMES.find(name => module && memberAt(types, module, [name]) === value);
+  return TRY_NAMES.find(name => exportOf(types, module, name) === value);
 };
 
 const placeIn = (value: ts.Symbol | undefined) => {
@@ -108,7 +112,7 @@ const importableIn = (context: Rule.RuleContext, types: Types) => {
   if (types.program.getSourceFile(path) === undefined)
     return TYPED_FILE.test(path) ? TRY_NAMES : [];
   const module = moduleAt(types, path);
-  return TRY_NAMES.filter(name => memberAt(types, module, [name]) !== undefined);
+  return TRY_NAMES.filter(name => exportOf(types, module, name) !== undefined);
 };
 
 const placeOf = (node: ts.Node) => {
@@ -178,74 +182,34 @@ const hasOnlyExports = (module: ts.Symbol | undefined) =>
   );
 
 /** Reads the symbols of modules, not their types: a type also follows a cast and an annotation. */
-const memberAt = (types: Types, value: ts.Symbol | undefined, keys: Chain['keys']) =>
-  keys.reduce((module: ts.Symbol | undefined, key) => {
-    if (module === undefined || key === undefined) return undefined;
-    // A namespace, as in `declare namespace tools`, is no module, and its members are no exports.
-    const isModule = module.declarations?.some(node => ts.isSourceFile(node)) === true;
-    if (isModule === false || hasOnlyExports(module) === false) return undefined;
-    return behindLinks(types, types.checker.tryGetMemberInModuleExports(key, module));
-  }, value);
-
-const valueOf = (
-  context: Rule.RuleContext,
-  types: Types,
-  { root, keys }: Chain,
-): ts.Symbol | undefined => {
-  const path = pathOf(root);
-  // The compiler finds the module of a path that stands in the call.
-  if (path !== undefined)
-    return memberAt(types, types.checker.getSymbolAtLocation(types.nodeOf(path)), keys);
-  const def = root.type === 'Identifier' ? variableOf(context, root)?.defs[0] : undefined;
-  return def && memberAt(types, takenBy(context, types, def), keys);
+const exportOf = (types: Types, module: ts.Symbol | undefined, name: string) => {
+  const isFile = module?.declarations?.some(node => ts.isSourceFile(node)) === true;
+  if (isFile === false || hasOnlyExports(module) === false) return undefined;
+  return behindLinks(types, types.checker.tryGetMemberInModuleExports(name, module));
 };
 
-/** The path of an awaited `import()`. Without `await` the value is a promise and no module. */
-const pathOf = (node: Ancestor) =>
-  node.type === 'AwaitExpression' && node.argument.type === 'ImportExpression'
-    ? node.argument.source
-    : undefined;
-
-/** What a definition takes from a module, by an import or an `import()`. */
+/** What a declaration takes from a module, by an import or an awaited `import()`. */
 const takenBy = (context: Rule.RuleContext, types: Types, def: Scope.Definition) => {
   if (def.type === 'ImportBinding') return symbolAt(types, def.name);
-  const chain = importOf(context, def);
-  return chain && valueOf(context, types, chain);
+  const path = pathOf(context, def);
+  const module = path && types.checker.getSymbolAtLocation(types.nodeOf(path));
+  return exportOf(types, module, def.name.name);
 };
 
-/** The `import()` behind a variable, and the keys that lead from it to the name. */
-const importOf = (context: Rule.RuleContext, def: Scope.Definition) => {
-  if (def.type !== 'Variable') return undefined;
-  const chain = boundTo(context.sourceCode.getAncestors(def.name));
-  return chain && pathOf(chain.root) !== undefined ? chain : undefined;
-};
-
-/** The one place that says what a pattern takes, for a name and a key alike: `nodes` lead to either. */
-const boundTo = (nodes: Ancestor[]): Chain | undefined => {
-  const index = nodes.findLastIndex(({ type }) => type === 'VariableDeclarator');
-  const [holder, declaration, declarator] = nodes.slice(Math.max(index - 2, 0), index + 1);
-  if (declarator?.type !== 'VariableDeclarator' || declarator.init == null) return undefined;
-  if (declaration?.type !== 'VariableDeclaration' || declaration.kind !== 'const') return undefined;
-  const steps = nodes.slice(index + 1);
-  if (holder?.type === 'ForStatement' || steps.every(isPatternStep) === false) return undefined;
-  const { root, keys } = chainOf(declarator.init);
-  const properties = steps.filter(({ type }) => type === 'Property');
-  return { root, keys: [...keys, ...properties.map(keyIn)] };
-};
-
-const isPatternStep = (node: Ancestor) =>
-  node.type === 'ObjectPattern' || (node.type === 'Property' && PATTERN_PARTS.has(node.value.type));
-
-/** What an expression starts from, and the keys it reads from there. */
-const chainOf = (node: Ancestor): Chain => {
-  if (node.type !== 'MemberExpression') return { root: node, keys: [] };
-  const { root, keys } = chainOf(node.object);
-  return { root, keys: [...keys, keyIn(node)] };
-};
-
-/** The key as the place writes it. Its type is no proof: a type follows `name as '$try'`. */
-const keyIn = (node: Ancestor) => {
-  if (node.type !== 'Property' && node.type !== 'MemberExpression') return undefined;
-  const key = node.type === 'Property' ? node.key : node.property;
-  return node.computed === false && key.type === 'Identifier' ? key.name : literalOf(key);
+/**
+ * The path in `const { $try } = await import('…')`. The one form of an `import()` that proves an
+ * origin is a statement of its own: the name itself in a pattern of one level, and IMPORT_STATEMENT.
+ */
+const pathOf = ({ sourceCode }: Rule.RuleContext, { name }: Scope.Definition) => {
+  const nodes = sourceCode.getAncestors(name).slice(-5);
+  const [holder, declaration, declarator, pattern, property] = nodes;
+  if (STATEMENT_HOLDERS.has(holder?.type ?? '') === false) return undefined;
+  if (declaration === undefined || pattern?.type !== 'ObjectPattern') return undefined;
+  if (property?.type !== 'Property' || property.shorthand === false) return undefined;
+  const names = new Set(pattern.properties.flatMap(node => sourceCode.getTokens(node)));
+  const around = sourceCode.getTokens(declaration).filter(token => names.has(token) === false);
+  if (IMPORT_STATEMENT.test(around.map(({ value }) => value).join(' ')) === false) return undefined;
+  const init = declarator?.type === 'VariableDeclarator' ? declarator.init : undefined;
+  const load = init?.type === 'AwaitExpression' ? init.argument : undefined;
+  return load?.type === 'ImportExpression' ? load.source : undefined;
 };

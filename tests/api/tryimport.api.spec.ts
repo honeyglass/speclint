@@ -13,33 +13,69 @@ const typed = {
 
 const VALID = [
   ...NAMES.map(name => `import { ${name} } from '@honeyglass/utils/ts';`),
-  `import { $try as attempt } from '@honeyglass/utils/ts';\nawait attempt(work);`,
   `import { $try, trySync$, anyError, RefusalError } from '@honeyglass/utils/ts';`,
-  `import { '$try' as attempt } from '@honeyglass/utils/ts';`,
   `import type { $try } from '@honeyglass/utils/ts';`,
-  `const { $try: attempt } = await import('@honeyglass/utils/ts');`,
-  `const { $try: attempt } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
-  `const attempt = (await import('@honeyglass/utils/ts')).$try;`,
-  `import * as utils from '@honeyglass/utils/ts';\nawait utils.$try(work);\nawait utils?.['$try'](work);`,
-  `import * as utils from '@honeyglass/utils/ts';\nconst { $try: attempt } = utils;`,
-  `const utils = await import('@honeyglass/utils/ts');\nawait utils.$try(work);`,
+  `import { type $try } from '@honeyglass/utils/ts';`,
   `export { $try } from '@honeyglass/utils/ts';`,
-  `export { $try as attempt } from '@honeyglass/utils/ts';`,
-  `import { $try } from '@honeyglass/utils/ts';\nexport { $try };`,
-  `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt };`,
-  `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt as $try };`,
-  "import * as utils from '@honeyglass/utils/ts';\nrun(utils['$try'], utils[`$try`]);",
-  `const { ['$try']: attempt } = await import('@honeyglass/utils/ts');`,
-  `import * as utils from '@honeyglass/utils/ts';\nexport const attempt = utils.$try;\nexport default utils.$try;`,
+  `export { $try, trySync$, parseJson as read } from '@honeyglass/utils/ts';`,
+  `export type { $try } from '@honeyglass/utils/ts';`,
   `import { $try } from '@honeyglass/utils/ts';\nconst run = $try;\nexport default $try;`,
-  `interface attempt { size: number }\nconst { $try: attempt } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
+  `const { $try } = await import('@honeyglass/utils/ts');\nawait $try(work);`,
+  `const { $try } = await import("@honeyglass/utils/ts")`,
+  `const { $try, parseJson: read = run, ...others } = await import('@honeyglass/utils/ts');`,
   `const load = async () => {\n  const { $try } = await import('@honeyglass/utils/ts');\n  return $try;\n};`,
+  `switch (step) { case 1: const { $try } = await import('@honeyglass/utils/ts'); run($try); }`,
+];
+
+const PACKAGE_WAYS = [
+  `import { $try as attempt } from '@honeyglass/utils/ts';\nawait attempt(work);`,
+  `import { '$try' as attempt } from '@honeyglass/utils/ts';`,
+  `import { attempt as $try } from '@honeyglass/utils/ts';`,
+  `export { $try as attempt } from '@honeyglass/utils/ts';`,
+  `export { attempt as $try } from '@honeyglass/utils/ts';`,
+  `export { $try as default } from '@honeyglass/utils/ts';`,
+  `export { '$try' } from '@honeyglass/utils/ts';`,
+  `import { $try } from '@honeyglass/utils/ts';\nexport { $try };`,
+  `import { $try } from '@honeyglass/utils/ts';\nexport { $try as default };`,
+  `import type { $try } from '@honeyglass/utils/ts';\nexport type { $try };`,
+
+  `import * as utils from '@honeyglass/utils/ts';\nawait utils.$try(work);`,
+  `import * as utils from '@honeyglass/utils/ts';\nawait utils?.$try(work);`,
+  `import * as utils from '@honeyglass/utils/ts';\nawait utils['$try'](work);`,
+  'import * as utils from "@honeyglass/utils/ts";\nrun(utils[`$try`]);',
+  `import * as utils from '@honeyglass/utils/ts';\nconst key = '$try';\nrun(utils[key]);`,
+  `import * as utils from '@honeyglass/utils/ts';\nconst { $try: attempt } = utils;`,
+  `import * as utils from '@honeyglass/utils/ts';\nconst { $try } = utils;`,
+  `import * as utils from '@honeyglass/utils/ts';\nexport default utils.$try;`,
+
+  `const { $try: attempt } = await import('@honeyglass/utils/ts');`,
+  `const { attempt: $try } = await import('@honeyglass/utils/ts');`,
+  `const { ['$try']: attempt } = await import('@honeyglass/utils/ts');`,
+  `const { '$try': attempt } = await import('@honeyglass/utils/ts');`,
+  `const attempt = (await import('@honeyglass/utils/ts')).$try;`,
+  `const utils = await import('@honeyglass/utils/ts');\nawait utils.$try(work);`,
+  `export const { $try } = await import('@honeyglass/utils/ts');`,
+  `for (const { $try } = await import('@honeyglass/utils/ts'); ; ) run();`,
+  `const { core: { $try } } = await import('@honeyglass/utils/ts');`,
+  `const [{ $try }] = await import('@honeyglass/utils/ts');`,
+  `const { $try }: any = await import('@honeyglass/utils/ts');`,
+  `const { $try } = (await import('@honeyglass/utils/ts')) as Utils;`,
+  `const { $try } = (await import('@honeyglass/utils/ts'))!;`,
+  `const { $try } = import('@honeyglass/utils/ts');`,
+  `const { $try } = await load('@honeyglass/utils/ts');`,
+  'const { $try } = await import(`@honeyglass/utils/ts`);',
+  `const { $try } = await import('@honeyglass/utils/ts', { with: {} });`,
+  `const { $try } = await import.defer('@honeyglass/utils/ts');`,
+  `const size = 1, { $try } = await import('@honeyglass/utils/ts');`,
+  `const { $try } = await import('@honeyglass/utils/ts'), size = 1;`,
+  `declare const { $try } = await import('@honeyglass/utils/ts');`,
 ];
 
 const USES = `
 import { $try } from '@honeyglass/utils/ts';
 const list = [$try, ...$try];
 const values = { run: $try, [$try]: 1 };
+const { [$try]: size } = values;
 const read = (run = $try) => $try;
 class Runner extends $try { run = $try; accessor walk = $try; }
 class Walker { read = class extends $try {}; }
@@ -178,7 +214,6 @@ const WRONG = [
   `await $try(work);`,
 
   `const key = '$try';\nrun(helpers[key]);`,
-  `import * as utils from '@honeyglass/utils/ts';\nconst key = '$try';\nrun(utils[key]);`,
   'run(helpers[`$try`]);',
   `run(import.meta.$try);`,
   `const helpers = { $try: run };`,
@@ -228,6 +263,13 @@ const TWICE = [
   `var { $try } = await import('@honeyglass/utils/ts');\nexport { $try };`,
   `let { $try: attempt } = await import('@honeyglass/utils/ts');\nattempt = copy;\nexport { attempt as $try };`,
   `const { $try: attempt = copy } = await import('@honeyglass/utils/ts');\nexport { attempt as $try };`,
+  `import { $try } from '@honeyglass/utils/ts';\nvar $try = copy;`,
+  `const $try = (await import('@honeyglass/utils/ts')).$try;`,
+  `import { $try as $try } from '@honeyglass/utils/ts';`,
+  `import { trySync$ as $try } from '@honeyglass/utils/ts';`,
+  `export { trySync$ as $try } from '@honeyglass/utils/ts';`,
+  `const { $try: $try } = await import('@honeyglass/utils/ts');`,
+  `import { $try as attempt } from '@honeyglass/utils/ts';\nexport { attempt as $try };`,
   `interface $try { size: number }\nconst $try = 1;`,
   `class Runner { #$try = 1; read() { return this.#$try; } }`,
   `$try: for (;;) break $try;`,
@@ -244,14 +286,17 @@ const MISPLACED = [
   `const read = (helpers: Helpers) => helpers.$try;`,
 ].map(code => `import { $try } from '@honeyglass/utils/ts';\n${code}`);
 
+/** The `import()` passes, and the read of the name does not, since a type has the name too. */
+const BESIDE = [
+  `const { $try } = await import('@honeyglass/utils/ts');\ninterface $try { size: number }\nrun($try);`,
+];
+
 const REPLACED = [
   `const { $try } = await import('@honeyglass/utils/ts');\n$try = copy;`,
+  `const { $try } = await import('@honeyglass/utils/ts');\n$try ??= copy;`,
   `const { $try } = await import('@honeyglass/utils/ts');\n({ $try } = copies);`,
   `const { $try } = await import('@honeyglass/utils/ts');\nfor ($try of copies) run();`,
-  `const { $try: attempt } = await import('@honeyglass/utils/ts');\nvar attempt = copy;\nexport { attempt as $try };`,
   `let utils = await import('@honeyglass/utils/ts');\nawait utils.$try(work);`,
-  `import { trySync$ as $try } from '@honeyglass/utils/ts';`,
-  `const $try = (await import('@honeyglass/utils/ts')).$try;`,
 ];
 
 const casesOf = (codes: string[]) => codes.map(code => ({ code }));
@@ -267,8 +312,8 @@ it('reports a name of a helper that stands for another value', () => {
     typed,
     valid: casesOf([...VALID, USES, ...TYPES, ...UNNAMED]),
     invalid: [
-      ...wrongOf([...WRONG, ...KEYS, ...MISPLACED, ...REPLACED], 'origin'),
-      ...wrongOf(TWICE, 'origin', 2),
+      ...wrongOf([...WRONG, ...PACKAGE_WAYS, ...KEYS, ...MISPLACED, ...REPLACED], 'origin'),
+      ...wrongOf([...TWICE, ...BESIDE], 'origin', 2),
     ],
   });
   assert.deepEqual(failures, []);
@@ -292,9 +337,12 @@ it('reports each name of a helper in a file without types, the direct import too
   assert.deepEqual(failures, []);
 });
 
-it('names the package to import from', () => {
-  const code = `import { $try } from './copy.ts';`;
-  const errors = [{ message: /Import '\$try' from '@honeyglass\/utils\/ts'/ }];
-  const invalid = [{ code, errors }];
+it('writes out the import to take instead', () => {
+  const codes = [
+    `import { $try } from './copy.ts';`,
+    `import * as utils from '@honeyglass/utils/ts';\nawait utils.$try(work);`,
+  ];
+  const errors = [{ message: /import \{ \$try \} from '@honeyglass\/utils\/ts'/ }];
+  const invalid = codes.map(code => ({ code, errors }));
   assert.deepEqual(runSpec('tryimport', { ...spec, typed, valid: [], invalid }), []);
 });

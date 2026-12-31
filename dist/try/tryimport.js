@@ -1,4 +1,4 @@
-import { isTypeAt, originAt, originOf, originOfMember, stringOf, TRY_NAMES, typesIn } from '#core';
+import { isTypeAt, originOf, originOfExport, stringOf, TRY_NAMES, typesIn } from '#core';
 import { EXPRESSION_HOLDERS, NAME_FIELDS, TYPE_FIELDS } from "./limits.js";
 export default {
     meta: {
@@ -8,7 +8,7 @@ export default {
             url: 'https://github.com/honeyglass/speclint#honeyglassspeclinttryimport',
         },
         messages: {
-            origin: "No import or export of an ES module and no awaited import() proves that '{{name}}' is the helper '{{name}}' of '@honeyglass/utils/ts' here: {{origin}}. A copy misses the fixes of the package, and another value of that name misleads the reader. Import '{{name}}' from '@honeyglass/utils/ts' or from a file that hands it on, or give a value that is no copy another name.",
+            origin: "Nothing proves that '{{name}}' is the helper '{{name}}' of '@honeyglass/utils/ts' here: {{origin}}. Write import { {{name}} } from '@honeyglass/utils/ts' and use it by this name, since a member access, a key in brackets and a rename prove nothing. A file hands it on with export { {{name}} } from '@honeyglass/utils/ts'. A copy misses the fixes of the package, and another value of that name misleads the reader: give a value that is no copy another name.",
             unresolved: "'{{name}}' is not the helper '{{name}}' of '@honeyglass/utils/ts' here: {{origin}}. An import of this name from '@honeyglass/utils/ts' gives no helper of the installed package in this file either. Change the project so that this import leads to an installed '@honeyglass/utils' that has the helper, then lint again. For a copy or another value of your own, another name is enough.",
             untyped: "Where '{{name}}' comes from is unknown: this file is linted without types, and only the TypeScript compiler can prove that it is the helper of '@honeyglass/utils/ts'. Lint the file with types: set 'projectService' in the parserOptions of the ESLint config, and include the file in a tsconfig.json.",
         },
@@ -117,42 +117,36 @@ const isTypeField = (holder, node) => {
     return TYPE_FIELDS.has(field) || (kind === 'TSInterfaceDeclaration' && field !== 'id');
 };
 const isFrom = (declaration) => declaration?.type === 'ExportNamedDeclaration' && declaration.source != null;
-/** The origin of an occurrence. At a place that is none of these forms, the way to a helper ends. */
+/**
+ * The origin of an occurrence that is one of these: a name in an import, in an `export … from` or in
+ * the pattern of an awaited `import()`, or a read of a declared name in an expression. At any other
+ * place the way to a helper ends.
+ */
 const proofOf = (context, types, { node, name, holders }, bindings) => {
-    const [outer, holder] = holders.slice(-2);
-    const { defs, def, isRead } = bindings.get(node) ?? { defs: [] };
-    if (holder?.type === 'ExportAllDeclaration')
-        return originAt(context, types, holder.exported ?? node);
-    if (holder?.type === 'ExportSpecifier') {
-        const local = isFrom(outer) ? undefined : bindings.get(holder.local);
-        return originOfAll(context, types, { node: holder.exported, name, defs: local?.defs ?? [] });
-    }
-    if (holder?.type === 'ImportSpecifier') {
-        const local = bindings.get(holder.local);
-        return originOfAll(context, types, { node: holder.local, name, defs: local?.defs ?? [] });
-    }
+    const [declaration, holder] = holders.slice(-2);
+    if (holder?.type === 'ExportSpecifier' && isFrom(declaration))
+        return originOfExport(context, types, holder);
+    const def = bindings.get(declaredIn(holder) ?? node)?.def;
     if (def !== undefined)
         return originOf(context, types, def);
+    const { defs, isRead } = bindings.get(node) ?? { defs: [] };
     const isInExpression = isRead === true && EXPRESSION_HOLDERS.has(holder?.type ?? '');
-    if (isInExpression)
-        return originOfAll(context, types, { node, name, defs });
-    if (holder?.type === 'MemberExpression' || holder?.type === 'Property')
-        return originOfMember(context, types, holder);
-    return { place: `${context.filename}:${context.sourceCode.getLoc(node).start.line}` };
-};
-/** The origin of a name that the file declares, whose every declaration has to be the helper. */
-const originOfAll = (context, types, { node, name, defs }) => {
-    const origins = defs
-        .filter(def => isTypeDef(def) === false)
-        .map(def => originOf(context, types, def));
+    const origins = isInExpression ? defs.map(def => originOf(context, types, def)) : [];
     const foreign = origins.find(({ helper }) => helper !== name);
-    return foreign ?? origins[0] ?? originAt(context, types, node);
+    const place = `${context.filename}:${context.sourceCode.getLoc(node).start.line}`;
+    return foreign ?? origins[0] ?? { place };
+};
+/** The name an import declares, or the short form `{ $try }`: both write it in two nodes. */
+const declaredIn = (holder) => {
+    if (holder?.type === 'ImportSpecifier')
+        return holder.local;
+    return holder?.type === 'Property' && holder.shorthand ? holder.value : undefined;
 };
 const messageOf = ({ importable }, name) => importable?.includes(name) === false ? 'unresolved' : 'origin';
 const textOf = ({ helper, place } = {}) => {
     if (helper !== undefined)
         return `it is the helper '${helper}' of that package`;
     if (place !== undefined)
-        return `it leads to ${place}`;
+        return `the way to it ends at ${place}`;
     return 'the compiler finds no declaration of it';
 };
