@@ -38,6 +38,7 @@ speclint checks `.ts`, `.tsx` and `.mts` files. A JavaScript file and a `.cts` f
 
 | Package             | Why                                                                                   |
 | :------------------ | :------------------------------------------------------------------------------------ |
+| Node                | 24.15 or newer; it runs ESLint                                                        |
 | `eslint`            | 10.4 or newer; it runs the rules                                                      |
 | `typescript`        | 5.9.3 or newer, the last 5.x version; below 6.1.0 for typescript-eslint               |
 | `jiti`              | ESLint loads an `eslint.config.ts` through it                                         |

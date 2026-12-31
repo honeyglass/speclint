@@ -415,7 +415,7 @@ When task 21 is done, the README and the code say what was built.
       `.github/dependabot.yml`, `.github/workflows/ci.yml`, `dependabot-auto-merge.yml`). Read
       what is there, and extend a file that exists instead of writing a second one for the same
       job. If the folder is missing or is no repository, stop and tell the person.
-- [ ] `package.json` (the one that exists): name `@honeyglass/speclint`, `"type": "module"`, the `"imports"` line, the
+- [x] `package.json` (the one that exists): name `@honeyglass/speclint`, `"type": "module"`, the `"imports"` line, the
       three `"exports"` entries pointing at the build, the peers and `engines` of "Global
       constraints", scripts `build`, `typecheck`, `test`, `test:e2e`, `speed`, `lint`,
       `format:check`. Pin ESLint, typescript-eslint, eslint-plugin-unicorn, eslint-plugin-jsdoc
@@ -677,7 +677,8 @@ the switch.)
       that tool refuses the commit because of `package.json` or the lockfile, commit with git
       directly: the same message form, no session link, no co-author.
   - the script `test` no longer runs `pnpm run build` first, which would repair a stale `dist/`
-    before a test reads it
+    before a test reads it. Until the shared commit below adds `dist/`, `pnpm test` in a fresh
+    checkout needs `pnpm run build` first
   - the peer `@honeyglass/utils` names the commit the dev dependency names,
     `github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf`, in place of `*`
   - the peer `typescript` gets a new lower bound (the person, 2026-12-29): TypeScript 5.9.3,
@@ -1011,8 +1012,9 @@ In general:
 - A repository needs `@honeyglass/utils` once `recommended` is on. Native `try` blocks counted in
   code: hairsis 14, blog 17, stamina 4, utils 2.
 - A repository that registers `@typescript-eslint`, `unicorn` or `jsdoc` itself beside
-  `recommended` stops with `Cannot redefine plugin`; hairsis installs typescript-eslint today. It
-  sets those rules by id instead.
+  `recommended` stops with `Cannot redefine plugin`; hairsis installs typescript-eslint today.
+  Before such a repository switches `recommended` on, it has to drop its own registration and set
+  those rules by id.
 - A repository with `--max-warnings 0` fails on every old `eslint-disable` comment once
   `noInlineConfig` is on. A described one in hairsis moves into its config.
 - Files outside every `tsconfig.json` stop a typed run: found in adx (`mocks/server.mock.ts`) and

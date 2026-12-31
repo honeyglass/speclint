@@ -12,9 +12,9 @@ as options.
 - The library rule needs a list per project: each library with the kind of part and the folder it
   enters through, and only the person adds to it. A fixed list of two libraries (Zod, RxJS) lets
   any other library enter through a file of any name.
-- Three checks need the whole repository, not one file: a folder has its `index.ts`, a folder
-  holds at most 15 jobs, the repository holds no module file but `.ts`. ESLint rules see one file
-  at a time, so these become a command of the package or stay a test.
+- Two checks need the whole repository, not one file: a folder has its `index.ts`, and a folder
+  holds at most 15 jobs. ESLint rules see one file at a time, so these become a command of the
+  package or stay a test.
 - File rules that wait here:
   - File name of one lowercase word: `check-file/filename-naming-convention` with `'+([a-z0-9])'`
     and `ignoreMiddleExtensions: true` (eslint-plugin-check-file 3.3.2). It also reports
@@ -23,9 +23,6 @@ as options.
     ExportNamedDeclaration, ExportAllDeclaration) > Literal.source[value=/^\.{1,2}\u002F(?!.*\.[a-z]+$)/]`,
     or `n/file-extension-in-import` with `'always'`. It holds only where Node resolves the
     imports, not under a bundler or Angular.
-  - No new `.js` file, with a list of the config files a tool loads only as JavaScript.
-  - In JavaScript: `import.meta.dirname` instead of `__dirname`, no `require` and no
-    `module.exports` outside `.cjs`, `// @ts-check` on line 1.
 - Code that exists and moves in when this is built: a layout test in adx (17 checks on the real
   code, 13 on broken sample trees), an import rule in hairsis whose lists (`MAY_IMPORT`) become
   options, and a check in hairsis that every code file is covered by `tsconfig.json` and by the

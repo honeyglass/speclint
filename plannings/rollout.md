@@ -8,8 +8,13 @@ In general:
 - A repository needs `@honeyglass/utils` once `recommended` is on. Native `try` blocks counted in
   code: hairsis 14, blog 17, stamina 4, utils 2.
 - A repository that registers `@typescript-eslint`, `unicorn` or `jsdoc` itself beside
-  `recommended` stops with `Cannot redefine plugin`; hairsis installs typescript-eslint today. It
-  sets those rules by id instead.
+  `recommended` stops with `Cannot redefine plugin`; hairsis installs typescript-eslint today.
+  Before such a repository switches `recommended` on, it has to drop its own registration and set
+  those rules by id.
+- The supply check of actions refuses speclint in a repository until the person adds it there to
+  `GIT_SOURCES`, as a source of that repository. At actions `f4a33c8` no repository has that entry,
+  so the check refuses speclint in every consumer that runs it. A pinned commit has to be on `main`
+  of speclint.
 - A repository with `--max-warnings 0` fails on every old `eslint-disable` comment once
   `noInlineConfig` is on. A described one in hairsis moves into its config.
 - Files outside every `tsconfig.json` stop a typed run: found in adx (`mocks/server.mock.ts`) and
@@ -37,7 +42,8 @@ What the base will report, counted in code without tests where one number stands
 | `promisechain` | 0 | 118 | |
 
 Across 9 repositories: `topcomment` 909 / 249, `commentlines` 689 / 72, a tag in a comment about
-4,200 (JavaScript files included).
+4,200. The count of tags holds JavaScript files, which the base does not check, so the base
+reports fewer.
 
 Per repository:
 

@@ -21,7 +21,8 @@ const { data, error } = $try(read()); // reported: the await is missing
 In a file linted with types, `tryawait` and `trycause` see a helper in the call of a name that an ES
 `import` declares, a renamed or a default one too, or exactly `const { $try } = await import('…')`, also
 with another name in the braces. The import has to lead to the helper as [tryimport](#tryimport) asks it,
-and the name has no second declaration beside it, such as an interface.
+and no other declaration of the name, such as an interface, stands beside the import or before the
+`const`.
 
 They see no helper in a call through a member, a key or another pattern. Where such a call or pattern
 holds `$try`, `trySync$` or `anyError` itself, as in `utils.$try(…)`, `tryimport` reports the name.
