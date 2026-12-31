@@ -91,11 +91,12 @@ Each line was decided with the person, or by the planning session where it says 
   lean-code. `@honeyglass/utils/ts` is the one name that stays: the `$try` rules are about it.
 - **The resolver and the rule tester are exported:** a repository with rules of its own, such as
   adx, imports both from the package instead of keeping copies. (planner)
-- **README:** every rule gets an example of code it reports and the code to write instead, more
-  than one where one does not show what the rule solves. (planner, told to the person: this holds
-  for the own rules and for the ready rules of the tables under "The rules of the base, beyond
-  the presets". The other written-out preset rules, about 120, stand as a list with a link to
-  their official page.)
+- **README:** every own rule gets an example of code it reports and the code to write instead, more
+  than one where one does not show what the rule solves. The examples stand in a collapsed block
+  under the rule's heading. A rule of others gets no example. One that `recommended` sets
+  differently from its default options or from its preset gets a collapsed entry: what differs, a
+  link to its official page, and the reason where one is written. Every other rule of others that
+  is on stands in a list, as its name with that link (the person, 2026-12-31).
 - **TypeScript files only:** speclint checks `.ts`, `.tsx` and `.mts`. A JavaScript file and a
   `.cts` file get no rule (the person, 2026-12-30).
 - **Comment tags:** "TypeScript takes no tag" holds as written, `@deprecated` included.
@@ -178,7 +179,8 @@ speclint/
   tsconfig.json       covers the code folders, eslint.config.ts and tests/, not tests/fixtures/
   index.ts            the door of "@honeyglass/speclint": the plugin, with `configs.recommended`
   eslint.config.ts    lints this repository with its own source
-  README.md           what the package is, how to switch it on, every rule with its example
+  README.md           what the package is, how to switch it on, the own rules with their examples,
+                      the rules of others with a link
   TODO.md             the later items, each linking its note in plannings/
   core/               what two features share: the resolver, the checks for a `$try` call
   types/              inlinetype, privatefield, voidreturn
@@ -486,10 +488,10 @@ its files.
 - [x] Generate the two written-out lists once, with a throwaway script that prints the presets'
       rules; paste them as lines. The script is not kept.
 - [x] Add the ready rules of the tables with their entries, and the four differences.
-- [x] README: one section per ready rule of the tables, with its example. The other written-out
-      rules stand as a list, each id linking its official page.
-- [x] `tests/api/readme.api.spec.ts`: every own rule and every ready rule of the tables has a
-      README section.
+- [x] README: one collapsed entry per rule of others that is set differently here, as "Decisions"
+      says. The other rules of others that are on stand in lists, each id linking its official page.
+- [x] `tests/api/readme.api.spec.ts`: every own rule has a README section, and the README names
+      every rule that is on, in an own section, an entry or a list.
 - [x] Fix what the config reports in this repository. Commit.
 
 ## The task of one rule (tasks 4 to 20)
