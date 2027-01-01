@@ -86,9 +86,9 @@ only in the case each names:
   nothing else in `.claude/`.
 - **A test holds the README's hook and `.claude/settings.json` equal** (planner). Without a test the two
   can drift apart. Alternative: compare once by hand.
-- **`SECURITY.md` gets one row that says what the hook runs** (person), in the table under "What you
-  check yourself". Task 1 holds the person's text. It is the last row there (planner), after the two on
-  Dependabot. Alternative: the first one.
+- **`SECURITY.md` gets one row that says what the hook runs and when** (person), in the table under
+  "What you check yourself". Task 1 holds the person's text. It is the last row there (planner), after
+  the two on Dependabot. Alternative: the first one.
 - **Task 2 keeps the sessions that Claude Code itself starts** (person).
 - **The hook is outside the guard** (planner). The guard holds for the commands an agent starts.
   Claude Code starts the hook, for one file, with its own limit of 600 seconds. A guard in the command
@@ -380,7 +380,7 @@ it('shows the Claude Code hook this repository runs', async () => {
       byte, and change nothing else there:
 
 ```md
-| Read a change to `eslint.config.ts`, or to what it imports, before an agent edits again | after every `Edit` or `Write` of Claude Code, the hook in `.claude/settings.json` runs ESLint with the project's own config, so the change runs at the next edit, before a person has seen it. A rule the project switches on may load more files from the folder of the linted file |
+| Let an agent edit files only where it may also run code. Read a change to `eslint.config.ts`, or to what it imports, that came from elsewhere before an agent edits | after every `Edit` or `Write` of Claude Code, the hook in `.claude/settings.json` runs ESLint with the project's own config. A change an agent makes to that config, or to what it imports, runs right after that edit, before a person has seen it; a change from elsewhere runs at the agent's next edit. A rule the project switches on may load more files from the folder of the linted file |
 ```
 
 - [x] In `plannings/agent.md`, "`plannings/realuse.md` switches it on in this repository" becomes

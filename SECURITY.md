@@ -102,7 +102,7 @@ cannot. Your project runs the `dist/` of that commit, with no build step.
 | :--- | :--- |
 | Judge every Dependabot pull request that stays open | a larger move of a direct dependency, an update of an action in a workflow file, and a version younger than 14 days without a known origin wait for you |
 | Raise the major version of a direct dependency by hand | Dependabot's version updates propose none, and none merges by itself |
-| Read a change to `eslint.config.ts`, or to what it imports, before an agent edits again | after every `Edit` or `Write` of Claude Code, the hook in `.claude/settings.json` runs ESLint with the project's own config, so the change runs at the next edit, before a person has seen it. A rule the project switches on may load more files from the folder of the linted file |
+| Let an agent edit files only where it may also run code. Read a change to `eslint.config.ts`, or to what it imports, that came from elsewhere before an agent edits | after every `Edit` or `Write` of Claude Code, the hook in `.claude/settings.json` runs ESLint with the project's own config. A change an agent makes to that config, or to what it imports, runs right after that edit, before a person has seen it; a change from elsewhere runs at the agent's next edit. A rule the project switches on may load more files from the folder of the linted file |
 
 What you check for the shared rules stands in
 [honeyglass/actions](https://github.com/honeyglass/actions/blob/main/SECURITY.md#what-you-check-yourself).
