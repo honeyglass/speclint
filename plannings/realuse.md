@@ -7,22 +7,18 @@ form, after the READMEs of adx and oriko. The person asked for these two parts i
 the README for the first time understands what speclint does, switches it on and finds each rule.
 
 **Architecture:** part 1 is one settings file, a test and one row of `SECURITY.md`. Part 2 changes
-`README.md` and its test, and adds the folder `brand/` with the images of the README and one row of
-`SECURITY.md` for them. No rule and no option of `recommended` changes here, so `dist/` stays as it is.
+`README.md` and its test, and adds the folder `brand/` with the images of the README. `SECURITY.md` gets
+one row for them, and the row below it one word. No rule and no option of `recommended` changes here, so
+`dist/` stays as it is.
 
 **Tech stack:** Claude Code hooks, Markdown as GitHub renders it, TypeScript run by Node 24, ESLint 10,
 pnpm.
 
 ## Points that wait for the person
 
-The build starts once this version of the plan is pushed (person, 2027-01-01). One point is open, and it
-holds up no task:
-
-- **One word in `SECURITY.md:36`.** The row says: "Everything taken from elsewhere is named by its pin,
-  never copied". Task 6 puts the person's row on the icons directly above it, and that row names icons
-  that are copied. Proposal: "Everything else taken from elsewhere is named by its pin, never copied".
-  Alternative: the row stays as it is, and the reader takes the row above as its one exception. Until the
-  answer, the row stays word for word: it is a measure, and only the person narrows it.
+No point is open. The person answered the last ones on 2027-01-01, and the answers stand under "Decisions"
+and in task 6. One can come back: if a colour fails the contrast test of task 6, the person gets the value
+with a proposal.
 
 ## Steps only the person does
 
@@ -43,7 +39,8 @@ only in the case each names:
   `realuse` on top of it as one single commit and overwrites `realuse` on GitHub once, as the person
   decided.
 - `SECURITY.md` was rebuilt before the build, outside this plan: since `7f812e0` on `main` it has tables
-  and a section "Report a vulnerability". Tasks 1 and 6 add one row each to that form.
+  and a section "Report a vulnerability". Tasks 1 and 6 add one row each to that form, and task 6 adds one
+  word to the row below its own.
 - Line numbers and counts below were read at `7f812e0` on `main`. Other work may add rules and change
   the README before the build. The tree the build starts from decides: find a place by its heading, and
   count again.
@@ -73,8 +70,13 @@ only in the case each names:
 - **own rule:** a rule speclint itself has, with an id that starts with `@honeyglass/speclint/`.
 - **entry:** a `<details>` block of the README with its `<summary>`, the one line a reader sees while
   the block is folded.
-- **the models:** the READMEs of adx and oriko, with their folders `brand/`.
-- **tile:** the small square image with an icon before the title of a section, as in the models.
+- **the models:** the READMEs of adx and oriko.
+- **the template:** the file `docs/readme/references/icons.md` of `honeyglass/skills` at commit
+  `030512e028f0adeec6f710d7874c1eda48d441bf`. It holds the text of an icon file, the drawings, the header
+  and the licence of the icons. The coordinator tells the implementer and the reviewer where the local
+  checkout is.
+- **tile:** the small square image with an icon before the title of a section, as in the models. In the
+  template and beside a colour it is the square alone, and the **line** is the drawing on it.
 
 ## Decisions
 
@@ -111,17 +113,23 @@ only in the case each names:
   text that belongs to one tool is folded with its code. Alternative: fold the code alone, which leaves
   three tools' text on the page.
 - **"Use it with a coding agent" becomes a part of "Quickstart"** (planner), as do "Install it", "Switch
-  it on" and "Use it in an editor". The models have one section for the first steps, and adx has no
-  tile for a coding agent. Alternative: a section without a tile.
-- **The header and the tiles follow adx** (person). The header is adx's file with another word, and the
-  tiles are copied byte for byte.
+  it on" and "Use it in an editor". The models have one section for the first steps, and the
+  template has no icon for a coding agent. Alternative: a section without a tile.
+- **The header and the icons are built from the template** (person), and none is copied from another
+  repository. The header is the name alone.
+- **The accent of speclint is blue** (person): tile `#dbeafe` and line `#1d4ed8` in the light version, tile
+  `#172554` and line `#60a5fa` in the dark one. The header has the line colour of its version.
+- **The badges "License" and "Node" have the colour `1d4ed8`** (planner), the line of the light version. A
+  badge has one colour for both themes, and its white text has a contrast of 6.7:1 on this one.
+  Alternative: `60a5fa`, where it is 2.5:1.
 - **`SECURITY.md` gets one row on the copied icons** (person), under "What speclint adds". Task 6 holds the
-  person's text. It stands in the table "The supply check and the pins", directly above the row "Everything
-  taken from elsewhere is named by its pin, never copied" (planner), since both speak of what is copied.
-  That row stays word for word, so no measure goes. Alternative: the person's row in its place, which
-  would lose "named by its pin".
-- **A tile adx does not have is not drawn** (planner): the text then becomes a part (`###`) of a section
-  that has one, since parts carry no tile in the models. Alternative: draw a new tile.
+  person's text. It stands in the table "The supply check and the pins", directly above the row on
+  everything else that is taken from elsewhere (person).
+- **That row gets the word "else"** (person): "Everything else taken from elsewhere is named by its pin,
+  never copied". The icons above it are the one exception, and the rest of the row stays.
+- **Seven sections have a tile, each with its own icon** (person). A text without one is a part (`###`) of
+  a section that has one (planner), since parts carry no tile in the models. Alternative: a section of its
+  own with another icon of the template.
 - **No badge for the version** (planner), since `package.json` has no `version`.
 - **The bold sentence and the three paragraphs that end "What is speclint?" are the person's words**, and
   nobody changes them. They state an aim: speclint calls no LLM today, and no sentence of the README may
@@ -243,21 +251,30 @@ from the local checkouts beside this repository, which are read-only. Paths belo
   `[!WARNING]` block before the rule (20-22), oriko has none.
 - The header is a `<picture>`: a `<source>` with `media="(prefers-color-scheme: dark)"` names
   `brand/header-dark.svg`, and the `<img>` names `brand/header.svg`, with `width="520"`.
-- adx's header is an SVG of 520 by 96 with the word "adx" as text, in `#6d28d9` for a light page and in
-  `#a78bfa` for a dark one. Nothing else differs between the two files.
 - Every `##` heading of both starts with a tile, a `<picture>` of the same kind at 24 by 24. A `###`
   heading has none. GitHub makes the anchor of such a heading with a leading `-`, as in `#-quickstart`.
-- adx's `brand/icons/` holds eight tiles, each as `<name>.svg` and `<name>-dark.svg`: `file-text`,
-  `list-checks`, `map`, `plug`, `scale`, `terminal`, `users` and `wrench`, and `LICENSE`. The drawings
-  are icons of Lucide (ISC, and MIT for `terminal`, as `LICENSE` says). The square behind them is adx's.
 - adx's License section: "This license does not cover the header and the icon tiles in
   [brand/](brand/). All rights to them stay with Serkan Sipahi. The icon drawings come from Lucide,
   under the license in [brand/icons/LICENSE](brand/icons/LICENSE)."
+
+**The template**, read on 2027-01-01 at the commit "Words" names. Its checkout is read-only.
+
+- "An icon": each icon is two files, `brand/icons/NAME.svg` and `brand/icons/NAME-dark.svg`. Both hold the
+  same text, a comment and an SVG of 24 by 24, and differ only in the colours of the tile and the line.
+- "The drawings": a table with the drawing of each icon, from lucide-static 1.69.0. All seven icons of task 6
+  are in it.
+- "The header": without a logo it is the name alone, as text in an SVG of 520 by 96, in the line colour of
+  each version.
+- "The license of the icons": the text of `brand/icons/LICENSE`. The drawings are under the ISC license, and
+  those of `monitor` and `terminal` come from Feather under the MIT license, so the text lists the ones used.
+- "The colours": each line needs a contrast of at least 3:1 against its tile (WCAG 2.2, 1.4.11).
 
 **Tried** in a throwaway copy of `7f812e0`, on 2027-01-01: the README in the form of tasks 3, 5 and 6, with
 `brand/`, `.claude/settings.json` and the tests of tasks 1, 3, 5 and 6 as this plan quotes them. The
 tests, the type check and ESLint on the test file passed. The facts about each coding agent (task 5) were
 left out of it. Nobody has run the test of task 4, and nobody has seen the page on GitHub yet.
+The two tests of task 6 passed again on 2027-01-01, on a small copy: the start and the seven headings of
+task 6, with the headers, the icons and the licence built from the template in the four colours.
 
 ## Global constraints
 
@@ -311,7 +328,7 @@ left out of it. Nobody has run the test of task 4, and nobody has seen the page 
 
 **Where nobody writes**
 
-- The checkouts of lean-code, lab, utils, adx, oriko and actions, `~/.claude/`, `~/.codex/`, and the
+- The checkouts of lean-code, lab, utils, skills, adx, oriko and actions, `~/.claude/`, `~/.codex/`, and the
   worktree `speclint-study`. Claude Code's own session files are no write of an implementer.
 
 **Text**
@@ -340,8 +357,9 @@ Input a user will meet and the tasks could miss. Each line names what holds it.
    browser after task 3).
 5. An entry under "Where `recommended` differs" that lacks one of its three lines: the test fails
    (`readme.api.spec.ts`, task 4).
-6. A tile or a header whose file is missing: the test fails (`readme.api.spec.ts`, task 6). One that is
-   hard to see in the dark theme: the check in a browser after task 6.
+6. A tile or a header whose file is missing: the test fails (`readme.api.spec.ts`, task 6). One with a wrong
+   drawing or colour: the reviewer of task 6 compares each file with the template and the four colours. One
+   that is hard to see in the dark theme: the contrast test of task 6 and the check in a browser after it.
 7. A fact that gets lost when a text becomes simpler: the reviewers of tasks 5 and 7 compare the facts.
 
 ---
@@ -468,7 +486,7 @@ What the tests of the README hold, in `tests/api/readme.api.spec.ts`:
 | images | nothing | every image of `brand/` is shown, every one shown exists, and the licence of the icons is there | 6 |
 
 No check gets weaker. The one that gives up the heading asks for more in its place. The start has no test
-beside its images: the reviewer of task 6 compares the links, the badges and the warning with adx's.
+beside its images: the reviewer of task 6 compares the links, the badges and the warning with the text there.
 
 ## Task 3: the order and the form of the own rules
 
@@ -761,30 +779,52 @@ it('shows every image of brand/ and no other, with the licence of the icons besi
 
 **`brand/`**
 
+Every file here is built from the template. Nobody reads a file of adx's `brand/` to write or to review one.
+The four colours are the person's:
+
+| | Light version | Dark version |
+| :--- | :--- | :--- |
+| tile | `#dbeafe` | `#172554` |
+| line | `#1d4ed8` | `#60a5fa` |
+
+- [ ] Read the template whole. If its table lacks an icon of the test above, draw none. Stop and report it.
+- [ ] Run the test of the template before you write a file: each line reaches a contrast of at least 3:1
+      against its tile. A script in the scratch folder computes both numbers with the formula of WCAG 2.2,
+      and the report shows them. If a line fails, stop: the person gets the value with a proposal.
 - [ ] Write the two headers with the Write tool. This is the light one, one line with a line break at its
-      end. The dark one has `#a78bfa` in place of `#6d28d9`, and nothing else differs:
+      end. The dark one has `#60a5fa` in place of `#1d4ed8`, and nothing else differs:
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="96" viewBox="0 0 520 96"><text x="260" y="64" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="56" font-weight="700" fill="#6d28d9">speclint</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="96" viewBox="0 0 520 96"><text x="260" y="64" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="56" font-weight="700" fill="#1d4ed8">speclint</text></svg>
 ```
 
-- [ ] Copy 14 tiles and the licence from `brand/icons/` of the local checkout of `honeyglass/adx` with `cp`,
-      one literal absolute path each: `LICENSE`, and `<name>.svg` and `<name>-dark.svg` of the seven names
-      in the test. `cmp` finds no difference for each. `users` stays out, since no section uses it.
-- [ ] If adx lacks one of them by then, draw none. Stop and report it.
-- [ ] Add this row to `SECURITY.md`, byte for byte, in the table under "### The supply check and the pins",
-      a part of "## What speclint adds" that exists already. It stands directly above the row "Everything
-      taken from elsewhere is named by its pin, never copied". That row and every other one stay as they
-      are, unless the person has answered the open point on its first word by then:
+- [ ] Write the 14 icon files with the Write tool: `brand/icons/<name>.svg` with the light colours and
+      `brand/icons/<name>-dark.svg` with the dark ones, for the seven names in the test. Each holds the text
+      under "An icon" of the template, two lines with a line break at the end. Fill in the name of the icon,
+      `speclint` for the project, the tile, the line, and the drawing from the row of the icon in the table,
+      character for character. The comment of `terminal.svg` and of `terminal-dark.svg` then reads:
+
+```svg
+<!-- Lucide icon "terminal" (lucide-static 1.69.0, ISC, see LICENSE) on a speclint tile -->
+```
+
+- [ ] Write `brand/icons/LICENSE` with the Write tool: the text block under "The license of the icons" of the
+      template, from "ISC License" to its last line, "SOFTWARE.", with a line break at the end. `terminal`
+      stands in place of `FEATHER_ICONS`. It is the only one of the seven from Feather.
+- [ ] Change `SECURITY.md` in the table under "### The supply check and the pins", in the commit of this task.
+      The row "Everything taken from elsewhere is named by its pin, never copied" (`SECURITY.md:36`) becomes
+      the second row below, and the first one is new and stands directly above it. Both are the person's,
+      byte for byte. Every other line of the file stays:
 
 ```md
 | No program code is copied into speclint; the icons in `brand/icons/` are copied from Lucide with their license | code whose origin nobody can see | your own rule: no check holds it |
+| Everything else taken from elsewhere is named by its pin, never copied | code whose origin nobody can see | the author's rule |
 ```
 
 **The start**, in place of the title and the first paragraph:
 
-- [ ] Write it as adx has it, in this order, with a `---` after the warning. The bold sentence is the
-      person's, byte for byte:
+- [ ] Write it as adx has it, in this order, with a `---` after the warning. The badges "License" and "Node"
+      have speclint's blue. The bold sentence is the person's, byte for byte:
 
 ```md
 <div align="center">
@@ -799,8 +839,8 @@ it('shows every image of brand/ and no other, with the licence of the icons besi
 [Quickstart](#-quickstart) · [The rules](#-the-rules) · [Roadmap](#-roadmap) · [Report an issue](https://github.com/honeyglass/speclint/issues)
 
 ![Status](https://img.shields.io/badge/status-in%20development-d97706.svg)
-![License](https://img.shields.io/github/license/honeyglass/speclint?color=8b5cf6)
-![Node](https://img.shields.io/badge/node-24.15+-8b5cf6.svg)
+![License](https://img.shields.io/github/license/honeyglass/speclint?color=1d4ed8)
+![Node](https://img.shields.io/badge/node-24.15+-1d4ed8.svg)
 [![CI](https://github.com/honeyglass/speclint/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/honeyglass/speclint/actions/workflows/ci.yml)
 
 </div>
@@ -811,8 +851,8 @@ it('shows every image of brand/ and no other, with the licence of the icons besi
 ```
 
 - [ ] Check before you write it: `engines.node` still asks for 24.15, `package.json` has no `version`, and
-      `private` is still `true`. With a `version`, adx's badge for it joins the others. Of oriko's badges,
-      "Agent Driven" speaks of oriko, and nothing here measures coverage.
+      `private` is still `true`. With a `version`, adx's badge for it joins the others, in `1d4ed8`
+      too. Of oriko's badges, "Agent Driven" speaks of oriko, and nothing here measures coverage.
 - [ ] "What is speclint?" has three parts in this order: two sentences on ESLint and speclint, the
       example, and three paragraphs of the person, which stay byte for byte. Run ESLint of this repository
       on the first file, at a path of `flow/` that you delete afterwards, and compare the list. At
@@ -858,7 +898,7 @@ export const greet = (user?: User) => {
 
 Where this leads is open. The direction is clear: a linter and a compiler in combination with LLMs. Speclint starts with ESLint and TypeScript. It may become something more general later, to support many programming languages.
 
-Speclint also has rules of the kind everyone knows. Agents wrote them too: by hand, nobody would have had the time or the budget.
+Speclint also has rules of its own of the kind everyone knows. Agents wrote them too: by hand, nobody would have had the time or the budget.
 
 Structure makes a code base predictable, for a person and for an agent. `$try` is the example: it looks simple, and it solves a big problem.
 ````
@@ -938,19 +978,30 @@ Lucide, under the license in [brand/icons/LICENSE](brand/icons/LICENSE).
       identity and stay outside that license."
 - [ ] The tests pass. All checks green. Commit: `docs: give the README the start and the end of adx`.
 
-**The reviewer** holds the README beside adx's: the order of the start, each link and badge with its
-target, the warning, the tiles, the order of the end and the License section. They compare the tiles with
-adx's files byte for byte, and check that no fact of the old sections is lost. They compare the person's
-texts in this task with the README and `SECURITY.md` byte for byte, and read every sentence of the
-README once for two things: none reads as if speclint called an LLM, and the name has its capital letter
-at the start of a sentence and nowhere else.
+**The reviewer** compares the README with the text of this task: the order of the start, each link and badge
+with its target, the warning, the order of the end and the License section. They check that no fact of the
+old sections is lost, and read every sentence of the README once for two things: none reads as if speclint
+called an LLM, and the name has its capital letter at the start of a sentence and nowhere else.
+
+They compare the images with the template and not with adx:
+
+- each of the 14 icon files: the text, the comment "on a speclint tile", the drawing of its row in the table,
+  and the tile and the line of its version
+- `brand/icons/LICENSE`: the text of the template, with `terminal` alone in the Feather list
+- both headers: the name alone, in `#1d4ed8` and in `#60a5fa`
+- the badges "License" and "Node": the colour `1d4ed8`
+- the contrast of both lines, computed again
+
+They compare the person's texts with the files byte for byte: in the README the bold sentence and the three
+paragraphs that end "What is speclint?", with "rules of its own" in the second, and in `SECURITY.md` the new
+row on the icons and the row with "else" directly below it. Every other line of `SECURITY.md` is unchanged.
 
 **After the push (coordinator):**
 
 - [ ] Open `https://github.com/honeyglass/speclint/tree/realuse` once in the light and once in the dark
-      theme, beside the page of adx. The header, the tiles and the badges show. The links of the start, the
-      link to `#-compatibility` in "Install it" and the link of `SECURITY.md` to `README.md#install-it`
-      land. One screenshot of the top in each theme goes to the person.
+      theme. The header and the tiles show in the blue of each theme, and the badges show. The links of
+      the start, the link to `#-compatibility` in "Install it" and the link of `SECURITY.md` to
+      `README.md#install-it` land. One screenshot of the top in each theme goes to the person.
 
 ## Task 7: read the README as a first-time reader
 
