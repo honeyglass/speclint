@@ -69,18 +69,19 @@ Structure makes a code base predictable, for a person and for an agent. `$try` i
 
 ### Install it
 
-Speclint and `@honeyglass/utils` come from GitHub, not from npm. Add both to your `package.json`,
-each at the full 40-character id of a commit of its branch `main`:
+Speclint needs a second package beside it, `@honeyglass/utils`. Both come from GitHub, not from npm.
+Add both to your `package.json`, each at the full 40-character id (the sha) of a commit of its branch
+`main`:
 
 ```json
 "@honeyglass/speclint": "github:honeyglass/speclint#<sha>",
 "@honeyglass/utils": "github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf"
 ```
 
-The commit of `@honeyglass/utils` is the one `peerDependencies` names in speclint's
-[package.json](package.json). You raise a pin by hand: write the new id into your `package.json`,
-with the commit of `@honeyglass/utils` where speclint now names another one, and run
-`pnpm install`.
+The commit of `@honeyglass/utils` is the one speclint's [package.json](package.json) names under
+`peerDependencies`, the packages you install beside speclint yourself. You update both by hand. Write
+the new id of speclint into your `package.json`. If speclint now names another commit of
+`@honeyglass/utils`, write that id too. Then run `pnpm install`.
 
 Your repository also needs Node, `eslint`, `typescript`, `jiti` and a `tsconfig.json`.
 [Compatibility](#-compatibility) says which versions, and what each is for.
@@ -204,10 +205,10 @@ folder. If your config file has another name, put that name after `-c`.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/list-checks-dark.svg"><img src="brand/icons/list-checks.svg" width="24" height="24" alt=""></picture> The rules
 
-Every rule is an error. The rules of speclint itself come first, each folded under its id. An
-example shows code the rule reports, then the code to write instead, as it stands under every rule of
-`recommended`. The rules of others follow: those [set differently here](#where-recommended-differs),
-then [all the rest](#the-other-rules).
+Code that breaks a rule is always a lint error, never only a warning. The rules of speclint itself
+come first, each folded under its id. An example shows code the rule reports, then the code to write
+instead. That code follows every rule of `recommended`. The rules of ESLint and of other plugins come
+next: those [set differently here](#where-recommended-differs), then [all the rest](#the-other-rules).
 
 > [!WARNING]
 > An `eslint-disable` comment switches nothing off: `recommended` sets `noInlineConfig`. Change the
@@ -221,17 +222,22 @@ then [all the rest](#the-other-rules).
 
 ### The rules of speclint
 
-`$try` comes from `@honeyglass/utils`. It runs code that can fail and answers `{ data, error }`, so your
-code handles a failure as a value. With `{ or, expected }` behind it, it answers the data itself: `or`
-stands in for an error that `expected` accepts, and every other error is thrown again. `trySync$` answers
-`{ data, error }` at once, in a function that must stay synchronous. `RefusalError` comes from the same
-package: it is the error to throw, and its `kind` says who acts next.
+Several examples use three names of the package `@honeyglass/utils`:
+
+- `$try` runs code that can fail and answers a promise of `{ data, error }`, so your code handles a
+  failure as a value. With a second argument, `{ or, expected }`, it answers a promise of the data
+  itself. `expected` is a function of yours that says which errors you expect, such as `isMissing` in
+  the examples. For such an error `$try` answers the value of `or`. It throws every other error again.
+- `trySync$` answers `{ data, error }` at once, without a promise. It is for a function that must stay
+  synchronous.
+- `RefusalError` is the error to throw. Its `kind` says who acts next: with `'ask'`, for example, it is
+  a person.
 
 <details>
 <summary><a name="honeyglassspeclintnativetry"></a><code>@honeyglass/speclint/nativetry</code></summary>
 
-An error the code expects is caught with `$try`, which answers it as a value, and not with a native
-`try` block. A `try` with `finally` and no `catch` passes.
+Catch an error the code expects with `$try`, which answers it as a value, and not with a native `try`
+block. A `try` with `finally` and no `catch` is allowed.
 
 ```ts
 // reported
@@ -264,7 +270,8 @@ const hostOf = (href: string) => {
 ```
 
 `trySync$` is for a function that must stay synchronous, since its caller uses the answer at once.
-A `return`, `break`, `continue` or `yield` in the block cannot leave the function handed to `$try`:
+A `return`, `break`, `continue` or `yield` in a `try` block acts on the function or the loop around the
+block. Inside the function you pass to `$try` it cannot do that:
 [try/README.md](try/README.md#nativetry) shows what to write for each.
 
 </details>
@@ -272,8 +279,8 @@ A `return`, `break`, `continue` or `yield` in the block cannot leave the functio
 <details>
 <summary><a name="honeyglassspeclinttryawait"></a><code>@honeyglass/speclint/tryawait</code></summary>
 
-`$try` answers a promise, so its call is awaited before `data` and `error` are taken from it.
-Without `await`, both are `undefined`.
+`$try` answers a promise, so await the call before you take `data` and `error` from it. Without
+`await`, both are `undefined`.
 
 ```ts
 // reported
@@ -292,16 +299,16 @@ const settingsOf = async (path: string) => {
 ```
 
 A function that must stay synchronous calls `trySync$` instead, which answers `{ data, error }` at
-once. A `$try` call that is returned passes: the caller awaits it.
+once. A function may return a `$try` call without `await`: its caller awaits it.
 
 </details>
 
 <details>
 <summary><a name="honeyglassspeclinttrycause"></a><code>@honeyglass/speclint/trycause</code></summary>
 
-The error of `$try` or `trySync$` is thrown again, or stands whole as the `cause` of another error.
+Throw the error of `$try` or `trySync$` again, or pass it on whole as the `cause` of another error.
 Its message alone is not enough: the stack and the errors behind it would be lost. A call started
-with `void` is reported too.
+with `void`, such as `void $try(save())`, is a lint error too.
 
 ```ts
 // reported
@@ -324,8 +331,8 @@ const settingsOf = async (path: string) => {
 };
 ```
 
-Where the code expects a failure, name it and the value that stands for it. Every other error is
-thrown:
+If the code expects a failure, name that failure in `expected` and the value to use for it in `or`.
+`$try` throws every other error again:
 
 ```ts
 // reported
@@ -341,8 +348,8 @@ const settingsOf = (path: string) =>
 <details>
 <summary><a name="honeyglassspeclintpromisechain"></a><code>@honeyglass/speclint/promisechain</code></summary>
 
-A promise is awaited. Its result does not go into a `.then` callback, and its error not into a
-`.catch` callback: `$try` answers the error as a value.
+Await a promise. Do not handle its result in a `.then` callback or its error in a `.catch` callback:
+`$try` answers the error as a value.
 
 ```ts
 // reported
@@ -361,23 +368,24 @@ const notesOf = (path: string) =>
   $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
 ```
 
-The type decides. A call is reported when the value before it is the built-in `Promise` or
-`PromiseLike`, or inherits from one. An object of your own with a `then` or a `catch` passes, whatever
-the method takes, such as a Zod schema or the registration of a hook.
-[try/README.md](try/README.md#promisechain) shows each case and lists what else passes.
+The rule goes by the type of the value before `.then` or `.catch`. The call is a lint error when that
+type is the built-in `Promise` or `PromiseLike`, or inherits from one. An object that is no promise may
+have a `then` or a `catch` of its own, whatever the method takes, such as a Zod schema or the
+registration of a hook. Zod is a library that checks data against a schema.
+[try/README.md](try/README.md#promisechain) shows each case and lists what else is allowed.
 
-`@typescript-eslint/no-floating-promises` offers `.catch` as a way to end a promise nobody waits
-for. This rule refuses it: handle the error with `$try` in an async function, and start that function
-with `void`.
+For a promise nobody waits for, `@typescript-eslint/no-floating-promises` offers `.catch` as a way out.
+`promisechain` does not allow it: handle the error with `$try` in an async function, and start that
+function with `void`.
 
 </details>
 
 <details>
 <summary><a name="honeyglassspeclinttryimport"></a><code>@honeyglass/speclint/tryimport</code></summary>
 
-The names `$try`, `trySync$` and `anyError` stand only for the helpers of `@honeyglass/utils/ts`. A copy
-in the project misses the fixes of the package, and another value under one of these names misleads the
-reader.
+Use the names `$try`, `trySync$` and `anyError` only for the helpers of `@honeyglass/utils/ts`.
+`anyError` is the helper for `expected` that accepts every error. A copy in the project misses the fixes
+of the package, and another value under one of these names misleads the reader.
 
 ```ts
 // reported
@@ -389,8 +397,8 @@ const trySync$ = <Value>(work: () => Value) => ({ data: work(), error: null });
 import { $try, trySync$ } from '@honeyglass/utils/ts';
 ```
 
-An own file may hand the helpers on, under any path. The rule asks the TypeScript compiler where the
-import leads:
+A file of your own may export the helpers again, under any path. The rule asks the TypeScript compiler
+where the import leads:
 
 ```ts
 // core/try.ts
@@ -400,20 +408,34 @@ export { $try } from '@honeyglass/utils/ts';
 import { $try } from '#core/try.ts';
 ```
 
-A name passes in `import { $try } from '…'`, in `export { $try } from '…'`, in
-`const { $try } = await import('…')`, as a use of a name one of the two imports declares, and as a type.
-Every other occurrence is reported, also of the package itself: a member, `utils.$try`, another name,
-`import { $try as attempt }`, and a `require(…)`. The way out is the named import. Something of your own
-with such a name, as the key in `{ $try: run }`, needs another name. In a file linted without types a
-helper is reported too. [try/](try/README.md#tryimport) lists what passes, what is reported and what the
-rule does not see.
+Each of these names is allowed in five places. In the two imports and the export, `'…'` has to lead to
+the package:
+
+- an import: `import { $try } from '…'`
+- an export from another file: `export { $try } from '…'`
+- an import while the program runs: `const { $try } = await import('…')`
+- a use of a name that one of the two imports above declares
+- a type
+
+Every other place is a lint error, also for the helper of the package itself:
+
+- a member: `utils.$try`
+- another name: `import { $try as attempt }`
+- a `require(…)`
+- something of your own with such a name, as the key in `{ $try: run }`
+- a helper in a file linted without types, where the rule cannot ask the TypeScript compiler. Then only
+  the last of the five places, a type, is still allowed
+
+Instead of a member, another name or a `require(…)`, write the import at the top of the first list. Give
+something of your own another name. [try/](try/README.md#tryimport) lists what is allowed, what is a
+lint error and what the rule does not see.
 
 </details>
 
 <details>
 <summary><a name="honeyglassspeclintrefusalthrow"></a><code>@honeyglass/speclint/refusalthrow</code></summary>
 
-A `throw` takes a `RefusalError`, whose `kind` says who acts next, or an error the code caught.
+Throw only a `RefusalError`, whose `kind` says who acts next, or an error the code caught.
 
 ```ts
 // reported
@@ -434,9 +456,10 @@ const portOf = (port: number) => {
 };
 ```
 
-The type at the `throw` decides: a value typed `RefusalError`, or a class that extends it, passes, such
-as `throw portRefused(port)`. The error of a `catch` or of `$try` is thrown again as it is, with
-no cast: `throw error as Error` is reported.
+The rule goes by the type of the value you throw. The type `RefusalError` is allowed, and so is a class
+that extends it. So `throw portRefused(port)` is allowed if that function returns a `RefusalError`.
+Throw the error of a `catch` or of `$try` again as it is, without a cast. A cast states another type for
+a value, as in `throw error as Error`, which is a lint error.
 
 ```ts
 const settingsOf = async (path: string) => {
@@ -446,11 +469,11 @@ const settingsOf = async (path: string) => {
 };
 ```
 
-A variable that keeps a caught error for later passes with no annotation, or with `unknown`, as in
-`let last: unknown`. A parameter with `unknown` is reported.
+A variable may keep a caught error, so that you throw it later. Declare the variable without a type, or
+as `unknown`, as in `let last: unknown`. To throw a parameter declared as `unknown` is a lint error.
 
-The rule looks into no conditional, `??`, `||` or `&&`. One directly behind `throw` is reported, so write an
-`if`, and let each `throw` throw one value:
+The rule does not look inside a ternary (`a ? b : c`), `??`, `||` or `&&`. One of them directly behind
+`throw` is a lint error, so write an `if`, and let each `throw` throw one value:
 
 ```ts
 // reported
@@ -462,7 +485,8 @@ if (refusal !== null) throw refusal;
 throw error;
 ```
 
-A `const` that holds one is reported too, also after a check. With an annotation the type counts:
+To throw a `const` that holds one of them is a lint error too, also after a check. If you declare the
+`const` with a type, the rule goes by that type:
 
 ```ts
 // reported
@@ -474,8 +498,8 @@ const found: Error | null = isLate ? cached : null;
 if (found instanceof RefusalError) throw found;
 ```
 
-A repository with error classes of its own names them in `eslint.config.ts`. They stand in place of
-`RefusalError`, so name it too where both are thrown:
+If your repository has error classes of its own, name them in `eslint.config.ts`. They replace
+`RefusalError`, so name it too if your code throws both:
 
 ```ts
 {
@@ -485,8 +509,8 @@ A repository with error classes of its own names them in `eslint.config.ts`. The
 },
 ```
 
-The rule compares the names of the classes, not the module they come from. It reads `throw` alone:
-`Promise.reject(new Error('late'))` and `reject(new Error('late'))` pass.
+The rule compares the names of the classes, not the module they come from. It checks only `throw`, so it
+allows `Promise.reject(new Error('late'))` and `reject(new Error('late'))`.
 
 </details>
 
@@ -514,9 +538,9 @@ const greet = (name: string) => {
 <details>
 <summary><a name="honeyglassspeclintinlinetype"></a><code>@honeyglass/speclint/inlinetype</code></summary>
 
-A type stands in an `import type` of its own, not marked with `type` between the values of an
+Import a type with an `import type` of its own, not marked with `type` between the values of an
 import. The words `import type` then say that the program loads nothing through the line.
-`@typescript-eslint/consistent-type-imports` lets the mark through.
+`@typescript-eslint/consistent-type-imports` allows the mark.
 
 ```ts
 // reported
@@ -536,8 +560,9 @@ const nameOf = async (user: User) => (await load(user)).name;
 <details>
 <summary><a name="honeyglassspeclintleadingnot"></a><code>@honeyglass/speclint/leadingnot</code></summary>
 
-An `if` starts with no `!`: compare with the value the code expects. A `!` further back passes, as
-in `if (isOpen && !isLate)`, and so does one outside an `if`, as in `while (!isDone)`.
+Do not start the condition of an `if` with `!`: compare with the value the code expects. A `!` further
+back is allowed, as in `if (isOpen && !isLate)`, and so is one outside an `if`, as in
+`while (!isDone)`.
 
 ```ts
 // reported
@@ -553,7 +578,7 @@ const nameOf = (user: User | undefined) => {
 };
 ```
 
-In a test of several parts, the first one decides:
+In a condition of several parts, the first one decides:
 
 ```ts
 // reported
@@ -574,7 +599,7 @@ const openAll = (paths: string[], isReady: boolean) => {
 <details>
 <summary><a name="honeyglassspeclintnamedcondition"></a><code>@honeyglass/speclint/namedcondition</code></summary>
 
-A condition of three or more parts joined by `&&` or `||` gets a name. The rule reads the test of
+Give a condition of three or more parts joined by `&&` or `||` a name. The rule checks the condition of
 an `if`, a `while`, a `do…while`, a `for` and a ternary. The parts inside a `!( … )` count too, and
 `a ?? b` is one part.
 
@@ -612,9 +637,9 @@ const canContinue = (job: Job) => job.isOpen && !job.isFailed && job.tries < 5;
 <details>
 <summary><a name="honeyglassspeclintprivatefield"></a><code>@honeyglass/speclint/privatefield</code></summary>
 
-A private field has a name with `#`. The keyword `private` holds in the type checker only: in the
+Give a private field a name with `#`. Only the type checker enforces the keyword `private`: in the
 running program any code can read and write the field. `private` on a constructor, a method or an
-accessor passes.
+accessor is allowed.
 
 ```ts
 // reported
@@ -638,7 +663,7 @@ class Counter {
 }
 ```
 
-A name with `#` cannot stand in a parameter list. Declare the field, with `readonly` if the
+A parameter cannot have a name with `#`. Declare the field in the class, with `readonly` if the
 parameter has it. Take `private` and `readonly` off the parameter, assign it in the constructor, and
 use the new name wherever the class reads or writes the field:
 
@@ -671,9 +696,9 @@ class Greeter {
 <details>
 <summary><a name="honeyglassspeclintelseblock"></a><code>@honeyglass/speclint/elseblock</code></summary>
 
-An `if` ends with no `else` block, whether its branches return or not. End the branch above early,
-with `return` or in a loop with `continue`. From 3 `else if` on, write a `switch` instead. An
-`else if` passes this rule.
+Do not end an `if` with an `else` block, whether its branches return or not. End the branch above early,
+with `return` or in a loop with `continue`. From 3 `else if` on, write a `switch` instead. This rule
+allows an `else if`.
 
 ```ts
 // reported
@@ -760,9 +785,9 @@ const move = (key: Key) => {
 <details>
 <summary><a name="honeyglassspeclintcommentlines"></a><code>@honeyglass/speclint/commentlines</code></summary>
 
-A comment has up to 5 lines of text. A longer one says several things: each reason moves to the
-code it concerns, and what the code already shows goes. Empty lines and the tags of a block
-[count as none](comments/README.md#what-counts-as-a-line-of-text).
+Write a comment in up to 5 lines of text. A longer one says several things: move each reason to the
+code it concerns, and delete what the code already shows. Empty lines and the tags of a block comment,
+such as `@jsx` in `/* @jsx h */`, [count as none](comments/README.md#what-counts-as-a-line-of-text).
 
 ```ts
 // reported
@@ -789,10 +814,11 @@ const TIMEOUT_MS = 2000;
 <details>
 <summary><a name="honeyglassspeclinttopcomment"></a><code>@honeyglass/speclint/topcomment</code></summary>
 
-No comment stands above the imports, or apart from the code at the top of a file: its reason moves
-to the declaration that carries it. A shebang, a licence and a few comments a tool reads there, such
-as `// @ts-check` and `/* @jsx h */`, [always pass](comments/README.md#what-always-passes). A comment
-for ESLint and `// @ts-nocheck` do not.
+Write no comment above the imports, and none at the top of a file with an empty line between it and the
+code. Move its reason to the declaration it explains. A shebang (a first line such as
+`#!/usr/bin/env node`), a licence and a few comments a tool reads there, such as `// @ts-check` and
+`/* @jsx h */`, [always pass](comments/README.md#what-always-passes). A comment for ESLint and
+`// @ts-nocheck` do not.
 
 ```ts
 // reported
@@ -808,10 +834,10 @@ import { queueOf } from './queue.ts';
 const requests = queueOf({ atOnce: 1 });
 ```
 
-A repository whose tools read another comment there names it in `eslint.config.ts`, as a regular
-expression. The pattern is matched against the text of the comment without its markers, so
-`// @vitest-environment jsdom` is `@vitest-environment jsdom`. It may match anywhere in that text:
-start it with `^`.
+If a tool of your repository reads another comment there, allow that comment in `eslint.config.ts` with
+a regular expression. The rule matches the expression against the text of the comment without its
+markers, such as `//`: for `// @vitest-environment jsdom` the text is `@vitest-environment jsdom`. The
+expression may match anywhere in that text, so start it with `^`.
 
 ```ts
 {
@@ -826,10 +852,10 @@ start it with `^`.
 <details>
 <summary><a name="honeyglassspeclintschemafile"></a><code>@honeyglass/speclint/schemafile</code></summary>
 
-Every call on Zod stands in a `<name>.schema.ts` beside the module that reads the data. The endings
-`.schema.tsx` and `.schema.mts` count too. This covers a call that builds no schema, such as
-`z.prettifyError(error)`: export a function that makes it. The rule is off in test files, `tests/`
-and `mocks/`.
+Call Zod only in a `<name>.schema.ts` beside the module that reads the data. The endings `.schema.tsx`
+and `.schema.mts` are allowed too. The rule also covers a call that builds no schema, such as
+`z.prettifyError(error)`: export a function from that file that makes the call. The rule is off in test
+files, `tests/` and `mocks/`.
 
 ```ts
 // reported, in user.ts
@@ -848,8 +874,9 @@ export const User = z.object({ name: z.string() });
 <details>
 <summary><a name="honeyglassspeclintjsonparse"></a><code>@honeyglass/speclint/jsonparse</code></summary>
 
-`parseJson` checks the value against a schema. It answers a promise of that value, or of a refusal
-where the text is no JSON or does not match.
+Read JSON with `parseJson` of `@honeyglass/utils`, not with `JSON.parse`. `parseJson` checks the value
+against a schema. It answers a promise of that value. If the text is no JSON or does not match the
+schema, it answers a promise of a refusal, an object that says what failed and who acts next.
 
 ```ts
 // reported
@@ -862,9 +889,9 @@ import { User } from './user.schema.ts';
 const userOf = (text: string) => parseJson(text, User);
 ```
 
-A repository with a helper of its own names it in `eslint.config.ts`. That function may then call
-`JSON.parse`, in that file only, and the message names it instead of `parseJson`. `file` is the end
-of the file's path:
+If your repository has a helper of its own for this, name it in `eslint.config.ts`. That function may
+then call `JSON.parse`, in that file only, and the message of the lint error names it instead of
+`parseJson`. `file` is the end of the file's path:
 
 ```ts
 {
@@ -879,8 +906,9 @@ of the file's path:
 <details>
 <summary><a name="honeyglassspeclinterrortext"></a><code>@honeyglass/speclint/errortext</code></summary>
 
-An error, or its `.message`, stands in no template and no `+`: the text drops the stack and the
-errors behind it. Say in your own words what failed, and pass the error on whole as the `cause`.
+Do not put an error, or its `.message`, into a text with a template or a `+`: the text drops the stack
+and the errors behind it. Say in your own words what failed, and pass the error on whole as the
+`cause`.
 
 ```ts
 // reported
@@ -914,9 +942,10 @@ const settingsOf = async (path: string) => {
 
 ### Where `recommended` differs
 
-These rules come from ESLint's core, typescript-eslint, unicorn and jsdoc. `recommended` gives each
-one other options than its default, or sets it otherwise than its preset does. The two presets are
-`recommended` of `@eslint/js` and `strictTypeChecked` of typescript-eslint.
+These rules come from ESLint's core and from the plugins typescript-eslint, unicorn and jsdoc. Speclint
+gives each one other options than its default, or leaves it off although a preset switches it on. A
+preset is a ready config that others publish. The two presets here are `recommended` of `@eslint/js` and
+`strictTypeChecked` of typescript-eslint.
 
 <details>
 <summary><code>eqeqeq</code></summary>
@@ -1085,8 +1114,8 @@ one other options than its default, or sets it otherwise than its preset does. T
 - **Why:** the signature says the parameters and the result.
 
 > [!WARNING]
-> A pragma written as a JSDoc block, such as `/** @jsx h */`, is reported too. Write it with one
-> star: `/* @jsx h */`.
+> A pragma, a comment that gives the compiler a setting, is a lint error too when it is a JSDoc block,
+> such as `/** @jsx h */`. Write it with one star: `/* @jsx h */`.
 
 [Official page](https://github.com/gajus/eslint-plugin-jsdoc/blob/main/docs/rules/no-restricted-syntax.md)
 
@@ -1251,8 +1280,10 @@ of typescript-eslint replaces them, or the compiler reports the same.
 
 ### A rule of your own
 
-- [resolver/README.md](resolver/README.md): what a name in linted code stands for, for a rule of your own
-- [tester/README.md](tester/README.md): run the cases of such a rule, and measure its time
+- [resolver/README.md](resolver/README.md): functions that tell a rule of your own what a name in the
+  linted code stands for
+- [tester/README.md](tester/README.md): functions that run the test cases of such a rule and measure its
+  time
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/plug-dark.svg"><img src="brand/icons/plug.svg" width="24" height="24" alt=""></picture> Compatibility
 
@@ -1264,7 +1295,7 @@ Speclint checks `.ts`, `.tsx` and `.mts` files. A JavaScript file and a `.cts` f
 | `eslint`            | 10.4 or newer; it runs the rules                                                      |
 | `typescript`        | 5.9.3 or newer, the last 5.x version; below 6.1.0 for typescript-eslint               |
 | `jiti`              | ESLint loads an `eslint.config.ts` through it                                         |
-| a `tsconfig.json`   | it covers every TypeScript file ESLint reads; a rule that needs types stops on others |
+| a `tsconfig.json`   | it covers every TypeScript file ESLint reads; a file it leaves out is a lint error, since some rules need types |
 | `@honeyglass/utils` | `$try` and `RefusalError` come from it; speclint does not load without it; not on npm |
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/map-dark.svg"><img src="brand/icons/map.svg" width="24" height="24" alt=""></picture> Roadmap

@@ -998,7 +998,7 @@ row on the icons and the row with "else" directly below it. Every other line of 
 
 **After the push (coordinator):**
 
-- [ ] Open `https://github.com/honeyglass/speclint/tree/realuse` once in the light and once in the dark
+- [x] Open `https://github.com/honeyglass/speclint/tree/realuse` once in the light and once in the dark
       theme. The header and the tiles show in the blue of each theme, and the badges show. The links of
       the start, the link to `#-compatibility` in "Install it" and the link of `SECURITY.md` to
       `README.md#install-it` land. One screenshot of the top in each theme goes to the person.
@@ -1007,23 +1007,23 @@ row on the icons and the row with "else" directly below it. Every other line of 
 
 **Files:** change `README.md`. The tests stay as they are.
 
-- [ ] Read `~/.claude/plugins/docs/skills/docs/references/reader-check.md` and the READMEs of adx and oriko.
+- [x] Read `~/.claude/plugins/docs/skills/docs/references/reader-check.md` and the READMEs of adx and oriko.
       Of the skill `docs`, only the table of questions in that file holds here. Its second file, its
       drafts and its agent do not, since everything stays in `README.md`.
-- [ ] Read `README.md` from top to bottom and ask each question of the table. Correct the sentences that
+- [x] Read `README.md` from top to bottom and ask each question of the table. Correct the sentences that
       fail. Start with these places:
   - "passes", "lets through" and "stands" in place of "is allowed", "allows" and "is"
   - a word without its meaning where it first stands, such as a peer, a shebang, a cast or a guard
   - the entry of `tryimport`: its last paragraph becomes two short lists, what is allowed and what is an
     error. Every form it names stays in one of them
   - the entry of `refusalthrow`, the longest one
-- [ ] What stays: every code block, every link, every id, the order, the three lines of each rule set
+- [x] What stays: every code block, every link, every id, the order, the three lines of each rule set
       differently, the heading "The rules of speclint", and the texts task 6 quotes. This holds also for
       `$try` in "What is speclint?", a text of the person: the README explains the name under "The rules of
       speclint". No fact goes. If a sentence says what [try/README.md](../try/README.md) says too, the
       link may take its place.
-- [ ] The report lists each changed sentence, before and after.
-- [ ] The tests pass. All checks green. Commit: `docs: say the README in simpler words`.
+- [x] The report lists each changed sentence, before and after.
+- [x] The tests pass. All checks green. Commit: `docs: say the README in simpler words`.
 
 **The reviewer** reads the README once without the plan, as a person who does not know speclint, and lists
 each sentence they had to read twice. Then they compare the facts with the README before the task, and
