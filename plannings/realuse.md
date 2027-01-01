@@ -678,7 +678,7 @@ a browser shows that a link lands.
 
 **After the push (coordinator):**
 
-- [ ] Read `https://github.com/honeyglass/speclint/tree/realuse` as GitHub renders it. Each entry of the
+- [x] Read `https://github.com/honeyglass/speclint/tree/realuse` as GitHub renders it. Each entry of the
       section shows its three lines as a list, and no list item or code block of "The rules" is broken.
 
 ## Task 5: a simpler "Use it with a coding agent"
@@ -686,7 +686,7 @@ a browser shows that a link lands.
 **Files:** change the section "Use it with a coding agent" of `README.md`, and
 `tests/api/readme.api.spec.ts`.
 
-- [ ] Change the tests first. In "shows the Claude Code hook this repository runs", `^### Claude Code$`
+- [x] Change the tests first. In "shows the Claude Code hook this repository runs", `^### Claude Code$`
       becomes `^<summary>Claude Code<\/summary>$`. Add this case:
 
 ```ts
@@ -702,8 +702,8 @@ it('folds all code for a coding agent, one entry per tool', async () => {
 });
 ```
 
-- [ ] Run the file through the guard: both cases fail.
-- [ ] This text stays visible, and nothing else:
+- [x] Run the file through the guard: both cases fail.
+- [x] This text stays visible, and nothing else:
 
 ```md
 An agent corrects a lint error only when it sees one. A hook is a command your tool runs by itself: here
@@ -716,7 +716,7 @@ The code reads the `eslint.config.ts` in the root of your project and leaves out
 folder. If your config file has another name, put that name after `-c`.
 ```
 
-- [ ] The headings "Claude Code", "Codex" and "Any other agent" become the three `<summary>` lines. Each
+- [x] The headings "Claude Code", "Codex" and "Any other agent" become the three `<summary>` lines. Each
       entry holds first the file the code goes into, then the code, then its facts as a short list. The
       three code blocks stay byte for byte, and every link stays.
   - **Claude Code**, `.claude/settings.json` in the root folder of the project: install `jq` first, which
@@ -732,7 +732,7 @@ folder. If your config file has another name, put that name after `-c`.
     Codex runs the hook once you trust the project and, with `/hooks`, the hook itself.
   - **Any other agent**, `AGENTS.md`: a file with instructions that many coding agents read. The line goes
     into the one in the root of the repository.
-- [ ] The tests pass. All checks green. Commit: `docs: fold the code for a coding agent`.
+- [x] The tests pass. All checks green. Commit: `docs: fold the code for a coding agent`.
 
 **The reviewer** compares the three code blocks and every fact and link with the section before the task.
 

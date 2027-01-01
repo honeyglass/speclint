@@ -64,8 +64,21 @@ it('names @honeyglass/utils at the commit of the peer', async () => {
 
 it('shows the Claude Code hook this repository runs', async () => {
   const readme = await readFile(README, 'utf8');
-  const shown = /^### Claude Code$.+?^```json$(.+?)^```$/ms.exec(readme)?.[1]?.trim();
+  const shown = /^<summary>Claude Code<\/summary>$.+?^```json$(.+?)^```$/ms
+    .exec(readme)?.[1]
+    ?.trim();
   assert.equal(shown, JSON.stringify(settings, null, 2));
+});
+
+it('folds all code for a coding agent, one entry per tool', async () => {
+  const readme = await readFile(README, 'utf8');
+  const section = /^##+ Use it with a coding agent$(.+?)^## /ms.exec(readme)?.[1] ?? '';
+  assert.deepEqual(section.match(/^<summary>.+$/gm), [
+    '<summary>Claude Code</summary>',
+    '<summary>Codex</summary>',
+    '<summary>Any other agent</summary>',
+  ]);
+  assert.doesNotMatch(section.replaceAll(/^<details>$.+?^<\/details>$/gms, ''), /^```/m);
 });
 
 it('names every rule recommended switches on, in an entry or a list', async () => {

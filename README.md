@@ -40,15 +40,14 @@ lists the extensions on its [page of integrations](https://eslint.org/docs/lates
 
 ## Use it with a coding agent
 
-An agent sees no lint error unless ESLint runs after its change and the result comes back to it. A
-hook of the tool does both; a tool without one gets a line in the agent's instruction file.
+An agent corrects a lint error only when it sees one. A hook is a command your tool runs by itself: here
+it runs ESLint after each edit and shows the agent the result. A tool without hooks gets a line in the
+file with the agent's instructions instead. Open your tool and copy its code:
 
-Each command below lints with the `eslint.config.ts` in the root of your project and leaves out a
-file outside that folder. If your config file has another name, put that name after `-c`.
+<details>
+<summary>Claude Code</summary>
 
-### Claude Code
-
-In `.claude/settings.json`, in the root of your project:
+Put this into `.claude/settings.json` in the root folder of your project:
 
 ```json
 {
@@ -68,18 +67,23 @@ In `.claude/settings.json`, in the root of your project:
 }
 ```
 
-[The hook](https://code.claude.com/docs/en/hooks-guide#auto-format-code-after-edits) runs ESLint on
-the file Claude changed with its `Edit` or `Write` tool, not on one a `Bash` command changed. It
-reads the path with `jq`, which you install. On a lint error and on every other failure, such as a
-missing `jq`, it ends with [exit code 2](https://code.claude.com/docs/en/hooks#exit-code-2-behavior-per-event),
-so Claude sees what was printed. Claude Code finds the hook when you
-[start it in that root](https://code.claude.com/docs/en/settings#where-claude-code-looks-for-each-file),
-and an interactive session runs it once you
-[trust the folder](https://code.claude.com/docs/en/hooks#workspace-trust).
+- Install `jq` first: the hook reads the path of the file with it.
+- [The hook](https://code.claude.com/docs/en/hooks-guide#auto-format-code-after-edits) runs ESLint on
+  the file Claude changed with its `Edit` or `Write` tool, not on one a `Bash` command changed.
+- On a lint error and on every other failure, such as a missing `jq`, it ends with
+  [exit code 2](https://code.claude.com/docs/en/hooks#exit-code-2-behavior-per-event), so Claude sees
+  what was printed.
+- Claude Code finds the hook when you
+  [start it in that root folder](https://code.claude.com/docs/en/settings#where-claude-code-looks-for-each-file).
+  An interactive session runs it once you
+  [trust the folder](https://code.claude.com/docs/en/hooks#workspace-trust).
 
-### Codex
+</details>
 
-In `.codex/hooks.json`, in the root of your project:
+<details>
+<summary>Codex</summary>
+
+Put this into `.codex/hooks.json` in the root folder of your project:
 
 ```json
 {
@@ -99,22 +103,32 @@ In `.codex/hooks.json`, in the root of your project:
 }
 ```
 
-[The hook](https://learn.chatgpt.com/docs/hooks#posttooluse) runs ESLint after Codex edits a file with
-its `apply_patch` tool, not after a shell command changes one. It lints the whole project, since a
-hook gets the patch and not the path of the file. That takes longer in a large repository, and lint
-errors of files Codex did not touch show up too. On a lint error and on every other failure it ends
-with exit code 2, so Codex gets what was printed; of a long output it gets the start and the end.
-Codex runs the hook once you trust the project and, with `/hooks`, the hook itself.
+- [The hook](https://learn.chatgpt.com/docs/hooks#posttooluse) runs ESLint after Codex edits a file with
+  its `apply_patch` tool, not after a shell command changes one.
+- It lints the whole project, since a hook gets the patch and not the path of the file. That takes
+  longer in a large repository, and lint errors of files Codex did not touch show up too.
+- On a lint error and on every other failure it ends with exit code 2, so Codex gets what was printed.
+  Of a long output it gets the start and the end.
+- Codex runs the hook once you trust the project and, with `/hooks`, the hook itself.
 
-### Any other agent
+</details>
 
-[`AGENTS.md`](https://agents.md) is a file with instructions for coding agents, and many of them read
-it. Put this line into the one in the root of your repository:
+<details>
+<summary>Any other agent</summary>
+
+Put this line into `AGENTS.md` in the root folder of your repository:
 
 ```md
 - In the root of the repository, run `node_modules/.bin/eslint -c eslint.config.ts -- <file>...` on the
   TypeScript files you changed, and correct every lint error before you call your work done.
 ```
+
+- Many coding agents read [`AGENTS.md`](https://agents.md), a file with instructions for them.
+
+</details>
+
+The code reads the `eslint.config.ts` in the root of your project and leaves out a file outside that
+folder. If your config file has another name, put that name after `-c`.
 
 ## What your repository needs
 
