@@ -19,8 +19,9 @@ eslint-plugin-jsdoc, pnpm, Node 24.
 
 - This plan stands alone. Take no decision from an older plan, draft or TODO item about a shared
   lint package or a shared ESLint config. Where one disagrees with this plan, this plan counts.
-- It has three parts. Part 1 (tasks 1 to 21) builds the package. Part 2 (task 23) changes other
-  repositories; there is no task 22. The appendix holds the text of the notes for later work.
+- It has three parts. Part 1 (task 21; the tasks before it are done) builds the package. Part 2
+  (task 23) changes other repositories; there is no task 22. The appendix holds the text of the
+  notes for later work that task 23 names.
 - Work the tasks in order. One rule is one task: tests first, then the rule, then its README
   example and its line in `recommended`, then the commit.
 - The rules in `~/.claude/rules/` hold for this repository as for any other: layout, naming,
@@ -35,7 +36,7 @@ eslint-plugin-jsdoc, pnpm, Node 24.
 | adx, lean-code-next, hairsis, utils | `~/src/github.com/honeyglass/<name>` |
 
 - adx has a worktree, `.claude/worktrees/one-place/`, in which another session rebuilds adx.
-  Read it where a task says so. Change nothing in it.
+  Change nothing in it.
 - This plan lies in the new repository as `plannings/base.md` while it is built (the person,
   2026-12-28). Tick a step off there once it is done. The file goes with the last step of task 23.
 - The person makes the new repository with `/lean-code:make-repo`; that command makes its first
@@ -111,7 +112,7 @@ Each line was decided with the person, or by the planning session where it says 
   that config is a later item, and its first target is this repository.
 - **Not part of this plan:** the configs `layout`, tests, `react` and `angular-testing`, the agent
   layer, the engine questions, the rules held back, and the rollout of `recommended` into the
-  other repositories. Each is an item in `TODO.md` with a note in `plannings/` (task 1).
+  other repositories. Each is an item in `TODO.md` with a note in `plannings/` (done).
 
 ## Facts the tasks rely on
 
@@ -160,9 +161,9 @@ Measured or run on 2026-12-28; the facts on git sources on 2026-12-28 and 2026-1
   pins of one source name one commit, the one in a package's peer range included. At actions
   `b28d6d1` no entry lets a repository install speclint; the entry of speclint is for utils.
 - Dependabot has proposed no git source in adx or oriko: a pin is raised by hand.
-- A consumer outside this repository, made of copies and links as task 21 describes, loaded the
-  three entries and reported typed and untyped rules. ESLint stopped with exit 2 when utils, a
-  package speclint imports or a file of `dist/` was missing.
+- A consumer outside this repository, made of copies and links as the consumer test makes it,
+  loaded the three entries and reported typed and untyped rules. ESLint stopped with exit 2 when
+  utils, a package speclint imports or a file of `dist/` was missing.
 - In an esquery selector, `:has(> A > B > C)` never matched in the trials. A path such as
   `[declarations.0.init.callee.name="x"]` does.
 - Most repositories of the person test with `node:test`.
@@ -234,7 +235,7 @@ rules: {
 | Block | Files | Holds |
 |---|---|---|
 | all | `**/*.{ts,mts,tsx}` | the four plugins, registered once; the typescript-eslint parser with `projectService: true`; `linterOptions.noInlineConfig: true`; every core rule, the 28 that typescript-eslint switches off set `'off'`; every unicorn rule; every `@typescript-eslint/*` rule and every own rule, typed or not; the tag ban |
-| tests | `**/*.{spec,test}.{ts,mts,tsx}`, `**/tests/**/*.{ts,mts,tsx}`, `**/mocks/**/*.{ts,mts,tsx}` | `'@honeyglass/speclint/schemafile': 'off'`; task 4 adds this block |
+| tests | `**/*.{spec,test}.{ts,mts,tsx}`, `**/tests/**/*.{ts,mts,tsx}`, `**/mocks/**/*.{ts,mts,tsx}` | `'@honeyglass/speclint/schemafile': 'off'`; this block is built |
 
 Written out from the presets, with these four differences:
 
@@ -404,340 +405,15 @@ Input a consumer will meet and no rule's own cases cover. Each line names the te
 
 When task 21 is done, the README and the code say what was built.
 
-## Task 1: the repository
-
-**Produces:** a repository that builds, tests and lints itself, with an empty plugin.
-
-- [x] The repository exists when you start: the person made it with `/lean-code:make-repo` at
-      `~/src/github.com/honeyglass/speclint`, private until task 21. It holds this plan
-      as `plannings/base.md`, a minimal `package.json`, a `.gitignore`, and lean-code's security
-      and format template (`.prettierrc`, `.prettierignore`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,
-      `.github/dependabot.yml`, `.github/workflows/ci.yml`, `dependabot-auto-merge.yml`). Read
-      what is there, and extend a file that exists instead of writing a second one for the same
-      job. If the folder is missing or is no repository, stop and tell the person.
-- [x] `package.json` (the one that exists): name `@honeyglass/speclint`, `"type": "module"`, the `"imports"` line, the
-      three `"exports"` entries pointing at the build, the peers and `engines` of "Global
-      constraints", scripts `build`, `typecheck`, `test`, `test:e2e`, `speed`, `lint`,
-      `format:check`. Pin ESLint, typescript-eslint, eslint-plugin-unicorn, eslint-plugin-jsdoc
-      and `jiti` at their newest versions that are at least 3 days old. Install
-      `@honeyglass/utils` for development as lean-code does: `github:honeyglass/utils#<sha>`.
-- [x] `tsconfig.json` as the layout tree says. The build writes `dist/` with a `package.json`
-      whose `"imports"` line points at `.js`, as adx's build script does. `dist/` is in
-      `.gitignore` until task 21.
-- [x] `index.ts` and `plugin/index.ts`: the plugin object with `meta.name`,
-      `meta.namespace: '@honeyglass/speclint'`, `rules: {}` and `configs: { recommended: [] }`.
-- [x] `eslint.config.ts`: the consumer's lines from "The config `recommended`", with `./index.ts`
-      in place of the package. It lints `tests/fixtures/` too.
-- [x] `ci.yml` (the template's): build, typecheck, test, lint and format check.
-- [x] `plannings/` and `TODO.md`: write one note per section of the appendix (`layout.md`,
-      `tests.md`, `react.md`, `angular-testing.md`, `agent.md`, `held.md`, `engine.md`,
-      `rollout.md`) and one item in `TODO.md` per note, linking it. A note names a repository
-      where a fact belongs to it; it links to no plan, draft or TODO item of another repository.
-- [x] `README.md`: what the package is, the lines that switch it on, that a consumer needs `jiti`
-      and `@honeyglass/utils`, and that it registers none of the three plugins itself.
-- [x] All checks green, commit.
-
-## Task 2: the resolver and the rule tester
-
-**Source:** `eslint/resolve.ts` and `eslint/run.ts` of lean-code. Copy them here; lean-code keeps
-its files.
-
-**Produces:**
-- `core/`: the resolver's functions as they are (`keyOf`, `stringOf`, `typesOf`, `variableOf`,
-  `originalName`, `readsOf`, `usageOf`, `isInFunction`, the type `Ancestor`), exported again
-  through `resolver/index.ts` as `@honeyglass/speclint/resolver`.
-- `forms/`, exported through `tester/index.ts` as `@honeyglass/speclint/rule-tester`: the type
-  `Spec` (`rule`, `typed?`, `keep?`, `valid`, `invalid`), a function that runs one `Spec` in the
-  three forms and returns its failures, and a function that measures the time each rule takes on
-  a tree the caller names with a config the caller passes.
-
-- [x] The resolver's error message names `lean-code/` today: give it a text without a project.
-- [x] Take from `run.ts` only the three forms and the time measurement. Its list of folders, its
-      ceilings per rule, its processor cases and its fence cases are lean-code's and stay there.
-- [x] adx's worktree holds an extended copy of the three forms (`tests/utils/forms.ts`) and a
-      helper of its own for types (`eslint/typed.ts`). Read both and take what a rule of this
-      plan needs, so that adx can later use the package in their place.
-- [x] A typed case needs a file path and the folder of a `tsconfig.json`; both come from the
-      caller, since a rule of another repository will pass its own.
-- [x] The measurement returns milliseconds per rule; the caller compares them with its ceiling.
-      lean-code's ceilings are 50 ms, and 1000 ms for a typed rule.
-- [x] `pnpm run speed` measures this repository's rules on its own code against those two
-      numbers. It is no part of `pnpm test`: a time can fail under load for no bug. CI runs it.
-- [x] Tests: one rule written for the test, run through the three forms; a rule that fails only
-      in the renamed form gives a failure.
-- [x] Each file in `tests/api/` runs its own `Spec` through the rule tester under `node:test`, so
-      a new rule needs no entry in a list. (`run.ts` of lean-code imports every spec by hand.)
-- [x] The copied code throws plain `Error` and uses a native `try`. Leave both until tasks 7 and
-      17 report them; those tasks fix them with `RefusalError` and `trySync$`.
-- [x] Commit.
-
-## Task 3: `recommended` with the ready rules
-
-**Produces:** `configs.recommended` with the block "all", and every ready rule written out.
-
-- [x] Write `tests/api/recommended.api.spec.ts` first:
-  - every id in `recommended` names a rule that a registered plugin or ESLint's core has
-  - every value is `'error'` or `['error', …]`, except the `'off'` entries this plan names
-  - no rule id stands twice in one block
-  - every rule that `@eslint/js` `recommended` and typescript-eslint `strictTypeChecked` leave on
-    together is on in `recommended` or in the list of the two rules left out (so an update that adds
-    a preset rule fails this test until someone decides; `@eslint/js` is a dev dependency for this
-    test only)
-  - `recommended` holds no `no-restricted-syntax` and no `no-restricted-imports`
-  - the cases 1 and 2 of "Review focus"
-- [x] Generate the two written-out lists once, with a throwaway script that prints the presets'
-      rules; paste them as lines. The script is not kept.
-- [x] Add the ready rules of the tables with their entries, and the four differences.
-- [x] README: one collapsed entry per rule of others that is set differently here, as "Decisions"
-      says. The other rules of others that are on stand in lists, each id linking its official page.
-- [x] `tests/api/readme.api.spec.ts`: every own rule has a README section, and the README names
-      every rule that is on, in an own section, an entry or a list.
-- [x] Fix what the config reports in this repository. Commit.
-
-## The task of one rule (tasks 4 to 20)
-
-Every rule task has these steps; the task below gives what is special.
-
-- [x] `tests/api/<rule>.api.spec.ts`: the cases it reports and the cases it lets through, from
-      the task. Run: the rule is missing, the test is red.
-- [x] `<folder>/<rule>.ts`, exported through the folder's `index.ts` and listed in `plugin/`.
-- [x] Run: green in all three forms.
-- [x] `recommended`: the rule's line. README: its section with the example.
-- [x] Fix what it reports in this repository. All checks green, `pnpm run speed` green, commit.
-
-A moved rule adds: copy the rule and its cases from `eslint/` of lean-code, then remove every
-word of lean-code from code, message and cases. lean-code keeps its file. Words of lean-code in the
-cases today: `./lpm/utils.ts`, `../lpm/zod.ts`, `logBug`, `homeTilde`, `$.ui.log`, "in a hooks
-module".
-
-### Rules moved from lean-code
-
-**Task 4: `schemafile`** (`schema/`). Reports a Zod call outside a schema file:
-`const A = z.object({})` in `a.ts`. `schema.md`: "`<name>.schema.ts` beside the module".
-- It hard-codes `\.schema\.ts$` and a module whose last path segment is `zod`. A schema file is
-  TypeScript: `.schema.ts`, `.schema.tsx` or `.schema.mts`.
-- 6 cases to let through and 6 to report come along.
-- Add the block "tests" to `recommended`.
-
-**Task 5: `jsonparse`** (`schema/`). Reports `JSON.parse` outside the one helper.
-- Today the option `{ file, helper }` is required, and the file is matched as a suffix of the
-  linted file's path. Make the option optional: without it every `JSON.parse` is reported, and
-  the message names `parseJson` of `@honeyglass/utils/ts`. With it, the named function in the
-  named file may call `JSON.parse`.
-- 5 and 10 cases come along, all with the option. Add cases for the form without it.
-
-**Task 6: `trycause`** (`try/`). Reports an error of `$try` that reaches no `cause` and is not
-thrown: `const { data } = await $try(work)`. Changes:
-- Add `trySync$`, which it does not know today.
-- Its exception for `void $try(…)` goes (the person, 2026-11-15). The case `void $try(work())`
-  moves from the passing cases to the reported ones: 8 and 8 become 7 and 9.
-- It finds `$try` by its origin in `@honeyglass/utils/ts`, which it asks of the TypeScript compiler.
-  A `require(…)` answers `any` there, so no helper is found behind it, nor in a file without types.
-- Move `isTryCall` and `errorsOf` to `core/`.
-- Its message names no package today: see "Global constraints".
-
-**Task 7: `refusalthrow`** (`errors/`, typed after this task). `errors.md`: "Throw only
-`new RefusalError(refusal)`, or rethrow a caught error". Changes:
-- Option `classes`, default `['RefusalError']`.
-- It passes, as today: `new C(…)` with `C` one of the classes; a rethrown caught error; a thrown
-  error of `$try`.
-- New, decided by the person on 2026-12-29: the type at the `throw` decides. A thrown value whose
-  type is one of the classes or extends one passes. In one repository the rule reported 161 lines
-  that throw such a call, `throw refusedWith(…)`. A value with no `new` and no call behind it
-  passes too, such as `if (error !== null) throw error` after a library. In a union every member
-  has to fit. `unknown`, `any`, `Error` and everything else stay reported. A `?:`, `??`, `||` or
-  `&&` directly behind `throw` is reported, and so is a `const` without an annotation that holds
-  one. Behind a cast or an annotation that does not fit, no `new C(…)` and no caught error passes;
-  the one exception is a name annotated `unknown` that is assigned nothing but caught errors.
-  `never` never fits, so a call that returns `never` is reported too. The rule believes the type:
-  `throw {} as RefusalError` passes. The README names this limit.
-- Its message names `'lpm/utils.ts' in a hooks module` today: write one that names no project.
-- 5 and 6 cases come along.
-- It reports this repository's own `throw new Error(…)` (the resolver's `typesOf`, the rule
-  tester): they become `RefusalError`.
-
-**Task 8: `errortext`** (`errors/`, typed). `errors.md`: put the original error into `cause`,
-"never into your own line". Reports a value of type `Error`, or its `.message`, inside a
-template or a `+`: `` `failed: ${error}` ``. Changes:
-- Its message names `logBug(ports, refusal)` today: write one that names no project.
-- No file is exempt, as its source says today; it gets no option.
-- It took about 500 ms on lean-code's code, the other rules under 17 ms.
-- 4 and 6 cases come along.
-
-### New rules
-
-Each selector below ran on throwaway files. Write the rule as visitor code. Where a line says how
-the rule decides, the line counts and the selector is the starting point.
-
-**Task 9: `leadingnot`** (`flow/`). `core.md`: "Do not start `if` statements with negation
-(`if (!...)`)".
-- Reports an `if` whose test starts with `!`: follow the left side of `&&` and `||` down to the
-  first operand. Selectors that cover one level: `IfStatement > UnaryExpression.test[operator="!"]`
-  and `IfStatement > LogicalExpression.test > UnaryExpression.left[operator="!"]`.
-- Reports `if (!items.length) return;`, `if (!a && b) …`, `if ((!a && b) || c) …`. Passes
-  `if (items.length === 0) return;`, `if (ok === false) …`, `if (a && !b) …`, `while (!done) …`.
-
-**Task 10: `elseblock`** (`flow/`). `core.md`: "Avoid `else` blocks; use `return` or `continue`
-instead".
-- Reports: `IfStatement > :not(IfStatement).alternate`, the final `else` block.
-- An `else if` passes this rule: `core.md` asks for a `switch` only from 3 `else if` on.
-  `no-else-return` still reports an `else if` after a branch that returns.
-
-**Task 11: `namedcondition`** (`flow/`). `core.md`: "Name a condition with three or more parts
-joined by `&&` or `||` as a variable or function".
-- Reports the test of an `if`, a `while`, a `do…while`, a `for` and a ternary when its tree of
-  `&&` and `||` has 3 or more operands; a `!( … )` around a part counts through. `??` joins no
-  parts. One level of it: `:matches(IfStatement, WhileStatement, ConditionalExpression) >
-  LogicalExpression.test[operator!="??"] > LogicalExpression[operator!="??"]`.
-- Reports `if (a && b || c) …`. Passes `const ready = a && b || c; if (ready) …` and `if (a && b) …`.
-
-**Task 12: `inlinetype`** (`types/`). `ts.md` shows `import type { Foo }`.
-- Reports: `ImportSpecifier[importKind="type"]`, as in `import { type Foo, bar } from './a.ts'`.
-- `@typescript-eslint/consistent-type-imports` does not report this form.
-  `import-x/consistent-type-specifier-style` does; building these few lines was chosen over one
-  more plugin.
-
-**Task 13: `privatefield`** (`types/`). `core.md`: "Use `#` for private fields instead of
-`private` keyword".
-- Reports the `private` keyword on a field: a property, static or not, and a parameter property
-  such as `constructor(private name: string)`.
-- Passes: a private constructor, which `#` cannot express, and `private` on a method or an
-  accessor, since the prose names fields. The selector
-  `[accessibility="private"]:not([kind="constructor"])` matches those too: narrow it.
-
-**Task 14: `voidreturn`** (`types/`). `ts.md`: "Do not write `void` as a function's return type".
-- Reports: `:matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression) >
-  TSTypeAnnotation.returnType > TSVoidKeyword`. A class method and an arrow are reported.
-- Passes: a function type (`type Done = () => void`), an interface method, an overload, an
-  abstract method, `declare function`, and `Promise<void>`.
-
-**Task 15: `topcomment`** (`comments/`). `progressive-comments.md`: "No comment stands at the top
-of a file; a reason for the whole file stands at the declaration that carries it".
-- Reports a comment that starts before the first statement when a blank line separates it from
-  that statement, or when that statement is an import. A comment that ends on the line directly
-  above any other first statement passes: it stands at the code it explains.
-- Always passes: a shebang, `// @ts-check`, `/// <reference …>`, a pragma such as `/* @jsx h */`
-  or `/* @jsxImportSource … */`, and a licence comment (one that starts with `/*!` or holds
-  `@license`).
-- Option `allow`: further directives a project needs, as regular expressions.
-
-**Task 16: `commentlines`** (`comments/`). `progressive-comments.md`: "A comment has up to 5
-lines of text, tag lines not counted".
-- Adjacent `//` lines count as one comment. In a block comment, a line that starts with `@` and an
-  empty line count as none.
-- Reports a comment of 6 or more text lines. No option: the number is the rule's.
-
-**Task 17: `nativetry`** (`try/`). `try-catch.md`: catch with `$try`, "not with a native try
-block".
-- Reports: `TryStatement[handler]`. A `try` with `finally` and no `catch` passes.
-- The message names `$try` and `trySync$` of `@honeyglass/utils/ts`.
-- It reports this repository's own `try` in the rule tester: that becomes `trySync$`.
-
-**Task 18: `tryawait`** (`try/`). `try-catch.md`: `const { data, error } = await $try(…)`.
-- Reports a `$try` call that is destructured without `await`, in a declaration or an assignment. It
-  finds `$try` as `trycause` does: by its origin alone.
-- Passes `return $try(work(), { or: '', expected })`: the caller awaits it.
-
-**Task 19: `tryimport`** (`try/`). `try-catch.md`: "Import … from `@honeyglass/utils/ts`", "never
-copy the module", "import them from the one file that re-exports".
-- Goes over every occurrence of `$try`, `trySync$` and `anyError` in a file, and over no list of places
-  (the person, 2026-12-30). An occurrence passes only as one of five entries: the name in
-  `import { $try } from '…'`, in `export { $try } from '…'` or in exactly
-  `const { $try } = await import('…')`, a read in an expression of a name that such an import declares,
-  or a type. In the first three the TypeScript compiler has to lead the name to the export of the same
-  name in `@honeyglass/utils/ts`. It reports everything else, and the way out is the named import.
-- Passes: a helper that own files hand on by `export … from`, under any path. It has no option.
-- Reports, also on the package itself: another name, `import { $try as attempt }`, a member,
-  `utils.$try`, a key in brackets, which counts by the type the compiler gives it, a `require(…)` and an
-  `import x = …`; and what only has such a name, as the key in `{ $try: run }` or a method.
-- In a file without types it reports every occurrence but a type, the direct import too.
-- A copy under another name stays invisible to this rule; the README says so.
-
-**Task 20: `promisechain`** (`try/`, typed). `try-catch.md`: "Never chain `.then` or `.catch`",
-and a `.catch` on what is no promise stays allowed.
-- Reports a call of `.then` or `.catch` whose receiver has a promise type.
-- Passes: `.catch` on a Zod schema, a hook registration `on('x', f).catch(…)` whose receiver is
-  no promise, and `await` in their place.
-- A trial by name alone reported 37 lines in one repository, by type 3: the type decides.
-
 ## Task 21: the git source
 
 **Produces:** a commit on `main` that a consumer installs with
 `"@honeyglass/speclint": "github:honeyglass/speclint#<sha>"`, as it installs `@honeyglass/utils`.
 
-It starts when task 17, the last rule task, is closed, and no other implementer runs beside it. The
-review of the whole part 1 comes after "The consumer test" and before "The first install".
+It starts when the last rule task is closed (done), and no other implementer runs beside it. The
+review of the whole part 1 comes after the consumer test (done) and before "The first install".
 (planner: earlier, every rule task would carry a rebuilt `dist/`; later, that review would not see
 the switch.)
-
-**The committed build**
-
-- [x] The implementer's first step (the person, 2026-12-29): change `package.json` as below and
-      commit it, with the lockfile if `pnpm install` changes it. Use lean-code's commit tool. If
-      that tool refuses the commit because of `package.json` or the lockfile, commit with git
-      directly: the same message form, no session link, no co-author.
-  - the script `test` no longer runs `pnpm run build` first, which would repair a stale `dist/`
-    before a test reads it. Until the shared commit below adds `dist/`, `pnpm test` in a fresh
-    checkout needs `pnpm run build` first
-  - the peer `@honeyglass/utils` names the commit the dev dependency names,
-    `github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf`, in place of `*`
-  - the peer `typescript` gets a new lower bound (the person, 2026-12-29): TypeScript 5.9.3,
-    the last 5.x version, is the minimum of speclint, and `@honeyglass/utils` stays as it is. An
-    older version is not supported. A run shows that the types of `@honeyglass/utils` resolve under
-    the bound. They resolve when a file that imports from `@honeyglass/utils/ts` type-checks under
-    that version without an error from the package's declaration files, and a typed rule of speclint
-    sees the declared type: a `refusalthrow` case that throws a value typed with a class of the
-    package passes. The line goes into the commit of this step. A sentence of the README or a doc
-    that names a TypeScript version goes into the shared commit of "The committed build"
-- [x] `tests/api/build.api.spec.ts`, which exists, gets two cases. One builds into a temporary
-      folder and compares every file with `dist/`, `dist/package.json` included, as
-      `tests/api/dist.api.spec.ts` of adx does. One fails when git tracks a `.gitattributes`, as
-      the `test` script of utils does. See each one red: with a changed file in `dist/`, and with a
-      `.gitattributes` in the index.
-- [x] `.gitignore` loses `dist/`, and `dist/` is added as `pnpm run build` leaves it.
-- [x] `.prettierignore` names `dist/`, as in utils and adx. `eslint.config.ts` gets
-      `globalIgnores(['dist/'])`: `includeIgnoreFile` covered the folder until now.
-      `tests/fixtures/` stays linted.
-- [x] `ci.yml`: the step of adx takes the place of `pnpm run build`. It builds, and fails when
-      `git status --porcelain -- dist/` names a file.
-- [x] SECURITY.md names both checks and why: a consumer runs `dist/`, so it holds nothing the code
-      a reviewer reads does not say, and the archive holds what the repository holds.
-      CONTRIBUTING.md says that `dist/` is committed as the build leaves it.
-- [x] All checks green. These steps, without the first, are one commit.
-
-**The consumer test**
-
-`dist/` equal to its build does not show that a consumer can load it: speclint is a plugin with a
-peer, and its `#core` imports, its dependencies and its peer resolve from the consumer's folder.
-
-- [x] `tests/e2e/consumer.e2e.spec.ts`, run by `pnpm run test:e2e`. It makes a consumer in a
-      temporary folder outside the repository, by its real path, and removes it after the run. It
-      downloads nothing.
-  - The package: the files git tracks or would add (`git ls-files --cached --others
-    --exclude-standard`), copied to
-    `node_modules/.pnpm/speclint/node_modules/@honeyglass/speclint` and linked from
-    `node_modules/@honeyglass/speclint`, as pnpm lays it out. A `dist/` that `.gitignore` names is
-    missing here, as it is for a consumer.
-  - Beside the package: links to its `dependencies` and `peerDependencies` in this repository's
-    `node_modules`, read from its `package.json`, and to nothing else. So an import that
-    `package.json` does not declare fails.
-  - The consumer: a `package.json`, the files of `tests/fixtures/consumer/`, and links to
-    `eslint`, `typescript`, `jiti`, `@types/node` and `@honeyglass/utils`. The test writes
-    `eslint.config.ts` and one `.ts` file with code the rules report. The config holds
-    `recommended` and one rule of `@typescript-eslint` set by id without registering the plugin.
-- [x] It asserts:
-  - `@honeyglass/speclint`, `/resolver` and `/rule-tester` resolve to the copy, not to this
-    repository, and load
-  - ESLint, run as a program in the folder, reports the expected ids: an own rule without types, a
-    typed own rule, a `$try` rule and the rule set by id, and nothing in the `.mjs` file
-- [x] `ci.yml` runs `pnpm run test:e2e`.
-- [x] README: the two lines a consumer adds to `package.json`, speclint and `@honeyglass/utils`,
-      each at a full commit of `main`, in place of "the package is not on npm yet". The utils
-      commit is the one speclint's peer names. A pin is raised by hand: the new sha in
-      `package.json`, `pnpm install`, and the utils commit with it where the peer moved.
-- [x] `plannings/rollout.md`: its item on a check in CI that lints every consumer speaks of the
-      commit of a change, as in the appendix.
-- [x] All checks green, commit.
 
 **The first install**
 
@@ -745,14 +421,8 @@ The names of private repositories in `plannings/`, in this plan and in the histo
 (the person, 2026-12-29). Nothing is removed and nothing is renamed, and `base` keeps its single
 commits.
 
-- [x] The person makes the repository public themselves, after the review of the whole part 1 (the
-      person, 2026-12-29). A consumer's pnpm gets a 404 for a private one.
-- [x] The Dependabot workflows become the public templates of actions, at the commit the workflows
-      pin: `dependabot-rerun.yml` changes, `dependabot-rerun-active.yml` is new,
-      `dependabot-auto-merge.yml` stays. The supply check fails on the private ones once the
-      repository is public. SECURITY.md follows in the same commit.
-- [ ] The merge of `base` into `main` is the person's and waits for their word; CI is green there.
-      The sha a consumer names is a commit of `main`.
+The sha a consumer names is a commit of `main`.
+
 - [ ] Install that commit once for real, in an empty folder outside every repository: the
       `pnpm-workspace.yaml` of this repository, and a `package.json` with speclint, utils, `eslint`,
       `typescript` and `jiti`. `pnpm install` runs no script, the lockfile names one commit of
@@ -854,7 +524,7 @@ Read each part before it goes, and add to the matching note what the note lacks.
 
 # Appendix: the notes for `plannings/`
 
-Task 1 writes one file per section below and one item in `TODO.md` that links it. The facts come
+Each section below has its file and one item in `TODO.md` that links it (done). The facts come
 from trials on 2026-12-28; hit counts are "code / tests" where two numbers stand.
 
 ### `plannings/layout.md`: the config `layout`
@@ -887,41 +557,6 @@ as options.
   options, and a check in hairsis that every code file is covered by `tsconfig.json` and by the
   ESLint config.
 - Its first target is this repository.
-
-### `plannings/tests.md`: the config for tests
-
-What it will hold: the rules of `~/.claude/rules/testing.md` a linter can check.
-
-- The kind in the file name: `check-file/filename-naming-convention` with
-  `{'**/*.{spec,test}.{ts,mts,tsx}': '+([a-zA-Z0-9.-]).@(api|internals|e2e|throwaway).@(spec|test)'}`.
-- The folder of a kind: `check-file/folder-match-with-fex` with `{'*.api.spec.ts': '**/tests/api/**/'}`
-  and its siblings.
-- No committed throwaway test: `check-file/filename-blocklist`, in CI only, since the file is
-  legal during a task.
-- An error assertion names a type or a code: the selector
-  `CallExpression[callee.property.name=/^(throws|rejects)$/][arguments.length=1]`.
-- No ticket id in a test name: a pattern per project, default `#\d+`. A general pattern was right
-  in 1 of 11 hits.
-- The test runner matters: most repositories use `node:test`, which has no `.each`. The vitest
-  plugin's rules stay silent there until `settings.vitest.vitestImports: ['node:test']` is set.
-  Never switch on `prefer-each` for `node:test`.
-- Candidates from an earlier item: the rules of `eslint-plugin-testing-library` and
-  `eslint-plugin-playwright`, for each line of the test rules a lint can decide. Give test folders
-  their rules by path, not by file ending.
-- It is its own config because four repositories name their tests differently today.
-
-### `plannings/react.md`: the config `react`
-
-What it will hold: the rules of `jsx.md` and `tsx.md`.
-
-- Ready: `@eslint-react/no-missing-key`, `@eslint-react/no-array-index-key`,
-  `@eslint-react/no-duplicate-key`, `react-hooks/purity`, `@eslint-react/set-state-in-render`,
-  `@eslint-react/no-leaked-conditional-rendering` (it reports numbers, not strings).
-  `@eslint-react` 5.30.10 and `eslint-plugin-react-hooks` 7.1.1 support ESLint 10;
-  `eslint-plugin-react` 7.37.5 does not.
-- To build: a named `Props` type (a component parameter typed inline, or by a type whose name
-  does not end in `Props`), no `.map()` inside a `.map()` in markup, no random value as a `key`.
-- Not worth a rule: "`onX` gets `handleX`". All 8 sampled reports were wrong.
 
 ### `plannings/angular-testing.md`: the config `angular-testing`
 
@@ -989,18 +624,6 @@ Candidates nobody tried yet:
   them, and a measurement on one run.
 - A comment that stands apart from the code it explains.
 - A const that lists what to refuse and carries no comment saying "definition" or "narrowing".
-
-### `plannings/engine.md`: the engine
-
-Two questions about what runs the rules. Research only; nothing is decided.
-
-- Whether ESLint stays: Oxlint, Bun and Vite+ were named as replacements. A replacement must run
-  the own rules, typed rules included, and a config that writes every rule out. Check first whether
-  Oxlint runs JavaScript plugins. The own rules keep ESLint's shape (`meta`, `messages`, `create`),
-  so they move along if the engine changes.
-- TypeScript 7: typescript-eslint supports TypeScript below 6.1.0. The typed own rules
-  (`errortext`, `promisechain`, `refusalthrow`) and the resolver import TypeScript's JavaScript
-  API, so they move to TypeScript 7 only once typescript-eslint does.
 
 ### `plannings/rollout.md`: switching on `recommended` in each repository
 
