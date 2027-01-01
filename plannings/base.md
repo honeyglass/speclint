@@ -153,8 +153,8 @@ Measured or run on 2026-12-28; the facts on git sources on 2026-12-28 and 2026-1
   file changes the archive `codeload.github.com` serves, which is what pnpm installs.
 - pnpm leaves out of a package what its `.gitignore` names, also when git tracks it: with `dist/`
   in `.gitignore`, `pnpm pack --dry-run` listed no file of `dist/`, without that line all 103.
-- `codeload.github.com` answers 404 for a private repository without a token. speclint is private;
-  utils, adx and actions are public.
+- `codeload.github.com` answers 404 for a private repository without a token. speclint has been
+  public since 2026-12-31; utils, adx and actions are public.
 - The supply check of actions passes a git source only when `GIT_SOURCES` names it for the
   repository that installs it, when GitHub places the commit on `main` of the source, and when all
   pins of one source name one commit, the one in a package's peer range included. At actions
@@ -745,7 +745,7 @@ The names of private repositories in `plannings/`, in this plan and in the histo
 (the person, 2026-12-29). Nothing is removed and nothing is renamed, and `base` keeps its single
 commits.
 
-- [ ] The person makes the repository public themselves, after the review of the whole part 1 (the
+- [x] The person makes the repository public themselves, after the review of the whole part 1 (the
       person, 2026-12-29). A consumer's pnpm gets a 404 for a private one.
 - [x] The Dependabot workflows become the public templates of actions, at the commit the workflows
       pin: `dependabot-rerun.yml` changes, `dependabot-rerun-active.yml` is new,
