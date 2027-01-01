@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { it } from 'node:test';
 import settings from '../../.claude/settings.json' with { type: 'json' };
 import speclint from '../../index.ts';
 import manifest from '../../package.json' with { type: 'json' };
 
 const README = `${import.meta.dirname}/../../README.md`;
+const BRAND = `${import.meta.dirname}/../../brand`;
 const ORDER = [
   'nativetry',
   'tryawait',
@@ -128,5 +129,35 @@ it('says of every rule set differently its default, its setting and the reason',
         '</details>\n\n',
       ]),
     ],
+  );
+});
+
+it('puts a tile before the title of every section', async () => {
+  const readme = await readFile(README, 'utf8');
+  const sections = [
+    ['file-text', 'What is speclint?'],
+    ['terminal', 'Quickstart'],
+    ['list-checks', 'The rules'],
+    ['plug', 'Compatibility'],
+    ['map', 'Roadmap'],
+    ['wrench', 'Development'],
+    ['scale', 'License'],
+  ];
+  assert.deepEqual(
+    readme.match(/^## .+$/gm),
+    sections.map(
+      ([tile, title]) =>
+        `## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/${tile}-dark.svg"><img src="brand/icons/${tile}.svg" width="24" height="24" alt=""></picture> ${title}`,
+    ),
+  );
+});
+
+it('shows every image of brand/ and no other, with the licence of the icons beside them', async () => {
+  const readme = await readFile(README, 'utf8');
+  const shown = Array.from(readme.matchAll(/(?:src|srcset)="brand\/(.+?)"/g), ([, path]) => path);
+  const files = await readdir(BRAND, { recursive: true });
+  assert.deepEqual(
+    files.filter(path => /\.svg$|LICENSE$/.test(path)).toSorted(),
+    [...shown, 'icons/LICENSE'].toSorted(),
   );
 });

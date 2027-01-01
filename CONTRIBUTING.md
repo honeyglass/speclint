@@ -46,4 +46,5 @@ says what changes and why.
 ## License
 
 By contributing, you agree that your contribution is licensed under the
-[AGPL-3.0-only](LICENSE), the license of speclint.
+[AGPL-3.0-only](LICENSE), the license of speclint. The files in [brand/](brand/) are the project's
+identity and stay outside that license.

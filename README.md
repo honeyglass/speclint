@@ -1,11 +1,75 @@
-# speclint
+<div align="center">
 
-`@honeyglass/speclint` is one ESLint plugin with one config, `recommended`, that every repository
-switches on instead of keeping a rule list of its own.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/header-dark.svg">
+  <img src="brand/header.svg" alt="speclint" width="520">
+</picture>
 
-## Install it
+**Speclint explores what lint rules can be when AI agents write the code. ESLint rules catch the simple things today. Speclint asks what rules can do in combination with an LLM.**
 
-speclint and `@honeyglass/utils` come from GitHub, not from npm. Add both to your `package.json`,
+[Quickstart](#-quickstart) · [The rules](#-the-rules) · [Roadmap](#-roadmap) · [Report an issue](https://github.com/honeyglass/speclint/issues)
+
+![Status](https://img.shields.io/badge/status-in%20development-d97706.svg)
+![License](https://img.shields.io/github/license/honeyglass/speclint?color=1d4ed8)
+![Node](https://img.shields.io/badge/node-24.15+-1d4ed8.svg)
+[![CI](https://github.com/honeyglass/speclint/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/honeyglass/speclint/actions/workflows/ci.yml)
+
+</div>
+
+> [!WARNING]
+> Speclint is in development, so it can still change. It is not on npm yet: install it from GitHub,
+> pinned to one commit by its sha.
+
+---
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/file-text-dark.svg"><img src="brand/icons/file-text.svg" width="24" height="24" alt=""></picture> What is speclint?
+
+ESLint is a program that reads your code and reports each place that breaks a rule, a lint error.
+Speclint is one plugin for it with one config, `recommended`, which your repository switches on instead
+of keeping a list of rules of its own.
+
+TypeScript accepts code that is hard to read or hides an error. Here is a file it accepts:
+
+```ts
+interface User {
+  name: string;
+}
+
+export const greet = (user?: User) => {
+  if (!user) {
+    return 'Hello!';
+  } else {
+    return 'Hello ' + user.name + '!';
+  }
+};
+```
+
+`recommended` reports four lint errors in it:
+
+- `@honeyglass/speclint/leadingnot`: the `if` starts with `!`, which hides the value the code expects.
+- `@honeyglass/speclint/elseblock` and `no-else-return`: the `else` nests code that can stand flat.
+- `prefer-template`: the text is joined with `+`.
+
+This is the same function without them:
+
+```ts
+export const greet = (user?: User) => {
+  if (user === undefined) return 'Hello!';
+  return `Hello ${user.name}!`;
+};
+```
+
+Where this leads is open. The direction is clear: a linter and a compiler in combination with LLMs. Speclint starts with ESLint and TypeScript. It may become something more general later, to support many programming languages.
+
+Speclint also has rules of its own of the kind everyone knows. Agents wrote them too: by hand, nobody would have had the time or the budget.
+
+Structure makes a code base predictable, for a person and for an agent. `$try` is the example: it looks simple, and it solves a big problem.
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/terminal-dark.svg"><img src="brand/icons/terminal.svg" width="24" height="24" alt=""></picture> Quickstart
+
+### Install it
+
+Speclint and `@honeyglass/utils` come from GitHub, not from npm. Add both to your `package.json`,
 each at the full 40-character id of a commit of its branch `main`:
 
 ```json
@@ -18,7 +82,10 @@ The commit of `@honeyglass/utils` is the one `peerDependencies` names in speclin
 with the commit of `@honeyglass/utils` where speclint now names another one, and run
 `pnpm install`.
 
-## Switch it on
+Your repository also needs Node, `eslint`, `typescript`, `jiti` and a `tsconfig.json`.
+[Compatibility](#-compatibility) says which versions, and what each is for.
+
+### Switch it on
 
 In `eslint.config.ts`:
 
@@ -32,13 +99,18 @@ export default defineConfig([
 ]);
 ```
 
-## Use it in an editor
+> [!WARNING]
+> Register none of the plugins `@typescript-eslint`, `unicorn` and `jsdoc` yourself.
+> `recommended` brings them, and a second copy stops ESLint with `Cannot redefine plugin`. To
+> change one of their rules, set it by its id, such as `'unicorn/prefer-switch': 'off'`.
+
+### Use it in an editor
 
 The ESLint extension of your editor reads the `eslint.config.ts` that
 [Switch it on](#switch-it-on) shows, and a lint error shows up in the file while you write. ESLint
 lists the extensions on its [page of integrations](https://eslint.org/docs/latest/use/integrations#editors).
 
-## Use it with a coding agent
+### Use it with a coding agent
 
 An agent corrects a lint error only when it sees one. A hook is a command your tool runs by itself: here
 it runs ESLint after each edit and shows the agent the result. A tool without hooks gets a line in the
@@ -130,23 +202,12 @@ Put this line into `AGENTS.md` in the root folder of your repository:
 The code reads the `eslint.config.ts` in the root of your project and leaves out a file outside that
 folder. If your config file has another name, put that name after `-c`.
 
-## What your repository needs
+## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/list-checks-dark.svg"><img src="brand/icons/list-checks.svg" width="24" height="24" alt=""></picture> The rules
 
-speclint checks `.ts`, `.tsx` and `.mts` files. A JavaScript file and a `.cts` file get no rule.
-
-| Package             | Why                                                                                   |
-| :------------------ | :------------------------------------------------------------------------------------ |
-| Node                | 24.15 or newer; it runs ESLint                                                        |
-| `eslint`            | 10.4 or newer; it runs the rules                                                      |
-| `typescript`        | 5.9.3 or newer, the last 5.x version; below 6.1.0 for typescript-eslint               |
-| `jiti`              | ESLint loads an `eslint.config.ts` through it                                         |
-| a `tsconfig.json`   | it covers every TypeScript file ESLint reads; a rule that needs types stops on others |
-| `@honeyglass/utils` | `$try` and `RefusalError` come from it; speclint does not load without it; not on npm |
-
-> [!WARNING]
-> Register none of the plugins `@typescript-eslint`, `unicorn` and `jsdoc` yourself.
-> `recommended` brings them, and a second copy stops ESLint with `Cannot redefine plugin`. To
-> change one of their rules, set it by its id, such as `'unicorn/prefer-switch': 'off'`.
+Every rule is an error. The rules of speclint itself come first, each folded under its id. An
+example shows code the rule reports, then the code to write instead, as it stands under every rule of
+`recommended`. The rules of others follow: those [set differently here](#where-recommended-differs),
+then [all the rest](#the-other-rules).
 
 > [!WARNING]
 > An `eslint-disable` comment switches nothing off: `recommended` sets `noInlineConfig`. Change the
@@ -157,13 +218,6 @@ speclint checks `.ts`, `.tsx` and `.mts` files. A JavaScript file and a `.cts` f
 > `unicorn/prefer-early-return`, and `if (user.isActive)` into `if (!user.isActive)` for
 > `unicorn/prefer-continue`. Both start with a negation, which `@honeyglass/speclint/leadingnot`
 > reports: write the comparison instead.
-
-## The rules
-
-Every rule is an error. The rules of speclint itself come first, each folded under its id. An
-example shows code the rule reports, then the code to write instead, as it stands under every rule of
-`recommended`. The rules of others follow: those [set differently here](#where-recommended-differs),
-then [all the rest](#the-other-rules).
 
 ### The rules of speclint
 
@@ -1195,10 +1249,48 @@ of typescript-eslint replaces them, or the compiler reports the same.
 
 </details>
 
-## More
+### A rule of your own
 
 - [resolver/README.md](resolver/README.md): what a name in linted code stands for, for a rule of your own
 - [tester/README.md](tester/README.md): run the cases of such a rule, and measure its time
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to work on speclint
-- [SECURITY.md](SECURITY.md): how this repository guards its supply chain
-- [TODO.md](TODO.md): what comes later
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/plug-dark.svg"><img src="brand/icons/plug.svg" width="24" height="24" alt=""></picture> Compatibility
+
+Speclint checks `.ts`, `.tsx` and `.mts` files. A JavaScript file and a `.cts` file get no rule.
+
+| Package             | Why                                                                                   |
+| :------------------ | :------------------------------------------------------------------------------------ |
+| Node                | 24.15 or newer; it runs ESLint                                                        |
+| `eslint`            | 10.4 or newer; it runs the rules                                                      |
+| `typescript`        | 5.9.3 or newer, the last 5.x version; below 6.1.0 for typescript-eslint               |
+| `jiti`              | ESLint loads an `eslint.config.ts` through it                                         |
+| a `tsconfig.json`   | it covers every TypeScript file ESLint reads; a rule that needs types stops on others |
+| `@honeyglass/utils` | `$try` and `RefusalError` come from it; speclint does not load without it; not on npm |
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/map-dark.svg"><img src="brand/icons/map.svg" width="24" height="24" alt=""></picture> Roadmap
+
+- [x] Build `recommended`, the config for every TypeScript repository.
+- [ ] A config for the layout of folders.
+- [ ] A config for tests.
+- [ ] A config for React.
+- [ ] A config for unit tests in Angular.
+- [ ] Look again at the rules that were held back.
+- [ ] A command for agents, with answers in JSON.
+- [ ] Decide whether ESLint stays the engine, and when the rules that need types move to TypeScript 7.
+- [ ] Switch `recommended` on in each honeyglass repository.
+- [ ] Publish speclint on npm, so a repository installs it without a commit sha.
+
+[TODO.md](TODO.md) says more about each open line except the one on npm.
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/wrench-dark.svg"><img src="brand/icons/wrench.svg" width="24" height="24" alt=""></picture> Development
+
+Ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how to start and which
+checks must pass. Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+[SECURITY.md](SECURITY.md) says how to report a vulnerability. It also says how this repository guards
+its supply chain.
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/scale-dark.svg"><img src="brand/icons/scale.svg" width="24" height="24" alt=""></picture> License
+
+Speclint is licensed under the [AGPL-3.0](LICENSE). This license does not cover the header and the icon
+tiles in [brand/](brand/). All rights to them stay with Serkan Sipahi. The icon drawings come from
+Lucide, under the license in [brand/icons/LICENSE](brand/icons/LICENSE).

@@ -741,8 +741,8 @@ folder. If your config file has another name, put that name after `-c`.
 **Files:** create `brand/header.svg`, `brand/header-dark.svg` and `brand/icons/`; change `README.md`,
 `SECURITY.md`, `CONTRIBUTING.md` and `tests/api/readme.api.spec.ts`.
 
-- [ ] Read the README of adx whole, and the start and the end of oriko's.
-- [ ] Add two cases first, and `readdir` to the import. `BRAND` stands beside `README` and is
+- [x] Read the README of adx whole, and the start and the end of oriko's.
+- [x] Add two cases first, and `readdir` to the import. `BRAND` stands beside `README` and is
       `` `${import.meta.dirname}/../../brand` ``. Both cases fail:
 
 ```ts
@@ -787,18 +787,18 @@ The four colours are the person's:
 | tile | `#dbeafe` | `#172554` |
 | line | `#1d4ed8` | `#60a5fa` |
 
-- [ ] Read the template whole. If its table lacks an icon of the test above, draw none. Stop and report it.
-- [ ] Run the test of the template before you write a file: each line reaches a contrast of at least 3:1
+- [x] Read the template whole. If its table lacks an icon of the test above, draw none. Stop and report it.
+- [x] Run the test of the template before you write a file: each line reaches a contrast of at least 3:1
       against its tile. A script in the scratch folder computes both numbers with the formula of WCAG 2.2,
       and the report shows them. If a line fails, stop: the person gets the value with a proposal.
-- [ ] Write the two headers with the Write tool. This is the light one, one line with a line break at its
+- [x] Write the two headers with the Write tool. This is the light one, one line with a line break at its
       end. The dark one has `#60a5fa` in place of `#1d4ed8`, and nothing else differs:
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" width="520" height="96" viewBox="0 0 520 96"><text x="260" y="64" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="56" font-weight="700" fill="#1d4ed8">speclint</text></svg>
 ```
 
-- [ ] Write the 14 icon files with the Write tool: `brand/icons/<name>.svg` with the light colours and
+- [x] Write the 14 icon files with the Write tool: `brand/icons/<name>.svg` with the light colours and
       `brand/icons/<name>-dark.svg` with the dark ones, for the seven names in the test. Each holds the text
       under "An icon" of the template, two lines with a line break at the end. Fill in the name of the icon,
       `speclint` for the project, the tile, the line, and the drawing from the row of the icon in the table,
@@ -808,10 +808,10 @@ The four colours are the person's:
 <!-- Lucide icon "terminal" (lucide-static 1.69.0, ISC, see LICENSE) on a speclint tile -->
 ```
 
-- [ ] Write `brand/icons/LICENSE` with the Write tool: the text block under "The license of the icons" of the
+- [x] Write `brand/icons/LICENSE` with the Write tool: the text block under "The license of the icons" of the
       template, from "ISC License" to its last line, "SOFTWARE.", with a line break at the end. `terminal`
       stands in place of `FEATHER_ICONS`. It is the only one of the seven from Feather.
-- [ ] Change `SECURITY.md` in the table under "### The supply check and the pins", in the commit of this task.
+- [x] Change `SECURITY.md` in the table under "### The supply check and the pins", in the commit of this task.
       The row "Everything taken from elsewhere is named by its pin, never copied" (`SECURITY.md:36`) becomes
       the second row below, and the first one is new and stands directly above it. Both are the person's,
       byte for byte. Every other line of the file stays:
@@ -823,7 +823,7 @@ The four colours are the person's:
 
 **The start**, in place of the title and the first paragraph:
 
-- [ ] Write it as adx has it, in this order, with a `---` after the warning. The badges "License" and "Node"
+- [x] Write it as adx has it, in this order, with a `---` after the warning. The badges "License" and "Node"
       have speclint's blue. The bold sentence is the person's, byte for byte:
 
 ```md
@@ -850,10 +850,10 @@ The four colours are the person's:
 > pinned to one commit by its sha.
 ```
 
-- [ ] Check before you write it: `engines.node` still asks for 24.15, `package.json` has no `version`, and
+- [x] Check before you write it: `engines.node` still asks for 24.15, `package.json` has no `version`, and
       `private` is still `true`. With a `version`, adx's badge for it joins the others, in `1d4ed8`
       too. Of oriko's badges, "Agent Driven" speaks of oriko, and nothing here measures coverage.
-- [ ] "What is speclint?" has three parts in this order: two sentences on ESLint and speclint, the
+- [x] "What is speclint?" has three parts in this order: two sentences on ESLint and speclint, the
       example, and three paragraphs of the person, which stay byte for byte. Run ESLint of this repository
       on the first file, at a path of `flow/` that you delete afterwards, and compare the list. At
       `7f812e0` it gave these four, and the second function, with the same `User` above it, gave none. Both
@@ -905,23 +905,23 @@ Structure makes a code base predictable, for a person and for an agent. `$try` i
 
 **Quickstart and the rules**
 
-- [ ] "Install it", "Switch it on", "Use it in an editor" and "Use it with a coding agent" become `###` parts
+- [x] "Install it", "Switch it on", "Use it in an editor" and "Use it with a coding agent" become `###` parts
       of "Quickstart". Their titles stay, and so do the links `#switch-it-on` and, in `SECURITY.md`,
       `README.md#install-it`.
-- [ ] Two sentences of today start with the name in small letters: "speclint and `@honeyglass/utils` come
+- [x] Two sentences of today start with the name in small letters: "speclint and `@honeyglass/utils` come
       from GitHub" in "Install it", and "speclint checks `.ts`" in "What your repository needs". Both get
       the capital letter.
-- [ ] "Install it" ends with this paragraph, since the table of what a repository needs moves to the end:
+- [x] "Install it" ends with this paragraph, since the table of what a repository needs moves to the end:
 
 ```md
 Your repository also needs Node, `eslint`, `typescript`, `jiti` and a `tsconfig.json`.
 [Compatibility](#-compatibility) says which versions, and what each is for.
 ```
 
-- [ ] Of the three warnings below the table of today, the one on registering plugins moves to the end of
+- [x] Of the three warnings below the table of today, the one on registering plugins moves to the end of
       "Switch it on". Those on `eslint-disable` and on `eslint --fix` move below the first paragraph of
       "The rules". Their text stays.
-- [ ] "### A rule of your own" stands at the end of "The rules", with the links of "More" to
+- [x] "### A rule of your own" stands at the end of "The rules", with the links of "More" to
       [resolver/README.md](../resolver/README.md) and [tester/README.md](../tester/README.md), written as
       they stand there today.
 
@@ -938,7 +938,7 @@ Your repository also needs Node, `eslint`, `typescript`, `jiti` and a `tsconfig.
 | Built with (oriko) | no: "Where `recommended` differs" names the plugins | |
 | Principles, The recommended way, Terminal preview, Your data (oriko) | no: they speak of oriko itself | |
 
-- [ ] The roadmap. Compare it with `TODO.md` first: an item done by then gets its tick, and a new one a
+- [x] The roadmap. Compare it with `TODO.md` first: an item done by then gets its tick, and a new one a
       line:
 
 ```md
@@ -956,7 +956,7 @@ Your repository also needs Node, `eslint`, `typescript`, `jiti` and a `tsconfig.
 [TODO.md](TODO.md) says more about each open line except the one on npm.
 ```
 
-- [ ] Development. Its sentence on reporting a vulnerability is the one of adx. `SECURITY.md` says how,
+- [x] Development. Its sentence on reporting a vulnerability is the one of adx. `SECURITY.md` says how,
       under "Report a vulnerability":
 
 ```md
@@ -966,7 +966,7 @@ checks must pass. Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md
 its supply chain.
 ```
 
-- [ ] License:
+- [x] License:
 
 ```md
 Speclint is licensed under the [AGPL-3.0](LICENSE). This license does not cover the header and the icon
@@ -974,9 +974,9 @@ tiles in [brand/](brand/). All rights to them stay with Serkan Sipahi. The icon 
 Lucide, under the license in [brand/icons/LICENSE](brand/icons/LICENSE).
 ```
 
-- [ ] At the end of "License" in `CONTRIBUTING.md`: "The files in [brand/](brand/) are the project's
+- [x] At the end of "License" in `CONTRIBUTING.md`: "The files in [brand/](brand/) are the project's
       identity and stay outside that license."
-- [ ] The tests pass. All checks green. Commit: `docs: give the README the start and the end of adx`.
+- [x] The tests pass. All checks green. Commit: `docs: give the README the start and the end of adx`.
 
 **The reviewer** compares the README with the text of this task: the order of the start, each link and badge
 with its target, the warning, the order of the end and the License section. They check that no fact of the

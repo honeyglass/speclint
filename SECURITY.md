@@ -33,7 +33,8 @@ check is an [action of honeyglass/actions](https://github.com/honeyglass/actions
 | A dependency passes only from the npm registry, from a folder speclint tracks, or from a git repository the check lists for speclint, at a pinned commit and under the package name bound to it | code from a source nobody listed | supply check |
 | A pnpm setting passes only as the template sets it; a pnpmfile, a `.npmrc` key and a tracked path in a `node_modules` folder never pass | a setting or a file that weakens the install | supply check |
 | After the install the supply check runs again and fails on a symlink that leads out of the checkout | a package that links to files outside the checkout | `ci.yml` |
-| Everything taken from elsewhere is named by its pin, never copied | code whose origin nobody can see | the author's rule |
+| No program code is copied into speclint; the icons in `brand/icons/` are copied from Lucide with their license | code whose origin nobody can see | your own rule: no check holds it |
+| Everything else taken from elsewhere is named by its pin, never copied | code whose origin nobody can see | the author's rule |
 | pnpm comes through Corepack alone, which refuses a download whose sha512 differs | an action that installs pnpm by its version and drops the hash | `package.json`, `ci.yml` |
 | The pinned sha512 of pnpm was checked against the integrity record the npm registry keeps for that version | a pin that holds the hash of another download | `package.json` |
 
