@@ -22,13 +22,13 @@ export default {
     },
     messages: {
       refusal:
-        "Nothing shows that this 'throw' takes only a RefusalError or an error the code caught, so it does not say what kind of failure this is and who acts next. Write throw new RefusalError({ kind, step, reason, next }) with RefusalError from '@honeyglass/utils/ts'. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass.",
+        "Nothing shows that this 'throw' takes only a RefusalError or an error the code caught, so it does not say what kind of failure this is and who acts next. Write throw new RefusalError({ kind, step, reason, next }) with RefusalError from '@honeyglass/utils/ts'. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one declared without a value and annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass.",
       classes:
-        "Nothing shows that this 'throw' takes only an error of a class the option 'classes' of this rule names or an error the code caught, so its reader cannot tell what kind of failure this is. Throw a new error of one of these classes instead: {{classes}}. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass.",
+        "Nothing shows that this 'throw' takes only an error of a class the option 'classes' of this rule names or an error the code caught, so its reader cannot tell what kind of failure this is. Throw a new error of one of these classes instead: {{classes}}. Or throw the caught error again as it is, with no cast on it. Keep it for later in a variable with no annotation, or in one declared without a value and annotated 'unknown' that takes nothing else, not even null; a parameter annotated 'unknown' does not pass.",
       branch:
         "This 'throw' takes one of several values, and the rule looks into no conditional, '??', '||' or '&&'. Write an 'if', and let each 'throw' throw one value, as in if (refusal !== null) throw refusal; throw error;",
       const:
-        "This 'throw' takes a 'const' that holds one of several values, and the rule looks into no conditional, '??', '||' or '&&'. Annotate the 'const' with the type it can hold, as in const failure: Error, and check it with instanceof before the 'throw'.",
+        "This 'throw' takes a 'const' that holds one of several values, and the rule looks into no conditional, '??', '||' or '&&'. Annotate the 'const' with the type it can hold, as in const failure: Error, and check it with instanceof before the 'throw'. Where TypeScript infers that same type without the annotation, write an 'if' instead, and let each 'throw' throw one value.",
     },
     schema: [
       {

@@ -76,8 +76,8 @@ the `throw` is reported, also after a check. With an annotation the type counts.
 const found = isLate ? cached : null;
 if (found !== null) throw found; // reported
 
-const found: RefusalError | null = isLate ? cached : null; // instead
-if (found !== null) throw found;
+const found: Error | null = isLate ? cached : null; // instead
+if (found instanceof RefusalError) throw found;
 ```
 
 TypeScript compares objects by their shape, so a copy such as `{ ...cached }` fits this annotation too.

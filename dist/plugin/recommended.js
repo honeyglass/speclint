@@ -150,6 +150,7 @@ const allOf = (speclint) => ({
         '@typescript-eslint/no-require-imports': 'error',
         '@typescript-eslint/no-this-alias': 'error',
         '@typescript-eslint/no-unnecessary-template-expression': 'error',
+        '@typescript-eslint/no-unnecessary-type-annotations': 'error',
         '@typescript-eslint/no-unnecessary-type-arguments': 'error',
         '@typescript-eslint/no-unnecessary-type-assertion': 'error',
         '@typescript-eslint/no-unnecessary-type-constraint': 'error',
@@ -164,6 +165,7 @@ const allOf = (speclint) => ({
         '@typescript-eslint/no-unsafe-enum-comparison': 'error',
         '@typescript-eslint/no-unsafe-function-type': 'error',
         '@typescript-eslint/no-unsafe-member-access': 'error',
+        '@typescript-eslint/no-unsafe-never': 'error',
         '@typescript-eslint/no-unsafe-return': 'error',
         '@typescript-eslint/no-unsafe-unary-minus': 'error',
         '@typescript-eslint/no-unused-destructure-type-properties': 'error',
@@ -190,6 +192,7 @@ const allOf = (speclint) => ({
         '@typescript-eslint/prefer-return-this-type': 'error',
         '@typescript-eslint/related-getter-setter-pairs': 'error',
         '@typescript-eslint/require-await': 'error',
+        '@typescript-eslint/restrict-comparison-operands': 'error',
         '@typescript-eslint/restrict-plus-operands': [
             'error',
             {

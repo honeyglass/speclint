@@ -34,9 +34,9 @@
     "node": ">=24.15"
   },
   "dependencies": {
-    "eslint-plugin-jsdoc": "65.10.1",
+    "eslint-plugin-jsdoc": "65.10.4",
     "eslint-plugin-unicorn": "81.0.2",
-    "typescript-eslint": "8.77.0"
+    "typescript-eslint": "8.78.0"
   },
   "peerDependencies": {
     "@honeyglass/utils": "github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf",

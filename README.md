@@ -812,7 +812,7 @@ if (refusal !== null) throw refusal;
 throw error;
 ```
 
-A `const` that holds one is reported too, also after a check, until it has an annotation:
+A `const` that holds one is reported too, also after a check. With an annotation the type counts:
 
 ```ts
 // reported
@@ -820,8 +820,8 @@ const found = isLate ? cached : null;
 if (found !== null) throw found;
 
 // instead
-const found: RefusalError | null = isLate ? cached : null;
-if (found !== null) throw found;
+const found: Error | null = isLate ? cached : null;
+if (found instanceof RefusalError) throw found;
 ```
 
 A repository with error classes of its own names them in `eslint.config.ts`. They stand in place of
@@ -1135,6 +1135,7 @@ of typescript-eslint replaces them, or the compiler reports the same.
 - [`@typescript-eslint/no-require-imports`](https://typescript-eslint.io/rules/no-require-imports/)
 - [`@typescript-eslint/no-this-alias`](https://typescript-eslint.io/rules/no-this-alias/)
 - [`@typescript-eslint/no-unnecessary-template-expression`](https://typescript-eslint.io/rules/no-unnecessary-template-expression/)
+- [`@typescript-eslint/no-unnecessary-type-annotations`](https://typescript-eslint.io/rules/no-unnecessary-type-annotations/)
 - [`@typescript-eslint/no-unnecessary-type-arguments`](https://typescript-eslint.io/rules/no-unnecessary-type-arguments/)
 - [`@typescript-eslint/no-unnecessary-type-assertion`](https://typescript-eslint.io/rules/no-unnecessary-type-assertion/)
 - [`@typescript-eslint/no-unnecessary-type-constraint`](https://typescript-eslint.io/rules/no-unnecessary-type-constraint/)
@@ -1149,6 +1150,7 @@ of typescript-eslint replaces them, or the compiler reports the same.
 - [`@typescript-eslint/no-unsafe-enum-comparison`](https://typescript-eslint.io/rules/no-unsafe-enum-comparison/)
 - [`@typescript-eslint/no-unsafe-function-type`](https://typescript-eslint.io/rules/no-unsafe-function-type/)
 - [`@typescript-eslint/no-unsafe-member-access`](https://typescript-eslint.io/rules/no-unsafe-member-access/)
+- [`@typescript-eslint/no-unsafe-never`](https://typescript-eslint.io/rules/no-unsafe-never/)
 - [`@typescript-eslint/no-unsafe-return`](https://typescript-eslint.io/rules/no-unsafe-return/)
 - [`@typescript-eslint/no-unsafe-unary-minus`](https://typescript-eslint.io/rules/no-unsafe-unary-minus/)
 - [`@typescript-eslint/no-unused-destructure-type-properties`](https://typescript-eslint.io/rules/no-unused-destructure-type-properties/)
@@ -1168,6 +1170,7 @@ of typescript-eslint replaces them, or the compiler reports the same.
 - [`@typescript-eslint/prefer-return-this-type`](https://typescript-eslint.io/rules/prefer-return-this-type/)
 - [`@typescript-eslint/related-getter-setter-pairs`](https://typescript-eslint.io/rules/related-getter-setter-pairs/)
 - [`@typescript-eslint/require-await`](https://typescript-eslint.io/rules/require-await/)
+- [`@typescript-eslint/restrict-comparison-operands`](https://typescript-eslint.io/rules/restrict-comparison-operands/)
 - [`@typescript-eslint/switch-exhaustiveness-check`](https://typescript-eslint.io/rules/switch-exhaustiveness-check/)
 - [`@typescript-eslint/triple-slash-reference`](https://typescript-eslint.io/rules/triple-slash-reference/)
 - [`@typescript-eslint/unbound-method`](https://typescript-eslint.io/rules/unbound-method/)

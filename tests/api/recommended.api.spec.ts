@@ -294,6 +294,54 @@ for (const { id, reported, passed } of OPTIONS) {
   });
 }
 
+const choosing = (body: string) => `import { RefusalError } from '@honeyglass/utils/ts';
+export const run = (isLate: boolean, cached: RefusalError, plain: Error) => {
+  console.log(isLate, cached, plain);
+${body}
+};`;
+
+const FORMS = [
+  {
+    form: 'a const annotated with the type TypeScript infers',
+    code: choosing(
+      'const failure: Error = isLate ? cached : plain;\nif (failure instanceof RefusalError) throw failure;',
+    ),
+    rules: ['@typescript-eslint/no-unnecessary-type-annotations'],
+  },
+  {
+    form: 'an if for each value of that const',
+    code: choosing('if (isLate) throw cached;\nif (plain instanceof RefusalError) throw plain;'),
+    rules: [],
+  },
+  {
+    form: 'a const annotated with a wider type',
+    code: choosing(
+      'const found: Error | null = isLate ? cached : null;\nif (found instanceof RefusalError) throw found;',
+    ),
+    rules: [],
+  },
+  {
+    form: 'a caught error in a variable annotated unknown that has a value',
+    code: 'export const run = async (work: () => Promise<string>) => {\ntry {\nawait work();\n} catch (error) {\nconst last: unknown = error;\nthrow last;\n}\n};',
+    rules: ['@honeyglass/speclint/nativetry', '@typescript-eslint/no-unnecessary-type-annotations'],
+  },
+  {
+    form: 'a caught error in a variable annotated unknown and declared without a value',
+    code: "import { $try } from '@honeyglass/utils/ts';\nexport const run = async (works: (() => Promise<string>)[]) => {\nlet last: unknown;\nfor (const work of works) {\nconst { data, error } = await $try(work());\nif (error === null) return data;\nlast = error;\n}\nthrow last;\n};",
+    rules: [],
+  },
+];
+
+for (const { form, code, rules } of FORMS) {
+  it(`judges ${form}, for a throw`, async () => {
+    const [result] = await consumerOf().lintText(code, { filePath: `${CONSUMER}/sample.ts` });
+    assert.deepEqual(
+      result?.messages.map(({ ruleId }) => ruleId),
+      rules,
+    );
+  });
+}
+
 const WRITTEN = {
   '@typescript-eslint/ban-ts-comment': [2, { minimumDescriptionLength: 10 }],
   '@typescript-eslint/naming-convention': [

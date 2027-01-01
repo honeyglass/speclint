@@ -367,6 +367,9 @@ it('takes the classes of the option in place of RefusalError, and names them', (
   assert.deepEqual(failures, []);
 });
 
+const UNKNOWN =
+  /declared without a value and annotated 'unknown' that takes nothing else, not even null/;
+
 it('names what to throw instead: RefusalError of @honeyglass/utils/ts', () => {
   const failures = runSpec('refusalthrow', {
     rule: refusalthrow,
@@ -388,7 +391,12 @@ it('names what to throw instead: RefusalError of @honeyglass/utils/ts', () => {
       },
       {
         code: `let last: unknown = null;\ntry { await work(); } catch (error) { last = error; }\nthrow last;`,
-        errors: [{ message: /annotated 'unknown' that takes nothing else, not even null/ }],
+        errors: [{ message: UNKNOWN }],
+      },
+      {
+        code: `let last: unknown = null;\ntry { await work(); } catch (error) { last = error; }\nthrow last;`,
+        options: [{ classes: ['HttpError'] }],
+        errors: [{ message: UNKNOWN }],
       },
       {
         code: `const run = (cached: RefusalError) => { throw isLate ? cached : new NotFound(refusal); };`,
@@ -397,6 +405,15 @@ it('names what to throw instead: RefusalError of @honeyglass/utils/ts', () => {
       {
         code: `const run = (cached: RefusalError) => { const failure = isLate ? cached : { ...cached };\nif (failure instanceof RefusalError) throw failure; };`,
         errors: [{ message: /const failure: Error, and check it with instanceof/ }],
+      },
+      {
+        code: `const run = (cached: RefusalError, plain: Error) => { const failure = isLate ? cached : plain;\nif (failure instanceof RefusalError) throw failure; };`,
+        errors: [
+          {
+            message:
+              /Where TypeScript infers that same type without the annotation, write an 'if' instead, and let each 'throw' throw one value/,
+          },
+        ],
       },
     ],
   });
