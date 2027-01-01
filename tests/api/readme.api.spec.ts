@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { it } from 'node:test';
+import settings from '../../.claude/settings.json' with { type: 'json' };
 import speclint from '../../index.ts';
 import manifest from '../../package.json' with { type: 'json' };
 
@@ -24,6 +25,12 @@ it('names @honeyglass/utils at the commit of the peer', async () => {
     Array.from(lines, ([, source]) => source),
     [manifest.peerDependencies['@honeyglass/utils']],
   );
+});
+
+it('shows the Claude Code hook this repository runs', async () => {
+  const readme = await readFile(README, 'utf8');
+  const shown = /^### Claude Code$.+?^```json$(.+?)^```$/ms.exec(readme)?.[1]?.trim();
+  assert.equal(shown, JSON.stringify(settings, null, 2));
 });
 
 it('names every rule recommended switches on, in an own section, an entry or a list', async () => {

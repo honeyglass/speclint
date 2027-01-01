@@ -353,7 +353,7 @@ Input a user will meet and the tasks could miss. Each line names what holds it.
 **Files:** create `.claude/settings.json`; change `tests/api/readme.api.spec.ts`, `SECURITY.md` and the
 last item of `plannings/agent.md`. `README.md` stays as it is.
 
-- [ ] Add this case to `readme.api.spec.ts`. The import stands beside that of `package.json`:
+- [x] Add this case to `readme.api.spec.ts`. The import stands beside that of `package.json`:
 
 ```ts
 import settings from '../../.claude/settings.json' with { type: 'json' };
@@ -365,9 +365,9 @@ it('shows the Claude Code hook this repository runs', async () => {
 });
 ```
 
-- [ ] Run `node --test tests/api/readme.api.spec.ts` through the guard. It fails, since the file is
+- [x] Run `node --test tests/api/readme.api.spec.ts` through the guard. It fails, since the file is
       missing.
-- [ ] Write `.claude/settings.json`: the JSON block under "Claude Code" of `README.md`, character for
+- [x] Write `.claude/settings.json`: the JSON block under "Claude Code" of `README.md`, character for
       character. At `7f812e0` its command is this line. If the README the build starts from shows
       another one, take that one and report it:
 
@@ -375,17 +375,17 @@ it('shows the Claude Code hook this repository runs', async () => {
 "command": "f=$(realpath \"$(jq -r '.tool_input.file_path')\") && cd \"${CLAUDE_PROJECT_DIR}\" && node_modules/.bin/eslint -c eslint.config.ts \"$f\" >&2 || exit 2"
 ```
 
-- [ ] If the write to `.claude/` is refused, stop and report it. The person then creates the file.
-- [ ] Add this row at the end of the table under "## What you check yourself" in `SECURITY.md`, byte for
+- [x] If the write to `.claude/` is refused, stop and report it. The person then creates the file.
+- [x] Add this row at the end of the table under "## What you check yourself" in `SECURITY.md`, byte for
       byte, and change nothing else there:
 
 ```md
 | Read a change to `eslint.config.ts`, or to what it imports, before an agent edits again | after every `Edit` or `Write` of Claude Code, the hook in `.claude/settings.json` runs ESLint with the project's own config, so the change runs at the next edit, before a person has seen it. A rule the project switches on may load more files from the folder of the linted file |
 ```
 
-- [ ] In `plannings/agent.md`, "`plannings/realuse.md` switches it on in this repository" becomes
+- [x] In `plannings/agent.md`, "`plannings/realuse.md` switches it on in this repository" becomes
       "`.claude/settings.json` runs it in this repository".
-- [ ] The test passes. All checks green. Commit: `feat: run the README hook in this repository`.
+- [x] The test passes. All checks green. Commit: `feat: run the README hook in this repository`.
 
 ## Task 2: evidence from a real session
 

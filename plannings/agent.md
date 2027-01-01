@@ -16,5 +16,5 @@ What it will hold: what an agent needs beyond ESLint's own output.
 - A benchmark up to 1000 rules, a measurement of the tokens an answer costs, a SKILL.md for agents.
 - How findings reach an agent: the lean-code plugin lints at the end of a turn, and the next prompt
   carries the result; its commit tool refuses a commit with a lint error. Both stay there. The hook
-  the README shows for Claude Code lints after each edit; `plannings/realuse.md` switches it on in
-  this repository.
+  the README shows for Claude Code lints after each edit; `.claude/settings.json` runs it in this
+  repository.
