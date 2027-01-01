@@ -14,5 +14,7 @@ What it will hold: what an agent needs beyond ESLint's own output.
   codes 0, 1, 2.
 - Per finding a code template with placeholders, where a message alone does not say what to write.
 - A benchmark up to 1000 rules, a measurement of the tokens an answer costs, a SKILL.md for agents.
-- How findings reach an agent today is a feature of the lean-code plugin and stays there: at the
-  end of a turn, and as the refusal of its commit tool.
+- How findings reach an agent: the lean-code plugin lints at the end of a turn, and the next prompt
+  carries the result; its commit tool refuses a commit with a lint error. Both stay there. The hook
+  the README shows for Claude Code lints after each edit; `plannings/realuse.md` switches it on in
+  this repository.

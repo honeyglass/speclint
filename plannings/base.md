@@ -94,7 +94,8 @@ Each line was decided with the person, or by the planning session where it says 
   adx, imports both from the package instead of keeping copies. (planner)
 - **README:** every own rule gets an example of code it reports and the code to write instead, more
   than one where one does not show what the rule solves. The examples stand in a collapsed block
-  under the rule's heading. A rule of others gets no example. One that `recommended` sets
+  under the rule's heading; part 2 of `plannings/realuse.md` replaces the heading with the folded
+  line itself. A rule of others gets no example. One that `recommended` sets
   differently from its default options or from its preset gets a collapsed entry: what differs, a
   link to its official page, and the reason where one is written. Every other rule of others that
   is on stands in a list, as its name with that link (the person, 2026-12-31).

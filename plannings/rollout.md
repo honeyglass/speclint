@@ -24,10 +24,13 @@ In general:
 - A rule only one project can use stays in that project.
 - The template new repositories are made from brings no ESLint setup yet; it gets
   `recommended`, and lint-staged runs ESLint there.
-- A check in CI of this repository that lints every consumer with the commit of a change, before
-  a consumer raises its pin: list the repositories of the organisation that depend on the package,
-  take a fresh copy of each, install the commit as its git source with `--ignore-scripts`, run its
-  lint.
+- For now each repository lints itself (the person, 2026-12-31). A repository binds speclint to one
+  commit. A change to speclint reaches it when it raises that commit, and its own CI then shows the
+  new lint errors, a crash or a hang in that one pull request.
+- An idea for later: a check in CI of this repository that lints every consumer with the commit of a
+  change, before a consumer raises its pin: list the repositories of the organisation that depend on
+  the package, take a fresh copy of each, install the commit as its git source with
+  `--ignore-scripts`, run its lint.
 
 What the base will report, counted in code without tests where one number stands:
 
