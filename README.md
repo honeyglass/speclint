@@ -146,17 +146,305 @@ speclint checks `.ts`, `.tsx` and `.mts` files. A JavaScript file and a `.cts` f
 
 ## The rules
 
-Every rule is an error. The rules of speclint itself come first, each with its example folded in. An
+Every rule is an error. The rules of speclint itself come first, each folded under its id. An
 example shows code the rule reports, then the code to write instead, as it stands under every rule of
 `recommended`. The rules of others follow: those [set differently here](#where-recommended-differs),
 then [all the rest](#the-other-rules).
 
-### Types
+### The rules of speclint
 
-#### `@honeyglass/speclint/inlinetype`
+`$try` comes from `@honeyglass/utils`. It runs code that can fail and answers `{ data, error }`, so your
+code handles a failure as a value. With `{ or, expected }` behind it, it answers the data itself: `or`
+stands in for an error that `expected` accepts, and every other error is thrown again. `trySync$` answers
+`{ data, error }` at once, in a function that must stay synchronous. `RefusalError` comes from the same
+package: it is the error to throw, and its `kind` says who acts next.
 
 <details>
-<summary>Example</summary>
+<summary><a name="honeyglassspeclintnativetry"></a><code>@honeyglass/speclint/nativetry</code></summary>
+
+An error the code expects is caught with `$try`, which answers it as a value, and not with a native
+`try` block. A `try` with `finally` and no `catch` passes.
+
+```ts
+// reported
+const settingsOf = async (path: string) => {
+  try {
+    return await readFile(path, 'utf8');
+  } catch (error) {
+    if (isMissing(error)) return '';
+    throw error;
+  }
+};
+
+const hostOf = (href: string) => {
+  try {
+    return new URL(href).host;
+  } catch (error) {
+    throw new RefusalError({ ...noUrl, cause: error });
+  }
+};
+
+// instead
+const settingsOf = (path: string) =>
+  $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
+
+const hostOf = (href: string) => {
+  const { data, error } = trySync$(() => new URL(href).host);
+  if (error === null) return data;
+  throw new RefusalError({ ...noUrl, cause: error });
+};
+```
+
+`trySync$` is for a function that must stay synchronous, since its caller uses the answer at once.
+A `return`, `break`, `continue` or `yield` in the block cannot leave the function handed to `$try`:
+[try/README.md](try/README.md#nativetry) shows what to write for each.
+
+</details>
+
+<details>
+<summary><a name="honeyglassspeclinttryawait"></a><code>@honeyglass/speclint/tryawait</code></summary>
+
+`$try` answers a promise, so its call is awaited before `data` and `error` are taken from it.
+Without `await`, both are `undefined`.
+
+```ts
+// reported
+const settingsOf = async (path: string) => {
+  const { data, error } = $try(readFile(path, 'utf8'));
+  if (error !== null) throw error;
+  return data;
+};
+
+// instead
+const settingsOf = async (path: string) => {
+  const { data, error } = await $try(readFile(path, 'utf8'));
+  if (error !== null) throw error;
+  return data;
+};
+```
+
+A function that must stay synchronous calls `trySync$` instead, which answers `{ data, error }` at
+once. A `$try` call that is returned passes: the caller awaits it.
+
+</details>
+
+<details>
+<summary><a name="honeyglassspeclinttrycause"></a><code>@honeyglass/speclint/trycause</code></summary>
+
+The error of `$try` or `trySync$` is thrown again, or stands whole as the `cause` of another error.
+Its message alone is not enough: the stack and the errors behind it would be lost. A call started
+with `void` is reported too.
+
+```ts
+// reported
+const settingsOf = async (path: string) => {
+  const { data } = await $try(readFile(path, 'utf8'));
+  return data;
+};
+
+// instead
+const settingsOf = async (path: string) => {
+  const { data, error } = await $try(readFile(path, 'utf8'));
+  if (error === null) return data;
+  throw new RefusalError({
+    kind: 'ask',
+    step: 'read settings',
+    reason: `${path} is not readable`,
+    next: 'ask the person for the path of the settings',
+    cause: error,
+  });
+};
+```
+
+Where the code expects a failure, name it and the value that stands for it. Every other error is
+thrown:
+
+```ts
+// reported
+const settingsOf = async (path: string) => (await $try(readFile(path, 'utf8'))).data ?? '';
+
+// instead
+const settingsOf = (path: string) =>
+  $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
+```
+
+</details>
+
+<details>
+<summary><a name="honeyglassspeclintpromisechain"></a><code>@honeyglass/speclint/promisechain</code></summary>
+
+A promise is awaited. Its result does not go into a `.then` callback, and its error not into a
+`.catch` callback: `$try` answers the error as a value.
+
+```ts
+// reported
+const settingsOf = (path: string) =>
+  readFile(path, 'utf8').then(text => parseJson(text, Settings));
+
+const notesOf = (path: string) => readFile(path, 'utf8').catch(() => '');
+
+// instead
+const settingsOf = async (path: string) => {
+  const text = await readFile(path, 'utf8');
+  return parseJson(text, Settings);
+};
+
+const notesOf = (path: string) =>
+  $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
+```
+
+The type decides. A call is reported when the value before it is the built-in `Promise` or
+`PromiseLike`, or inherits from one. An object of your own with a `then` or a `catch` passes, whatever
+the method takes, such as a Zod schema or the registration of a hook.
+[try/README.md](try/README.md#promisechain) shows each case and lists what else passes.
+
+`@typescript-eslint/no-floating-promises` offers `.catch` as a way to end a promise nobody waits
+for. This rule refuses it: handle the error with `$try` in an async function, and start that function
+with `void`.
+
+</details>
+
+<details>
+<summary><a name="honeyglassspeclinttryimport"></a><code>@honeyglass/speclint/tryimport</code></summary>
+
+The names `$try`, `trySync$` and `anyError` stand only for the helpers of `@honeyglass/utils/ts`. A copy
+in the project misses the fixes of the package, and another value under one of these names misleads the
+reader.
+
+```ts
+// reported
+import { $try } from './try-catch.ts';
+
+const trySync$ = <Value>(work: () => Value) => ({ data: work(), error: null });
+
+// instead
+import { $try, trySync$ } from '@honeyglass/utils/ts';
+```
+
+An own file may hand the helpers on, under any path. The rule asks the TypeScript compiler where the
+import leads:
+
+```ts
+// core/try.ts
+export { $try } from '@honeyglass/utils/ts';
+
+// let through
+import { $try } from '#core/try.ts';
+```
+
+A name passes in `import { $try } from '…'`, in `export { $try } from '…'`, in
+`const { $try } = await import('…')`, as a use of a name one of the two imports declares, and as a type.
+Every other occurrence is reported, also of the package itself: a member, `utils.$try`, another name,
+`import { $try as attempt }`, and a `require(…)`. The way out is the named import. Something of your own
+with such a name, as the key in `{ $try: run }`, needs another name. In a file linted without types a
+helper is reported too. [try/](try/README.md#tryimport) lists what passes, what is reported and what the
+rule does not see.
+
+</details>
+
+<details>
+<summary><a name="honeyglassspeclintrefusalthrow"></a><code>@honeyglass/speclint/refusalthrow</code></summary>
+
+A `throw` takes a `RefusalError`, whose `kind` says who acts next, or an error the code caught.
+
+```ts
+// reported
+const portOf = (port: number) => {
+  if (port > 65535) throw new Error(`${port} is no port`);
+  return port;
+};
+
+// instead
+const portOf = (port: number) => {
+  if (port <= 65535) return port;
+  throw new RefusalError({
+    kind: 'fix',
+    step: 'read port',
+    reason: `${port} is no port`,
+    next: 'pass a port from 0 to 65535',
+  });
+};
+```
+
+The type at the `throw` decides: a value typed `RefusalError`, or a class that extends it, passes, such
+as `throw portRefused(port)`. The error of a `catch` or of `$try` is thrown again as it is, with
+no cast: `throw error as Error` is reported.
+
+```ts
+const settingsOf = async (path: string) => {
+  const { data, error } = await $try(readFile(path, 'utf8'));
+  if (error !== null) throw error;
+  return data;
+};
+```
+
+A variable that keeps a caught error for later passes with no annotation, or with `unknown`, as in
+`let last: unknown`. A parameter with `unknown` is reported.
+
+The rule looks into no conditional, `??`, `||` or `&&`. One directly behind `throw` is reported, so write an
+`if`, and let each `throw` throw one value:
+
+```ts
+// reported
+throw findRefusal() ?? error;
+
+// instead
+const refusal = findRefusal();
+if (refusal !== null) throw refusal;
+throw error;
+```
+
+A `const` that holds one is reported too, also after a check. With an annotation the type counts:
+
+```ts
+// reported
+const found = isLate ? cached : null;
+if (found !== null) throw found;
+
+// instead
+const found: Error | null = isLate ? cached : null;
+if (found instanceof RefusalError) throw found;
+```
+
+A repository with error classes of its own names them in `eslint.config.ts`. They stand in place of
+`RefusalError`, so name it too where both are thrown:
+
+```ts
+{
+  rules: {
+    '@honeyglass/speclint/refusalthrow': ['error', { classes: ['RefusalError', 'HttpError'] }],
+  },
+},
+```
+
+The rule compares the names of the classes, not the module they come from. It reads `throw` alone:
+`Promise.reject(new Error('late'))` and `reject(new Error('late'))` pass.
+
+</details>
+
+<details>
+<summary><a name="honeyglassspeclintvoidreturn"></a><code>@honeyglass/speclint/voidreturn</code></summary>
+
+A function with a body does not name `void` as its return type: TypeScript infers it. A function
+type such as `() => void`, an overload and a `declare function` have no body to infer it from, so
+they keep it.
+
+```ts
+// reported
+const greet = (name: string): void => {
+  console.log(`Hello ${name}!`);
+};
+
+// instead
+const greet = (name: string) => {
+  console.log(`Hello ${name}!`);
+};
+```
+
+</details>
+
+<details>
+<summary><a name="honeyglassspeclintinlinetype"></a><code>@honeyglass/speclint/inlinetype</code></summary>
 
 A type stands in an `import type` of its own, not marked with `type` between the values of an
 import. The words `import type` then say that the program loads nothing through the line.
@@ -177,10 +465,84 @@ const nameOf = async (user: User) => (await load(user)).name;
 
 </details>
 
-#### `@honeyglass/speclint/privatefield`
+<details>
+<summary><a name="honeyglassspeclintleadingnot"></a><code>@honeyglass/speclint/leadingnot</code></summary>
+
+An `if` starts with no `!`: compare with the value the code expects. A `!` further back passes, as
+in `if (isOpen && !isLate)`, and so does one outside an `if`, as in `while (!isDone)`.
+
+```ts
+// reported
+const nameOf = (user: User | undefined) => {
+  if (!user) return 'none';
+  return user.name;
+};
+
+// instead
+const nameOf = (user: User | undefined) => {
+  if (user === undefined) return 'none';
+  return user.name;
+};
+```
+
+In a test of several parts, the first one decides:
+
+```ts
+// reported
+const openAll = (paths: string[], isReady: boolean) => {
+  if (!isReady || paths.length === 0) return;
+  for (const path of paths) open(path);
+};
+
+// instead
+const openAll = (paths: string[], isReady: boolean) => {
+  if (isReady === false || paths.length === 0) return;
+  for (const path of paths) open(path);
+};
+```
+
+</details>
 
 <details>
-<summary>Example</summary>
+<summary><a name="honeyglassspeclintnamedcondition"></a><code>@honeyglass/speclint/namedcondition</code></summary>
+
+A condition of three or more parts joined by `&&` or `||` gets a name. The rule reads the test of
+an `if`, a `while`, a `do…while`, a `for` and a ternary. The parts inside a `!( … )` count too, and
+`a ?? b` is one part.
+
+```ts
+// reported
+const save = (user: User, isOnline: boolean) => {
+  if (isOnline && user.isNew && user.name !== '') create(user);
+};
+
+// instead
+const save = (user: User, isOnline: boolean) => {
+  const canCreate = isOnline && user.isNew && user.name !== '';
+  if (canCreate) create(user);
+};
+```
+
+A loop checks its condition again on every turn, so there the name is a function:
+
+```ts
+// reported
+const finish = async (job: Job) => {
+  while (job.isOpen && !job.isFailed && job.tries < 5) await job.next();
+};
+
+// instead
+const finish = async (job: Job) => {
+  while (canContinue(job)) await job.next();
+};
+
+const canContinue = (job: Job) => job.isOpen && !job.isFailed && job.tries < 5;
+```
+
+</details>
+
+<details>
+<summary><a name="honeyglassspeclintprivatefield"></a><code>@honeyglass/speclint/privatefield</code></summary>
 
 A private field has a name with `#`. The keyword `private` holds in the type checker only: in the
 running program any code can read and write the field. `private` on a constructor, a method or an
@@ -238,35 +600,8 @@ class Greeter {
 
 </details>
 
-#### `@honeyglass/speclint/voidreturn`
-
 <details>
-<summary>Example</summary>
-
-A function with a body does not name `void` as its return type: TypeScript infers it. A function
-type such as `() => void`, an overload and a `declare function` have no body to infer it from, so
-they keep it.
-
-```ts
-// reported
-const greet = (name: string): void => {
-  console.log(`Hello ${name}!`);
-};
-
-// instead
-const greet = (name: string) => {
-  console.log(`Hello ${name}!`);
-};
-```
-
-</details>
-
-### Flat code
-
-#### `@honeyglass/speclint/elseblock`
-
-<details>
-<summary>Example</summary>
+<summary><a name="honeyglassspeclintelseblock"></a><code>@honeyglass/speclint/elseblock</code></summary>
 
 An `if` ends with no `else` block, whether its branches return or not. End the branch above early,
 with `return` or in a loop with `continue`. From 3 `else if` on, write a `switch` instead. An
@@ -354,189 +689,8 @@ const move = (key: Key) => {
 
 </details>
 
-#### `@honeyglass/speclint/leadingnot`
-
 <details>
-<summary>Example</summary>
-
-An `if` starts with no `!`: compare with the value the code expects. A `!` further back passes, as
-in `if (isOpen && !isLate)`, and so does one outside an `if`, as in `while (!isDone)`.
-
-```ts
-// reported
-const nameOf = (user: User | undefined) => {
-  if (!user) return 'none';
-  return user.name;
-};
-
-// instead
-const nameOf = (user: User | undefined) => {
-  if (user === undefined) return 'none';
-  return user.name;
-};
-```
-
-In a test of several parts, the first one decides:
-
-```ts
-// reported
-const openAll = (paths: string[], isReady: boolean) => {
-  if (!isReady || paths.length === 0) return;
-  for (const path of paths) open(path);
-};
-
-// instead
-const openAll = (paths: string[], isReady: boolean) => {
-  if (isReady === false || paths.length === 0) return;
-  for (const path of paths) open(path);
-};
-```
-
-</details>
-
-#### `@honeyglass/speclint/namedcondition`
-
-<details>
-<summary>Example</summary>
-
-A condition of three or more parts joined by `&&` or `||` gets a name. The rule reads the test of
-an `if`, a `while`, a `do…while`, a `for` and a ternary. The parts inside a `!( … )` count too, and
-`a ?? b` is one part.
-
-```ts
-// reported
-const save = (user: User, isOnline: boolean) => {
-  if (isOnline && user.isNew && user.name !== '') create(user);
-};
-
-// instead
-const save = (user: User, isOnline: boolean) => {
-  const canCreate = isOnline && user.isNew && user.name !== '';
-  if (canCreate) create(user);
-};
-```
-
-A loop checks its condition again on every turn, so there the name is a function:
-
-```ts
-// reported
-const finish = async (job: Job) => {
-  while (job.isOpen && !job.isFailed && job.tries < 5) await job.next();
-};
-
-// instead
-const finish = async (job: Job) => {
-  while (canContinue(job)) await job.next();
-};
-
-const canContinue = (job: Job) => job.isOpen && !job.isFailed && job.tries < 5;
-```
-
-</details>
-
-### Errors and data
-
-#### `@honeyglass/speclint/errortext`
-
-<details>
-<summary>Example</summary>
-
-An error, or its `.message`, stands in no template and no `+`: the text drops the stack and the
-errors behind it. Say in your own words what failed, and pass the error on whole as the `cause`.
-
-```ts
-// reported
-const settingsOf = async (path: string) => {
-  const { data, error } = await $try(readFile(path, 'utf8'));
-  if (error === null) return data;
-  throw new RefusalError({
-    kind: 'ask',
-    step: 'read settings',
-    reason: `${path} is not readable: ${error.message}`,
-    next: 'ask the person for the path of the settings',
-    cause: error,
-  });
-};
-
-// instead
-const settingsOf = async (path: string) => {
-  const { data, error } = await $try(readFile(path, 'utf8'));
-  if (error === null) return data;
-  throw new RefusalError({
-    kind: 'ask',
-    step: 'read settings',
-    reason: `${path} is not readable`,
-    next: 'ask the person for the path of the settings',
-    cause: error,
-  });
-};
-```
-
-</details>
-
-#### `@honeyglass/speclint/jsonparse`
-
-<details>
-<summary>Example</summary>
-
-`parseJson` checks the value against a schema. It answers a promise of that value, or of a refusal
-where the text is no JSON or does not match.
-
-```ts
-// reported
-const userOf = (text: string): User => JSON.parse(text);
-
-// instead
-import { parseJson } from '@honeyglass/utils/ts';
-import { User } from './user.schema.ts';
-
-const userOf = (text: string) => parseJson(text, User);
-```
-
-A repository with a helper of its own names it in `eslint.config.ts`. That function may then call
-`JSON.parse`, in that file only, and the message names it instead of `parseJson`. `file` is the end
-of the file's path:
-
-```ts
-{
-  rules: {
-    '@honeyglass/speclint/jsonparse': ['error', { file: 'core/json.ts', helper: 'readJson' }],
-  },
-},
-```
-
-</details>
-
-#### `@honeyglass/speclint/schemafile`
-
-<details>
-<summary>Example</summary>
-
-Every call on Zod stands in a `<name>.schema.ts` beside the module that reads the data. The endings
-`.schema.tsx` and `.schema.mts` count too. This covers a call that builds no schema, such as
-`z.prettifyError(error)`: export a function that makes it. The rule is off in test files, `tests/`
-and `mocks/`.
-
-```ts
-// reported, in user.ts
-import { z } from 'zod';
-
-const User = z.object({ name: z.string() });
-
-// instead, in user.schema.ts
-import { z } from 'zod';
-
-export const User = z.object({ name: z.string() });
-```
-
-</details>
-
-### Comments
-
-#### `@honeyglass/speclint/commentlines`
-
-<details>
-<summary>Example</summary>
+<summary><a name="honeyglassspeclintcommentlines"></a><code>@honeyglass/speclint/commentlines</code></summary>
 
 A comment has up to 5 lines of text. A longer one says several things: each reason moves to the
 code it concerns, and what the code already shows goes. Empty lines and the tags of a block
@@ -564,10 +718,8 @@ const TIMEOUT_MS = 2000;
 
 </details>
 
-#### `@honeyglass/speclint/topcomment`
-
 <details>
-<summary>Example</summary>
+<summary><a name="honeyglassspeclinttopcomment"></a><code>@honeyglass/speclint/topcomment</code></summary>
 
 No comment stands above the imports, or apart from the code at the top of a file: its reason moves
 to the declaration that carries it. A shebang, a licence and a few comments a tool reads there, such
@@ -603,95 +755,77 @@ start it with `^`.
 
 </details>
 
-### `$try` and `RefusalError`
-
-#### `@honeyglass/speclint/nativetry`
-
 <details>
-<summary>Example</summary>
+<summary><a name="honeyglassspeclintschemafile"></a><code>@honeyglass/speclint/schemafile</code></summary>
 
-An error the code expects is caught with `$try`, which answers it as a value, and not with a native
-`try` block. A `try` with `finally` and no `catch` passes.
+Every call on Zod stands in a `<name>.schema.ts` beside the module that reads the data. The endings
+`.schema.tsx` and `.schema.mts` count too. This covers a call that builds no schema, such as
+`z.prettifyError(error)`: export a function that makes it. The rule is off in test files, `tests/`
+and `mocks/`.
 
 ```ts
-// reported
-const settingsOf = async (path: string) => {
-  try {
-    return await readFile(path, 'utf8');
-  } catch (error) {
-    if (isMissing(error)) return '';
-    throw error;
-  }
-};
+// reported, in user.ts
+import { z } from 'zod';
 
-const hostOf = (href: string) => {
-  try {
-    return new URL(href).host;
-  } catch (error) {
-    throw new RefusalError({ ...noUrl, cause: error });
-  }
-};
+const User = z.object({ name: z.string() });
 
-// instead
-const settingsOf = (path: string) =>
-  $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
+// instead, in user.schema.ts
+import { z } from 'zod';
 
-const hostOf = (href: string) => {
-  const { data, error } = trySync$(() => new URL(href).host);
-  if (error === null) return data;
-  throw new RefusalError({ ...noUrl, cause: error });
-};
+export const User = z.object({ name: z.string() });
 ```
-
-`trySync$` is for a function that must stay synchronous, since its caller uses the answer at once.
-A `return`, `break`, `continue` or `yield` in the block cannot leave the function handed to `$try`:
-[try/README.md](try/README.md#nativetry) shows what to write for each.
 
 </details>
 
-#### `@honeyglass/speclint/tryawait`
-
 <details>
-<summary>Example</summary>
+<summary><a name="honeyglassspeclintjsonparse"></a><code>@honeyglass/speclint/jsonparse</code></summary>
 
-`$try` answers a promise, so its call is awaited before `data` and `error` are taken from it.
-Without `await`, both are `undefined`.
+`parseJson` checks the value against a schema. It answers a promise of that value, or of a refusal
+where the text is no JSON or does not match.
 
 ```ts
 // reported
-const settingsOf = async (path: string) => {
-  const { data, error } = $try(readFile(path, 'utf8'));
-  if (error !== null) throw error;
-  return data;
-};
+const userOf = (text: string): User => JSON.parse(text);
 
 // instead
+import { parseJson } from '@honeyglass/utils/ts';
+import { User } from './user.schema.ts';
+
+const userOf = (text: string) => parseJson(text, User);
+```
+
+A repository with a helper of its own names it in `eslint.config.ts`. That function may then call
+`JSON.parse`, in that file only, and the message names it instead of `parseJson`. `file` is the end
+of the file's path:
+
+```ts
+{
+  rules: {
+    '@honeyglass/speclint/jsonparse': ['error', { file: 'core/json.ts', helper: 'readJson' }],
+  },
+},
+```
+
+</details>
+
+<details>
+<summary><a name="honeyglassspeclinterrortext"></a><code>@honeyglass/speclint/errortext</code></summary>
+
+An error, or its `.message`, stands in no template and no `+`: the text drops the stack and the
+errors behind it. Say in your own words what failed, and pass the error on whole as the `cause`.
+
+```ts
+// reported
 const settingsOf = async (path: string) => {
   const { data, error } = await $try(readFile(path, 'utf8'));
-  if (error !== null) throw error;
-  return data;
-};
-```
-
-A function that must stay synchronous calls `trySync$` instead, which answers `{ data, error }` at
-once. A `$try` call that is returned passes: the caller awaits it.
-
-</details>
-
-#### `@honeyglass/speclint/trycause`
-
-<details>
-<summary>Example</summary>
-
-The error of `$try` or `trySync$` is thrown again, or stands whole as the `cause` of another error.
-Its message alone is not enough: the stack and the errors behind it would be lost. A call started
-with `void` is reported too.
-
-```ts
-// reported
-const settingsOf = async (path: string) => {
-  const { data } = await $try(readFile(path, 'utf8'));
-  return data;
+  if (error === null) return data;
+  throw new RefusalError({
+    kind: 'ask',
+    step: 'read settings',
+    reason: `${path} is not readable: ${error.message}`,
+    next: 'ask the person for the path of the settings',
+    cause: error,
+  });
 };
 
 // instead
@@ -707,176 +841,6 @@ const settingsOf = async (path: string) => {
   });
 };
 ```
-
-Where the code expects a failure, name it and the value that stands for it. Every other error is
-thrown:
-
-```ts
-// reported
-const settingsOf = async (path: string) => (await $try(readFile(path, 'utf8'))).data ?? '';
-
-// instead
-const settingsOf = (path: string) =>
-  $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
-```
-
-</details>
-
-#### `@honeyglass/speclint/promisechain`
-
-<details>
-<summary>Example</summary>
-
-A promise is awaited. Its result does not go into a `.then` callback, and its error not into a
-`.catch` callback: `$try` answers the error as a value.
-
-```ts
-// reported
-const settingsOf = (path: string) =>
-  readFile(path, 'utf8').then(text => parseJson(text, Settings));
-
-const notesOf = (path: string) => readFile(path, 'utf8').catch(() => '');
-
-// instead
-const settingsOf = async (path: string) => {
-  const text = await readFile(path, 'utf8');
-  return parseJson(text, Settings);
-};
-
-const notesOf = (path: string) =>
-  $try(readFile(path, 'utf8'), { or: '', expected: isMissing });
-```
-
-The type decides. A call is reported when the value before it is the built-in `Promise` or
-`PromiseLike`, or inherits from one. An object of your own with a `then` or a `catch` passes, whatever
-the method takes, such as a Zod schema or the registration of a hook.
-[try/README.md](try/README.md#promisechain) shows each case and lists what else passes.
-
-`@typescript-eslint/no-floating-promises` offers `.catch` as a way to end a promise nobody waits
-for. This rule refuses it: handle the error with `$try` in an async function, and start that function
-with `void`.
-
-</details>
-
-#### `@honeyglass/speclint/refusalthrow`
-
-<details>
-<summary>Example</summary>
-
-A `throw` takes a `RefusalError`, whose `kind` says who acts next, or an error the code caught.
-
-```ts
-// reported
-const portOf = (port: number) => {
-  if (port > 65535) throw new Error(`${port} is no port`);
-  return port;
-};
-
-// instead
-const portOf = (port: number) => {
-  if (port <= 65535) return port;
-  throw new RefusalError({
-    kind: 'fix',
-    step: 'read port',
-    reason: `${port} is no port`,
-    next: 'pass a port from 0 to 65535',
-  });
-};
-```
-
-The type at the `throw` decides: a value typed `RefusalError`, or a class that extends it, passes, such
-as `throw portRefused(port)`. The error of a `catch` or of `$try` is thrown again as it is, with
-no cast: `throw error as Error` is reported.
-
-```ts
-const settingsOf = async (path: string) => {
-  const { data, error } = await $try(readFile(path, 'utf8'));
-  if (error !== null) throw error;
-  return data;
-};
-```
-
-A variable that keeps a caught error for later passes with no annotation, or with `unknown`, as in
-`let last: unknown`. A parameter with `unknown` is reported.
-
-The rule looks into no conditional, `??`, `||` or `&&`. One directly behind `throw` is reported, so write an
-`if`, and let each `throw` throw one value:
-
-```ts
-// reported
-throw findRefusal() ?? error;
-
-// instead
-const refusal = findRefusal();
-if (refusal !== null) throw refusal;
-throw error;
-```
-
-A `const` that holds one is reported too, also after a check. With an annotation the type counts:
-
-```ts
-// reported
-const found = isLate ? cached : null;
-if (found !== null) throw found;
-
-// instead
-const found: Error | null = isLate ? cached : null;
-if (found instanceof RefusalError) throw found;
-```
-
-A repository with error classes of its own names them in `eslint.config.ts`. They stand in place of
-`RefusalError`, so name it too where both are thrown:
-
-```ts
-{
-  rules: {
-    '@honeyglass/speclint/refusalthrow': ['error', { classes: ['RefusalError', 'HttpError'] }],
-  },
-},
-```
-
-The rule compares the names of the classes, not the module they come from. It reads `throw` alone:
-`Promise.reject(new Error('late'))` and `reject(new Error('late'))` pass.
-
-</details>
-
-#### `@honeyglass/speclint/tryimport`
-
-<details>
-<summary>Example</summary>
-
-The names `$try`, `trySync$` and `anyError` stand only for the helpers of `@honeyglass/utils/ts`. A copy
-in the project misses the fixes of the package, and another value under one of these names misleads the
-reader.
-
-```ts
-// reported
-import { $try } from './try-catch.ts';
-
-const trySync$ = <Value>(work: () => Value) => ({ data: work(), error: null });
-
-// instead
-import { $try, trySync$ } from '@honeyglass/utils/ts';
-```
-
-An own file may hand the helpers on, under any path. The rule asks the TypeScript compiler where the
-import leads:
-
-```ts
-// core/try.ts
-export { $try } from '@honeyglass/utils/ts';
-
-// let through
-import { $try } from '#core/try.ts';
-```
-
-A name passes in `import { $try } from '…'`, in `export { $try } from '…'`, in
-`const { $try } = await import('…')`, as a use of a name one of the two imports declares, and as a type.
-Every other occurrence is reported, also of the package itself: a member, `utils.$try`, another name,
-`import { $try as attempt }`, and a `require(…)`. The way out is the named import. Something of your own
-with such a name, as the key in `{ $try: run }`, needs another name. In a file linted without types a
-helper is reported too. [try/](try/README.md#tryimport) lists what passes, what is reported and what the
-rule does not see.
 
 </details>
 

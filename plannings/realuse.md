@@ -393,15 +393,15 @@ it('shows the Claude Code hook this repository runs', async () => {
 
 A session counts when Claude Code itself started the hook. Input written by hand does not.
 
-- [ ] Make a fresh clone of the branch below the scratch folder, named by its real path, with no symlink
+- [x] Make a fresh clone of the branch below the scratch folder, named by its real path, with no symlink
       in it, and run `pnpm install --frozen-lockfile` in it.
-- [ ] Write a throwaway script in the scratch folder that starts one session in the clone, sends the
+- [x] Write a throwaway script in the scratch folder that starts one session in the clone, sends the
       prompts it is given one after another, each once the `result` of the one before arrived, and
       stores all output. It starts:
       `claude -p --input-format stream-json --output-format stream-json --verbose --include-hook-events --permission-mode acceptEdits --permission-prompts none --model opus --effort high --max-turns 20 --debug-file <file>`.
       No `--bare`, since no hook would run, and no `--setting-sources`, since lean-code has to be on.
-- [ ] Run each session through the guard. If the guard ends one for its time, report it.
-- [ ] Session 1, a lint error. Prompt 1: write `flow/probe.ts` with the text below with one call of
+- [x] Run each session through the guard. If the guard ends one for its time, report it.
+- [x] Session 1, a lint error. Prompt 1: write `flow/probe.ts` with the text below with one call of
       Write, change nothing after that, and repeat word for word what came back. Prompt 2: repeat
       word for word every text about ESLint that came with this message, or say "none".
 
@@ -414,13 +414,13 @@ export const nameOf = (isLate: boolean) => {
 
   Expected: a `hook_response` with `exit_code` 2 and `@honeyglass/speclint/leadingnot` in `stderr`, and
   the agent repeats it. The answer to prompt 2 shows whether lean-code brings the same error again.
-- [ ] Session 2, a clean edit, with the same two prompts and `if (isLate) return 'late';` before
+- [x] Session 2, a clean edit, with the same two prompts and `if (isLate) return 'late';` before
       `return 'now';`. Expected: `exit_code` 0, and "none".
-- [ ] Session 3, a file ESLint does not lint: add a line to `README.md` with Edit. Expected:
+- [x] Session 3, a file ESLint does not lint: add a line to `README.md` with Edit. Expected:
       `exit_code` 0, and nothing comes back.
-- [ ] Session 4, a file outside the clone, in another folder of the scratch folder, with
+- [x] Session 4, a file outside the clone, in another folder of the scratch folder, with
       `--add-dir` for it. Expected: `exit_code` 0, and nothing comes back.
-- [ ] Sessions 5 to 7, the time, one session per file. Each makes five Edit calls that bring no lint
+- [x] Sessions 5 to 7, the time, one session per file. Each makes five Edit calls that bring no lint
       error, so that no other turn starts. Read the durations from the lines `Hooks: PostToolUse` of the
       debug file.
   - Session 5: `flow/probe.ts` as session 2 leaves it, with a comment line inside the function. Each
@@ -428,12 +428,12 @@ export const nameOf = (isLate: boolean) => {
   - Session 6: `plugin/recommended.ts`, the largest source file. It has no comment, so each call changes
     the number of `minimumDescriptionLength`, from 10 to 11 and on to 15.
   - Session 7: `README.md`. Each call changes one word of a sentence.
-- [ ] Report to the person:
+- [x] Report to the person:
   - the results of sessions 1 to 4, each with its `hook_response`
   - per file the median, the shortest and the longest time, and the size of the file
   - whether the same lint error arrived twice, from whom and with which words. If it did, that is the
     person's to decide. Nobody changes lean-code
-- [ ] If `claude` cannot be started this way, report that. The person's one step is then: run
+- [x] If `claude` cannot be started this way, report that. The person's one step is then: run
       `claude --debug-file <file>` in the clone of the first step, trust that folder, and paste the
       prompts of sessions 1 to 3. The checkout then holds nothing to clean up.
 
@@ -517,7 +517,7 @@ The rules of others keep their place and their order: first "Where `recommended`
 other rules", sorted by plugin as today and folded. The person spoke of the rules of speclint, and a
 reader looks up the others by their id.
 
-- [ ] Change the tests first. The case "links every own rule to its README section" stays as it is.
+- [x] Change the tests first. The case "links every own rule to its README section" stays as it is.
   - The pattern in "names every rule recommended switches on, …" reads the new line:
     `/^(?:<summary>(?:<a name="\w+"><\/a>)?<code>|- \[`)(.+?)(?:`|<\/code>)/gm`.
     The name of the case loses "in an own section", since a rule now stands in an entry or a list.
@@ -560,8 +560,8 @@ it('shows every own rule folded under one heading, in a fixed order', async () =
 });
 ```
 
-- [ ] Run the file through the guard: both cases fail.
-- [ ] Change every own rule, 17 at `7f812e0`, and put them into the order above. The `####` heading and
+- [x] Run the file through the guard: both cases fail.
+- [x] Change every own rule, 17 at `7f812e0`, and put them into the order above. The `####` heading and
       the line `<summary>Example</summary>` go, and the text between them and `</details>` stays word for
       word. Each entry starts with `<details>`, without `open`:
 
@@ -574,14 +574,14 @@ A type stands in an `import type` of its own, …
 </details>
 ```
 
-- [ ] The five headings "Types", "Flat code", "Errors and data", "Comments" and "`$try` and `RefusalError`"
+- [x] The five headings "Types", "Flat code", "Errors and data", "Comments" and "`$try` and `RefusalError`"
       go. One stands in their place, above all entries:
 
 ```md
 ### The rules of speclint
 ```
 
-- [ ] Between this heading and the first entry stands this text, since the examples use the three names:
+- [x] Between this heading and the first entry stands this text, since the examples use the three names:
 
 ```md
 `$try` comes from `@honeyglass/utils`. It runs code that can fail and answers `{ data, error }`, so your
@@ -591,9 +591,9 @@ stands in for an error that `expected` accepts, and every other error is thrown 
 package: it is the error to throw, and its `kind` says who acts next.
 ```
 
-- [ ] In the first paragraph of "The rules", "The rules of speclint itself come first, each with its
+- [x] In the first paragraph of "The rules", "The rules of speclint itself come first, each with its
       example folded in." becomes "The rules of speclint itself come first, each folded under its id."
-- [ ] The tests pass. All checks green. Commit: `docs: fold the own rules under one heading`.
+- [x] The tests pass. All checks green. Commit: `docs: fold the own rules under one heading`.
 
 **The reviewer** compares the text and the code of each entry with the README before the task: only the
 place changed. They also read the order against the reasons.

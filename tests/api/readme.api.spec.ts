@@ -6,6 +6,25 @@ import speclint from '../../index.ts';
 import manifest from '../../package.json' with { type: 'json' };
 
 const README = `${import.meta.dirname}/../../README.md`;
+const ORDER = [
+  'nativetry',
+  'tryawait',
+  'trycause',
+  'promisechain',
+  'tryimport',
+  'refusalthrow',
+  'voidreturn',
+  'inlinetype',
+  'leadingnot',
+  'namedcondition',
+  'privatefield',
+  'elseblock',
+  'commentlines',
+  'topcomment',
+  'schemafile',
+  'jsonparse',
+  'errortext',
+];
 
 it('links every own rule to its README section', () => {
   const urls = Object.entries(speclint.rules).map(([name, { meta }]) => [name, meta.docs.url]);
@@ -33,10 +52,10 @@ it('shows the Claude Code hook this repository runs', async () => {
   assert.equal(shown, JSON.stringify(settings, null, 2));
 });
 
-it('names every rule recommended switches on, in an own section, an entry or a list', async () => {
+it('names every rule recommended switches on, in an entry or a list', async () => {
   const readme = await readFile(README, 'utf8');
   const names = readme.matchAll(
-    /^(?:#### `(?=@honeyglass\/speclint\/)|<summary><code>|- \[`)(.+?)(?:`|<\/code>)/gm,
+    /^(?:<summary>(?:<a name="\w+"><\/a>)?<code>|- \[`)(.+?)(?:`|<\/code>)/gm,
   );
   const named = new Set(Array.from(names, ([, id]) => id));
   const on = speclint.configs.recommended.flatMap(({ rules = {} }) =>
@@ -48,12 +67,15 @@ it('names every rule recommended switches on, in an own section, an entry or a l
   );
 });
 
-it('has a README section for every own rule', async () => {
+it('shows every own rule folded under one heading, in a fixed order', async () => {
   const readme = await readFile(README, 'utf8');
-  const sections = new Set(Array.from(readme.matchAll(/^#### `(.+)`$/gm), ([, id]) => id));
-  const own = Object.keys(speclint.rules).map(name => `${speclint.meta.namespace}/${name}`);
-  assert.deepEqual(
-    own.filter(id => sections.has(id) === false),
-    [],
+  const section = /^### The rules of speclint$(.+?)^#{2,4} /ms.exec(readme)?.[1] ?? '';
+  const entries = section.matchAll(
+    /^<details(.*)>\n<summary><a name="honeyglassspeclint(\w+)"><\/a><code>@honeyglass\/speclint\/(\w+)<\/code><\/summary>$/gm,
   );
+  assert.deepEqual(
+    Array.from(entries, ([, open, anchor, name]) => [open, anchor, name]),
+    ORDER.map(name => ['', name, name]),
+  );
+  assert.deepEqual(ORDER.toSorted(), Object.keys(speclint.rules).toSorted());
 });
