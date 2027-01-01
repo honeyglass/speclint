@@ -12,6 +12,13 @@ as options.
 - The library rule needs a list per project: each library with the kind of part and the folder it
   enters through, and only the person adds to it. A fixed list of two libraries (Zod, RxJS) lets
   any other library enter through a file of any name.
+- The rule `schemafile` of `recommended` (`schema/schemafile.ts`) is the Zod case of the library
+  rule today: outside tests and mocks, it lets a call on Zod through only in a schema file, a
+  `<name>.schema.ts`, `.schema.tsx` or `.schema.mts`. When this config is built, decide whether
+  `schemafile` moves here or the library rule takes its place, so that two rules do not hold the
+  same thing. `jsonparse`, the other rule of `schema/`, is about `JSON.parse` and no library: it
+  lets it through only in the one helper its option names (without the option, as in `recommended`,
+  nowhere), and is no layout rule.
 - Two checks need the whole repository, not one file: a folder has its `index.ts`, and a folder
   holds at most 15 jobs. ESLint rules see one file at a time, so these become a command of the
   package or stay a test.
