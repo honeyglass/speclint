@@ -25,6 +25,22 @@ const ORDER = [
   'jsonparse',
   'errortext',
 ];
+const DIFFERENT = [
+  'eqeqeq',
+  'no-else-return',
+  '@typescript-eslint/ban-ts-comment',
+  '@typescript-eslint/consistent-type-assertions',
+  '@typescript-eslint/naming-convention',
+  '@typescript-eslint/no-floating-promises',
+  '@typescript-eslint/no-unnecessary-boolean-literal-compare',
+  '@typescript-eslint/no-unnecessary-condition',
+  '@typescript-eslint/prefer-nullish-coalescing',
+  '@typescript-eslint/restrict-plus-operands',
+  '@typescript-eslint/restrict-template-expressions',
+  '@typescript-eslint/return-await',
+  'unicorn/prefer-switch',
+  'jsdoc/no-restricted-syntax',
+];
 
 it('links every own rule to its README section', () => {
   const urls = Object.entries(speclint.rules).map(([name, { meta }]) => [name, meta.docs.url]);
@@ -78,4 +94,26 @@ it('shows every own rule folded under one heading, in a fixed order', async () =
     ORDER.map(name => ['', name, name]),
   );
   assert.deepEqual(ORDER.toSorted(), Object.keys(speclint.rules).toSorted());
+});
+
+it('says of every rule set differently its default, its setting and the reason', async () => {
+  const readme = await readFile(README, 'utf8');
+  const section =
+    /^### Where `recommended` differs$(.+?)^### The other rules$/ms.exec(readme)?.[1] ?? '';
+  // Without an empty line behind the summary GitHub shows the list as plain text.
+  const htmlFenceOrItem =
+    /^[ \t>]*(?:(?:<|```|~~~).*\n*|(?:[-*+]|\d+[.)])\s(?:\*\*\w+:\*\* (?=\S))?)/gm;
+  assert.deepEqual(
+    section.split('<details>').map(part => part.match(htmlFenceOrItem) ?? []),
+    [
+      [],
+      ...DIFFERENT.map(id => [
+        `<summary><code>${id}</code></summary>\n\n`,
+        '- **Default:** ',
+        '- **speclint:** ',
+        '- **Why:** ',
+        '</details>\n\n',
+      ]),
+    ],
+  );
 });

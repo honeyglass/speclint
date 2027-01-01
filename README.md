@@ -853,7 +853,9 @@ one other options than its default, or sets it otherwise than its preset does. T
 <details>
 <summary><code>eqeqeq</code></summary>
 
-`value == null` stays allowed: it matches `null` and `undefined`. By default the rule reports it too.
+- **Default:** `value == null` is an error.
+- **speclint:** `value == null` is allowed.
+- **Why:** it checks for `null` and `undefined` at once.
 
 [Official page](https://eslint.org/docs/latest/rules/eqeqeq)
 
@@ -862,7 +864,9 @@ one other options than its default, or sets it otherwise than its preset does. T
 <details>
 <summary><code>no-else-return</code></summary>
 
-An `else if` after a branch that returns is an error too. By default the rule lets it pass.
+- **Default:** an `else if` after a branch that returns is allowed.
+- **speclint:** an `else if` after a branch that returns is an error.
+- **Why:** after a `return` the next `if` needs no `else`.
 
 [Official page](https://eslint.org/docs/latest/rules/no-else-return)
 
@@ -871,8 +875,9 @@ An `else if` after a branch that returns is an error too. By default the rule le
 <details>
 <summary><code>@typescript-eslint/ban-ts-comment</code></summary>
 
-`// @ts-expect-error` passes with a reason of at least 10 characters, as `strictTypeChecked` sets it.
-By default 3 are enough.
+- **Default:** `// @ts-expect-error` needs a reason of at least 3 characters.
+- **speclint:** `// @ts-expect-error` needs a reason of at least 10 characters.
+- **Why:** 3 characters name no reason.
 
 [Official page](https://typescript-eslint.io/rules/ban-ts-comment/)
 
@@ -881,8 +886,9 @@ By default 3 are enough.
 <details>
 <summary><code>@typescript-eslint/consistent-type-assertions</code></summary>
 
-A cast is an error. `as const` and `satisfies` stay allowed. By default the rule allows a cast
-written with `as`.
+- **Default:** a cast such as `value as User` is allowed.
+- **speclint:** a cast is an error. `as const` and `satisfies` are allowed.
+- **Why:** nothing checks whether a cast is true.
 
 [Official page](https://typescript-eslint.io/rules/consistent-type-assertions/)
 
@@ -891,9 +897,13 @@ written with `as`.
 <details>
 <summary><code>@typescript-eslint/naming-convention</code></summary>
 
-The rule checks two things here. An interface and a type alias carry no `I` prefix, and a name such
-as `IPAddress` passes. A type parameter is a whole word, so `T` and `TItem` are errors. By default the
-rule checks something else: names in camelCase and types in PascalCase.
+- **Default:** a type is in PascalCase, a default or namespace import in camelCase or PascalCase, a
+  variable in camelCase or `UPPER_CASE`, and every other name in camelCase. The last two may also have
+  one underscore at the start and one at the end. Another form is an error.
+- **speclint:** an interface or a type alias named `IUser` and a type parameter named `T` or `TItem`
+  are errors. Upper and lower case are not checked.
+- **Why:** the `I` says only how the type is declared, and a whole word says what a type parameter
+  stands for.
 
 [Official page](https://typescript-eslint.io/rules/naming-convention/)
 
@@ -902,8 +912,9 @@ rule checks something else: names in camelCase and types in PascalCase.
 <details>
 <summary><code>@typescript-eslint/no-floating-promises</code></summary>
 
-A call of `describe`, `it` or `test` of `node:test` passes without `await`: the test runner waits for
-them itself. By default, and in `strictTypeChecked`, the rule reports it.
+- **Default:** a call of `it` of `node:test` without `await` is an error.
+- **speclint:** a call of `describe`, `it` or `test` of `node:test` without `await` is allowed.
+- **Why:** the test runner waits for them itself.
 
 [Official page](https://typescript-eslint.io/rules/no-floating-promises/)
 
@@ -912,8 +923,9 @@ them itself. By default, and in `strictTypeChecked`, the rule reports it.
 <details>
 <summary><code>@typescript-eslint/no-unnecessary-boolean-literal-compare</code></summary>
 
-The rule is left out, and `strictTypeChecked` has it on. It reports `ok === false`, which stands here
-in place of `!ok`.
+- **Default:** in `strictTypeChecked`, `ok === false` is an error.
+- **speclint:** `ok === false` is allowed, since the rule is off.
+- **Why:** `ok === false` stands here in place of `!ok`.
 
 [Official page](https://typescript-eslint.io/rules/no-unnecessary-boolean-literal-compare/)
 
@@ -922,8 +934,10 @@ in place of `!ok`.
 <details>
 <summary><code>@typescript-eslint/no-unnecessary-condition</code></summary>
 
-The rule is left out, and `strictTypeChecked` has it on. It reports guards that are needed while a
-`tsconfig.json` does not set `noUncheckedIndexedAccess`.
+- **Default:** in `strictTypeChecked`, a check that the types call needless is an error.
+- **speclint:** a check that the types call needless is allowed, since the rule is off.
+- **Why:** without `noUncheckedIndexedAccess` the types say `list[0]` is always there, and a needed
+  check would be an error.
 
 [Official page](https://typescript-eslint.io/rules/no-unnecessary-condition/)
 
@@ -932,9 +946,11 @@ The rule is left out, and `strictTypeChecked` has it on. It reports guards that 
 <details>
 <summary><code>@typescript-eslint/prefer-nullish-coalescing</code></summary>
 
-`||` stays allowed on a string, a number, a boolean and a bigint, where `''`, `0` and `false` may
-fall back too. A ternary such as `start !== null ? start : other` passes as well. By default the rule
-reports both.
+- **Default:** `name || 'guest'` is an error where `name` may be `undefined`. So is
+  `start !== null ? start : other`.
+- **speclint:** `name || 'guest'` is allowed for a string, a number, a boolean and a bigint. So is
+  `start !== null ? start : other`.
+- **Why:** `''`, `0` and `false` may be meant to fall back too.
 
 [Official page](https://typescript-eslint.io/rules/prefer-nullish-coalescing/)
 
@@ -943,8 +959,11 @@ reports both.
 <details>
 <summary><code>@typescript-eslint/restrict-plus-operands</code></summary>
 
-A `+` that joins a string with a number, an `any`, a boolean, `null`, `undefined` or a regular
-expression is an error, as `strictTypeChecked` sets it. By default the rule allows all of these.
+- **Default:** `'size ' + 5` is allowed, and so is a string with an `any`, a boolean, `null`,
+  `undefined` or a regular expression.
+- **speclint:** `'size ' + 5` is an error, and so is a string with an `any`, a boolean, `null`,
+  `undefined` or a regular expression.
+- **Why:** `+` turns the value into text without a word about it.
 
 [Official page](https://typescript-eslint.io/rules/restrict-plus-operands/)
 
@@ -953,9 +972,12 @@ expression is an error, as `strictTypeChecked` sets it. By default the rule allo
 <details>
 <summary><code>@typescript-eslint/restrict-template-expressions</code></summary>
 
-A number may stand in a template, since `String(size)` there is a needless conversion.
-`strictTypeChecked` reports it. An `any`, a boolean, `null`, `undefined` or a regular expression in a
-template is an error, as in that preset. By default the rule allows all of these.
+- **Default:** a number, an `any`, a boolean, `null`, `undefined` and a regular expression are allowed
+  in a template.
+- **speclint:** a number is allowed in a template. An `any`, a boolean, `null`, `undefined` and a
+  regular expression are errors.
+- **Why:** `String(size)` in a template is a needless conversion, and `undefined` in a text is a
+  mistake.
 
 [Official page](https://typescript-eslint.io/rules/restrict-template-expressions/)
 
@@ -964,9 +986,11 @@ template is an error, as in that preset. By default the rule allows all of these
 <details>
 <summary><code>@typescript-eslint/return-await</code></summary>
 
-A promise returned from a `try` block needs its `await`, as by default. Where no error handling
-surrounds the `return`, the `await` may stand or not, as `strictTypeChecked` sets it. By default the
-rule reports the `await` there.
+- **Default:** `return await load()` is an error in a function without `try` and `using`, and inside a
+  `try` block the `await` is needed.
+- **speclint:** `return await load()` is allowed in a function without `try` and `using`, and inside a
+  `try` block the `await` is needed.
+- **Why:** only inside a `try` block does the `await` decide who gets the error.
 
 [Official page](https://typescript-eslint.io/rules/return-await/)
 
@@ -975,8 +999,11 @@ rule reports the `await` there.
 <details>
 <summary><code>unicorn/prefer-switch</code></summary>
 
-The rule reports a chain of 4 or more branches that compare one value with `===`. That is an `if`
-with 3 `else if`: from there on, a `switch` stands here. By default 3 branches are enough.
+- **Default:** an `if` chain of 3 branches that compare one value is an error.
+- **speclint:** an `if` chain of 3 branches that compare one value is allowed, and one of 4 is an
+  error.
+- **Why:** a `switch` names the value once, and a chain names it in every branch. A chain of 3 is still
+  short to read.
 
 [Official page](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-switch.md)
 
@@ -985,8 +1012,9 @@ with 3 `else if`: from there on, a `switch` stands here. By default 3 branches a
 <details>
 <summary><code>jsdoc/no-restricted-syntax</code></summary>
 
-What this rule reports stands in its options, and by default it has none. Here a comment takes no tag,
-`@deprecated` included: the signature says the parameters and the result.
+- **Default:** the rule has no options and reports only that they are missing.
+- **speclint:** a tag in a JSDoc comment is an error, `@deprecated` included.
+- **Why:** the signature says the parameters and the result.
 
 > [!WARNING]
 > A pragma written as a JSDoc block, such as `/** @jsx h */`, is reported too. Write it with one

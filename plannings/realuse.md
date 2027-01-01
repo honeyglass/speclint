@@ -601,14 +601,14 @@ place changed. They also read the order against the reasons.
 **After the push (coordinator, before task 4 starts):** the tests hold the text of the anchors, and only
 a browser shows that a link lands.
 
-- [ ] Open `https://github.com/honeyglass/speclint/tree/realuse#honeyglassspeclint<name>` for each own
+- [x] Open `https://github.com/honeyglass/speclint/tree/realuse#honeyglassspeclint<name>` for each own
       rule with a browser tool, not signed in. Load each address anew, since a reader comes from
       outside.
-- [ ] Read three things on each page once it has loaded: `a[name="user-content-honeyglassspeclint<name>"]`
+- [x] Read three things on each page once it has loaded: `a[name="user-content-honeyglassspeclint<name>"]`
       exists once, its `<details>` is closed, and the top of its `<summary>` lies inside the window
       (`getBoundingClientRect()`), below GitHub's fixed bar. Take one screenshot, of `tryimport`.
-- [ ] Open the address with a name no rule has. The page stays at its top, so the check can fail.
-- [ ] If a link does not land, stop: the form of the anchor is then the person's to decide. If there is
+- [x] Open the address with a name no rule has. The page stays at its top, so the check can fail.
+- [x] If a link does not land, stop: the form of the anchor is then the person's to decide. If there is
       no browser tool, ask the person to open the address of `tryimport`.
 - [ ] `meta.docs.url` leads to the README of `main`. After the merge, open one of these addresses the
       same way.
@@ -618,16 +618,16 @@ a browser shows that a link lands.
 **Files:** change the section "Where `recommended` differs" of `README.md`, and
 `tests/api/readme.api.spec.ts`.
 
-- [ ] Compare the entries of the section with the table below. If the README the build starts from has
+- [x] Compare the entries of the section with the table below. If the README the build starts from has
       an entry the table lacks, write its three lines in the same form and report them.
-- [ ] Add a case first, "says of every rule set differently its default, its setting and the reason".
+- [x] Add a case first, "says of every rule set differently its default, its setting and the reason".
       It takes the text between `### Where` and `### The other rules`, splits it at `<details>`, and
       asserts that each entry has exactly these list items in this order: `- **Default:** …`,
       `- **speclint:** …`, `- **Why:** …`. It also asserts the ids of the entries against the ids of the
       section, written out in the test. It fails.
-- [ ] Give each entry the three lines of the table. The `<summary>`, the link "Official page", the
+- [x] Give each entry the three lines of the table. The `<summary>`, the link "Official page", the
       warning under `jsdoc/no-restricted-syntax` and the first paragraph of the section stay.
-- [ ] Check each line before you write it: "Default" in the source of the installed rule, "speclint" in
+- [x] Check each line before you write it: "Default" in the source of the installed rule, "speclint" in
       `plugin/recommended.ts`. Where a line of the table is wrong, correct it and report it.
 
 | Rule | Default | speclint | Why |
@@ -636,14 +636,14 @@ a browser shows that a link lands.
 | `no-else-return` | an `else if` after a branch that returns is allowed. | an `else if` after a branch that returns is an error. | after a `return` the next `if` needs no `else`. (new) |
 | `ban-ts-comment` | `// @ts-expect-error` needs a reason of at least 3 characters. | `// @ts-expect-error` needs a reason of at least 10 characters. | 3 characters name no reason. (new) |
 | `consistent-type-assertions` | a cast such as `value as User` is allowed. | a cast is an error. `as const` and `satisfies` are allowed. | nothing checks whether a cast is true. (new) |
-| `naming-convention` | a type is in PascalCase, a default or namespace import in camelCase or PascalCase, a variable in camelCase or `UPPER_CASE`, and every other name in camelCase. The last two may also have one underscore at the start and one at the end. Another form is an error. | a type named `IUser` and a type parameter named `T` or `TItem` are errors. Upper and lower case are not checked. | the `I` says only how the type is declared, and a whole word says what a type parameter stands for (new). |
+| `naming-convention` | a type is in PascalCase, a default or namespace import in camelCase or PascalCase, a variable in camelCase or `UPPER_CASE`, and every other name in camelCase. The last two may also have one underscore at the start and one at the end. Another form is an error. | an interface or a type alias named `IUser` and a type parameter named `T` or `TItem` are errors. Upper and lower case are not checked. | the `I` says only how the type is declared, and a whole word says what a type parameter stands for (new). |
 | `no-floating-promises` | a call of `it` of `node:test` without `await` is an error. | a call of `describe`, `it` or `test` of `node:test` without `await` is allowed. | the test runner waits for them itself. |
 | `no-unnecessary-boolean-literal-compare` | in `strictTypeChecked`, `ok === false` is an error. | `ok === false` is allowed, since the rule is off. | `ok === false` stands here in place of `!ok`. |
 | `no-unnecessary-condition` | in `strictTypeChecked`, a check that the types call needless is an error. | a check that the types call needless is allowed, since the rule is off. | without `noUncheckedIndexedAccess` the types say `list[0]` is always there, and a needed check would be an error. |
 | `prefer-nullish-coalescing` | `name \|\| 'guest'` is an error where `name` may be `undefined`. So is `start !== null ? start : other`. | `name \|\| 'guest'` is allowed for a string, a number, a boolean and a bigint. So is `start !== null ? start : other`. | `''`, `0` and `false` may be meant to fall back too. |
 | `restrict-plus-operands` | `'size ' + 5` is allowed, and so is a string with an `any`, a boolean, `null`, `undefined` or a regular expression. | `'size ' + 5` is an error, and so is a string with an `any`, a boolean, `null`, `undefined` or a regular expression. | `+` turns the value into text without a word about it. (new) |
 | `restrict-template-expressions` | a number, an `any`, a boolean, `null`, `undefined` and a regular expression are allowed in a template. | a number is allowed in a template. An `any`, a boolean, `null`, `undefined` and a regular expression are errors. | `String(size)` in a template is a needless conversion, and `undefined` in a text is a mistake (new). |
-| `return-await` | `return await load()` is an error outside a `try` block, and inside one the `await` is needed. | `return await load()` is allowed outside a `try` block, and inside one the `await` is needed. | only inside a `try` block does the `await` decide who gets the error. (new) |
+| `return-await` | `return await load()` is an error in a function without `try` and `using`, and inside a `try` block the `await` is needed. | `return await load()` is allowed in a function without `try` and `using`, and inside a `try` block the `await` is needed. | only inside a `try` block does the `await` decide who gets the error. (new) |
 | `unicorn/prefer-switch` | an `if` chain of 3 branches that compare one value is an error. | an `if` chain of 3 branches that compare one value is allowed, and one of 4 is an error. | a `switch` names the value once, and a chain names it in every branch. A chain of 3 is still short to read. (new) |
 | `jsdoc/no-restricted-syntax` | the rule has no options and reports only that they are missing. | a tag in a JSDoc comment is an error, `@deprecated` included. | the signature says the parameters and the result. |
 
@@ -656,7 +656,7 @@ a browser shows that a link lands.
   `eslint-plugin-unicorn/rules/`; `eslint-plugin-jsdoc/src/rules/noRestrictedSyntax.js:7-9`; the preset
   in `@typescript-eslint/eslint-plugin/dist/configs/eslintrc/strict-type-checked.js`.
 
-- [ ] The tests pass. All checks green. Commit: `docs: say in three lines what recommended changes`.
+- [x] The tests pass. All checks green. Commit: `docs: say in three lines what recommended changes`.
 
 **After the push (coordinator):**
 
