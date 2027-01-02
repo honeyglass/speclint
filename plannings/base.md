@@ -207,7 +207,7 @@ speclint/
   for a `$try` call (`isTryCall`, `errorsOf`), so those move to `core/`.
 - A library enters through one file: the types of `eslint` and the API of `typescript` each
   enter through one file in `core/`, and a rule file takes them from `#core`.
-- Each folder keeps its constants in `limits.ts`, its errors in `issues.ts`, and a `README.md`.
+- Each folder keeps its constants in `limits.ts` and its errors in `issues.ts`.
   The rule files of lean-code hold constants of their own today (`SCHEMA_FILE`, `ZOD_MODULE`,
   `PASSING`, `TEXT_NODES`); they move to `limits.ts`.
 - There is no adapter folder yet. Keep `forms/` free of the platform: it takes paths from its

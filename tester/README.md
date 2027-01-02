@@ -1,7 +1,7 @@
 # tester
 
 The door behind `@honeyglass/speclint/rule-tester`: it runs the cases of a rule in the
-[three forms](../forms/README.md), and measures the time a rule takes.
+three forms, and measures the time a rule takes.
 
 ## Run the cases of a rule
 

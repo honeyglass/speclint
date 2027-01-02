@@ -271,8 +271,7 @@ const hostOf = (href: string) => {
 
 `trySync$` is for a function that must stay synchronous, since its caller uses the answer at once.
 A `return`, `break`, `continue` or `yield` in a `try` block acts on the function or the loop around the
-block. Inside the function you pass to `$try` it cannot do that:
-[try/README.md](try/README.md#nativetry) shows what to write for each.
+block. Inside the function you pass to `$try` it cannot do that.
 
 </details>
 
@@ -372,7 +371,6 @@ The rule goes by the type of the value before `.then` or `.catch`. The call is a
 type is the built-in `Promise` or `PromiseLike`, or inherits from one. An object that is no promise may
 have a `then` or a `catch` of its own, whatever the method takes, such as a Zod schema or the
 registration of a hook. Zod is a library that checks data against a schema.
-[try/README.md](try/README.md#promisechain) shows each case and lists what else is allowed.
 
 For a promise nobody waits for, `@typescript-eslint/no-floating-promises` offers `.catch` as a way out.
 `promisechain` does not allow it: handle the error with `$try` in an async function, and start that
@@ -427,8 +425,7 @@ Every other place is a lint error, also for the helper of the package itself:
   the last of the five places, a type, is still allowed
 
 Instead of a member, another name or a `require(…)`, write the import at the top of the first list. Give
-something of your own another name. [try/](try/README.md#tryimport) lists what is allowed, what is a
-lint error and what the rule does not see.
+something of your own another name.
 
 </details>
 
@@ -787,7 +784,7 @@ const move = (key: Key) => {
 
 Write a comment in up to 5 lines of text. A longer one says several things: move each reason to the
 code it concerns, and delete what the code already shows. Empty lines and the tags of a block comment,
-such as `@jsx` in `/* @jsx h */`, [count as none](comments/README.md#what-counts-as-a-line-of-text).
+such as `@jsx` in `/* @jsx h */`, count as none.
 
 ```ts
 // reported
@@ -817,7 +814,7 @@ const TIMEOUT_MS = 2000;
 Write no comment above the imports, and none at the top of a file with an empty line between it and the
 code. Move its reason to the declaration it explains. A shebang (a first line such as
 `#!/usr/bin/env node`), a licence and a few comments a tool reads there, such as `// @ts-check` and
-`/* @jsx h */`, [always pass](comments/README.md#what-always-passes). A comment for ESLint and
+`/* @jsx h */`, always pass. A comment for ESLint and
 `// @ts-nocheck` do not.
 
 ```ts

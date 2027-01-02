@@ -1020,8 +1020,7 @@ row on the icons and the row with "else" directly below it. Every other line of 
 - [x] What stays: every code block, every link, every id, the order, the three lines of each rule set
       differently, the heading "The rules of speclint", and the texts task 6 quotes. This holds also for
       `$try` in "What is speclint?", a text of the person: the README explains the name under "The rules of
-      speclint". No fact goes. If a sentence says what [try/README.md](../try/README.md) says too, the
-      link may take its place.
+      speclint". No fact goes.
 - [x] The report lists each changed sentence, before and after.
 - [x] The tests pass. All checks green. Commit: `docs: say the README in simpler words`.
 
