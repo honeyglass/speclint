@@ -28,34 +28,32 @@ ESLint is a program that reads your code and reports each place that breaks a ru
 Speclint is one plugin for it with one config, `recommended`, which your repository switches on instead
 of keeping a list of rules of its own.
 
-TypeScript accepts code that is hard to read or hides an error. Here is a file it accepts:
+TypeScript accepts code that is hard to read or hides an error. Here is a function it accepts:
 
 ```ts
-interface User {
-  name: string;
-}
-
-export const greet = (user?: User) => {
-  if (!user) {
-    return 'Hello!';
-  } else {
-    return 'Hello ' + user.name + '!';
+const nameOf = async (id: string) => {
+  try {
+    const user = await fetchUser(id);
+    return user.name;
+  } catch {
+    throw new Error('no user'); // the real error is gone
   }
 };
 ```
 
-`recommended` reports four lint errors in it:
+`recommended` reports two lint errors in it:
 
-- `@honeyglass/speclint/leadingnot`: the `if` starts with `!`, which hides the value the code expects.
-- `@honeyglass/speclint/elseblock` and `no-else-return`: the `else` nests code that can stand flat.
-- `prefer-template`: the text is joined with `+`.
+- `@honeyglass/speclint/nativetry`: a native `try` handles the error in its `catch`.
+- `@honeyglass/speclint/refusalthrow`: the code throws a plain `Error`, which does not say who acts next.
 
-This is the same function without them:
+This is the same function without them. `$try` answers the error as a value. `noUser` is an object that
+says what failed and who acts next. The new error keeps the real one as its `cause`:
 
 ```ts
-export const greet = (user?: User) => {
-  if (user === undefined) return 'Hello!';
-  return `Hello ${user.name}!`;
+const nameOf = async (id: string) => {
+  const { data, error } = await $try(fetchUser(id));
+  if (error === null) return data.name;
+  throw new RefusalError({ ...noUser, cause: error });
 };
 ```
 
