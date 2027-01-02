@@ -271,6 +271,17 @@ const hostOf = (href: string) => {
 A `return`, `break`, `continue` or `yield` in a `try` block acts on the function or the loop around the
 block. Inside the function you pass to `$try` it cannot do that.
 
+If your repository builds helpers of its own for this, name them in `eslint.config.ts`. These functions
+may then hold a native `try` with a `catch`, in that file only. `file` is the end of the file's path:
+
+```ts
+{
+  rules: {
+    '@honeyglass/speclint/nativetry': ['error', { file: 'core/run.ts', helpers: ['run', 'runSync'] }],
+  },
+},
+```
+
 </details>
 
 <details>

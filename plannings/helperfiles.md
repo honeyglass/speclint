@@ -291,7 +291,7 @@ Input a user will meet and a task could miss. Each line names what holds it.
   `schema/jsonparse.ts`.
 - Produces: the option `{ file: string; helpers: string[] }` of `@honeyglass/speclint/nativetry`.
 
-- [ ] Add these two tests to `tests/api/nativetry.api.spec.ts`, above "names what to write instead". `errors` is
+- [x] Add these two tests to `tests/api/nativetry.api.spec.ts`, above "names what to write instead". `errors` is
       the constant the file already has. Edit no case of today.
 
 ```ts
@@ -355,18 +355,18 @@ it('refuses an option that names no helper', () => {
 });
 ```
 
-- [ ] Run `tests/api/nativetry.api.spec.ts`. The first new test fails, since the rule takes no option. The
+- [x] Run `tests/api/nativetry.api.spec.ts`. The first new test fails, since the rule takes no option. The
       second passes already for that same reason, and has to pass at the end.
-- [ ] Give the rule its `schema`: one object, `file` a string, `helpers` an array with `minItems: 1` and items
+- [x] Give the rule its `schema`: one object, `file` a string, `helpers` an array with `minItems: 1` and items
       with `minLength: 1`, both keys required, `additionalProperties: false`. The descriptions follow
       `jsonparse`: "the helpers' path, matched as a suffix of the linted file's path, such as 'core/run.ts'" and
       "the names of the helpers in that file, such as 'run'".
-- [ ] In `create`, a `TryStatement` with a `handler` is a lint error unless the option is set,
+- [x] In `create`, a `TryStatement` with a `handler` is a lint error unless the option is set,
       `endsWithPath(context.filename, file)` holds and `isInFunction` holds for one of `helpers`. Read the option
       as `unknown` and narrow it by its keys: ESLint has checked it against the schema before. The message stays
       word for word.
-- [ ] Both new tests pass, and all tests of today with them.
-- [ ] Add this at the end of the entry `nativetry` in `README.md`, after the sentence that ends with "Inside the
+- [x] Both new tests pass, and all tests of today with them.
+- [x] Add this at the end of the entry `nativetry` in `README.md`, after the sentence that ends with "Inside the
       function you pass to `$try` it cannot do that.":
 
 ````md
@@ -382,7 +382,7 @@ may then hold a native `try` with a `catch`, in that file only. `file` is the en
 ```
 ````
 
-- [ ] All checks green. `dist/` changes in `try/nativetry.js`, `try/nativetry.d.ts` and `plugin/index.d.ts`, and
+- [x] All checks green. `dist/` changes in `try/nativetry.js`, `try/nativetry.d.ts` and `plugin/index.d.ts`, and
       goes into the same commit. Commit: `feat(try): let nativetry take the helpers of a file`.
 
 **The reviewer** derives from the code which native `try` passes and compares it with "Change A: a native
