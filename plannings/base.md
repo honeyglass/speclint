@@ -689,8 +689,8 @@ Per repository:
     reported 1,259 lines in its tests and examples; the base exempts tests, and the examples need
     a line in adx's config.
 - **stamina:** it requires `@param` on every function today; the base forbids tags in TypeScript.
-- **utils:** it implements `$try` and `parseJson`: `nativetry`, `tryimport` and `jsonparse`
-  report there, and it switches them off for those files.
+- **utils:** it implements `$try` and `parseJson`. It names their files in the options of `nativetry` and
+  `jsonparse`, and `tryimport` knows the package by its `package.json`. No rule is switched off there.
 - **lab:** two projects inside it, querywatch and request, load a root config that lab does not
   have; each needs a config of its own when it becomes a repository. A rule in lab asks for an
   `@example` tag. The base's tag ban holds (the person, 2026-12-28); what happens to that rule is

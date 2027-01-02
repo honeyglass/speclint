@@ -410,7 +410,7 @@ changes `dist/`. `try/tryimport.ts` stays as it is.
   - `fileOf(declaration: ts.Node): ts.SourceFile | undefined`
 - The signatures of `originOf`, `originOfExport`, `isTypeAt` and `calledHelper` stay.
 
-- [ ] Add these constants above `SETUPS` in `tests/api/origin.api.spec.ts`. The names they use are in the file.
+- [x] Add these constants above `SETUPS` in `tests/api/origin.api.spec.ts`. The names they use are in the file.
 
 ```ts
 /** The package itself, as its repository holds it: the source, the build and the two projects. */
@@ -455,7 +455,7 @@ const folderBelow = (manifest: unknown): Project => ({
 });
 ```
 
-- [ ] Add these eleven setups at the start of `SETUPS`. Edit no setup of today.
+- [x] Add these eleven setups at the start of `SETUPS`. Edit no setup of today.
 
 ```ts
 'the package itself': {
@@ -532,11 +532,12 @@ const folderBelow = (manifest: unknown): Project => ({
   ...OWN_PACKAGE,
   files: {
     ...OWN_PACKAGE.files,
-    'ts/index.ts': `export { $try, trySync$, anyError } from './forms.ts';\n`,
-    'ts/forms.ts': `const own = { anyError: 1 };\nexport let $try = 1;\nexport class trySync$ {}\nexport const { anyError } = own;\n`,
+    'ts/index.ts': `export { $try } from './let.ts';\nexport { trySync$ } from './class.ts';\nexport { anyError } from './pattern.ts';\n`,
     'ts/let.ts': `export let $try = 1;\n`,
+    'ts/class.ts': `export class trySync$ {}\n`,
+    'ts/pattern.ts': `export const [anyError] = [1];\n`,
   },
-  rules: { 'ts/forms.ts': NAMED, 'ts/let.ts': NAMED },
+  rules: { 'ts/let.ts': NAMED, 'ts/class.ts': NAMED, 'ts/pattern.ts': NAMED },
 },
 'the files of the package under another name': {
   ...OWN_PACKAGE,
@@ -582,30 +583,31 @@ const folderBelow = (manifest: unknown): Project => ({
 },
 ```
 
-- [ ] Run `tests/api/origin.api.spec.ts`. Five setups fail: "the package itself", "… and what is no helper in
+- [x] Run `tests/api/origin.api.spec.ts`. Five setups fail: "the package itself", "… and what is no helper in
       it", "… and a declaration that merges with the helper", "… and a declaration that adds a helper it lacks",
       and "a checkout of the package inside another one". The other six pass already: they hold what has to stay
       a lint error.
-- [ ] `packageFile` answers the file the compiler finds, and whether it is the package's own. An external library
+- [x] `packageFile` answers the file the compiler finds, and whether it is the package's own. An external library
       is `isOwn: false`, as today. Any other file counts only when `isInUtils` holds for the linted file, as
       `isOwn: true`. It still sets `paths` and `baseUrl` aside. Its comment says the new case.
-- [ ] `isInUtils` collects the `name` of every `package.json` from the folder of the file up to the root, and
+- [x] `isInUtils` collects the `name` of every `package.json` from the folder of the file up to the root, and
       answers whether that is one name alone, `UTILS_PACKAGE`. Walk with `ts.findConfigFile` and a callback that
       always answers `false`: the compiler then asks in each folder and ends at the root. Read a file with
       `ts.readConfigFile`. An `error` of it, or a missing `name`, counts as another name.
-- [ ] `originOf` asks `declaredHelper` for a name that no proven form declares. It answers the helper when all
+- [x] `originOf` asks `declaredHelper` for a name that no proven form declares. It answers the helper when all
       hold: a variable is a `const`, every declaration of the symbol is a function declaration or a variable
       declaration whose `fileOf` is the linted file, `packageFile` answers `isOwn: true`, and `helperIn` finds the
       symbol among the exports of the package. Otherwise the answer is the place of the declaration, as today.
-- [ ] `fileOf` answers the file that holds a declaration at its top level: the parent of the nearest statement,
+- [x] `fileOf` answers the file that holds a declaration at its top level: the parent of the nearest statement,
       `ts.findAncestor(declaration, ts.isStatement)?.parent`, when that is a source file. For a declaration
       inside a `declare module` it answers nothing.
-- [ ] For `isOwn: true`, `helperIn` answers a helper only when `fileOf` finds a file for at least one declaration
-      of the value. For `isOwn: false` it stays as it is.
-- [ ] `calledHelper` answers a helper only for `isOwn: false`. Its comment says why: the tests of the package read
+- [x] For `isOwn: true`, `helperIn` answers a helper only when `fileOf` finds a file for a declaration of each link
+      from the export to the value, and for the declaration of the value itself. A type of the same name is no
+      declaration of the value. For `isOwn: false` it stays as it is.
+- [x] `calledHelper` answers a helper only for `isOwn: false`. Its comment says why: the tests of the package read
       the error of each call.
-- [ ] All setups pass, and all tests of today with them.
-- [ ] Add this at the end of the entry `tryimport` in `README.md`, after "Give something of your own another
+- [x] All setups pass, and all tests of today with them.
+- [x] Add this at the end of the entry `tryimport` in `README.md`, after "Give something of your own another
       name.":
 
 ```md
@@ -616,7 +618,7 @@ knows the package by its name: every `package.json` above the linted file has to
 `@honeyglass/utils`.
 ```
 
-- [ ] `plannings/base.md` and `plannings/rollout.md` say that utils switches three rules off for the files of the
+- [x] `plannings/base.md` and `plannings/rollout.md` say that utils switches three rules off for the files of the
       helpers. That is no longer true. In both, the item becomes:
 
 ```md
@@ -624,7 +626,7 @@ knows the package by its name: every `package.json` above the linted file has to
   `jsonparse`, and `tryimport` knows the package by its `package.json`. No rule is switched off there.
 ```
 
-- [ ] All checks green. `dist/` changes in `core/limits.js`, `core/limits.d.ts` and `core/origin.js`, and goes into
+- [x] All checks green. `dist/` changes in `core/limits.js`, `core/limits.d.ts` and `core/origin.js`, and goes into
       the same commit. Commit: `feat(try): accept the helpers of utils inside utils`.
 
 **The reviewer** derives from the code which names pass and compares them with "Change B: a name of a helper

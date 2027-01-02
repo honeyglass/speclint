@@ -15,7 +15,8 @@ export const PASSING_ASSIGNMENTS = new Set(['=', '??=', '||=', '&&=']);
 export const TRY_NAMES = ['$try', 'trySync$', 'anyError'];
 /** Those of TRY_NAMES that answer the error of a call. */
 export const TRY_HELPERS = new Set(['$try', 'trySync$']);
-export const UTILS_MODULE = '@honeyglass/utils/ts';
+export const UTILS_PACKAGE = '@honeyglass/utils';
+export const UTILS_MODULE = `${UTILS_PACKAGE}/ts`;
 /**
  * The parts of an ES `import` or `export` that lead one name to another. Of all declarations TypeScript
  * follows as an alias, only these prove an origin. `* as utils` is none: it leads to a module.

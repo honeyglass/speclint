@@ -436,6 +436,12 @@ Every other place is a lint error, also for the helper of the package itself:
 Instead of a member, another name or a `require(…)`, write the import at the top of the first list. Give
 something of your own another name.
 
+Inside the package `@honeyglass/utils` itself, `'@honeyglass/utils/ts'` leads to its own source or to its
+own build: the compiler decides that for each linted file. `'…'` has to lead to the same one. A name is
+also allowed where a `function` or a `const` declares the helper, and where that file uses it. The rule
+knows the package by its name: every `package.json` above the linted file has to have the `name`
+`@honeyglass/utils`.
+
 </details>
 
 <details>

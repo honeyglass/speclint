@@ -7,6 +7,7 @@ export declare const PASSING_ASSIGNMENTS: Set<string>;
 export declare const TRY_NAMES: string[];
 /** Those of TRY_NAMES that answer the error of a call. */
 export declare const TRY_HELPERS: Set<unknown>;
+export declare const UTILS_PACKAGE = "@honeyglass/utils";
 export declare const UTILS_MODULE = "@honeyglass/utils/ts";
 /**
  * The parts of an ES `import` or `export` that lead one name to another. Of all declarations TypeScript

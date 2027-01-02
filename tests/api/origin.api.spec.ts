@@ -714,7 +714,201 @@ type Setup = Project & { rules: Record<string, string[]>; unresolved?: Record<st
 
 const NOWHERE = 'the compiler finds no declaration of it.';
 
+/** The package itself, as its repository holds it: the source, the build and the two projects. */
+const OWN_PACKAGE = {
+  utils: 'missing',
+  manifest: {
+    name: '@honeyglass/utils',
+    exports: { './ts': { types: './dist/ts/index.d.ts', default: './dist/ts/index.js' } },
+  },
+  options: { rootDir: 'ts', outDir: 'dist/ts' },
+  files: {
+    'tests/tsconfig.json': {
+      extends: '../tsconfig.json',
+      compilerOptions: { rootDir: '..' },
+      include: ['.'],
+    },
+    // For a file of no project typescript-eslint reloads every project, which takes seconds here.
+    'dist/tsconfig.json': { extends: '../tsconfig.json', include: ['.'], exclude: [] },
+    'ts/index.ts': `export { $try, trySync$ } from './api.ts';\n`,
+    'ts/api.ts': `${COPY}export const trySync$ = (work: () => unknown) => work();\nexport const run = trySync$(() => $try(1));\n`,
+    'ts/use.ts': `import { $try } from './index.ts';${use('$try')}`,
+    'ts/name.ts': DIRECT,
+    'tests/use.ts': DIRECT,
+    'tests/load.ts': `const { $try } = await import('${PACKAGE}');${use('$try')}`,
+    'dist/ts/index.d.ts': `export { $try, trySync$ } from './api.ts';\n`,
+    'dist/ts/api.d.ts': `${COPY_TYPES}export declare const trySync$: (work: () => unknown) => unknown;\n`,
+  },
+} satisfies Project;
+
+/** A folder with the manifest of the package, in a project with the `package.json` of each case. */
+const folderBelow = (manifest: unknown): Project => ({
+  files: {
+    'package.json': manifest,
+    'core/package.json': {
+      name: '@honeyglass/utils',
+      type: 'module',
+      exports: { './ts': './try.ts' },
+    },
+    'core/try.ts': COPY,
+    'core/self.ts': `export { $try } from '${PACKAGE}';`,
+  },
+});
+
 const SETUPS: Record<string, Setup> = {
+  'the package itself': {
+    ...OWN_PACKAGE,
+    // `refusalthrow` takes the error for one of no helper: only `tryimport` counts the own helper.
+    rules: {
+      'ts/index.ts': [],
+      'ts/api.ts': [],
+      'ts/use.ts': UNSEEN,
+      'ts/name.ts': UNSEEN,
+      'tests/use.ts': UNSEEN,
+      'tests/load.ts': UNSEEN,
+    },
+  },
+  'the package itself and what is no helper in it': {
+    ...OWN_PACKAGE,
+    files: {
+      ...OWN_PACKAGE.files,
+      'ts/value.ts': `export const $try = 1;`,
+      'ts/copy.ts': COPY,
+      'ts/taken.ts': `import { $try } from './copy.ts';\nexport const run = $try;`,
+      'ts/space.ts': `import * as utils from './index.ts';\nexport const run = utils.$try(1);`,
+      'ts/renamed.ts': `import { $try as attempt } from './index.ts';\nexport const run = attempt;`,
+      'ts/swapped.ts': `import { trySync$ as $try } from './index.ts';\nexport const run = $try;`,
+      'ts/any.ts': `export const anyError = () => true;`,
+      'tests/source.ts': `import { $try } from '../ts/index.ts';\nexport const run = $try;`,
+      'tests/copy.ts': COPY,
+    },
+    rules: {
+      'ts/value.ts': NAMED,
+      'ts/copy.ts': NAMED,
+      'ts/taken.ts': NAMED,
+      'ts/space.ts': NAMED,
+      'ts/renamed.ts': NAMED,
+      'ts/swapped.ts': NAMED,
+      'ts/any.ts': NAMED,
+      'tests/source.ts': NAMED,
+      'tests/copy.ts': NAMED,
+    },
+  },
+  'the package itself and a declaration that merges with the helper': {
+    ...OWN_PACKAGE,
+    files: {
+      ...OWN_PACKAGE.files,
+      'ts/more.ts': `declare module './api.ts' {\n  export function $try(work: string): string;\n}\nexport {};`,
+    },
+    rules: { 'ts/more.ts': NAMED, 'ts/api.ts': NAMED, 'ts/use.ts': UNSEEN },
+  },
+  'the package itself and a declaration that adds a helper it lacks': {
+    ...OWN_PACKAGE,
+    files: {
+      ...OWN_PACKAGE.files,
+      'ts/more.ts': `declare module '${PACKAGE}' {\n  export function anyError(): boolean;\n}\nexport {};`,
+      'tests/more.ts': `declare module '${PACKAGE}' {\n  export const anyError: () => boolean;\n}\nexport {};`,
+      'ts/taken.ts': `import { anyError } from './index.ts';\nexport const run = anyError;`,
+      'tests/taken.ts': `import { anyError } from '${PACKAGE}';\nexport const run = anyError;`,
+    },
+    rules: {
+      'ts/more.ts': NAMED,
+      'tests/more.ts': NAMED,
+      'ts/taken.ts': NAMED,
+      'tests/taken.ts': NAMED,
+    },
+  },
+  'the package itself and a declaration that hands on a value as a helper it lacks': {
+    ...OWN_PACKAGE,
+    files: {
+      ...OWN_PACKAGE.files,
+      'ts/more.ts': `const anyError = () => true;\ndeclare module '${PACKAGE}' {\n  export { anyError };\n}\nexport const run = anyError;`,
+      'tests/more.ts': `const own = () => true;\ndeclare module '${PACKAGE}' {\n  export { own as anyError };\n}\nexport {};`,
+      'ts/taken.ts': `import { anyError } from './index.ts';\nexport const run = anyError;`,
+      'ts/handed.ts': `export { anyError } from '${PACKAGE}';`,
+      'tests/taken.ts': `import { anyError } from '${PACKAGE}';\nexport const run = anyError;`,
+    },
+    rules: {
+      'ts/more.ts': NAMED,
+      'tests/more.ts': NAMED,
+      'ts/taken.ts': NAMED,
+      'ts/handed.ts': NAMED,
+      'tests/taken.ts': NAMED,
+    },
+  },
+  'the package itself and a declaration that gives a type of it a value': {
+    ...OWN_PACKAGE,
+    files: {
+      ...OWN_PACKAGE.files,
+      'ts/index.ts': `export { $try } from './api.ts';\nexport { anyError, trySync$ } from './types.ts';\n`,
+      'ts/types.ts': `export interface anyError { message: string }\nexport interface trySync$ { message: string }\n`,
+      'ts/more.ts': `const own = () => true;\ndeclare module './types.ts' {\n  export function anyError(): boolean;\n  export { own as trySync$ };\n}\nexport {};`,
+      'ts/any.ts': `import { anyError } from './index.ts';\nexport const run = anyError;`,
+      'ts/sync.ts': `import { trySync$ } from './index.ts';\nexport const run = trySync$;`,
+    },
+    rules: { 'ts/more.ts': NAMED, 'ts/any.ts': NAMED, 'ts/sync.ts': NAMED, 'ts/use.ts': UNSEEN },
+  },
+  'the package itself and a declaration that merges in the file of the helper': {
+    ...OWN_PACKAGE,
+    files: {
+      ...OWN_PACKAGE.files,
+      'ts/api.ts': `${COPY}export const trySync$ = (work: () => unknown) => work();\ndeclare module './api.ts' {\n  export function $try(work: string): string;\n}\n`,
+    },
+    rules: { 'ts/api.ts': NAMED },
+  },
+  'the package itself with helpers that are no function and no const': {
+    ...OWN_PACKAGE,
+    files: {
+      ...OWN_PACKAGE.files,
+      'ts/index.ts': `export { $try } from './let.ts';\nexport { trySync$ } from './class.ts';\nexport { anyError } from './pattern.ts';\n`,
+      'ts/let.ts': `export let $try = 1;\n`,
+      'ts/class.ts': `export class trySync$ {}\n`,
+      'ts/pattern.ts': `export const [anyError] = [1];\n`,
+    },
+    rules: { 'ts/let.ts': NAMED, 'ts/class.ts': NAMED, 'ts/pattern.ts': NAMED },
+  },
+  'the files of the package under another name': {
+    ...OWN_PACKAGE,
+    manifest: { ...OWN_PACKAGE.manifest, name: 'other-utils' },
+    rules: {
+      'ts/index.ts': NAMED,
+      'ts/api.ts': NAMED,
+      'ts/use.ts': OWN,
+      'ts/name.ts': OWN,
+      'tests/use.ts': OWN,
+      'tests/load.ts': OWN,
+    },
+    unresolved: {
+      'ts/index.ts': 'ts/api.ts:1.',
+      'ts/use.ts': 'ts/api.ts:1.',
+      'ts/name.ts': NOWHERE,
+      'tests/use.ts': NOWHERE,
+      'tests/load.ts': NOWHERE,
+    },
+  },
+  'the files of the package in a package named by its scope alone': {
+    ...OWN_PACKAGE,
+    manifest: {
+      name: '@honeyglass',
+      exports: { './utils/ts': OWN_PACKAGE.manifest.exports['./ts'] },
+    },
+    rules: { 'tests/use.ts': OWN },
+    unresolved: { 'tests/use.ts': 'dist/ts/api.d.ts:1.' },
+  },
+  'a checkout of the package inside another one': {
+    ...folderBelow({ name: '@honeyglass/utils', type: 'module' }),
+    rules: { 'core/self.ts': [], 'core/try.ts': [] },
+  },
+  'a folder with the manifest of the package below a package.json without a name': {
+    ...folderBelow({ type: 'module' }),
+    rules: { 'core/self.ts': NAMED, 'core/try.ts': NAMED },
+    unresolved: { 'core/self.ts': 'core/try.ts:1.' },
+  },
+  'a folder with the manifest of the package below a package.json that is no JSON': {
+    ...folderBelow('{ "name": "@honeyglass/utils", "type" }'),
+    rules: { 'core/self.ts': NAMED, 'core/try.ts': NAMED },
+    unresolved: { 'core/self.ts': 'core/try.ts:1.' },
+  },
   'the package as a folder in node_modules': {
     utils: 'folder',
     files: { 'use.ts': DIRECT },

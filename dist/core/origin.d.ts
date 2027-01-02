@@ -14,7 +14,7 @@ export type Origin = {
 };
 /**
  * The origin of a name the file declares. Two declarations prove one: `import { $try } from '…'` and
- * `const { $try } = await import('…')`.
+ * `const { $try } = await import('…')`. Inside the package the declaration of the helper is a third.
  */
 export declare const originOf: (context: Rule.RuleContext, types: Types, def: Scope.Definition) => Origin;
 /** The origin of a name in an `export … from`. One form proves it: `export { $try } from '…'`. */
@@ -23,7 +23,8 @@ export declare const originOfExport: (context: Rule.RuleContext, types: Types, {
 export declare const isTypeAt: (types: Types, node: Ancestor) => boolean;
 /**
  * The helper a call runs by a name that an import or `const { $try } = await import('…')` declares. A
- * renamed import counts too, unlike in `originOf`: the helper runs under any name.
+ * renamed import counts too, unlike in `originOf`: the helper runs under any name. Inside the package
+ * no call counts, since its tests read the error of each call.
  */
 export declare const calledHelper: (context: Rule.RuleContext, types: Types, callee: Ancestor) => string | undefined;
 export {};

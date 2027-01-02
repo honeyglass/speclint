@@ -7,6 +7,7 @@ import {
   TRY_NAMES,
   TYPED_FILE,
   UTILS_MODULE,
+  UTILS_PACKAGE,
 } from './limits.ts';
 import type { Ancestor, Types } from './resolver.ts';
 import { variableOf } from './resolver.ts';
@@ -26,7 +27,7 @@ export type Origin = {
 
 /**
  * The origin of a name the file declares. Two declarations prove one: `import { $try } from '…'` and
- * `const { $try } = await import('…')`.
+ * `const { $try } = await import('…')`. Inside the package the declaration of the helper is a third.
  */
 export const originOf = (
   context: Rule.RuleContext,
@@ -34,9 +35,11 @@ export const originOf = (
   def: Scope.Definition,
 ): Origin => {
   const isProof = isNamedImport(context, def) || pathOf(context, def) !== undefined;
-  // A declaration in a `declare module` merges with the one of the package, so no symbol is asked.
-  if (isProof === false) return { place: placeOf(types.nodeOf(def.name)) };
-  return originIn(context, types, takenBy(context, types, def));
+  if (isProof) return originIn(context, types, takenBy(context, types, def));
+  return {
+    helper: declaredHelper(context, types, def),
+    place: placeOf(types.nodeOf(def.name)),
+  };
 };
 
 /** The origin of a name in an `export … from`. One form proves it: `export { $try } from '…'`. */
@@ -68,11 +71,35 @@ export const isTypeAt = (types: Types, node: Ancestor) => {
 
 /**
  * The helper a call runs by a name that an import or `const { $try } = await import('…')` declares. A
- * renamed import counts too, unlike in `originOf`: the helper runs under any name.
+ * renamed import counts too, unlike in `originOf`: the helper runs under any name. Inside the package
+ * no call counts, since its tests read the error of each call.
  */
 export const calledHelper = (context: Rule.RuleContext, types: Types, callee: Ancestor) => {
   const def = callee.type === 'Identifier' ? variableOf(context, callee)?.defs[0] : undefined;
-  return def && helperIn(context, types, takenBy(context, types, def));
+  const helper = def && helperIn(context, types, takenBy(context, types, def));
+  // Asked last: inside the package `packageFile` reads each `package.json`, for every call of a file.
+  return helper !== undefined && packageFile(context, types)?.isOwn === false ? helper : undefined;
+};
+
+/** The helper that a `function` or a `const` of the linted file declares for the package itself. */
+const declaredHelper = (context: Rule.RuleContext, types: Types, def: Scope.Definition) => {
+  if (packageFile(context, types)?.isOwn !== true) return undefined;
+  if (def.type === 'Variable' && def.parent.kind !== 'const') return undefined;
+  const name = types.nodeOf(def.name);
+  const file = name.getSourceFile();
+  const symbol = types.checker.getSymbolAtLocation(name);
+  // A declaration in a `declare module` merges with the one of the package, so each one counts.
+  const isDeclaredHere = symbol?.declarations?.every(
+    node =>
+      (ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node)) && fileOf(node) === file,
+  );
+  return isDeclaredHere === true ? helperIn(context, types, symbol) : undefined;
+};
+
+/** The file that holds a declaration at its top level. A `declare module` is no such file. */
+const fileOf = (declaration: ts.Node) => {
+  const holder = ts.findAncestor(declaration, ts.isStatement)?.parent;
+  return holder && ts.isSourceFile(holder) ? holder : undefined;
 };
 
 const originIn = (
@@ -88,10 +115,26 @@ const originIn = (
 /** The one question: is this value an export of the file UTILS_MODULE leads to from here? */
 const helperIn = (context: Rule.RuleContext, types: Types, value: ts.Symbol | undefined) => {
   if (value === undefined) return undefined;
-  const path = packageFile(context, types);
-  const module = path === undefined ? undefined : moduleAt(types, path);
-  return TRY_NAMES.find(name => exportOf(types, module, name) === value);
+  const file = packageFile(context, types);
+  if (file === undefined) return undefined;
+  const module = moduleAt(types, file.path);
+  return TRY_NAMES.find(name => {
+    const way = wayOfExport(types, module, name);
+    return way.at(-1) === value && (file.isOwn === false || isInFiles(way));
+  });
 };
+
+/**
+ * Whether no step of a way to a value comes from a `declare module` alone. A type of the package can
+ * have the name of the value, so for the value itself only the declaration of the value counts.
+ */
+const isInFiles = (way: (ts.Symbol | undefined)[]) => {
+  const declaration = way.at(-1)?.valueDeclaration;
+  return declaration !== undefined && fileOf(declaration) !== undefined && way.every(isInFile);
+};
+
+const isInFile = (symbol: ts.Symbol | undefined) =>
+  symbol?.declarations?.some(node => fileOf(node) !== undefined) === true;
 
 const placeIn = (value: ts.Symbol | undefined) => {
   const [declaration] = value?.declarations ?? [];
@@ -100,7 +143,7 @@ const placeIn = (value: ts.Symbol | undefined) => {
 
 /** `paths`, `baseUrl` and a `declare module` stand before the package, so none of it is reached. */
 const importableIn = (context: Rule.RuleContext, types: Types) => {
-  const path = packageFile(context, types);
+  const path = packageFile(context, types)?.path;
   const isDeclared = types.checker
     .getAmbientModules()
     .some(({ name }) => name === `"${UTILS_MODULE}"`);
@@ -124,9 +167,9 @@ const placeOf = (node: ts.Node) => {
 const cachesByProgram = new WeakMap<ts.Program, ts.ModuleResolutionCache>();
 
 /**
- * The file of the installed or linked package that UTILS_MODULE leads to from the linted file.
- * `paths` and `baseUrl` could give the name to any file, and a `package.json` to its own folder,
- * which is no external library to the compiler.
+ * The file of the package that UTILS_MODULE leads to from the linted file. `paths` and `baseUrl` could
+ * give the name to any file. A `package.json` can give it to its own folder, which is no external
+ * library to the compiler: that file counts only inside the package itself, and is `isOwn` there.
  */
 const packageFile = ({ filename }: Rule.RuleContext, { program }: Types) => {
   const options = { ...program.getCompilerOptions(), paths: undefined, baseUrl: undefined };
@@ -135,9 +178,33 @@ const packageFile = ({ filename }: Rule.RuleContext, { program }: Types) => {
     ts.createModuleResolutionCache(program.getCurrentDirectory(), path => path, options);
   cachesByProgram.set(program, cache);
   const { resolvedModule } = ts.resolveModuleName(UTILS_MODULE, filename, options, ts.sys, cache);
-  return resolvedModule?.isExternalLibraryImport === true
-    ? resolvedModule.resolvedFileName
-    : undefined;
+  if (resolvedModule === undefined) return undefined;
+  const isOwn = resolvedModule.isExternalLibraryImport !== true;
+  if (isOwn && isInUtils(filename) === false) return undefined;
+  return { path: resolvedModule.resolvedFileName, isOwn };
+};
+
+/**
+ * Whether each `package.json` from the folder of a file up to the root has the name UTILS_PACKAGE, and
+ * one is there. The nearest alone is not enough: any repository can hold a folder that has one.
+ */
+const isInUtils = (filename: string) => {
+  const names = new Set<unknown>();
+  const addName = (path: string) => {
+    if (ts.sys.fileExists(path)) names.add(nameIn(path));
+    // The compiler asks in the next folder up as long as no file is found.
+    return false;
+  };
+  ts.findConfigFile(filename, addName, 'package.json');
+  return names.size === 1 && names.has(UTILS_PACKAGE);
+};
+
+/** The `name` of a `package.json`, or nothing when it has none or is no JSON. */
+const nameIn = (path: string) => {
+  const read = ts.readConfigFile(path, file => ts.sys.readFile(file));
+  const manifest: unknown = read.error === undefined ? read.config : undefined;
+  const isObject = typeof manifest === 'object' && manifest !== null;
+  return isObject && 'name' in manifest ? manifest.name : undefined;
 };
 
 const moduleAt = ({ program, checker }: Types, path: string) => {
@@ -148,15 +215,17 @@ const moduleAt = ({ program, checker }: Types, path: string) => {
 const symbolAt = (types: Types, node: Ancestor) =>
   behindLinks(types, types.checker.getSymbolAtLocation(types.nodeOf(node)));
 
-/** The symbol behind each link that proves an origin. Any other link is the end of the way. */
-const behindLinks = ({ checker }: Types, symbol: ts.Symbol | undefined) => {
+const behindLinks = (types: Types, symbol: ts.Symbol | undefined) => wayOf(types, symbol).at(-1);
+
+/** A symbol, each link that proves its origin, and last the symbol where the way ends. */
+const wayOf = ({ checker }: Types, symbol: ts.Symbol | undefined) => {
   const visited = new Set<ts.Symbol | undefined>();
   let value = symbol;
   while (visited.has(value) === false) {
     visited.add(value);
     if (value && isLinked(checker, value)) value = checker.getImmediateAliasedSymbol(value);
   }
-  return value;
+  return [...visited, value];
 };
 
 /** `undefined` and `globalThis` have no declaration, so they are no link either. */
@@ -181,11 +250,14 @@ const hasOnlyExports = (module: ts.Symbol | undefined) =>
     key => key === ts.InternalSymbolName.ExportStar || EXPORT_KEY.test(String(key)),
   );
 
+const exportOf = (types: Types, module: ts.Symbol | undefined, name: string) =>
+  wayOfExport(types, module, name).at(-1);
+
 /** Reads the symbols of modules, not their types: a type also follows a cast and an annotation. */
-const exportOf = (types: Types, module: ts.Symbol | undefined, name: string) => {
+const wayOfExport = (types: Types, module: ts.Symbol | undefined, name: string) => {
   const isFile = module?.declarations?.some(node => ts.isSourceFile(node)) === true;
-  if (isFile === false || hasOnlyExports(module) === false) return undefined;
-  return behindLinks(types, types.checker.tryGetMemberInModuleExports(name, module));
+  if (isFile === false || hasOnlyExports(module) === false) return [];
+  return wayOf(types, types.checker.tryGetMemberInModuleExports(name, module));
 };
 
 /** What a declaration takes from a module, by an import or an awaited `import()`. */
