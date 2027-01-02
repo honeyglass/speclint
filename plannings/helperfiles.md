@@ -127,7 +127,7 @@ It passes when all three hold:
 | a `declare module` that adds to a helper the package has: it, and the declaration it merges with | lint error |
 | a `declare module` that adds a helper the package does not have: it, and an import of that name | lint error |
 | a test that imports the source by `../ts/index.ts` | lint error: from there the package name leads to the build |
-| a `package.json` above the file has another name, no `name` or cannot be read as JSON | as today |
+| a `package.json` above the file has another name, no `name` or cannot be read by the compiler | as today |
 | no `package.json` above the file | as today |
 | a folder in `node_modules`, or a link to a checkout of utils, in another repository | as today |
 
@@ -593,7 +593,8 @@ const folderBelow = (manifest: unknown): Project => ({
 - [x] `isInUtils` collects the `name` of every `package.json` from the folder of the file up to the root, and
       answers whether that is one name alone, `UTILS_PACKAGE`. Walk with `ts.findConfigFile` and a callback that
       always answers `false`: the compiler then asks in each folder and ends at the root. Read a file with
-      `ts.readConfigFile`. An `error` of it, or a missing `name`, counts as another name.
+      `ts.readConfigFile`. A file that cannot be read by the compiler, which is an `error` of it, or a missing
+      `name` counts as another name.
 - [x] `originOf` asks `declaredHelper` for a name that no proven form declares. It answers the helper when all
       hold: a variable is a `const`, every declaration of the symbol is a function declaration or a variable
       declaration whose `fileOf` is the linted file, `packageFile` answers `isOwn: true`, and `helperIn` finds the
